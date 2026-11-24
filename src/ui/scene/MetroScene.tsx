@@ -1,0 +1,660 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Html, Line, OrbitControls } from '@react-three/drei';
+import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../core';
+
+export type CameraMode = 'focus' | 'overview';
+
+export interface ActiveTrainMove {
+  playerIndex: number;
+  path: string[];
+  key: number;
+}
+
+export const STEP_DURATION_SEC = 0.17;
+
+interface MetroSceneProps {
+  map: CityMapSpec;
+  state: GameState;
+  cameraMode: CameraMode;
+  focusTarget: [number, number] | null;
+  focusTrigger: number;
+  activeMove: ActiveTrainMove | null;
+  selectedStationId: string | null;
+  highlightStationIds: Set<string>;
+  onSelectStation: (stationId: string) => void;
+}
+
+/**
+ * Camera controller that smoothly transitions on mode/focus changes
+ * and tracks a moving train WITHOUT fighting manual user wheel zoom or orbit!
+ */
+const CameraRig: React.FC<{
+  cameraMode: CameraMode;
+  focusTarget: [number, number] | null;
+  focusTrigger: number;
+  liveTrainPosRef: React.MutableRefObject<THREE.Vector3 | null>;
+}> = ({ cameraMode, focusTarget, focusTrigger, liveTrainPosRef }) => {
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const { camera } = useThree();
+  const desiredTarget = useRef(new THREE.Vector3(1.0, 0, 0.5));
+  const desiredPos = useRef<THREE.Vector3 | null>(null);
+  const isAnimating = useRef(false);
+  const userInteracting = useRef(false);
+
+  // Trigger one-shot transition when cameraMode or explicit focusTarget changes
+  useEffect(() => {
+    const ctrl = controlsRef.current;
+    if (cameraMode === 'overview') {
+      desiredTarget.current.set(1.2, 0, 0.5);
+      desiredPos.current = new THREE.Vector3(1.2, 38, 26);
+      isAnimating.current = true;
+    } else if (focusTarget) {
+      desiredTarget.current.set(focusTarget[0], 0, focusTarget[1]);
+      if (ctrl) {
+        // Preserve user's current zoom offset direction/distance when panning to next turn,
+        // clamping only if zoomed super far out
+        const curOffset = camera.position.clone().sub(ctrl.target);
+        const curDist = curOffset.length();
+        if (curDist > 30 || curDist < 4) {
+          curOffset.set(0, 14.5, 12.5);
+        }
+        desiredPos.current = desiredTarget.current.clone().add(curOffset);
+      } else {
+        desiredPos.current = new THREE.Vector3(focusTarget[0], 14.5, focusTarget[1] + 12.5);
+      }
+      isAnimating.current = true;
+    }
+  }, [cameraMode, focusTarget, focusTrigger, camera]);
+
+  useFrame((_, delta) => {
+    const ctrl = controlsRef.current;
+    if (!ctrl || userInteracting.current) return;
+
+    // During active train waypoint animation in focus mode, smoothly follow the train
+    if (cameraMode === 'focus' && liveTrainPosRef.current) {
+      const live = liveTrainPosRef.current;
+      const offset = camera.position.clone().sub(ctrl.target);
+      const t = Math.min(1, delta * 6.5);
+      ctrl.target.lerp(new THREE.Vector3(live.x, 0, live.z), t);
+      camera.position.copy(ctrl.target).add(offset);
+      ctrl.update();
+      return;
+    }
+
+    if (!isAnimating.current) return;
+    const t = Math.min(1, delta * 5.2);
+    ctrl.target.lerp(desiredTarget.current, t);
+    if (desiredPos.current) {
+      camera.position.lerp(desiredPos.current, t);
+    }
+    ctrl.update();
+
+    const targetDone = ctrl.target.distanceTo(desiredTarget.current) < 0.08;
+    const posDone = !desiredPos.current || camera.position.distanceTo(desiredPos.current) < 0.12;
+    if (targetDone && posDone) {
+      isAnimating.current = false;
+      desiredPos.current = null;
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      makeDefault
+      enableDamping
+      dampingFactor={0.08}
+      zoomSpeed={1.25}
+      maxPolarAngle={Math.PI / 2.2}
+      minPolarAngle={0.18}
+      minDistance={4}
+      maxDistance={72}
+      onStart={() => {
+        userInteracting.current = true;
+        isAnimating.current = false;
+        desiredPos.current = null;
+      }}
+      onEnd={() => {
+        userInteracting.current = false;
+      }}
+    />
+  );
+};
+
+/** Stylized 3D river ribbon */
+const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ points, width }) => {
+  const geometry = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3(
+      points.map(([x, z]) => new THREE.Vector3(x, 0.02, z))
+    );
+    const samples = curve.getPoints(72);
+    const positions: number[] = [];
+    const indices: number[] = [];
+    const half = width / 2;
+
+    for (let i = 0; i < samples.length; i++) {
+      const p = samples[i];
+      const prev = samples[Math.max(0, i - 1)];
+      const next = samples[Math.min(samples.length - 1, i + 1)];
+      const tx = next.x - prev.x;
+      const tz = next.z - prev.z;
+      const len = Math.hypot(tx, tz) || 1;
+      const nx = -tz / len;
+      const nz = tx / len;
+
+      positions.push(p.x - nx * half, 0.03, p.z - nz * half);
+      positions.push(p.x + nx * half, 0.03, p.z + nz * half);
+
+      if (i < samples.length - 1) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  }, [points, width]);
+
+  return (
+    <mesh geometry={geometry} receiveShadow>
+      <meshStandardMaterial color="#1d5b8c" roughness={0.25} metalness={0.15} opacity={0.86} transparent />
+    </mesh>
+  );
+};
+
+/** Procedural 3D buildings representing Facility tiers 1..4 and Complex tier 5 */
+const StationBuildings: React.FC<{ level: number; ownerColor: string }> = ({ level, ownerColor }) => {
+  if (level <= 0) return null;
+
+  if (level === 5) {
+    return (
+      <group position={[0, 0.25, 0]}>
+        <mesh position={[0, 0.78, 0]} castShadow>
+          <boxGeometry args={[0.74, 1.56, 0.74]} />
+          <meshStandardMaterial color={ownerColor} roughness={0.3} metalness={0.35} />
+        </mesh>
+        <mesh position={[0, 1.72, 0]} castShadow>
+          <cylinderGeometry args={[0.16, 0.36, 0.48, 6]} />
+          <meshStandardMaterial color="#ffd54f" emissive="#ffb300" emissiveIntensity={0.45} />
+        </mesh>
+      </group>
+    );
+  }
+
+  const offsets: [number, number][] = [
+    [-0.36, -0.32],
+    [0.36, -0.32],
+    [-0.36, 0.32],
+    [0.36, 0.32],
+  ];
+
+  return (
+    <group position={[0, 0.22, 0]}>
+      {Array.from({ length: level }).map((_, i) => {
+        const [ox, oz] = offsets[i];
+        const h = 0.44 + i * 0.14;
+        return (
+          <mesh key={i} position={[ox, h / 2, oz]} castShadow>
+            <boxGeometry args={[0.28, h, 0.28]} />
+            <meshStandardMaterial color={ownerColor} roughness={0.4} metalness={0.2} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
+/** Animated 3D train token that travels waypoint-by-waypoint through every intermediate stop */
+const TrainToken: React.FC<{
+  map: CityMapSpec;
+  stationId: string;
+  color: string;
+  slotOffset: [number, number];
+  isActive: boolean;
+  suspended: boolean;
+  playerNumber: number;
+  activeMove: ActiveTrainMove | null;
+  playerIndex: number;
+  liveTrainPosRef: React.MutableRefObject<THREE.Vector3 | null>;
+}> = ({
+  map,
+  stationId,
+  color,
+  slotOffset,
+  isActive,
+  suspended,
+  playerNumber,
+  activeMove,
+  playerIndex,
+  liveTrainPosRef,
+}) => {
+  const groupRef = useRef<THREE.Group>(null);
+  const destSt = map.stations[stationId];
+  const currentPos = useRef(new THREE.Vector3(destSt.x + slotOffset[0], 0.55, destSt.z + slotOffset[1]));
+
+  const animRef = useRef<{
+    key: number;
+    waypoints: THREE.Vector3[];
+    segIndex: number;
+    segProgress: number;
+    active: boolean;
+  }>({
+    key: -1,
+    waypoints: [],
+    segIndex: 0,
+    segProgress: 0,
+    active: false,
+  });
+
+  // Start waypoint animation whenever activeMove matches this player
+  useEffect(() => {
+    if (activeMove && activeMove.playerIndex === playerIndex && activeMove.path.length >= 2) {
+      if (animRef.current.key !== activeMove.key) {
+        const pts = activeMove.path
+          .map((id, idx) => {
+            const s = map.stations[id];
+            if (!s) return null;
+            const isLast = idx === activeMove.path.length - 1;
+            return new THREE.Vector3(
+              s.x + (isLast ? slotOffset[0] : 0),
+              0.52,
+              s.z + (isLast ? slotOffset[1] : 0)
+            );
+          })
+          .filter((v): v is THREE.Vector3 => v !== null);
+
+        if (pts.length >= 2) {
+          animRef.current = {
+            key: activeMove.key,
+            waypoints: pts,
+            segIndex: 0,
+            segProgress: 0,
+            active: true,
+          };
+          currentPos.current.copy(pts[0]);
+        }
+      }
+    }
+  }, [activeMove, playerIndex, map.stations, slotOffset]);
+
+  useFrame((clockState, delta) => {
+    const g = groupRef.current;
+    if (!g) return;
+
+    const anim = animRef.current;
+    if (anim.active && anim.waypoints.length >= 2) {
+      anim.segProgress += delta / STEP_DURATION_SEC;
+      while (anim.segProgress >= 1 && anim.segIndex < anim.waypoints.length - 2) {
+        anim.segProgress -= 1;
+        anim.segIndex += 1;
+      }
+      if (anim.segIndex >= anim.waypoints.length - 2 && anim.segProgress >= 1) {
+        const last = anim.waypoints[anim.waypoints.length - 1];
+        currentPos.current.copy(last);
+        anim.active = false;
+        liveTrainPosRef.current = null;
+      } else {
+        const from = anim.waypoints[anim.segIndex];
+        const to = anim.waypoints[anim.segIndex + 1];
+        const t = Math.min(1, anim.segProgress);
+        // Smooth ease per segment + slight hop bounce
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        currentPos.current.lerpVectors(from, to, eased);
+        const dx = to.x - from.x;
+        const dz = to.z - from.z;
+        if (Math.hypot(dx, dz) > 0.01) {
+          g.rotation.y = Math.atan2(dx, dz);
+        }
+        const hop = Math.sin(t * Math.PI) * 0.24;
+        g.position.set(currentPos.current.x, 0.52 + hop, currentPos.current.z);
+        liveTrainPosRef.current = currentPos.current.clone();
+        return;
+      }
+    }
+
+    // Idle settling at destination station
+    const tx = destSt.x + slotOffset[0];
+    const tz = destSt.z + slotOffset[1];
+    const speed = Math.min(1, delta * 8);
+    currentPos.current.x += (tx - currentPos.current.x) * speed;
+    currentPos.current.z += (tz - currentPos.current.z) * speed;
+    const bob = isActive ? Math.sin(clockState.clock.elapsedTime * 5) * 0.08 : 0;
+    g.position.set(currentPos.current.x, 0.52 + bob, currentPos.current.z);
+  });
+
+  return (
+    <group ref={groupRef} position={[destSt.x + slotOffset[0], 0.52, destSt.z + slotOffset[1]]}>
+      <mesh castShadow>
+        <boxGeometry args={[0.44, 0.36, 0.82]} />
+        <meshStandardMaterial
+          color={color}
+          emissive={isActive ? color : '#000000'}
+          emissiveIntensity={isActive ? 0.35 : 0}
+          roughness={0.3}
+          metalness={0.25}
+        />
+      </mesh>
+      <mesh position={[0, 0.21, 0]}>
+        <boxGeometry args={[0.34, 0.08, 0.64]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.02, 0.42]}>
+        <boxGeometry args={[0.26, 0.1, 0.04]} />
+        <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={1.2} />
+      </mesh>
+      {isActive && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]}>
+          <ringGeometry args={[0.56, 0.72, 24]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
+        </mesh>
+      )}
+      <Html position={[0, 0.62, 0]} center distanceFactor={24} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+        <div
+          style={{
+            background: suspended ? '#ef4444' : color,
+            color: '#fff',
+            fontSize: '12px',
+            fontWeight: 800,
+            padding: '2px 7px',
+            borderRadius: '999px',
+            border: '1.5px solid #fff',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.55)',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {suspended ? `P${playerNumber} 정지` : `P${playerNumber}`}
+        </div>
+      </Html>
+    </group>
+  );
+};
+
+export const MetroScene: React.FC<MetroSceneProps> = ({
+  map,
+  state,
+  cameraMode,
+  focusTarget,
+  focusTrigger,
+  activeMove,
+  selectedStationId,
+  highlightStationIds,
+  onSelectStation,
+}) => {
+  const liveTrainPosRef = useRef<THREE.Vector3 | null>(null);
+
+  const zoneColorById = useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const z of map.zones) m[z.id] = z.color;
+    return m;
+  }, [map.zones]);
+
+  const cellStations = useMemo(
+    () => Object.values(map.stations).filter((s) => s.isCell),
+    [map.stations]
+  );
+  const dotStations = useMemo(
+    () => Object.values(map.stations).filter((s) => !s.isCell),
+    [map.stations]
+  );
+
+  const playersByStation = useMemo(() => {
+    const grouped: Record<string, number[]> = {};
+    for (const p of state.players) {
+      if (p.bankrupt || !p.stationId) continue;
+      if (!grouped[p.stationId]) grouped[p.stationId] = [];
+      grouped[p.stationId].push(p.index);
+    }
+    return grouped;
+  }, [state.players]);
+
+  const lastPathSet = useMemo(() => new Set(state.lastMovePath), [state.lastMovePath]);
+
+  return (
+    <Canvas
+      shadows
+      camera={{ position: [1.2, 34, 24], fov: 44, near: 0.5, far: 220 }}
+      style={{ width: '100%', height: '100%', background: '#0b1220' }}
+    >
+      <color attach="background" args={['#0b1220']} />
+      <fog attach="fog" args={['#0b1220', 55, 130]} />
+
+      <ambientLight intensity={0.72} />
+      <directionalLight
+        position={[18, 36, 18]}
+        intensity={1.2}
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+      />
+      <pointLight position={[-12, 16, -10]} intensity={0.4} color="#60a5fa" />
+
+      <CameraRig
+        cameraMode={cameraMode}
+        focusTarget={focusTarget}
+        focusTrigger={focusTrigger}
+        liveTrainPosRef={liveTrainPosRef}
+      />
+
+      {/* Ground Plane & Grid */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <planeGeometry args={[100, 100]} />
+        <meshStandardMaterial color="#111a2c" roughness={0.92} />
+      </mesh>
+      <gridHelper args={[68, 34, '#1e293b', '#162033']} position={[0, -0.02, 0]} />
+
+      {/* Waterways (Han River) */}
+      {map.waterways.map((w) => (
+        <RiverMesh key={w.id} points={w.points} width={w.width} />
+      ))}
+
+      {/* Subway Lines */}
+      {map.lines.map((line) => {
+        const pts: [number, number, number][] = line.stations.map((id) => {
+          const st = map.stations[id];
+          return [st.x, line.isLoop ? 0.14 : 0.11, st.z];
+        });
+        if (line.isLoop && pts.length > 0) {
+          pts.push(pts[0]);
+        }
+        return (
+          <Line
+            key={line.id}
+            points={pts}
+            color={line.color}
+            lineWidth={line.isLoop ? 4.5 : 2.8}
+            transparent
+            opacity={0.92}
+          />
+        );
+      })}
+
+      {/* Omitted Intermediate Station Dots + Subtle Labels */}
+      {dotStations.map((st) => {
+        const onPath = lastPathSet.has(st.id);
+        return (
+          <group key={st.id} position={[st.x, 0.16, st.z]}>
+            <mesh>
+              <cylinderGeometry args={[onPath ? 0.25 : 0.15, onPath ? 0.25 : 0.15, 0.08, 12]} />
+              <meshStandardMaterial
+                color={onPath ? '#fde047' : '#cbd5e1'}
+                emissive={onPath ? '#facc15' : '#000000'}
+                emissiveIntensity={onPath ? 0.85 : 0}
+              />
+            </mesh>
+            <Html
+              position={[0, 0.16, 0.36]}
+              center
+              distanceFactor={24}
+              zIndexRange={[3, 0]}
+              style={{ pointerEvents: 'none' }}
+            >
+              <div
+                style={{
+                  color: onPath ? 'rgba(254, 240, 138, 0.92)' : 'rgba(148, 163, 184, 0.58)',
+                  fontSize: '9px',
+                  fontWeight: onPath ? 700 : 500,
+                  whiteSpace: 'nowrap',
+                  textShadow: '0 1px 3px rgba(2, 6, 23, 0.95)',
+                  letterSpacing: '-0.02em',
+                }}
+              >
+                {st.name}
+              </div>
+            </Html>
+          </group>
+        );
+      })}
+
+      {/* 43 Playable Station Platforms */}
+      {cellStations.map((st) => {
+        const cell = state.cells[st.id];
+        const owner =
+          cell?.ownerIndex !== null && cell?.ownerIndex !== undefined
+            ? state.players[cell.ownerIndex]
+            : null;
+        const deed = st.deed!;
+        const zoneColor =
+          deed.kind === 'street' && deed.groupId
+            ? zoneColorById[deed.groupId]
+            : deed.kind === 'hub'
+            ? '#f59e0b'
+            : '#06b6d4';
+
+        const isSelected = selectedStationId === st.id;
+        const isHighlighted = highlightStationIds.has(st.id);
+        const price = getCurrentPrice(state, map, st.id);
+        const factor = getMarketFactor(state, st.id);
+        const trend = factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : '';
+
+        return (
+          <group
+            key={st.id}
+            position={[st.x, 0, st.z]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectStation(st.id);
+            }}
+          >
+            <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
+              <boxGeometry args={[1.38, 0.22, 1.08]} />
+              <meshStandardMaterial
+                color={
+                  cell?.mortgaged
+                    ? '#475569'
+                    : owner
+                    ? owner.color
+                    : isHighlighted
+                    ? '#f97316'
+                    : '#1e293b'
+                }
+                emissive={isHighlighted ? '#ea580c' : isSelected ? '#38bdf8' : '#000000'}
+                emissiveIntensity={isHighlighted ? 0.45 : isSelected ? 0.35 : 0}
+                roughness={0.45}
+                metalness={0.2}
+              />
+            </mesh>
+
+            <mesh position={[0, 0.24, -0.44]}>
+              <boxGeometry args={[1.38, 0.05, 0.2]} />
+              <meshStandardMaterial color={zoneColor} roughness={0.3} />
+            </mesh>
+
+            {(isSelected || isHighlighted) && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+                <ringGeometry args={[0.92, 1.14, 24]} />
+                <meshBasicMaterial
+                  color={isHighlighted ? '#fb923c' : '#38bdf8'}
+                  transparent
+                  opacity={0.9}
+                />
+              </mesh>
+            )}
+
+            {owner && cell && cell.level > 0 && (
+              <StationBuildings level={cell.level} ownerColor={owner.color} />
+            )}
+
+            <Html
+              position={[0, 0.32, 0.74]}
+              center
+              distanceFactor={26}
+              zIndexRange={[4, 0]}
+              style={{ pointerEvents: 'none' }}
+            >
+              <div
+                style={{
+                  background: isHighlighted
+                    ? 'rgba(234, 88, 12, 0.94)'
+                    : isSelected
+                    ? 'rgba(14, 116, 144, 0.96)'
+                    : 'rgba(15, 23, 42, 0.9)',
+                  color: '#f8fafc',
+                  border: `1.5px solid ${owner ? owner.color : zoneColor}`,
+                  borderRadius: '6px',
+                  padding: '2px 7px',
+                  fontSize: '11px',
+                  lineHeight: 1.25,
+                  textAlign: 'center',
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.55)',
+                }}
+              >
+                <div style={{ fontWeight: 700 }}>{st.name}</div>
+                <div style={{ fontSize: '10px', color: '#cbd5e1' }}>
+                  {cell?.mortgaged ? '담보' : `${price}${map.currencyUnit}`}
+                  {trend && (
+                    <span
+                      style={{
+                        marginLeft: 2,
+                        color: trend === '▲' ? '#f87171' : '#60a5fa',
+                      }}
+                    >
+                      {trend}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </Html>
+          </group>
+        );
+      })}
+
+      {/* 3D Trains */}
+      {state.players.map((p) => {
+        if (p.bankrupt || !p.stationId) return null;
+        if (!map.stations[p.stationId]) return null;
+        const peers = playersByStation[p.stationId] ?? [p.index];
+        const posInPeers = peers.indexOf(p.index);
+        const angle = (posInPeers / Math.max(1, peers.length)) * Math.PI * 2;
+        const radius = peers.length > 1 ? 0.45 : 0;
+        const offset: [number, number] = [Math.cos(angle) * radius, Math.sin(angle) * radius];
+
+        return (
+          <TrainToken
+            key={p.id}
+            map={map}
+            stationId={p.stationId}
+            color={p.color}
+            slotOffset={offset}
+            isActive={state.activePlayerIndex === p.index && state.phase !== 'CHOOSE_HQ'}
+            suspended={p.suspended}
+            playerNumber={p.index + 1}
+            activeMove={activeMove}
+            playerIndex={p.index}
+            liveTrainPosRef={liveTrainPosRef}
+          />
+        );
+      })}
+    </Canvas>
+  );
+};

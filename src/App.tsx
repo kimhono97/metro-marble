@@ -1,0 +1,1077 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  CityMapSpec,
+  DomainEvent,
+  GameSession,
+  GameState,
+  PlayerAction,
+  PlayerInit,
+  PlayerPort,
+  getCurrentPrice,
+  getPlayerNetWorth,
+} from './core';
+import { LocalAiAdapter } from './ai/localAi';
+import { getCityMapById } from './maps';
+import { HumanUiAdapter, PendingHumanDecision } from './ui/adapters/humanUiAdapter';
+import {
+  ActiveTrainMove,
+  CameraMode,
+  MetroScene,
+  STEP_DURATION_SEC,
+} from './ui/scene/MetroScene';
+import { CornerMinimap, FullMapOverlay } from './ui/overview/FullMapOverlay';
+import { StationInspector } from './ui/hud/StationInspector';
+import { ValueChartModal } from './ui/hud/ValueChartModal';
+import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedbackOverlay';
+import {
+  GameLaunchConfig,
+  GameSetupScreen,
+  pickRandomAiNames,
+} from './ui/lobby/GameSetupScreen';
+import { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
+import {
+  DecisionRequestMsg,
+  RoomSeat,
+  RoomSnapshot,
+  generateClientId,
+  generateRoomCode,
+} from './multiplayer/protocol';
+import { RemotePlayerAdapter } from './multiplayer/remotePlayerAdapter';
+
+function formatEventLine(ev: DomainEvent, state: GameState, map: CityMapSpec): string | null {
+  const pName = (idx: number) => state.players[idx]?.name ?? `P${idx + 1}`;
+  const stName = (id: string) => map.stations[id]?.name ?? id;
+
+  switch (ev.type) {
+    case 'HQ_CHOSEN':
+      return `${pName(ev.playerIndex)} 본사 설립 → ${stName(ev.stationId)} (${ev.price}${map.currencyUnit})`;
+    case 'SETTLEMENT_PAID':
+      return `[정산일] ${pName(ev.playerIndex)} 운임 정산 +${ev.amount}${map.currencyUnit}`;
+    case 'CARD_DRAWN':
+      return `[${ev.deck === 'news' ? '뉴스' : '공문'}] ${pName(ev.playerIndex)}: 「${ev.title}」 ${
+        ev.cashDelta
+          ? ev.cashDelta > 0
+            ? `+${ev.cashDelta}${map.currencyUnit}`
+            : `${ev.cashDelta}${map.currencyUnit}`
+          : ''
+      }`;
+    case 'PUBLIC_OFFERING_BOUGHT':
+      return `[공모] ${pName(ev.playerIndex)} → ${stName(ev.stationId)} 인수 (${ev.price}${map.currencyUnit})`;
+    case 'DICE_ROLLED':
+      return `${pName(ev.playerIndex)} 주사위 ${ev.dice[0]}+${ev.dice[1]}=${ev.dice[0] + ev.dice[1]}${
+        ev.isDouble ? ' (더블!)' : ''
+      }`;
+    case 'TRAIN_MOVED':
+      return `${pName(ev.playerIndex)} 이동 → ${stName(ev.toStationId)} (다음: ${
+        map.lines.find((l) => l.id === ev.nextLineId)?.name ?? ev.nextLineId
+      })`;
+    case 'STATION_BOUGHT':
+      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 운영권 인수 (${ev.price}${map.currencyUnit})`;
+    case 'AUCTION_STARTED':
+      return `[입찰 개시] ${stName(ev.stationId)} 운영권 경매 시작`;
+    case 'AUCTION_BID':
+      return `[입찰] ${pName(ev.playerIndex)} → ${ev.amount}${map.currencyUnit}`;
+    case 'AUCTION_ENDED':
+      return ev.winnerIndex !== null
+        ? `[낙찰] ${pName(ev.winnerIndex)} → ${stName(ev.stationId)} (${ev.price}${map.currencyUnit})`
+        : `[유찰] ${stName(ev.stationId)} 은행 잔류`;
+    case 'RENT_PAID':
+      return `${pName(ev.payerIndex)} → ${pName(ev.ownerIndex)} 사용료 ${ev.amount}${map.currencyUnit} (${stName(ev.stationId)})`;
+    case 'FACILITY_BUILT':
+      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} ${
+        ev.newLevel === 5 ? '복합역사 완공 ★' : `시설 ${ev.newLevel}단계`
+      } (-${ev.cost}${map.currencyUnit})`;
+    case 'STATION_MORTGAGED':
+      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 담보 대출 (+${ev.amount}${map.currencyUnit})`;
+    case 'SUSPENDED':
+      return `[운행 정지] ${pName(ev.playerIndex)} (${ev.reason})`;
+    case 'PLAYER_BANKRUPT':
+      return `[파산] ${pName(ev.playerIndex)} 탈락!`;
+    case 'GAME_ENDED':
+      return `[게임 종료] 1위: ${pName(ev.ranking[0])}`;
+    default:
+      return null;
+  }
+}
+
+function buildFeedbackForEvent(
+  ev: DomainEvent,
+  state: GameState,
+  map: CityMapSpec,
+  id: number
+): CenterFeedbackItem | null {
+  const player = (idx: number) => state.players[idx];
+  const stName = (stId: string) => map.stations[stId]?.name ?? stId;
+
+  switch (ev.type) {
+    case 'DICE_ROLLED': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'dice',
+        actorName: p.name,
+        actorColor: p.color,
+        title: ev.isDouble ? '더블! 한 번 더 굴립니다' : `${ev.dice[0] + ev.dice[1]}칸 전진`,
+        dice: ev.dice,
+        isDouble: ev.isDouble,
+      };
+    }
+    case 'CARD_DRAWN': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'card',
+        actorName: `${p.name} · ${ev.deck === 'news' ? '뉴스' : '공문'}`,
+        actorColor: p.color,
+        title: `「${ev.title}」`,
+        subtitle: ev.text,
+        amountText: ev.cashDelta
+          ? `${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${map.currencyUnit}`
+          : undefined,
+        positive: (ev.cashDelta ?? 0) > 0,
+      };
+    }
+    case 'SETTLEMENT_PAID': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'money',
+        actorName: p.name,
+        actorColor: p.color,
+        title: '운임 정산일',
+        amountText: `+${ev.amount}${map.currencyUnit}`,
+        positive: true,
+      };
+    }
+    case 'STATION_BOUGHT':
+    case 'PUBLIC_OFFERING_BOUGHT': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'money',
+        actorName: p.name,
+        actorColor: p.color,
+        title: `${stName(ev.stationId)} ${ev.type === 'PUBLIC_OFFERING_BOUGHT' ? '공모 인수' : '운영권 인수'}`,
+        amountText: `-${ev.price}${map.currencyUnit}`,
+        positive: false,
+      };
+    }
+    case 'RENT_PAID': {
+      const payer = player(ev.payerIndex);
+      const owner = player(ev.ownerIndex);
+      return {
+        id,
+        kind: 'money',
+        actorName: `${payer.name} → ${owner.name}`,
+        actorColor: owner.color,
+        title: `${stName(ev.stationId)} 역 사용료`,
+        amountText: `-${ev.amount}${map.currencyUnit}`,
+        positive: false,
+      };
+    }
+    case 'AUCTION_ENDED': {
+      if (ev.winnerIndex === null) return null;
+      const w = player(ev.winnerIndex);
+      return {
+        id,
+        kind: 'auction',
+        actorName: w.name,
+        actorColor: w.color,
+        title: `🔨 ${stName(ev.stationId)} 낙찰!`,
+        amountText: `${ev.price}${map.currencyUnit}`,
+        positive: true,
+      };
+    }
+    case 'FACILITY_BUILT': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'build',
+        actorName: p.name,
+        actorColor: p.color,
+        title:
+          ev.newLevel === 5
+            ? `★ ${stName(ev.stationId)} 복합역사 완공!`
+            : `${stName(ev.stationId)} 시설 ${ev.newLevel}단계 개발`,
+        amountText: `-${ev.cost}${map.currencyUnit}`,
+        positive: false,
+      };
+    }
+    case 'SUSPENDED': {
+      const p = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'alert',
+        actorName: p.name,
+        actorColor: '#ef4444',
+        title: '🚫 운행 정지!',
+        subtitle: ev.reason,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+export function App() {
+  const initialUrlRoom = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('room')?.trim().toUpperCase() || '';
+  }, []);
+
+  const [screen, setScreen] = useState<'lobby' | 'game'>('lobby');
+  const [sessionMode, setSessionMode] = useState<'single' | 'host' | 'guest'>('single');
+  const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
+  const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
+  const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
+
+  // Online Host state
+  const [hostSnapshot, setHostSnapshot] = useState<RoomSnapshot | null>(null);
+  const [hostConnStatus, setHostConnStatus] = useState<string>('');
+  const hostRoomRef = useRef<AblyHostRoom | null>(null);
+  const remoteAdaptersRef = useRef<RemotePlayerAdapter[]>([]);
+
+  // Online Guest state
+  const [guestSnapshot, setGuestSnapshot] = useState<RoomSnapshot | null>(null);
+  const [guestConnStatus, setGuestConnStatus] = useState<string>('');
+  const [guestClientId, setGuestClientId] = useState<string | null>(null);
+  const guestRoomRef = useRef<AblyGuestRoom | null>(null);
+  const guestPlaybackQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  // Game UI state
+  const [cameraMode, setCameraMode] = useState<CameraMode>('focus');
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const [showFullMap, setShowFullMap] = useState(false);
+  const [showChart, setShowChart] = useState(false);
+  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
+  const [manualFocus, setManualFocus] = useState<[number, number] | null>(null);
+  const [activeMove, setActiveMove] = useState<ActiveTrainMove | null>(null);
+  const [centerFeedback, setCenterFeedback] = useState<CenterFeedbackItem | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [banner, setBanner] = useState<string>('본사 역(주황색 표시)을 선택해 게임을 시작하세요.');
+  const [pendingDecision, setPendingDecision] = useState<PendingHumanDecision | null>(null);
+  const [gameState, setGameState] = useState<GameState | null>(null);
+
+  const sessionRef = useRef<GameSession | null>(null);
+  const humanAdapterRef = useRef<HumanUiAdapter | null>(null);
+  const feedbackSeqRef = useRef(0);
+  const feedbackTimerRef = useRef<number | null>(null);
+  const moveSeqRef = useRef(0);
+
+  const showFeedback = useCallback((item: CenterFeedbackItem, durationMs = 1250) => {
+    setCenterFeedback(item);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setCenterFeedback((cur) => (cur?.id === item.id ? null : cur));
+    }, durationMs);
+  }, []);
+
+  /** Shared sequential event playback pipeline for Single, Host, and Guest! */
+  const playEventsSequentially = useCallback(
+    async (events: DomainEvent[], nextState: GameState, map: CityMapSpec) => {
+      const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      for (const ev of events) {
+        const line = formatEventLine(ev, nextState, map);
+        if (line) {
+          setBanner(line);
+          setLogs((prev) => [line, ...prev].slice(0, 80));
+        }
+
+        if (ev.type === 'DICE_ROLLED') {
+          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+          if (fb) showFeedback(fb, 950);
+          await delay(650);
+          continue;
+        }
+
+        if (ev.type === 'SETTLEMENT_PAID' || ev.type === 'CARD_DRAWN') {
+          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+          if (fb) showFeedback(fb, ev.type === 'CARD_DRAWN' ? 1500 : 1000);
+          await delay(ev.type === 'CARD_DRAWN' ? 1050 : 620);
+          continue;
+        }
+
+        if (ev.type === 'TRAIN_MOVED' && ev.path.length >= 2) {
+          setGameState(nextState);
+          setManualFocus(null);
+          setFocusTrigger((n) => n + 1);
+          moveSeqRef.current += 1;
+          setActiveMove({
+            playerIndex: ev.playerIndex,
+            path: ev.path,
+            key: moveSeqRef.current,
+          });
+          const animDuration = (ev.path.length - 1) * STEP_DURATION_SEC * 1000 + 240;
+          await delay(animDuration);
+          continue;
+        }
+
+        const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+        if (fb) {
+          setGameState(nextState);
+          showFeedback(fb, 1250);
+          await delay(820);
+        }
+      }
+      setGameState(nextState);
+    },
+    [showFeedback]
+  );
+
+  const teardownAll = useCallback(() => {
+    sessionRef.current?.abort();
+    humanAdapterRef.current?.cancel();
+    for (const r of remoteAdaptersRef.current) r.cancel();
+    remoteAdaptersRef.current = [];
+    sessionRef.current = null;
+    humanAdapterRef.current = null;
+    setPendingDecision(null);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    if (hostRoomRef.current) {
+      void hostRoomRef.current.close();
+      hostRoomRef.current = null;
+      setHostSnapshot(null);
+      setHostConnStatus('');
+    }
+    if (guestRoomRef.current) {
+      void guestRoomRef.current.close();
+      guestRoomRef.current = null;
+      setGuestSnapshot(null);
+      setGuestConnStatus('');
+      setGuestClientId(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => teardownAll();
+  }, [teardownAll]);
+
+  const resetBoardUi = useCallback(() => {
+    setLogs([]);
+    setSelectedStationId(null);
+    setManualFocus(null);
+    setActiveMove(null);
+    setCenterFeedback(null);
+    setCameraMode('focus');
+    setBanner('본사 역(주황색 표시)을 클릭해 본사를 설립하세요. (균일 230억)');
+  }, []);
+
+  // ================= MODE 1: SINGLE PLAY =================
+  const startSingleSession = useCallback(
+    (config: GameLaunchConfig) => {
+      teardownAll();
+      setLaunchConfig(config);
+      setSessionMode('single');
+      setActiveMap(config.map);
+      setActiveRoomCode(null);
+      setScreen('game');
+      resetBoardUi();
+
+      const map = config.map;
+      const seed = Math.floor(Math.random() * 9000000) + 100000;
+      const playerInits: PlayerInit[] = config.slots.map((s) => ({
+        id: s.id,
+        name: s.name,
+        color: s.color,
+      }));
+
+      const ports: PlayerPort[] = config.slots.map((slot) => {
+        if (slot.kind === 'human') {
+          const human = new HumanUiAdapter(slot.id, slot.name, (dec) => setPendingDecision(dec));
+          humanAdapterRef.current = human;
+          return human;
+        }
+        return new LocalAiAdapter({
+          id: slot.id,
+          name: slot.name,
+          difficulty: slot.difficulty,
+          map,
+          thinkDelayMs: 320,
+        });
+      });
+
+      const session = new GameSession({
+        map,
+        players: playerInits,
+        ports,
+        seed,
+        rules: { maxRounds: config.maxRounds },
+        presentation: {
+          onEvents: async (events, nextState) => {
+            await playEventsSequentially(events, nextState, map);
+          },
+        },
+      });
+
+      sessionRef.current = session;
+      setGameState(session.getState());
+      void session.runToEnd().catch(() => {});
+    },
+    [teardownAll, resetBoardUi, playEventsSequentially]
+  );
+
+  // ================= MODE 2: ONLINE HOST =================
+  const handleCreateHostRoom = useCallback(
+    async (params: { hostName: string; mapId: string; maxRounds: number }) => {
+      teardownAll();
+      const roomId = generateRoomCode();
+      const clientId = generateClientId('host');
+      const aiNames = pickRandomAiNames(2);
+      const seats: RoomSeat[] = [
+        {
+          index: 0,
+          id: 'seat-0',
+          name: params.hostName,
+          color: '#ef4444',
+          kind: 'host',
+          difficulty: 'medium',
+          clientId,
+          connected: true,
+        },
+        {
+          index: 1,
+          id: 'seat-1',
+          name: '온라인 플레이어',
+          color: '#f59e0b',
+          kind: 'remote',
+          difficulty: 'medium',
+          clientId: null,
+          connected: false,
+        },
+        {
+          index: 2,
+          id: 'seat-2',
+          name: aiNames[0],
+          color: '#22c55e',
+          kind: 'local_ai',
+          difficulty: 'medium',
+          clientId: null,
+          connected: true,
+        },
+        {
+          index: 3,
+          id: 'seat-3',
+          name: aiNames[1],
+          color: '#a855f7',
+          kind: 'local_ai',
+          difficulty: 'strong',
+          clientId: null,
+          connected: true,
+        },
+      ];
+
+      const hostRoom = new AblyHostRoom({
+        roomId,
+        clientId,
+        mapId: params.mapId,
+        maxRounds: params.maxRounds,
+        seats,
+        callbacks: {
+          onSnapshot: (snap) => setHostSnapshot(snap),
+          onStatusChange: (st) => setHostConnStatus(st),
+          onPlayerAction: (msg) => {
+            for (const adapter of remoteAdaptersRef.current) {
+              if (adapter.handleIncomingAction(msg)) break;
+            }
+          },
+        },
+      });
+
+      hostRoomRef.current = hostRoom;
+      await hostRoom.connect();
+    },
+    [teardownAll]
+  );
+
+  const handleUpdateHostSeats = useCallback((seats: RoomSeat[], mapId: string, maxRounds: number) => {
+    hostRoomRef.current?.updateLobbyConfig({ seats, mapId, maxRounds });
+  }, []);
+
+  const handleStartHostGame = useCallback(() => {
+    const hostRoom = hostRoomRef.current;
+    if (!hostRoom) return;
+    const snap = hostRoom.getSnapshot();
+    const map = getCityMapById(snap.mapId);
+
+    setSessionMode('host');
+    setActiveMap(map);
+    setActiveRoomCode(snap.roomId);
+    setScreen('game');
+    resetBoardUi();
+
+    const seed = Math.floor(Math.random() * 9000000) + 100000;
+    const playerInits: PlayerInit[] = snap.seats.map((s) => ({
+      id: s.id,
+      name: s.name,
+      color: s.color,
+    }));
+
+    const remoteAdapters: RemotePlayerAdapter[] = [];
+    const ports: PlayerPort[] = snap.seats.map((seat) => {
+      if (seat.kind === 'host') {
+        const human = new HumanUiAdapter(seat.id, seat.name, (dec) => setPendingDecision(dec));
+        humanAdapterRef.current = human;
+        return human;
+      }
+      if (seat.kind === 'remote' && seat.clientId) {
+        const remote = new RemotePlayerAdapter({
+          id: seat.id,
+          name: seat.name,
+          seatIndex: seat.index,
+          targetClientId: seat.clientId,
+          sendDecisionRequest: (msg) => hostRoom.sendDecisionRequest(msg),
+        });
+        remoteAdapters.push(remote);
+        return remote;
+      }
+      return new LocalAiAdapter({
+        id: seat.id,
+        name: seat.name,
+        difficulty: seat.difficulty,
+        map,
+        thinkDelayMs: 320,
+      });
+    });
+    remoteAdaptersRef.current = remoteAdapters;
+
+    const session = new GameSession({
+      map,
+      players: playerInits,
+      ports,
+      seed,
+      rules: { maxRounds: snap.maxRounds },
+      presentation: {
+        onEvents: async (events, nextState) => {
+          // Broadcast immediately so guests animate in parallel with host!
+          void hostRoom.broadcastEvents(events, nextState);
+          await playEventsSequentially(events, nextState, map);
+        },
+      },
+    });
+
+    sessionRef.current = session;
+    const initState = session.getState();
+    setGameState(initState);
+    hostRoom.markGameStarted(initState);
+    void session.runToEnd().catch(() => {});
+  }, [resetBoardUi, playEventsSequentially]);
+
+  // ================= MODE 3: ONLINE GUEST =================
+  const handleJoinRoom = useCallback(
+    async (roomCode: string, playerName: string) => {
+      teardownAll();
+      const clientId = generateClientId('guest');
+      setGuestClientId(clientId);
+
+      const guestRoom = new AblyGuestRoom({
+        roomId: roomCode,
+        clientId,
+        playerName,
+        callbacks: {
+          onStatusChange: (st) => setGuestConnStatus(st),
+          onSnapshot: (snap) => {
+            setGuestSnapshot(snap);
+            if (snap.status === 'playing' && snap.state) {
+              const map = getCityMapById(snap.mapId);
+              setSessionMode('guest');
+              setActiveMap(map);
+              setActiveRoomCode(snap.roomId);
+              setGameState(snap.state);
+              setScreen('game');
+            }
+          },
+          onGameEvents: (msg) => {
+            guestPlaybackQueueRef.current = guestPlaybackQueueRef.current.then(async () => {
+              const map = getCityMapById(msg.state.mapId);
+              await playEventsSequentially(msg.events, msg.state, map);
+            });
+          },
+          onDecisionRequest: (req: DecisionRequestMsg) => {
+            setPendingDecision({
+              view: req.view,
+              legalActions: req.legalActions,
+              submit: (action: PlayerAction) => {
+                setPendingDecision(null);
+                void guestRoom.submitAction(req.reqId, req.seatIndex, action);
+              },
+            });
+          },
+        },
+      });
+
+      guestRoomRef.current = guestRoom;
+      await guestRoom.connect();
+    },
+    [teardownAll, playEventsSequentially]
+  );
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (screen !== 'game') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowFullMap(false);
+        setShowChart(false);
+        return;
+      }
+      if (e.key === 'm' || e.key === 'M') {
+        setShowFullMap((v) => !v);
+        return;
+      }
+      if (e.code === 'Space' && pendingDecision && !showFullMap && !showChart) {
+        const roll = pendingDecision.legalActions.find((a) => a.type === 'ROLL');
+        if (roll) {
+          e.preventDefault();
+          pendingDecision.submit(roll);
+          return;
+        }
+        const end = pendingDecision.legalActions.find((a) => a.type === 'END_TURN');
+        if (end) {
+          e.preventDefault();
+          pendingDecision.submit(end);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [screen, pendingDecision, showFullMap, showChart]);
+
+  const map = activeMap;
+  const legalActions = useMemo(() => pendingDecision?.legalActions ?? [], [pendingDecision]);
+
+  const highlightStationIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const a of legalActions) {
+      if (a.type === 'CHOOSE_HQ' || a.type === 'PUBLIC_OFFERING_BUY') {
+        set.add(a.stationId);
+      }
+    }
+    return set;
+  }, [legalActions]);
+
+  const focusTarget = useMemo<[number, number] | null>(() => {
+    if (!map) return null;
+    if (manualFocus) return manualFocus;
+    if (!gameState || gameState.phase === 'CHOOSE_HQ') return null;
+    const active = gameState.players[gameState.activePlayerIndex];
+    if (active?.stationId && map.stations[active.stationId]) {
+      const st = map.stations[active.stationId];
+      return [st.x, st.z];
+    }
+    return null;
+  }, [gameState, manualFocus, map]);
+
+  const handleSelectStation = useCallback(
+    (stationId: string) => {
+      if (!map) return;
+      setSelectedStationId(stationId);
+      const st = map.stations[stationId];
+      if (st) {
+        setCameraMode('focus');
+        setManualFocus([st.x, st.z]);
+        setFocusTrigger((n) => n + 1);
+      }
+    },
+    [map]
+  );
+
+  const handleAction = useCallback(
+    (action: PlayerAction) => {
+      if (!pendingDecision) return;
+      setManualFocus(null);
+      pendingDecision.submit(action);
+    },
+    [pendingDecision]
+  );
+
+  if (screen === 'lobby' || !map || !gameState) {
+    return (
+      <GameSetupScreen
+        initialConfig={launchConfig}
+        initialRoomCode={initialUrlRoom}
+        onStartSingle={startSingleSession}
+        hostSnapshot={hostSnapshot}
+        hostConnStatus={hostConnStatus}
+        onCreateHostRoom={handleCreateHostRoom}
+        onUpdateHostSeats={handleUpdateHostSeats}
+        onStartHostGame={handleStartHostGame}
+        onCloseHostRoom={teardownAll}
+        guestSnapshot={guestSnapshot}
+        guestConnStatus={guestConnStatus}
+        guestClientId={guestClientId}
+        onJoinRoom={handleJoinRoom}
+        onLeaveGuestRoom={teardownAll}
+      />
+    );
+  }
+
+  const isHumanTurn = pendingDecision !== null;
+  const rollAct = legalActions.find((a) => a.type === 'ROLL');
+  const buyAct = legalActions.find((a) => a.type === 'BUY_STATION');
+  const aucAct = legalActions.find((a) => a.type === 'START_AUCTION');
+  const endAct = legalActions.find((a) => a.type === 'END_TURN');
+  const skipPubAct = legalActions.find((a) => a.type === 'PUBLIC_OFFERING_SKIP');
+  const bailAct = legalActions.find((a) => a.type === 'PAY_BAIL');
+  const releaseAct = legalActions.find((a) => a.type === 'USE_RELEASE_CARD');
+  const bankruptAct = legalActions.find((a) => a.type === 'DECLARE_BANKRUPT');
+  const bidActs = legalActions.filter((a): a is Extract<PlayerAction, { type: 'BID' }> => a.type === 'BID');
+  const foldAct = legalActions.find((a) => a.type === 'FOLD_AUCTION');
+
+  return (
+    <div className="app-root">
+      <div className="viewport-3d">
+        <MetroScene
+          map={map}
+          state={gameState}
+          cameraMode={cameraMode}
+          focusTarget={focusTarget}
+          focusTrigger={focusTrigger}
+          activeMove={activeMove}
+          selectedStationId={selectedStationId}
+          highlightStationIds={highlightStationIds}
+          onSelectStation={handleSelectStation}
+        />
+      </div>
+
+      <CenterFeedbackOverlay item={centerFeedback} />
+
+      <header className="top-bar">
+        <div className="brand">
+          <span className="brand-badge">M</span>
+          <div>
+            <div className="brand-title">
+              METRO MARBLE · {map.name}
+              {activeRoomCode && <span className="room-pill">🌐 방 {activeRoomCode}</span>}
+            </div>
+            <div className="brand-sub">
+              {gameState.round} / {gameState.rules.maxRounds} 라운드 ·{' '}
+              {sessionMode === 'single'
+                ? '싱글 모드'
+                : sessionMode === 'host'
+                ? '온라인 호스트'
+                : '온라인 참가자'}
+            </div>
+          </div>
+        </div>
+
+        <div className="top-actions">
+          <button
+            className={`btn ${cameraMode === 'focus' ? 'btn-primary' : ''}`}
+            onClick={() => {
+              setCameraMode('focus');
+              setManualFocus(null);
+              setFocusTrigger((n) => n + 1);
+            }}
+          >
+            턴 포커스
+          </button>
+          <button
+            className={`btn ${cameraMode === 'overview' ? 'btn-primary' : ''}`}
+            onClick={() => {
+              setCameraMode('overview');
+              setFocusTrigger((n) => n + 1);
+            }}
+          >
+            전체 조망 3D
+          </button>
+          <button className="btn" onClick={() => setShowFullMap(true)}>
+            전체 맵 (M)
+          </button>
+          <button className="btn" onClick={() => setShowChart(true)}>
+            주가 차트
+          </button>
+          {sessionMode === 'single' && launchConfig && (
+            <button className="btn" onClick={() => startSingleSession(launchConfig)}>
+              재시작
+            </button>
+          )}
+          <button
+            className="btn btn-danger"
+            onClick={() => {
+              teardownAll();
+              setScreen('lobby');
+            }}
+          >
+            설정 화면
+          </button>
+        </div>
+      </header>
+
+      <div className="status-banner">
+        {gameState.lastDice && (
+          <span className="dice-pill">
+            🎲 {gameState.lastDice[0]} + {gameState.lastDice[1]}
+          </span>
+        )}
+        <span>{banner}</span>
+      </div>
+
+      <aside className="left-hud">
+        {gameState.players.map((p) => {
+          const worth = getPlayerNetWorth(gameState, map, p.index);
+          const isActive = gameState.activePlayerIndex === p.index && gameState.phase !== 'CHOOSE_HQ';
+          return (
+            <div
+              key={p.id}
+              className={`player-card ${isActive ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`}
+              style={{ borderLeftColor: p.color }}
+              onClick={() => {
+                if (p.stationId) handleSelectStation(p.stationId);
+              }}
+            >
+              <div className="player-head">
+                <span className="player-name" style={{ color: p.color }}>
+                  P{p.index + 1}. {p.name}
+                </span>
+                <span className="turn-badge">
+                  {p.bankrupt ? '파산' : p.suspended ? '운행정지' : `정산 ${p.turnsUntilSettlement}턴`}
+                </span>
+              </div>
+              <div className="player-stats">
+                <div>
+                  <span className="muted">현금</span>
+                  <b>
+                    {p.cash.toLocaleString()}
+                    {map.currencyUnit}
+                  </b>
+                </div>
+                <div>
+                  <span className="muted">기업가치</span>
+                  <b>
+                    {worth.toLocaleString()}
+                    {map.currencyUnit}
+                  </b>
+                </div>
+              </div>
+              <div className="player-foot muted">
+                본사: {p.hqStationId ? map.stations[p.hqStationId].name : '미정'}
+                {p.releaseCards > 0 ? ` · 재개권 ${p.releaseCards}` : ''}
+              </div>
+            </div>
+          );
+        })}
+      </aside>
+
+      <aside className="right-hud">
+        <CornerMinimap
+          map={map}
+          state={gameState}
+          selectedStationId={selectedStationId}
+          highlightStationIds={highlightStationIds}
+          onSelectStation={handleSelectStation}
+          onExpand={() => setShowFullMap(true)}
+        />
+        <StationInspector
+          map={map}
+          state={gameState}
+          stationId={selectedStationId}
+          legalActions={legalActions}
+          onAction={handleAction}
+          onFocusStation={handleSelectStation}
+        />
+        <div className="panel-card log-panel">
+          <div className="panel-title">실시간 운행 기록</div>
+          <div className="log-list">
+            {logs.length === 0 ? (
+              <div className="muted" style={{ fontSize: 13 }}>
+                게임 시작 대기 중...
+              </div>
+            ) : (
+              logs.map((line, i) => (
+                <div key={i} className="log-item">
+                  {line}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </aside>
+
+      <div className="action-dock">
+        {gameState.phase === 'GAME_OVER' ? (
+          <div className="dock-content">
+            <strong>
+              🏆 게임 종료! 우승: {gameState.players[gameState.winnerOrder[0]]?.name} (
+              {getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]).toLocaleString()}
+              {map.currencyUnit})
+            </strong>
+            <button
+              className="btn btn-primary btn-lg"
+              onClick={() => {
+                teardownAll();
+                setScreen('lobby');
+              }}
+            >
+              로비로 돌아가기
+            </button>
+          </div>
+        ) : !isHumanTurn ? (
+          <div className="dock-content muted">
+            ⏳ {gameState.players[gameState.activePlayerIndex]?.name} 차례 진행 중...
+          </div>
+        ) : gameState.phase === 'CHOOSE_HQ' ? (
+          <div className="dock-content">
+            <span>
+              🏢 본사 후보 역을 선택하세요 (균일 {gameState.rules.hqPrice}
+              {map.currencyUnit}):
+            </span>
+            <div className="dock-buttons">
+              {legalActions
+                .filter((a): a is Extract<PlayerAction, { type: 'CHOOSE_HQ' }> => a.type === 'CHOOSE_HQ')
+                .map((a) => (
+                  <button key={a.stationId} className="btn btn-primary" onClick={() => handleAction(a)}>
+                    {map.stations[a.stationId].name}
+                  </button>
+                ))}
+            </div>
+          </div>
+        ) : gameState.phase === 'PUBLIC_OFFERING' ? (
+          (() => {
+            const selectedPubBuy = selectedStationId
+              ? legalActions.find(
+                  (a): a is Extract<PlayerAction, { type: 'PUBLIC_OFFERING_BUY' }> =>
+                    a.type === 'PUBLIC_OFFERING_BUY' && a.stationId === selectedStationId
+                )
+              : undefined;
+            const selectedPrice = selectedPubBuy
+              ? getCurrentPrice(gameState, map, selectedPubBuy.stationId)
+              : 0;
+            return (
+              <div className="dock-content">
+                {selectedPubBuy ? (
+                  <span>
+                    📢 정산일 공모 · <b>{map.stations[selectedPubBuy.stationId].name}</b> (
+                    {selectedPrice}
+                    {map.currencyUnit})
+                  </span>
+                ) : (
+                  <span>📢 정산일 공모! 지도에서 주황색 미분양 역을 클릭하세요.</span>
+                )}
+                <div className="dock-buttons">
+                  {selectedPubBuy && (
+                    <button
+                      className="btn btn-success btn-lg"
+                      onClick={() => handleAction(selectedPubBuy)}
+                    >
+                      {map.stations[selectedPubBuy.stationId].name} 공모 인수 ({selectedPrice}
+                      {map.currencyUnit})
+                    </button>
+                  )}
+                  {skipPubAct && (
+                    <button className="btn btn-lg" onClick={() => handleAction(skipPubAct)}>
+                      공모 건너뛰기
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()
+        ) : gameState.phase === 'BUY_OR_AUCTION' && gameState.pendingBuyStationId ? (
+          <div className="dock-content">
+            <span>
+              🚉 <b>{map.stations[gameState.pendingBuyStationId].name}</b> (
+              {getCurrentPrice(gameState, map, gameState.pendingBuyStationId)}
+              {map.currencyUnit})
+            </span>
+            <div className="dock-buttons">
+              {buyAct && (
+                <button className="btn btn-success btn-lg" onClick={() => handleAction(buyAct)}>
+                  운영권 인수 ({getCurrentPrice(gameState, map, gameState.pendingBuyStationId)}
+                  {map.currencyUnit})
+                </button>
+              )}
+              {aucAct && (
+                <button className="btn btn-warn btn-lg" onClick={() => handleAction(aucAct)}>
+                  입찰로 넘기기
+                </button>
+              )}
+            </div>
+          </div>
+        ) : gameState.phase === 'AUCTION' && gameState.auction ? (
+          <div className="dock-content">
+            <span>
+              🔨 <b>{map.stations[gameState.auction.stationId].name}</b> 입찰 · 현재가:{' '}
+              <b>
+                {gameState.auction.highestBidder !== null
+                  ? `${gameState.auction.currentBid}${map.currencyUnit} (${gameState.players[gameState.auction.highestBidder].name})`
+                  : `없음 (최소 10${map.currencyUnit})`}
+              </b>
+            </span>
+            <div className="dock-buttons">
+              {bidActs.map((b) => (
+                <button key={b.amount} className="btn btn-primary" onClick={() => handleAction(b)}>
+                  {b.amount}
+                  {map.currencyUnit} 입찰
+                </button>
+              ))}
+              {foldAct && (
+                <button className="btn btn-danger" onClick={() => handleAction(foldAct)}>
+                  포기
+                </button>
+              )}
+            </div>
+          </div>
+        ) : gameState.phase === 'DEBT' && gameState.debt ? (
+          <div className="dock-content">
+            <span style={{ color: '#fca5a5' }}>
+              ⚠️ 빚 청산 필요 ({gameState.debt.amount}
+              {map.currencyUnit} · {gameState.debt.reason}) — 역을 클릭해 매각/담보 대출하세요
+            </span>
+            {bankruptAct && (
+              <button className="btn btn-danger" onClick={() => handleAction(bankruptAct)}>
+                파산 선언
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="dock-content">
+            <div className="dock-buttons">
+              {releaseAct && (
+                <button className="btn btn-success btn-lg" onClick={() => handleAction(releaseAct)}>
+                  운행 재개권 사용
+                </button>
+              )}
+              {bailAct && (
+                <button className="btn btn-warn btn-lg" onClick={() => handleAction(bailAct)}>
+                  정지 해제 ({gameState.rules.bailAmount}
+                  {map.currencyUnit})
+                </button>
+              )}
+              {rollAct && (
+                <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
+                  🎲 주사위 굴리기 (Space)
+                </button>
+              )}
+              {endAct && (
+                <button className="btn btn-success btn-lg" onClick={() => handleAction(endAct)}>
+                  차례 끝 (Space)
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {showFullMap && (
+        <FullMapOverlay
+          map={map}
+          state={gameState}
+          selectedStationId={selectedStationId}
+          highlightStationIds={highlightStationIds}
+          onSelectStation={handleSelectStation}
+          onClose={() => setShowFullMap(false)}
+        />
+      )}
+      {showChart && (
+        <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
+      )}
+    </div>
+  );
+}
+
+export default App;
