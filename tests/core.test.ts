@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import {
+  GameSession,
+  MapGraph,
+  applyAction,
+  createGame,
+  getLegalActions,
+  getMarketFactor,
+} from '../src/core';
+import { LocalAiAdapter } from '../src/ai/localAi';
+import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
+
+const TEST_PLAYERS = [
+  { id: 'p0', name: '서울교통', color: '#E74C3C' },
+  { id: 'p1', name: '사자교통', color: '#F39C12' },
+  { id: 'p2', name: '오즈메트로', color: '#27AE60' },
+  { id: 'p3', name: '도로시철도', color: '#8E44AD' },
+];
+
+describe('Seoul Map & MapGraph', () => {
+  it('has exactly 43 playable cells, 12 zones, 32 cards, and valid 3D coordinates', () => {
+    const graph = new MapGraph(SEOUL_MAP);
+    expect(graph.cellIds).toHaveLength(43);
+    expect(SEOUL_MAP.zones).toHaveLength(12);
+    expect(SEOUL_MAP.cards).toHaveLength(32);
+    expect(SEOUL_MAP.hqCandidates).toHaveLength(6);
+
+    for (const st of Object.values(SEOUL_MAP.stations)) {
+      expect(Number.isFinite(st.x)).toBe(true);
+      expect(Number.isFinite(st.z)).toBe(true);
+    }
+  });
+
+  it('places zero stations (cells or omitted dots) inside any waterway (Han River & Saetgang)', () => {
+    for (const river of SEOUL_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(SEOUL_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          const dx = bx - ax;
+          const dz = bz - az;
+          const lenSq = dx * dx + dz * dz || 1e-6;
+          const t = Math.max(0, Math.min(1, ((st.x - ax) * dx + (st.z - az) * dz) / lenSq));
+          const d = Math.hypot(st.x - (ax + t * dx), st.z - (az + t * dz));
+          if (d < minDist) minDist = d;
+        }
+        expect(
+          minDist,
+          `Station ${st.id} sits on ${river.name} (dist=${minDist.toFixed(2)})`
+        ).toBeGreaterThan(halfWidth);
+      }
+    }
+  });
+
+  it('walks counting omitted dots and stops only on playable cells', () => {
+    const graph = new MapGraph(SEOUL_MAP);
+    // From 시청 on Line 2 (+1), 1 step is 을입(dot) -> continues to 을3(cell)
+    const walk1 = graph.walk('시청', '2', 1, 1);
+    expect(walk1.stopStationId).toBe('을3');
+    expect(walk1.path).toEqual(['시청', '을입', '을3']);
+
+    // Forced right-turn at 을3 (Line 2 -> Line 3 toward 충무로)
+    expect(walk1.nextLineId).toBe('3');
+    expect(walk1.nextDir).toBe(1);
+  });
+
+  it('returns to Line 2 clockwise when passing the far end of a branch line', () => {
+    const graph = new MapGraph(SEOUL_MAP);
+    // Walk from 선릉 along SB (-1) far enough to reach 왕십리 and continue on Line 2
+    const walk = graph.walk('선릉', 'SB', -1, 8);
+    expect(SEOUL_MAP.stations[walk.stopStationId].isCell).toBe(true);
+    expect(walk.path.includes('왕십리')).toBe(true);
+  });
+});
+
+describe('Hexagonal Core Engine & Self-Play Simulation', () => {
+  it('is 100% deterministic for identical seed and PlayerPorts', async () => {
+    const runMatch = async (seed: number) => {
+      const ports = TEST_PLAYERS.map(
+        (p) => new LocalAiAdapter({ id: p.id, name: p.name, difficulty: 'medium', map: SEOUL_MAP })
+      );
+      const session = new GameSession({
+        map: SEOUL_MAP,
+        players: TEST_PLAYERS,
+        ports,
+        seed,
+      });
+      return session.runToEnd(4000);
+    };
+
+    const s1 = await runMatch(20261124);
+    const s2 = await runMatch(20261124);
+    expect(s1.phase).toBe('GAME_OVER');
+    expect(s1.winnerOrder).toEqual(s2.winnerOrder);
+    expect(s1.players.map((p) => p.cash)).toEqual(s2.players.map((p) => p.cash));
+    expect(s1.totalStops).toBe(s2.totalStops);
+  });
+
+  it('completes 10 full 4-AI games preserving stock and economic invariants', async () => {
+    for (let seed = 1001; seed <= 1010; seed++) {
+      const ports = [
+        new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SEOUL_MAP }),
+        new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SEOUL_MAP }),
+        new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SEOUL_MAP }),
+        new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SEOUL_MAP }),
+      ];
+
+      const session = new GameSession({
+        map: SEOUL_MAP,
+        players: TEST_PLAYERS,
+        ports,
+        seed,
+      });
+
+      const finalState = await session.runToEnd(5000);
+      expect(finalState.phase).toBe('GAME_OVER');
+      expect(finalState.winnerOrder).toHaveLength(4);
+
+      // Conservation of facility & complex stock
+      let usedFacilities = 0;
+      let usedComplexes = 0;
+      for (const cell of Object.values(finalState.cells)) {
+        if (cell.level === 5) usedComplexes += 1;
+        else usedFacilities += cell.level;
+        const factor = getMarketFactor(finalState, cell.stationId);
+        expect(factor).toBeGreaterThanOrEqual(0.8);
+        expect(factor).toBeLessThanOrEqual(1.2);
+      }
+      expect(finalState.facilityStock + usedFacilities).toBe(finalState.rules.facilityStock);
+      expect(finalState.complexStock + usedComplexes).toBe(finalState.rules.complexStock);
+
+      // No living player ends with negative cash
+      for (const p of finalState.players) {
+        expect(p.cash).toBeGreaterThanOrEqual(0);
+      }
+      // OHLC history recorded for all players
+      expect(finalState.valueHistory[0].length).toBeGreaterThan(0);
+    }
+  });
+
+  it('supports HQ selection in reverse order at flat 230 price', () => {
+    const { state } = createGame(SEOUL_MAP, TEST_PLAYERS, 42);
+    expect(state.phase).toBe('CHOOSE_HQ');
+    const legal = getLegalActions(state, SEOUL_MAP);
+    expect(legal).toHaveLength(6);
+
+    const { state: s1 } = applyAction(state, { type: 'CHOOSE_HQ', stationId: '강남' }, SEOUL_MAP);
+    const firstPicker = state.hqPickOrder[0];
+    expect(s1.players[firstPicker].hqStationId).toBe('강남');
+    expect(s1.players[firstPicker].cash).toBe(1500 - 230);
+    expect(s1.cells['강남'].ownerIndex).toBe(firstPicker);
+  });
+});

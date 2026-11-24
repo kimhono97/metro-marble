@@ -1,0 +1,256 @@
+import { CityMapSpec, StationKind } from './types';
+
+export interface LineArm {
+  lineId: string;
+  dir: 1 | -1;
+  angle: number;
+}
+
+export interface WalkResult {
+  stopStationId: string;
+  arrivedLineId: string;
+  arrivedDir: 1 | -1;
+  nextLineId: string;
+  nextDir: 1 | -1;
+  path: string[];
+}
+
+export class MapGraph {
+  readonly map: CityMapSpec;
+  readonly cellIds: string[];
+  readonly lineById: Map<string, CityMapSpec['lines'][number]>;
+  readonly armsByCell: Map<string, LineArm[]>;
+  readonly linesServingStation: Map<string, string[]>;
+
+  constructor(map: CityMapSpec) {
+    this.map = map;
+    this.lineById = new Map(map.lines.map((l) => [l.id, l]));
+    this.cellIds = Object.values(map.stations)
+      .filter((s) => s.isCell)
+      .map((s) => s.id);
+    this.linesServingStation = new Map();
+    for (const line of map.lines) {
+      for (const stId of line.stations) {
+        const list = this.linesServingStation.get(stId) ?? [];
+        if (!list.includes(line.id)) list.push(line.id);
+        this.linesServingStation.set(stId, list);
+      }
+    }
+    this.armsByCell = new Map();
+    for (const cellId of this.cellIds) {
+      this.armsByCell.set(cellId, this.computeArms(cellId));
+    }
+  }
+
+  private computeArms(cellId: string): LineArm[] {
+    const origin = this.map.stations[cellId];
+    const arms: LineArm[] = [];
+    for (const line of this.map.lines) {
+      const idx = line.stations.indexOf(cellId);
+      if (idx === -1) continue;
+      if (line.isLoop) {
+        const nextSt = this.map.stations[line.stations[(idx + 1) % line.stations.length]];
+        const prevSt = this.map.stations[line.stations[(idx - 1 + line.stations.length) % line.stations.length]];
+        arms.push({
+          lineId: line.id,
+          dir: 1,
+          angle: Math.atan2(nextSt.z - origin.z, nextSt.x - origin.x),
+        });
+        arms.push({
+          lineId: line.id,
+          dir: -1,
+          angle: Math.atan2(prevSt.z - origin.z, prevSt.x - origin.x),
+        });
+      } else {
+        if (idx + 1 < line.stations.length) {
+          const nextSt = this.map.stations[line.stations[idx + 1]];
+          arms.push({
+            lineId: line.id,
+            dir: 1,
+            angle: Math.atan2(nextSt.z - origin.z, nextSt.x - origin.x),
+          });
+        }
+        if (idx - 1 >= 0) {
+          const prevSt = this.map.stations[line.stations[idx - 1]];
+          arms.push({
+            lineId: line.id,
+            dir: -1,
+            angle: Math.atan2(prevSt.z - origin.z, prevSt.x - origin.x),
+          });
+        }
+      }
+    }
+    // Ascending screen-space angle (x right, z down)
+    arms.sort((a, b) => a.angle - b.angle);
+    return arms;
+  }
+
+  isFarEnd(cellId: string, lineId: string, dir: 1 | -1): boolean {
+    const line = this.lineById.get(lineId);
+    if (!line || line.isLoop) return false;
+    const idx = line.stations.indexOf(cellId);
+    if (idx === -1) return false;
+    const nextIdx = idx + dir;
+    return nextIdx < 0 || nextIdx >= line.stations.length;
+  }
+
+  /**
+   * Classic Rule I10 (Forced Right-Turn Transfer):
+   * Arrival arm is (arrivedLineId, -arrivedDir).
+   * Sweep toward LOWER indices in ascending-angle arm order (clockwise on screen / right turn)
+   * and pick the first arm of another line (excluding the loop's backward arm).
+   */
+  getExit(cellId: string, arrivedLineId: string, arrivedDir: 1 | -1): { lineId: string; dir: 1 | -1 } {
+    const arms = this.armsByCell.get(cellId) ?? [];
+    const n = arms.length;
+    const arrivalArmIdx = arms.findIndex(
+      (a) => a.lineId === arrivedLineId && a.dir === (-arrivedDir as 1 | -1)
+    );
+
+    if (arrivalArmIdx !== -1 && n > 1) {
+      for (let q = 1; q < n; q++) {
+        const cand = arms[(arrivalArmIdx - q + n) % n];
+        if (cand.lineId !== arrivedLineId && !(cand.lineId === this.map.loopLineId && cand.dir === -1)) {
+          return { lineId: cand.lineId, dir: cand.dir };
+        }
+      }
+    }
+
+    if (arrivedLineId !== this.map.loopLineId && this.isFarEnd(cellId, arrivedLineId, arrivedDir)) {
+      return { lineId: this.map.loopLineId, dir: 1 };
+    }
+    return { lineId: arrivedLineId, dir: arrivedDir };
+  }
+
+  /** Single station step along current line; entering loop line at branch ends */
+  stepOne(
+    stationId: string,
+    lineId: string,
+    dir: 1 | -1
+  ): { stationId: string; lineId: string; dir: 1 | -1; endedBranch: boolean; oldLineId: string; oldDir: 1 | -1 } {
+    const line = this.lineById.get(lineId)!;
+    const idx = line.stations.indexOf(stationId);
+    if (line.isLoop) {
+      const nextIdx = (idx + 1) % line.stations.length;
+      return {
+        stationId: line.stations[nextIdx],
+        lineId,
+        dir: 1,
+        endedBranch: false,
+        oldLineId: lineId,
+        oldDir: dir,
+      };
+    }
+    const nextIdx = idx + dir;
+    const nextStationId = line.stations[nextIdx];
+    if (nextIdx <= 0 || nextIdx >= line.stations.length - 1) {
+      return {
+        stationId: nextStationId,
+        lineId: this.map.loopLineId,
+        dir: 1,
+        endedBranch: true,
+        oldLineId: lineId,
+        oldDir: dir,
+      };
+    }
+    return {
+      stationId: nextStationId,
+      lineId,
+      dir,
+      endedBranch: false,
+      oldLineId: lineId,
+      oldDir: dir,
+    };
+  }
+
+  /** Walk `steps` stations from `startStationId` departing on `(departLineId, departDir)` */
+  walk(startStationId: string, departLineId: string, departDir: 1 | -1, steps: number): WalkResult {
+    let curStation = startStationId;
+    let curLine = departLineId;
+    let curDir = departDir;
+    let arrivedLine = departLineId;
+    let arrivedDir = departDir;
+    const path: string[] = [startStationId];
+
+    let n = 0;
+    while (true) {
+      const res = this.stepOne(curStation, curLine, curDir);
+      curStation = res.stationId;
+      curLine = res.lineId;
+      curDir = res.dir;
+      arrivedLine = res.endedBranch ? res.oldLineId : res.lineId;
+      arrivedDir = res.endedBranch ? res.oldDir : res.dir;
+      path.push(curStation);
+      n += 1;
+      if (n >= steps && this.map.stations[curStation].isCell) {
+        break;
+      }
+      if (n > 200) break; // safety guard
+    }
+
+    const next = this.getExit(curStation, arrivedLine, arrivedDir);
+    return {
+      stopStationId: curStation,
+      arrivedLineId: arrivedLine,
+      arrivedDir,
+      nextLineId: next.lineId,
+      nextDir: next.dir,
+      path,
+    };
+  }
+
+  /** Teleport arrival direction per Rule I11 */
+  getTeleportExit(stationId: string): { lineId: string; dir: 1 | -1 } {
+    const serving = this.linesServingStation.get(stationId) ?? [this.map.loopLineId];
+    if (serving.includes(this.map.loopLineId)) {
+      return this.getExit(stationId, this.map.loopLineId, 1);
+    }
+    // First line in map.lines order entering forward (+1)
+    for (const line of this.map.lines) {
+      if (serving.includes(line.id)) {
+        const idx = line.stations.indexOf(stationId);
+        const dir: 1 | -1 = idx > 0 ? 1 : -1;
+        return this.getExit(stationId, line.id, dir);
+      }
+    }
+    return { lineId: this.map.loopLineId, dir: 1 };
+  }
+
+  /** Walk forward along current departure line until landing on a cell of target kind */
+  walkToNearestKind(
+    startStationId: string,
+    departLineId: string,
+    departDir: 1 | -1,
+    kind: StationKind
+  ): WalkResult {
+    let curStation = startStationId;
+    let curLine = departLineId;
+    let curDir = departDir;
+    let arrivedLine = departLineId;
+    let arrivedDir = departDir;
+    const path: string[] = [startStationId];
+
+    for (let safety = 0; safety < 200; safety++) {
+      const res = this.stepOne(curStation, curLine, curDir);
+      curStation = res.stationId;
+      curLine = res.lineId;
+      curDir = res.dir;
+      arrivedLine = res.endedBranch ? res.oldLineId : res.lineId;
+      arrivedDir = res.endedBranch ? res.oldDir : res.dir;
+      path.push(curStation);
+      const st = this.map.stations[curStation];
+      if (st.isCell && st.deed?.kind === kind) {
+        break;
+      }
+    }
+    const next = this.getExit(curStation, arrivedLine, arrivedDir);
+    return {
+      stopStationId: curStation,
+      arrivedLineId: arrivedLine,
+      arrivedDir,
+      nextLineId: next.lineId,
+      nextDir: next.dir,
+      path,
+    };
+  }
+}

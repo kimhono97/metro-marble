@@ -1,0 +1,302 @@
+export type StationKind = 'street' | 'hub' | 'landmark';
+
+export interface DeedSpec {
+  kind: StationKind;
+  groupId?: string;
+  price: number;
+  rent: number[];
+  houseCost?: number;
+}
+
+export interface StationSpec {
+  id: string;
+  name: string;
+  fullName: string;
+  lat: number;
+  lng: number;
+  /** Normalized 3D world coordinates (x: east, z: south) */
+  x: number;
+  z: number;
+  /** True if playable stop cell; false if omitted intermediate stop (dot) */
+  isCell: boolean;
+  deed?: DeedSpec;
+}
+
+export interface SubwayLineSpec {
+  id: string;
+  name: string;
+  color: string;
+  /** True for the outer loop line (one-way clockwise) */
+  isLoop: boolean;
+  /** Ordered station IDs along the line */
+  stations: string[];
+}
+
+export interface ZoneSpec {
+  id: string;
+  name: string;
+  color: string;
+  stations: string[];
+}
+
+export interface WaterwaySpec {
+  id: string;
+  name: string;
+  /** Centerline points in world (x, z) coordinates */
+  points: [number, number][];
+  width: number;
+}
+
+export type CardDeck = 'news' | 'notice';
+
+export type CardEffect =
+  | { do: 'settle' }
+  | { do: 'goto'; to: string }
+  | { do: 'nearest'; kind: 'hub'; rentMult: number }
+  | { do: 'nearest'; kind: 'landmark'; diceMult: number }
+  | { do: 'collect'; amount: number }
+  | { do: 'pay'; amount: number }
+  | { do: 'free_card' }
+  | { do: 'back'; steps: number }
+  | { do: 'jail' }
+  | { do: 'repairs'; perLevel: number; perComplex: number }
+  | { do: 'pay_each'; amount: number }
+  | { do: 'collect_each'; amount: number };
+
+export interface CardSpec {
+  id: string;
+  deck: CardDeck;
+  title: string;
+  text: string;
+  effect: CardEffect;
+}
+
+export interface CityMapSpec {
+  id: string;
+  name: string;
+  subtitle: string;
+  currencyUnit: string;
+  loopLineId: string;
+  lines: SubwayLineSpec[];
+  stations: Record<string, StationSpec>;
+  zones: ZoneSpec[];
+  hqCandidates: string[];
+  waterways: WaterwaySpec[];
+  cards: CardSpec[];
+}
+
+export interface RuleOptions {
+  preset: 'classic' | 'custom';
+  transferMode: 'forced_right' | 'choice';
+  enableTrade: boolean;
+  enableTakeover: boolean;
+  maxRounds: number;
+  settlementInterval: number;
+  settlementAmount: number;
+  startingCash: number;
+  hqPrice: number;
+  bailAmount: number;
+  facilityStock: number;
+  complexStock: number;
+  marketPriorA: number;
+  marketBeta: number;
+  marketMinFactor: number;
+  marketMaxFactor: number;
+}
+
+export interface PlayerInit {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface PlayerState {
+  index: number;
+  id: string;
+  name: string;
+  color: string;
+  cash: number;
+  hqStationId: string | null;
+  stationId: string | null;
+  lineId: string;
+  dir: 1 | -1;
+  /** Recent station IDs traversed (for "go back N steps" card) */
+  trail: string[];
+  turnsUntilSettlement: number;
+  nextDeck: CardDeck;
+  suspended: boolean;
+  suspendTurns: number;
+  releaseCards: number;
+  bankrupt: boolean;
+  doublesCount: number;
+  hasRolledThisTurn: boolean;
+}
+
+export interface CellState {
+  stationId: string;
+  ownerIndex: number | null;
+  /** 0..4 = facilities, 5 = complex */
+  level: number;
+  mortgaged: boolean;
+  stops: number;
+}
+
+export interface AuctionBidRecord {
+  playerIndex: number;
+  type: 'bid' | 'fold';
+  amount?: number;
+}
+
+export interface AuctionState {
+  stationId: string;
+  initiatorIndex: number;
+  currentBid: number;
+  highestBidder: number | null;
+  activeBidders: number[];
+  turnCursor: number;
+  history: AuctionBidRecord[];
+}
+
+export interface DebtState {
+  debtorIndex: number;
+  creditorIndex: number | null; // null = bank
+  amount: number;
+  reason: string;
+}
+
+export interface RoundOhlc {
+  round: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export type TurnPhase =
+  | 'CHOOSE_HQ'
+  | 'PUBLIC_OFFERING'
+  | 'PRE_ROLL'
+  | 'BUY_OR_AUCTION'
+  | 'AUCTION'
+  | 'POST_ROLL'
+  | 'DEBT'
+  | 'GAME_OVER';
+
+export interface GameState {
+  mapId: string;
+  seed: number;
+  rngState: number;
+  rules: RuleOptions;
+  round: number;
+  turnCount: number;
+  activePlayerIndex: number;
+  hqPickOrder: number[];
+  hqPickCursor: number;
+  phase: TurnPhase;
+  players: PlayerState[];
+  cells: Record<string, CellState>;
+  totalStops: number;
+  facilityStock: number;
+  complexStock: number;
+  newsDeck: string[];
+  noticeDeck: string[];
+  lastDice: [number, number] | null;
+  lastMovePath: string[];
+  pendingBuyStationId: string | null;
+  auction: AuctionState | null;
+  lastAuctionResult: {
+    stationId: string;
+    winnerIndex: number | null;
+    price: number;
+    history: AuctionBidRecord[];
+  } | null;
+  debt: DebtState | null;
+  /** Resume phase after resolving debt */
+  resumeAfterDebt: TurnPhase | null;
+  /** Value history per player index */
+  valueHistory: RoundOhlc[][];
+  winnerOrder: number[];
+}
+
+export type PlayerAction =
+  | { type: 'CHOOSE_HQ'; stationId: string }
+  | { type: 'ROLL' }
+  | { type: 'PAY_BAIL' }
+  | { type: 'USE_RELEASE_CARD' }
+  | { type: 'BUY_STATION' }
+  | { type: 'START_AUCTION' }
+  | { type: 'BID'; amount: number }
+  | { type: 'FOLD_AUCTION' }
+  | { type: 'PUBLIC_OFFERING_BUY'; stationId: string }
+  | { type: 'PUBLIC_OFFERING_SKIP' }
+  | { type: 'BUILD_FACILITY'; stationId: string }
+  | { type: 'SELL_FACILITY'; stationId: string }
+  | { type: 'MORTGAGE'; stationId: string }
+  | { type: 'REDEEM'; stationId: string }
+  | { type: 'DECLARE_BANKRUPT' }
+  | { type: 'END_TURN' };
+
+export type DomainEvent =
+  | { type: 'GAME_STARTED'; mapId: string; seed: number }
+  | { type: 'HQ_CHOSEN'; playerIndex: number; stationId: string; price: number }
+  | { type: 'TURN_STARTED'; round: number; playerIndex: number }
+  | { type: 'SETTLEMENT_PAID'; playerIndex: number; amount: number }
+  | { type: 'CARD_DRAWN'; playerIndex: number; deck: CardDeck; cardId: string; title: string; text: string; cashDelta?: number }
+  | { type: 'PUBLIC_OFFERING_BOUGHT'; playerIndex: number; stationId: string; price: number }
+  | { type: 'PUBLIC_OFFERING_SKIPPED'; playerIndex: number }
+  | { type: 'DICE_ROLLED'; playerIndex: number; dice: [number, number]; isDouble: boolean; fromSuspension: boolean }
+  | { type: 'SUSPENDED'; playerIndex: number; reason: string }
+  | { type: 'SUSPENSION_RELEASED'; playerIndex: number; method: 'bail' | 'card' | 'double' | 'third_fail' }
+  | { type: 'TRAIN_MOVED'; playerIndex: number; path: string[]; fromStationId: string; toStationId: string; nextLineId: string; nextDir: 1 | -1; viaCard?: boolean }
+  | { type: 'STATION_BOUGHT'; playerIndex: number; stationId: string; price: number }
+  | { type: 'AUCTION_STARTED'; stationId: string; initiatorIndex: number }
+  | { type: 'AUCTION_BID'; playerIndex: number; stationId: string; amount: number }
+  | { type: 'AUCTION_FOLD'; playerIndex: number; stationId: string }
+  | { type: 'AUCTION_ENDED'; stationId: string; winnerIndex: number | null; price: number }
+  | { type: 'RENT_PAID'; payerIndex: number; ownerIndex: number; stationId: string; amount: number }
+  | { type: 'FACILITY_BUILT'; playerIndex: number; stationId: string; newLevel: number; cost: number }
+  | { type: 'FACILITY_SOLD'; playerIndex: number; stationId: string; newLevel: number; refund: number }
+  | { type: 'STATION_MORTGAGED'; playerIndex: number; stationId: string; amount: number }
+  | { type: 'STATION_REDEEMED'; playerIndex: number; stationId: string; cost: number }
+  | { type: 'PLAYER_BANKRUPT'; playerIndex: number; creditorIndex: number | null }
+  | { type: 'GAME_ENDED'; ranking: number[] };
+
+/** Fog-of-war view delivered to PlayerPort adapters (hides deck order & rngState) */
+export interface PlayerView {
+  viewerIndex: number;
+  deciderIndex: number;
+  mapId: string;
+  rules: RuleOptions;
+  round: number;
+  turnCount: number;
+  activePlayerIndex: number;
+  phase: TurnPhase;
+  players: PlayerState[];
+  cells: Record<string, CellState>;
+  totalStops: number;
+  facilityStock: number;
+  complexStock: number;
+  lastDice: [number, number] | null;
+  lastMovePath: string[];
+  pendingBuyStationId: string | null;
+  auction: AuctionState | null;
+  lastAuctionResult: GameState['lastAuctionResult'];
+  debt: DebtState | null;
+  valueHistory: RoundOhlc[][];
+  winnerOrder: number[];
+}
+
+export type PlayerAdapterKind = 'human' | 'ai' | 'remote' | 'llm';
+
+/** Hexagonal Inbound Port: core is completely agnostic to who controls a player slot */
+export interface PlayerPort {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: PlayerAdapterKind;
+  requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction>;
+}
+
+/** Hexagonal Outbound Port: renderer, audio, logger, or network broadcaster */
+export interface PresentationPort {
+  onEvents(events: DomainEvent[], state: GameState): Promise<void> | void;
+}
