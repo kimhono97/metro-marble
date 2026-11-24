@@ -48,9 +48,16 @@ function loadEnvLocal(): void {
 
 loadEnvLocal();
 const ABLY_API_KEY = process.env.ABLY_API_KEY;
-if (!ABLY_API_KEY) {
-  console.error('Missing ABLY_API_KEY in .env.local or environment');
-  process.exit(1);
+const METRO_BASE_URL = (process.env.METRO_BASE_URL || 'https://metro-marble.vercel.app').replace(/\/$/, '');
+
+function createBridgeAblyClient(clientId: string): Ably.Realtime {
+  if (ABLY_API_KEY) {
+    return new Ably.Realtime({ key: ABLY_API_KEY, clientId });
+  }
+  return new Ably.Realtime({
+    authUrl: `${METRO_BASE_URL}/api/ably-token?clientId=${encodeURIComponent(clientId)}`,
+    clientId,
+  });
 }
 
 const PORT = Number(process.env.AGENT_BRIDGE_PORT || 5174);
@@ -233,7 +240,7 @@ function notifyWaiters(rec: AgentClientRecord): void {
 async function joinAsAgent(roomIdRaw: string, name: string): Promise<AgentClientRecord> {
   const roomId = roomIdRaw.trim().toUpperCase();
   const agentId = generateClientId('agent');
-  const ably = new Ably.Realtime({ key: ABLY_API_KEY, clientId: agentId });
+  const ably = createBridgeAblyClient(agentId);
   const channel = ably.channels.get(roomChannelName(roomId));
 
   const rec: AgentClientRecord = {
@@ -391,7 +398,7 @@ async function createHeadlessHostRoom(params: {
     }
   }
 
-  const ably = new Ably.Realtime({ key: ABLY_API_KEY, clientId: hostClientId });
+  const ably = createBridgeAblyClient(hostClientId);
   const channel = ably.channels.get(roomChannelName(roomId));
   await channel.attach();
   await channel.presence.enter({ role: 'host', name: 'BridgeHost' });

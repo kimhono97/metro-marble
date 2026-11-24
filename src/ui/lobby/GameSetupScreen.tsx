@@ -167,7 +167,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const handleCopyAgentPrompt = () => {
     if (!hostSnapshot) return;
-    const prompt = `http://localhost:5174/help 를 읽고, Metro Marble 방 코드 "${hostSnapshot.roomId}"에 너만의 한국어 철도 운영사 이름을 지어 POST /join 으로 참가한 뒤 게임이 끝날 때까지 /wait → /act 로 전략적으로 플레이해줘.`;
+    const origin = window.location.origin;
+    const prompt = `${origin}/agent-help.md 를 읽고, Metro Marble 방 코드 "${hostSnapshot.roomId}" (서버: ${origin})에 너만의 한국어 철도 운영사 이름을 지어 참가한 뒤 게임이 끝날 때까지 전략적으로 플레이해줘.`;
     void navigator.clipboard?.writeText(prompt);
     setCopiedAgent(true);
     setTimeout(() => setCopiedAgent(false), 1800);
