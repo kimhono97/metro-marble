@@ -255,6 +255,20 @@ export function App() {
   const guestRoomRef = useRef<AblyGuestRoom | null>(null);
   const guestPlaybackQueueRef = useRef<Promise<void>>(Promise.resolve());
 
+  // Mobile responsive state
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false
+  );
+  const [mobileSheet, setMobileSheet] = useState<'none' | 'stations' | 'inspector' | 'logs'>('none');
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 900px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   // Game UI state
   const [cameraMode, setCameraMode] = useState<CameraMode>('focus');
   const [focusTrigger, setFocusTrigger] = useState(0);
@@ -784,6 +798,9 @@ export function App() {
     (stationId: string) => {
       if (!map) return;
       setSelectedStationId(stationId);
+      if (isMobile) {
+        setMobileSheet('inspector');
+      }
       const st = map.stations[stationId];
       if (st) {
         setCameraMode('focus');
@@ -791,7 +808,7 @@ export function App() {
         setFocusTrigger((n) => n + 1);
       }
     },
-    [map]
+    [map, isMobile]
   );
 
   const handleAction = useCallback(
@@ -990,6 +1007,7 @@ export function App() {
           selectedStationId={selectedStationId}
           highlightStationIds={highlightStationIds}
           onSelectStation={handleSelectStation}
+          isMobile={isMobile}
         />
       </div>
 
@@ -1000,16 +1018,12 @@ export function App() {
           <span className="brand-badge">M</span>
           <div>
             <div className="brand-title">
-              METRO MARBLE · {map.name}
-              {activeRoomCode && <span className="room-pill">🌐 방 {activeRoomCode}</span>}
+              {isMobile ? map.name : `METRO MARBLE · ${map.name}`}
+              {activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
             </div>
             <div className="brand-sub">
-              {gameState.round} / {gameState.rules.maxRounds} 라운드 ·{' '}
-              {sessionMode === 'single'
-                ? '싱글 모드'
-                : sessionMode === 'host'
-                ? '온라인 호스트'
-                : '온라인 참가자'}
+              R{gameState.round}/{gameState.rules.maxRounds} ·{' '}
+              {sessionMode === 'single' ? '싱글' : sessionMode === 'host' ? '호스트' : '참가자'}
             </div>
           </div>
         </div>
@@ -1018,29 +1032,32 @@ export function App() {
           <button
             className={`btn ${cameraMode === 'focus' ? 'btn-primary' : ''}`}
             onClick={() => {
-              setCameraMode('focus');
+              const next: CameraMode = isMobile ? (cameraMode === 'focus' ? 'overview' : 'focus') : 'focus';
+              setCameraMode(next);
               setManualFocus(null);
               setFocusTrigger((n) => n + 1);
             }}
           >
-            턴 포커스
+            {isMobile ? (cameraMode === 'focus' ? '🎯 포커스' : '🌐 전체') : '턴 포커스'}
           </button>
-          <button
-            className={`btn ${cameraMode === 'overview' ? 'btn-primary' : ''}`}
-            onClick={() => {
-              setCameraMode('overview');
-              setFocusTrigger((n) => n + 1);
-            }}
-          >
-            전체 조망 3D
-          </button>
+          {!isMobile && (
+            <button
+              className={`btn ${cameraMode === 'overview' ? 'btn-primary' : ''}`}
+              onClick={() => {
+                setCameraMode('overview');
+                setFocusTrigger((n) => n + 1);
+              }}
+            >
+              전체 조망 3D
+            </button>
+          )}
           <button className="btn" onClick={() => setShowFullMap(true)}>
-            전체 맵 (M)
+            {isMobile ? '🗺️' : '전체 맵 (M)'}
           </button>
           <button className="btn" onClick={() => setShowChart(true)}>
-            주가 차트
+            {isMobile ? '📈' : '주가 차트'}
           </button>
-          {sessionMode === 'single' && launchConfig && (
+          {!isMobile && sessionMode === 'single' && launchConfig && (
             <button className="btn" onClick={() => startSingleSession(launchConfig)}>
               재시작
             </button>
@@ -1052,10 +1069,43 @@ export function App() {
               setScreen('lobby');
             }}
           >
-            설정 화면
+            {isMobile ? '⚙️' : '설정 화면'}
           </button>
         </div>
       </header>
+
+      {/* Mobile 4-Player Compact Scorebar */}
+      {isMobile && (
+        <div className="mobile-scorebar">
+          {gameState.players.map((p) => {
+            const worth = getPlayerNetWorth(gameState, map, p.index);
+            const isActive = gameState.activePlayerIndex === p.index && gameState.phase !== 'CHOOSE_HQ';
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`mobile-score-cell ${isActive ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`}
+                style={{ borderTopColor: p.color }}
+                onClick={() => {
+                  if (p.stationId) handleSelectStation(p.stationId);
+                }}
+              >
+                <div className="ms-name" style={{ color: p.color }}>
+                  {p.name}
+                </div>
+                <div className="ms-cash">
+                  {p.cash.toLocaleString()}
+                  {map.currencyUnit}
+                </div>
+                <div className="ms-worth">
+                  총 {worth.toLocaleString()}
+                  {map.currencyUnit}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="status-banner">
         {gameState.lastDice && (
@@ -1155,6 +1205,92 @@ export function App() {
           </div>
         </div>
       </aside>
+
+      {/* Mobile Quick Drawer Tabs + Slide-Up Sheet */}
+      {isMobile && (
+        <>
+          <div className="mobile-drawer-tabs">
+            <button
+              type="button"
+              className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
+              onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
+            >
+              🚉 내 역
+            </button>
+            <button
+              type="button"
+              className={`m-tab ${mobileSheet === 'inspector' ? 'active' : ''}`}
+              onClick={() => setMobileSheet((s) => (s === 'inspector' ? 'none' : 'inspector'))}
+            >
+              ℹ️ 역 상세
+            </button>
+            <button
+              type="button"
+              className={`m-tab ${mobileSheet === 'logs' ? 'active' : ''}`}
+              onClick={() => setMobileSheet((s) => (s === 'logs' ? 'none' : 'logs'))}
+            >
+              📋 기록
+            </button>
+          </div>
+
+          {mobileSheet !== 'none' && (
+            <div className="mobile-sheet">
+              <div className="mobile-sheet-bar">
+                <strong>
+                  {mobileSheet === 'stations'
+                    ? '내 보유 역'
+                    : mobileSheet === 'inspector'
+                    ? '역 상세 정보'
+                    : '실시간 운행 기록'}
+                </strong>
+                <button className="btn-xs" onClick={() => setMobileSheet('none')}>
+                  ✕ 닫기
+                </button>
+              </div>
+              <div className="mobile-sheet-body">
+                {mobileSheet === 'stations' && (
+                  <MyStationsPanel
+                    map={map}
+                    state={gameState}
+                    myPlayerIndex={myPlayerIndex}
+                    selectedStationId={selectedStationId}
+                    legalActions={legalActions}
+                    onSelectStation={handleSelectStation}
+                  />
+                )}
+                {mobileSheet === 'inspector' && (
+                  <StationInspector
+                    map={map}
+                    state={gameState}
+                    stationId={selectedStationId}
+                    legalActions={legalActions}
+                    onAction={(act) => {
+                      handleAction(act);
+                      setMobileSheet('none');
+                    }}
+                    onFocusStation={handleSelectStation}
+                  />
+                )}
+                {mobileSheet === 'logs' && (
+                  <div className="log-list" style={{ maxHeight: '34dvh' }}>
+                    {logs.length === 0 ? (
+                      <div className="muted" style={{ fontSize: 13 }}>
+                        게임 시작 대기 중...
+                      </div>
+                    ) : (
+                      logs.map((line, i) => (
+                        <div key={i} className="log-item">
+                          {line}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      )}
 
       <div className="action-dock">
         {gameState.phase === 'GAME_OVER' ? (

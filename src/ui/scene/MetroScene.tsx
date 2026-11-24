@@ -25,6 +25,7 @@ interface MetroSceneProps {
   selectedStationId: string | null;
   highlightStationIds: Set<string>;
   onSelectStation: (stationId: string) => void;
+  isMobile?: boolean;
 }
 
 /**
@@ -386,6 +387,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   selectedStationId,
   highlightStationIds,
   onSelectStation,
+  isMobile = false,
 }) => {
   const liveTrainPosRef = useRef<THREE.Vector3 | null>(null);
 
@@ -419,8 +421,9 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   return (
     <Canvas
       shadows
-      camera={{ position: [1.2, 34, 24], fov: 44, near: 0.5, far: 220 }}
-      style={{ width: '100%', height: '100%', background: '#0b1220' }}
+      dpr={isMobile ? [1, 1.5] : [1, 2]}
+      camera={{ position: [1.2, isMobile ? 38 : 34, isMobile ? 28 : 24], fov: isMobile ? 48 : 44, near: 0.5, far: 220 }}
+      style={{ width: '100%', height: '100%', background: '#0b1220', touchAction: 'none' }}
     >
       <color attach="background" args={['#0b1220']} />
       <fog attach="fog" args={['#0b1220', 55, 130]} />
@@ -430,7 +433,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         position={[18, 36, 18]}
         intensity={1.2}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-30}
         shadow-camera-right={30}
         shadow-camera-top={30}
@@ -491,26 +494,28 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 emissiveIntensity={onPath ? 0.85 : 0}
               />
             </mesh>
-            <Html
-              position={[0, 0.16, 0.36]}
-              center
-              distanceFactor={24}
-              zIndexRange={[3, 0]}
-              style={{ pointerEvents: 'none' }}
-            >
-              <div
-                style={{
-                  color: onPath ? 'rgba(254, 240, 138, 0.92)' : 'rgba(148, 163, 184, 0.58)',
-                  fontSize: '9px',
-                  fontWeight: onPath ? 700 : 500,
-                  whiteSpace: 'nowrap',
-                  textShadow: '0 1px 3px rgba(2, 6, 23, 0.95)',
-                  letterSpacing: '-0.02em',
-                }}
+            {!isMobile && (
+              <Html
+                position={[0, 0.16, 0.36]}
+                center
+                distanceFactor={24}
+                zIndexRange={[3, 0]}
+                style={{ pointerEvents: 'none' }}
               >
-                {st.name}
-              </div>
-            </Html>
+                <div
+                  style={{
+                    color: onPath ? 'rgba(254, 240, 138, 0.92)' : 'rgba(148, 163, 184, 0.58)',
+                    fontSize: '9px',
+                    fontWeight: onPath ? 700 : 500,
+                    whiteSpace: 'nowrap',
+                    textShadow: '0 1px 3px rgba(2, 6, 23, 0.95)',
+                    letterSpacing: '-0.02em',
+                  }}
+                >
+                  {st.name}
+                </div>
+              </Html>
+            )}
           </group>
         );
       })}
