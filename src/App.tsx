@@ -848,36 +848,66 @@ export function App() {
             selectedStationId={selectedStationId}
             highlightStationIds={new Set()}
             onSelectStation={handleSelectStation}
+            isMobile={isMobile}
           />
         </div>
-        <header className="top-bar">
-          <div className="brand">
-            <span className="brand-badge">▶</span>
-            <div>
-              <div className="brand-title">
-                METRO MARBLE · 3D 리플레이 ({activeMap.name})
-              </div>
-              <div className="brand-sub">
-                {replayState.round} / {replayRecord.rules.maxRounds} 라운드 · {replayStep} /{' '}
-                {replayRecord.actions.length}수 · 시드 #{replayRecord.seed}
+        <div className={isMobile ? 'mobile-top-shell' : ''}>
+          <header className="top-bar">
+            <div className="brand">
+              <span className="brand-badge">▶</span>
+              <div>
+                <div className="brand-title">
+                  {isSmallMobile ? `리플레이 · ${activeMap.name}` : `METRO MARBLE · 3D 리플레이 (${activeMap.name})`}
+                </div>
+                <div className="brand-sub">
+                  R{replayState.round}/{replayRecord.rules.maxRounds} · {replayStep}/{replayRecord.actions.length}수
+                  {!isSmallMobile && ` · 시드 #${replayRecord.seed}`}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="top-actions">
-            <button className="btn" onClick={() => setShowChart(true)}>
-              주가 차트
-            </button>
-            <button
-              className="btn btn-danger"
-              onClick={() => {
-                setReplayPlaying(false);
-                setScreen('lobby');
-              }}
-            >
-              로비로 돌아가기
-            </button>
-          </div>
-        </header>
+            <div className="top-actions">
+              <button className="btn" onClick={() => setShowChart(true)} aria-label="주가 차트">
+                {isSmallMobile ? '📈' : '주가 차트'}
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  setReplayPlaying(false);
+                  setScreen('lobby');
+                }}
+              >
+                {isSmallMobile ? '나가기' : '로비로 돌아가기'}
+              </button>
+            </div>
+          </header>
+
+          {isMobile && (
+            <div className="mobile-scorebar">
+              {replayState.players.map((p) => {
+                const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+                return (
+                  <div
+                    key={p.id}
+                    className={`mobile-score-cell ${p.bankrupt ? 'bankrupt' : ''}`}
+                    style={{ borderTopColor: p.color }}
+                  >
+                    <div className="ms-name" style={{ color: p.color }}>
+                      {p.name}
+                    </div>
+                    <div className="ms-cash">
+                      {p.cash.toLocaleString()}
+                      {activeMap.currencyUnit}
+                    </div>
+                    <div className="ms-worth">
+                      총 {worth.toLocaleString()}
+                      {activeMap.currencyUnit}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         <aside className="left-hud">
           {replayState.players.map((p) => {
@@ -911,7 +941,7 @@ export function App() {
           })}
         </aside>
 
-        <div className="action-dock">
+        <div className="action-dock replay-dock">
           <div className="dock-content">
             <span style={{ fontSize: 14 }}>
               🎬 {replayStep} / {replayRecord.actions.length}수
@@ -921,6 +951,7 @@ export function App() {
             </span>
             <input
               type="range"
+              className="replay-slider"
               min={0}
               max={replayRecord.actions.length}
               value={replayStep}
@@ -928,7 +959,6 @@ export function App() {
                 setReplayPlaying(false);
                 setReplayStep(Number(e.target.value));
               }}
-              style={{ width: 220 }}
             />
             <div className="dock-buttons">
               <button className="btn" onClick={() => { setReplayPlaying(false); setReplayStep(0); }}>
@@ -1032,11 +1062,14 @@ export function App() {
           <div>
             <div className="brand-title">
               {isSmallMobile ? map.name : `METRO MARBLE · ${map.name}`}
-              {activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
+              {!isSmallMobile && activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
             </div>
             <div className="brand-sub">
               R{gameState.round}/{gameState.rules.maxRounds} ·{' '}
               {sessionMode === 'single' ? '싱글' : sessionMode === 'host' ? '호스트' : '참가자'}
+              {isSmallMobile && activeRoomCode && (
+                <span className="room-pill-sm">🌐 {activeRoomCode}</span>
+              )}
             </div>
           </div>
         </div>

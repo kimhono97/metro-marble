@@ -157,6 +157,26 @@ body,
   background: rgba(2, 132, 199, 0.25);
   border: 1px solid rgba(56, 189, 248, 0.5);
   color: #7dd3fc;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.room-pill-sm {
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(2, 132, 199, 0.25);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+.replay-slider {
+  width: 220px;
 }
 
 .btn:disabled {
@@ -1692,5 +1712,66 @@ body,
     padding: 10px 0 max(8px, env(safe-area-inset-bottom));
     margin: 0 -4px;
     z-index: 10;
+  }
+}
+
+/* ================= ISS-025 & ISS-026: MOBILE ONLINE BAR & REPLAY DOCK ================= */
+@media (max-width: 900px) {
+  .mobile-top-shell .top-bar {
+    flex-wrap: nowrap;
+  }
+
+  .mobile-top-shell .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+  }
+
+  .mobile-top-shell .brand > div {
+    min-width: 0;
+  }
+
+  .mobile-top-shell .brand-title,
+  .mobile-top-shell .brand-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobile-top-shell .top-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+  }
+
+  .mobile-top-shell .top-actions .btn {
+    min-width: 38px;
+    padding: 6px 8px;
+  }
+
+  /* Ensure standalone .action-dock (e.g. Replay screen) is centered full-width on mobile */
+  .action-dock {
+    left: 8px;
+    right: 8px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: none;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    padding: 12px 14px;
+    border-radius: 14px;
+  }
+
+  .replay-slider {
+    width: 100%;
+  }
+
+  .replay-dock .dock-buttons {
+    flex-wrap: nowrap;
+  }
+
+  .replay-dock .dock-buttons .btn {
+    padding: 8px 6px;
+    font-size: 13px;
   }
 }
