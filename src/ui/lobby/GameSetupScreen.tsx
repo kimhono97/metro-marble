@@ -107,6 +107,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [joinCode, setJoinCode] = useState(initialRoomCode ?? '');
   const [guestName, setGuestName] = useState('한강철도');
   const [copied, setCopied] = useState(false);
+  const [copiedAgent, setCopiedAgent] = useState(false);
 
   useEffect(() => {
     if (initialRoomCode) {
@@ -140,6 +141,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     void navigator.clipboard?.writeText(url);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleCopyAgentPrompt = () => {
+    if (!hostSnapshot) return;
+    const prompt = `http://localhost:5174/help 를 읽고, Metro Marble 방 코드 "${hostSnapshot.roomId}"에 너만의 한국어 철도 운영사 이름을 지어 POST /join 으로 참가한 뒤 게임이 끝날 때까지 /wait → /act 로 전략적으로 플레이해줘.`;
+    void navigator.clipboard?.writeText(prompt);
+    setCopiedAgent(true);
+    setTimeout(() => setCopiedAgent(false), 1800);
   };
 
   const allRemoteSeatsReady =
@@ -345,9 +354,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </div>
                     <div className="room-code-text">{hostSnapshot.roomId}</div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button type="button" className="btn btn-primary" onClick={handleCopyInvite}>
                       {copied ? '✅ 초대 링크 복사됨!' : '🔗 초대 링크 복사'}
+                    </button>
+                    <button type="button" className="btn btn-success" onClick={handleCopyAgentPrompt}>
+                      {copiedAgent ? '✅ 에이전트 프롬프트 복사됨!' : '🤖 에이전트 초대 프롬프트'}
                     </button>
                     <button type="button" className="btn btn-danger" onClick={onCloseHostRoom}>
                       방 닫기
