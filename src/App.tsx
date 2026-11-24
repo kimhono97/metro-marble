@@ -255,19 +255,30 @@ export function App() {
   const guestRoomRef = useRef<AblyGuestRoom | null>(null);
   const guestPlaybackQueueRef = useRef<Promise<void>>(Promise.resolve());
 
-  // Mobile responsive state
+  // Mobile & Tablet responsive state
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false
   );
+  const [isSmallMobile, setIsSmallMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
+  );
   const [mobileSheet, setMobileSheet] = useState<'none' | 'stations' | 'inspector' | 'logs'>('none');
   const [hideDesktopSidebars, setHideDesktopSidebars] = useState<boolean>(false);
+  const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 900px)');
+    const mqSm = window.matchMedia('(max-width: 639px)');
     const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    const onChangeSm = (e: MediaQueryListEvent) => setIsSmallMobile(e.matches);
     setIsMobile(mq.matches);
+    setIsSmallMobile(mqSm.matches);
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mqSm.addEventListener('change', onChangeSm);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      mqSm.removeEventListener('change', onChangeSm);
+    };
   }, []);
 
   // Game UI state
@@ -1014,12 +1025,13 @@ export function App() {
 
       <CenterFeedbackOverlay item={centerFeedback} />
 
+      <div className={isMobile ? 'mobile-top-shell' : ''}>
       <header className="top-bar">
         <div className="brand">
           <span className="brand-badge">M</span>
           <div>
             <div className="brand-title">
-              {isMobile ? map.name : `METRO MARBLE · ${map.name}`}
+              {isSmallMobile ? map.name : `METRO MARBLE · ${map.name}`}
               {activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
             </div>
             <div className="brand-sub">
@@ -1039,7 +1051,7 @@ export function App() {
               setFocusTrigger((n) => n + 1);
             }}
           >
-            {isMobile ? (cameraMode === 'focus' ? '🎯 포커스' : '🌐 전체') : '턴 포커스'}
+            {isSmallMobile ? (cameraMode === 'focus' ? '🎯' : '🌐') : isMobile ? (cameraMode === 'focus' ? '🎯 포커스' : '🌐 전체') : '턴 포커스'}
           </button>
           {!isMobile && (
             <button
@@ -1052,11 +1064,11 @@ export function App() {
               전체 조망 3D
             </button>
           )}
-          <button className="btn" onClick={() => setShowFullMap(true)}>
-            {isMobile ? '🗺️' : '전체 맵 (M)'}
+          <button className="btn" onClick={() => setShowFullMap(true)} aria-label="전체 맵">
+            {isSmallMobile ? '🗺️' : isMobile ? '🗺️ 전체 맵' : '전체 맵 (M)'}
           </button>
-          <button className="btn" onClick={() => setShowChart(true)}>
-            {isMobile ? '📈' : '주가 차트'}
+          <button className="btn" onClick={() => setShowChart(true)} aria-label="주가 차트">
+            {isSmallMobile ? '📈' : isMobile ? '📈 차트' : '주가 차트'}
           </button>
           {!isMobile && (
             <button
@@ -1074,16 +1086,20 @@ export function App() {
           <button
             className="btn btn-danger"
             onClick={() => {
-              teardownAll();
-              setScreen('lobby');
+              if (gameState.phase === 'GAME_OVER') {
+                teardownAll();
+                setScreen('lobby');
+              } else {
+                setShowExitConfirm(true);
+              }
             }}
           >
-            {isMobile ? '⚙️' : '설정 화면'}
+            {isSmallMobile ? '나가기' : '나가기'}
           </button>
         </div>
       </header>
 
-      {/* Mobile 4-Player Compact Scorebar */}
+      {/* Mobile & Tablet 4-Player Compact Scorebar */}
       {isMobile && (
         <div className="mobile-scorebar">
           {gameState.players.map((p) => {
@@ -1115,6 +1131,7 @@ export function App() {
           })}
         </div>
       )}
+      </div>
 
       <div className="status-banner">
         {gameState.lastDice && (
@@ -1224,13 +1241,21 @@ export function App() {
         {isMobile && mobileSheet !== 'none' && (
           <div className="mobile-sheet">
             <div className="mobile-sheet-bar">
-              <strong>
-                {mobileSheet === 'stations'
-                  ? '내 보유 역'
-                  : mobileSheet === 'inspector'
-                  ? '역 상세 정보'
-                  : '실시간 운행 기록'}
-              </strong>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <strong>
+                  {mobileSheet === 'stations'
+                    ? '내 보유 역'
+                    : mobileSheet === 'inspector'
+                    ? '역 상세 정보'
+                    : '실시간 운행 기록'}
+                </strong>
+                {mobileSheet === 'stations' &&
+                  legalActions.filter((a) => a.type === 'BUILD_FACILITY').length > 0 && (
+                    <span className="mini-tag build">
+                      개발 가능 {legalActions.filter((a) => a.type === 'BUILD_FACILITY').length}
+                    </span>
+                  )}
+              </div>
               <button className="btn-xs" onClick={() => setMobileSheet('none')}>
                 ✕ 닫기
               </button>
@@ -1244,6 +1269,7 @@ export function App() {
                   selectedStationId={selectedStationId}
                   legalActions={legalActions}
                   onSelectStation={handleSelectStation}
+                  hideHeader
                 />
               )}
               {mobileSheet === 'inspector' && (
@@ -1509,12 +1535,12 @@ export function App() {
               )}
               {rollAct && (
                 <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
-                  🎲 주사위 굴리기 (Space)
+                  {isMobile ? '🎲 주사위 굴리기' : '🎲 주사위 굴리기 (Space)'}
                 </button>
               )}
               {endAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(endAct)}>
-                  차례 끝 (Space)
+                  {isMobile ? '차례 끝' : '차례 끝 (Space)'}
                 </button>
               )}
             </div>
@@ -1551,6 +1577,35 @@ export function App() {
           }}
           onClose={() => setShowResultModal(false)}
         />
+      )}
+      {showExitConfirm && (
+        <div className="modal-backdrop" onClick={() => setShowExitConfirm(false)}>
+          <div className="modal-card confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h3>경기를 나가시겠어요?</h3>
+                <p className="muted" style={{ wordBreak: 'keep-all' }}>
+                  진행 중인 경기(R{gameState.round}/{gameState.rules.maxRounds})는 저장되지 않고 종료됩니다.
+                </p>
+              </div>
+            </div>
+            <div className="result-actions">
+              <button className="btn btn-primary" onClick={() => setShowExitConfirm(false)}>
+                계속 플레이
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  setShowExitConfirm(false);
+                  teardownAll();
+                  setScreen('lobby');
+                }}
+              >
+                로비로 나가기
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

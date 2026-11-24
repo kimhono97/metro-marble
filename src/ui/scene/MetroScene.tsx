@@ -356,7 +356,7 @@ const TrainToken: React.FC<{
           <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
         </mesh>
       )}
-      <Html position={[0, 0.62, 0]} center distanceFactor={24} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
+      <Html position={[0, 0.92, 0]} center distanceFactor={24} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
         <div
           style={{
             background: suspended ? '#ef4444' : color,

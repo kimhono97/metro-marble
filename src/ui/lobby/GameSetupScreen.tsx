@@ -332,9 +332,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
             </section>
 
             <footer className="lobby-footer">
-              <div className="lobby-hints">
+              <div className="lobby-hints desktop-only-hints">
                 <span>• 마우스 드래그: 회전 · 휠: 자유 확대/축소 · 우클릭: 이동</span>
                 <span>• Space: 주사위/차례 끝 · M: 전체 전략 노선도</span>
+              </div>
+              <div className="lobby-hints touch-only-hints">
+                <span>• 한 손 드래그: 회전 · 두 손 핀치: 확대/축소 · 역 터치: 상세</span>
               </div>
               <button type="submit" className="btn btn-primary btn-xl">
                 🚇 싱글 게임 시작하기

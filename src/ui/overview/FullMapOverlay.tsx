@@ -10,6 +10,7 @@ interface MapSvgProps {
   compact?: boolean;
   zoom?: number;
   pan?: [number, number];
+  isSmallScreen?: boolean;
 }
 
 interface LabelPlacement {
@@ -32,12 +33,13 @@ function boxesOverlapArea(a: Box, b: Box): number {
 }
 
 /**
- * Greedy 8-direction label placement solver to avoid overlapping station circles
- * and neighbor labels in dense Seoul clusters (City Hall / Gangnam / Yeouido).
+ * Greedy 10-candidate label placement solver avoiding station circles,
+ * active player badges, and neighbor labels.
  */
 function computeLabelPlacements(
   stations: StationSpec[],
-  labelTextById: Record<string, string>
+  labelTextById: Record<string, string>,
+  playerMarkerBoxes: Box[]
 ): Record<string, LabelPlacement> {
   const result: Record<string, LabelPlacement> = {};
   const placedBoxes: Box[] = [];
@@ -48,7 +50,6 @@ function computeLabelPlacements(
     y1: s.z + 0.62,
   }));
 
-  // Place denser stations first (those with closer neighbors)
   const ordered = [...stations].sort((a, b) => {
     const minDist = (s: StationSpec) =>
       Math.min(
@@ -60,24 +61,24 @@ function computeLabelPlacements(
   });
 
   const candidates: Array<{ dx: number; dy: number; anchor: 'middle' | 'start' | 'end'; bias: number }> = [
-    { dx: 0, dy: 1.18, anchor: 'middle', bias: 0 },
-    { dx: 0, dy: -0.92, anchor: 'middle', bias: 0.05 },
-    { dx: 0.85, dy: 0.22, anchor: 'start', bias: 0.1 },
-    { dx: -0.85, dy: 0.22, anchor: 'end', bias: 0.1 },
-    { dx: 0.72, dy: 1.08, anchor: 'start', bias: 0.18 },
-    { dx: -0.72, dy: 1.08, anchor: 'end', bias: 0.18 },
-    { dx: 0.72, dy: -0.82, anchor: 'start', bias: 0.2 },
-    { dx: -0.72, dy: -0.82, anchor: 'end', bias: 0.2 },
-    { dx: 0, dy: 1.75, anchor: 'middle', bias: 0.35 },
-    { dx: 0, dy: -1.48, anchor: 'middle', bias: 0.35 },
+    { dx: 0, dy: 1.24, anchor: 'middle', bias: 0 },
+    { dx: 0, dy: -0.96, anchor: 'middle', bias: 0.05 },
+    { dx: 0.9, dy: 0.24, anchor: 'start', bias: 0.1 },
+    { dx: -0.9, dy: 0.24, anchor: 'end', bias: 0.1 },
+    { dx: 0.76, dy: 1.14, anchor: 'start', bias: 0.18 },
+    { dx: -0.76, dy: 1.14, anchor: 'end', bias: 0.18 },
+    { dx: 0.76, dy: -0.88, anchor: 'start', bias: 0.2 },
+    { dx: -0.76, dy: -0.88, anchor: 'end', bias: 0.2 },
+    { dx: 0, dy: 1.85, anchor: 'middle', bias: 0.35 },
+    { dx: 0, dy: -1.55, anchor: 'middle', bias: 0.35 },
   ];
 
-  const charW = 0.42;
-  const labelH = 0.72;
+  const charW = 0.48;
+  const labelH = 0.8;
 
   for (const st of ordered) {
     const text = labelTextById[st.id] ?? st.name;
-    const w = Math.max(1.6, text.length * charW);
+    const w = Math.max(1.8, text.length * charW);
 
     let bestCand = candidates[0];
     let bestCost = Infinity;
@@ -96,6 +97,9 @@ function computeLabelPlacements(
       for (let i = 0; i < circleBoxes.length; i++) {
         if (stations[i].id === st.id) continue;
         cost += boxesOverlapArea(box, circleBoxes[i]) * 8;
+      }
+      for (const mb of playerMarkerBoxes) {
+        cost += boxesOverlapArea(box, mb) * 12;
       }
 
       if (cost < bestCost) {
@@ -125,12 +129,13 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   compact = false,
   zoom = 1,
   pan = [0, 0],
+  isSmallScreen = false,
 }) => {
   const bounds = useMemo(() => {
     const sts = Object.values(map.stations);
     const xs = sts.map((s) => s.x);
     const zs = sts.map((s) => s.z);
-    const pad = 3.2;
+    const pad = 2.6;
     const minX = Math.min(...xs) - pad;
     const maxX = Math.max(...xs) + pad;
     const minZ = Math.min(...zs) - pad;
@@ -156,21 +161,37 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
     for (const st of cellStations) {
       const price = getCurrentPrice(state, map, st.id);
       const factor = getMarketFactor(state, st.id);
-      const shortName = st.name.length > 6 ? `${st.name.slice(0, 5)}…` : st.name;
-      m[st.id] = `${shortName} ${price}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
+      // Avoid clipping station names on desktop or when zoomed in
+      const displayName =
+        isSmallScreen && zoom < 1.5 && st.name.length > 6 ? `${st.name.slice(0, 5)}…` : st.name;
+      m[st.id] = `${displayName} ${price}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
     }
     return m;
-  }, [cellStations, state, map]);
+  }, [cellStations, state, map, isSmallScreen, zoom]);
+
+  const playerMarkerBoxes = useMemo<Box[]>(() => {
+    const boxes: Box[] = [];
+    for (const p of state.players) {
+      if (p.bankrupt || !p.stationId) continue;
+      const st = map.stations[p.stationId];
+      if (!st) continue;
+      const mx = st.x + 0.5;
+      const my = st.z - 0.5;
+      boxes.push({ x0: mx - 0.52, y0: my - 0.52, x1: mx + 0.52, y1: my + 0.52 });
+    }
+    return boxes;
+  }, [state.players, map.stations]);
 
   const placements = useMemo(
-    () => (compact ? {} : computeLabelPlacements(cellStations, labelTextById)),
-    [compact, cellStations, labelTextById]
+    () => (compact ? {} : computeLabelPlacements(cellStations, labelTextById, playerMarkerBoxes)),
+    [compact, cellStations, labelTextById, playerMarkerBoxes]
   );
 
   const vw = bounds.width / zoom;
   const vh = bounds.height / zoom;
   const vx = bounds.cx - vw / 2 - pan[0];
   const vy = bounds.cy - vh / 2 - pan[1];
+  const labelFontSize = isSmallScreen ? Math.max(0.56, 0.72 / Math.pow(zoom, 0.2)) : 0.6;
 
   return (
     <svg
@@ -265,7 +286,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
         );
       })}
 
-      {/* Non-overlapping Station Labels with Dark Halo (rendered on top of lines & circles) */}
+      {/* Non-overlapping Station Labels with Dark Halo */}
       {!compact &&
         cellStations.map((st) => {
           const p = placements[st.id];
@@ -277,11 +298,11 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
               x={p.x}
               y={p.y}
               textAnchor={p.anchor}
-              fontSize={0.54}
+              fontSize={labelFontSize}
               fontWeight="700"
               fill={isHighlighted ? '#fdba74' : '#f1f5f9'}
               stroke="#0b1220"
-              strokeWidth={0.28}
+              strokeWidth={0.3}
               strokeLinejoin="round"
               paintOrder="stroke"
               style={{ cursor: 'pointer' }}
@@ -348,9 +369,20 @@ export const FullMapOverlay: React.FC<{
   onSelectStation: (stationId: string) => void;
   onClose: () => void;
 }> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onClose }) => {
-  const [zoom, setZoom] = useState(1);
+  const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 639;
+  const [zoom, setZoom] = useState(isSmallScreen ? 1.55 : 1);
   const [pan, setPan] = useState<[number, number]>([0, 0]);
-  const dragRef = useRef<{ x: number; y: number; pan: [number, number] } | null>(null);
+  const dragRef = useRef<{ x: number; y: number; pan: [number, number]; moved: boolean } | null>(null);
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
+
+  const clampZoom = (z: number) => Math.max(1, Math.min(3.2, Number(z.toFixed(2))));
+
+  const handleStationClick = (id: string) => {
+    if (dragRef.current?.moved) return;
+    onSelectStation(id);
+    onClose();
+  };
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -358,19 +390,17 @@ export const FullMapOverlay: React.FC<{
         <div className="modal-header">
           <div>
             <h3>{map.name} — 전체 전략 노선도</h3>
-            <p className="muted">역을 클릭하면 3D 카메라가 포커스됩니다. (+ / - 확대, 드래그 이동)</p>
+            <p className="muted" style={{ wordBreak: 'keep-all' }}>
+              {isSmallScreen
+                ? '핀치·버튼으로 확대하고 드래그해 이동한 뒤 역을 탭하세요.'
+                : '역을 클릭하면 3D 카메라가 포커스됩니다. (휠/+/- 확대, 드래그 이동)'}
+            </p>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button
-              className="btn"
-              onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.35).toFixed(2))))}
-            >
+          <div className="modal-controls-row">
+            <button className="btn" onClick={() => setZoom((z) => clampZoom(z + 0.45))}>
               + 확대
             </button>
-            <button
-              className="btn"
-              onClick={() => setZoom((z) => Math.max(1, Number((z - 0.35).toFixed(2))))}
-            >
+            <button className="btn" onClick={() => setZoom((z) => clampZoom(z - 0.45))}>
               - 축소
             </button>
             {zoom > 1 && (
@@ -385,35 +415,69 @@ export const FullMapOverlay: React.FC<{
               </button>
             )}
             <button className="btn" onClick={onClose}>
-              닫기 (Esc)
+              {isSmallScreen ? '닫기' : '닫기 (Esc)'}
             </button>
           </div>
         </div>
         <div
-          style={{
-            width: '100%',
-            height: '66dvh',
-            background: '#0b1220',
-            borderRadius: 10,
-            overflow: 'hidden',
-            cursor: zoom > 1 ? 'grab' : 'default',
-            touchAction: 'none',
+          className="fullmap-stage"
+          style={{ cursor: zoom > 1 ? 'grab' : 'default' }}
+          onWheel={(e) => {
+            e.preventDefault();
+            setZoom((z) => clampZoom(z + (e.deltaY < 0 ? 0.25 : -0.25)));
           }}
           onPointerDown={(e) => {
-            if (zoom <= 1) return;
-            dragRef.current = { x: e.clientX, y: e.clientY, pan: [...pan] as [number, number] };
+            (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+            pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pointersRef.current.size === 2) {
+              const pts = [...pointersRef.current.values()];
+              pinchStartRef.current = {
+                dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1,
+                zoom,
+              };
+              dragRef.current = null;
+            } else {
+              dragRef.current = {
+                x: e.clientX,
+                y: e.clientY,
+                pan: [...pan] as [number, number],
+                moved: false,
+              };
+            }
           }}
           onPointerMove={(e) => {
+            if (pointersRef.current.has(e.pointerId)) {
+              pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            }
+            if (pointersRef.current.size === 2 && pinchStartRef.current) {
+              const pts = [...pointersRef.current.values()];
+              const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+              const ratio = dist / pinchStartRef.current.dist;
+              setZoom(clampZoom(pinchStartRef.current.zoom * ratio));
+              return;
+            }
             if (!dragRef.current || zoom <= 1) return;
-            const scale = 0.045 / zoom;
-            const dx = (e.clientX - dragRef.current.x) * scale;
-            const dy = (e.clientY - dragRef.current.y) * scale;
-            setPan([dragRef.current.pan[0] + dx, dragRef.current.pan[1] + dy]);
+            const rawDx = e.clientX - dragRef.current.x;
+            const rawDy = e.clientY - dragRef.current.y;
+            if (Math.hypot(rawDx, rawDy) > 6) {
+              dragRef.current.moved = true;
+            }
+            if (dragRef.current.moved) {
+              const scale = 0.045 / zoom;
+              setPan([dragRef.current.pan[0] + rawDx * scale, dragRef.current.pan[1] + rawDy * scale]);
+            }
           }}
-          onPointerUp={() => {
-            dragRef.current = null;
+          onPointerUp={(e) => {
+            pointersRef.current.delete(e.pointerId);
+            if (pointersRef.current.size < 2) pinchStartRef.current = null;
+            // Clear dragRef on next tick so click handler can check dragRef.current.moved
+            const wasMoved = dragRef.current?.moved ?? false;
+            if (!wasMoved) dragRef.current = null;
+            else setTimeout(() => { dragRef.current = null; }, 0);
           }}
-          onPointerLeave={() => {
+          onPointerCancel={(e) => {
+            pointersRef.current.delete(e.pointerId);
+            pinchStartRef.current = null;
             dragRef.current = null;
           }}
         >
@@ -422,12 +486,10 @@ export const FullMapOverlay: React.FC<{
             state={state}
             selectedStationId={selectedStationId}
             highlightStationIds={highlightStationIds}
-            onSelectStation={(id) => {
-              onSelectStation(id);
-              onClose();
-            }}
+            onSelectStation={handleStationClick}
             zoom={zoom}
             pan={pan}
+            isSmallScreen={isSmallScreen}
           />
         </div>
       </div>

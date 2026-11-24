@@ -251,6 +251,7 @@ body,
 .map-tile-sub {
   font-size: 12px;
   color: #94a3b8;
+  word-break: keep-all;
 }
 
 .roster-list {
@@ -666,7 +667,7 @@ body,
   position: absolute;
   top: 78px;
   right: 12px;
-  bottom: 88px;
+  bottom: 16px;
   width: 316px;
   display: flex;
   flex-direction: column;
@@ -698,7 +699,7 @@ body,
 }
 
 .minimap-body {
-  height: 156px;
+  height: 128px;
   background: #0b1220;
   border-radius: 8px;
   overflow: hidden;
@@ -810,16 +811,16 @@ body,
 .action-dock {
   position: absolute;
   bottom: 18px;
-  left: 50%;
+  left: calc(50% - 27px);
   transform: translateX(-50%);
   background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(14px);
   border: 2px solid rgba(56, 189, 248, 0.45);
   border-radius: 18px;
-  padding: 16px 26px;
+  padding: 14px 22px;
   z-index: 20;
-  min-width: 360px;
-  max-width: calc(100vw - 640px);
+  min-width: 340px;
+  max-width: calc(100vw - 624px);
   box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.16);
 }
 
@@ -1420,7 +1421,7 @@ body,
     padding: 14px;
     gap: 16px;
     border-radius: 14px;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .lobby-tabs {
@@ -1530,5 +1531,166 @@ body,
 
   .lobby-footer .btn-xl {
     width: auto;
+  }
+}
+
+/* ================= NEW UX / CHART / FULLMAP / TOUCH POLISH ================= */
+.touch-only-hints {
+  display: none;
+}
+
+.confirm-modal {
+  width: min(440px, 92vw);
+}
+
+.modal-controls-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fullmap-stage {
+  width: 100%;
+  height: 66dvh;
+  background: #0b1220;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-line {
+  width: 16px;
+  height: 4px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.chart-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chart-svg {
+  width: 100%;
+  min-width: 540px;
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .desktop-only-hints {
+    display: none;
+  }
+
+  .touch-only-hints {
+    display: flex;
+  }
+
+  /* Unified opaque top shell — eliminates 6px gaps where 3D labels peeked through */
+  .mobile-top-shell {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: max(6px, env(safe-area-inset-top)) 6px 6px;
+    background: rgba(11, 18, 32, 0.96);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mobile-top-shell .top-bar {
+    position: static;
+    padding: 4px 6px;
+    border: none;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .mobile-top-shell .mobile-scorebar {
+    position: static;
+  }
+
+  /* 40-44px minimum touch targets across mobile & tablet */
+  .top-actions .btn,
+  .m-tab,
+  .modal-card .btn,
+  .tab-btn,
+  .round-picker .btn,
+  .diff-btn,
+  .lobby-tabs .btn,
+  .roster-input {
+    min-height: 40px;
+  }
+
+  .top-actions .btn {
+    min-width: 40px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .station-chip {
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .btn-xs {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .fullmap-stage {
+    height: 54dvh;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 900px) {
+  .mobile-bottom-stack .action-dock {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 639px) {
+  /* Compact horizontal scroll map picker & sticky start CTA on phone lobby */
+  .map-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 72%;
+    grid-template-columns: none;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .lobby-card {
+    padding-bottom: 8px;
+  }
+
+  .lobby-footer {
+    position: sticky;
+    bottom: 0;
+    background: rgba(15, 23, 42, 0.97);
+    padding: 10px 0 max(8px, env(safe-area-inset-bottom));
+    margin: 0 -4px;
+    z-index: 10;
   }
 }

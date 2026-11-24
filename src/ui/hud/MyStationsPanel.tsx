@@ -8,6 +8,7 @@ interface MyStationsPanelProps {
   selectedStationId: string | null;
   legalActions: PlayerAction[];
   onSelectStation: (stationId: string) => void;
+  hideHeader?: boolean;
 }
 
 export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
@@ -17,6 +18,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
   selectedStationId,
   legalActions,
   onSelectStation,
+  hideHeader = false,
 }) => {
   const zoneColorById = useMemo(() => {
     const m: Record<string, string> = {};
@@ -65,10 +67,12 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
 
   return (
     <div className="panel-card my-stations-card">
-      <div className="my-stations-head">
-        <span className="panel-title">내 보유 역 ({owned.length})</span>
-        {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
-      </div>
+      {!hideHeader && (
+        <div className="my-stations-head">
+          <span className="panel-title">내 보유 역 ({owned.length})</span>
+          {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
+        </div>
+      )}
       {owned.length === 0 ? (
         <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
           아직 보유한 역이 없습니다.
