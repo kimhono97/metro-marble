@@ -256,30 +256,32 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               <div className="section-row">
                 <h2>2. 참가 운영사 설정</h2>
                 <div className="round-picker">
-                  <span className="muted">라운드:</span>
-                  {[20, 30, 40].map((r) => (
-                    <button
-                      type="button"
-                      key={r}
-                      className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
-                      onClick={() => setMaxRounds(r)}
-                    >
-                      {r}R
-                    </button>
-                  ))}
-                  <span className="muted" style={{ marginLeft: 8 }}>
-                    턴 제한:
-                  </span>
-                  {[0, 30, 60].map((sec) => (
-                    <button
-                      type="button"
-                      key={sec}
-                      className={`btn ${singleTimeoutSec === sec ? 'btn-primary' : ''}`}
-                      onClick={() => setSingleTimeoutSec(sec)}
-                    >
-                      {sec === 0 ? '무제한' : `${sec}초`}
-                    </button>
-                  ))}
+                  <div className="picker-group">
+                    <span className="muted">라운드:</span>
+                    {[20, 30, 40].map((r) => (
+                      <button
+                        type="button"
+                        key={r}
+                        className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
+                        onClick={() => setMaxRounds(r)}
+                      >
+                        {r}R
+                      </button>
+                    ))}
+                  </div>
+                  <div className="picker-group">
+                    <span className="muted">턴 제한:</span>
+                    {[0, 30, 60].map((sec) => (
+                      <button
+                        type="button"
+                        key={sec}
+                        className={`btn ${singleTimeoutSec === sec ? 'btn-primary' : ''}`}
+                        onClick={() => setSingleTimeoutSec(sec)}
+                      >
+                        {sec === 0 ? '무제한' : `${sec}초`}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -362,30 +364,32 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     />
                   </label>
                   <div className="round-picker">
-                    <span className="muted">라운드:</span>
-                    {[20, 30, 40].map((r) => (
-                      <button
-                        type="button"
-                        key={r}
-                        className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
-                        onClick={() => setMaxRounds(r)}
-                      >
-                        {r}R
-                      </button>
-                    ))}
-                    <span className="muted" style={{ marginLeft: 8 }}>
-                      턴 제한:
-                    </span>
-                    {[0, 30, 45, 60].map((sec) => (
-                      <button
-                        type="button"
-                        key={sec}
-                        className={`btn ${hostTimeoutSec === sec ? 'btn-primary' : ''}`}
-                        onClick={() => setHostTimeoutSec(sec)}
-                      >
-                        {sec === 0 ? '무제한' : `${sec}초`}
-                      </button>
-                    ))}
+                    <div className="picker-group">
+                      <span className="muted">라운드:</span>
+                      {[20, 30, 40].map((r) => (
+                        <button
+                          type="button"
+                          key={r}
+                          className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
+                          onClick={() => setMaxRounds(r)}
+                        >
+                          {r}R
+                        </button>
+                      ))}
+                    </div>
+                    <div className="picker-group">
+                      <span className="muted">턴 제한:</span>
+                      {[0, 30, 45, 60].map((sec) => (
+                        <button
+                          type="button"
+                          key={sec}
+                          className={`btn ${hostTimeoutSec === sec ? 'btn-primary' : ''}`}
+                          onClick={() => setHostTimeoutSec(sec)}
+                        >
+                          {sec === 0 ? '무제한' : `${sec}초`}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
                 <div style={{ marginTop: 18 }}>

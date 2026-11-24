@@ -260,6 +260,7 @@ export function App() {
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)').matches : false
   );
   const [mobileSheet, setMobileSheet] = useState<'none' | 'stations' | 'inspector' | 'logs'>('none');
+  const [hideDesktopSidebars, setHideDesktopSidebars] = useState<boolean>(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 900px)');
@@ -1057,6 +1058,14 @@ export function App() {
           <button className="btn" onClick={() => setShowChart(true)}>
             {isMobile ? '📈' : '주가 차트'}
           </button>
+          {!isMobile && (
+            <button
+              className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
+              onClick={() => setHideDesktopSidebars((v) => !v)}
+            >
+              {hideDesktopSidebars ? '패널 보기' : '패널 숨김'}
+            </button>
+          )}
           {!isMobile && sessionMode === 'single' && launchConfig && (
             <button className="btn" onClick={() => startSingleSession(launchConfig)}>
               재시작
@@ -1116,6 +1125,7 @@ export function App() {
         <span>{banner}</span>
       </div>
 
+      {!hideDesktopSidebars && (
       <aside className="left-hud">
         {gameState.players.map((p) => {
           const worth = getPlayerNetWorth(gameState, map, p.index);
@@ -1170,7 +1180,9 @@ export function App() {
           onSelectStation={handleSelectStation}
         />
       </aside>
+      )}
 
+      {!hideDesktopSidebars && (
       <aside className="right-hud">
         <CornerMinimap
           map={map}
@@ -1205,10 +1217,68 @@ export function App() {
           </div>
         </div>
       </aside>
+      )}
 
-      {/* Mobile Quick Drawer Tabs + Slide-Up Sheet */}
-      {isMobile && (
-        <>
+      {/* Mobile Quick Drawer Tabs + Slide-Up Sheet + Action Dock Stack */}
+      <div className={isMobile ? 'mobile-bottom-stack' : ''}>
+        {isMobile && mobileSheet !== 'none' && (
+          <div className="mobile-sheet">
+            <div className="mobile-sheet-bar">
+              <strong>
+                {mobileSheet === 'stations'
+                  ? '내 보유 역'
+                  : mobileSheet === 'inspector'
+                  ? '역 상세 정보'
+                  : '실시간 운행 기록'}
+              </strong>
+              <button className="btn-xs" onClick={() => setMobileSheet('none')}>
+                ✕ 닫기
+              </button>
+            </div>
+            <div className="mobile-sheet-body">
+              {mobileSheet === 'stations' && (
+                <MyStationsPanel
+                  map={map}
+                  state={gameState}
+                  myPlayerIndex={myPlayerIndex}
+                  selectedStationId={selectedStationId}
+                  legalActions={legalActions}
+                  onSelectStation={handleSelectStation}
+                />
+              )}
+              {mobileSheet === 'inspector' && (
+                <StationInspector
+                  map={map}
+                  state={gameState}
+                  stationId={selectedStationId}
+                  legalActions={legalActions}
+                  onAction={(act) => {
+                    handleAction(act);
+                    setMobileSheet('none');
+                  }}
+                  onFocusStation={handleSelectStation}
+                />
+              )}
+              {mobileSheet === 'logs' && (
+                <div className="log-list" style={{ maxHeight: '32dvh' }}>
+                  {logs.length === 0 ? (
+                    <div className="muted" style={{ fontSize: 13 }}>
+                      게임 시작 대기 중...
+                    </div>
+                  ) : (
+                    logs.map((line, i) => (
+                      <div key={i} className="log-item">
+                        {line}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {isMobile && (
           <div className="mobile-drawer-tabs">
             <button
               type="button"
@@ -1232,65 +1302,7 @@ export function App() {
               📋 기록
             </button>
           </div>
-
-          {mobileSheet !== 'none' && (
-            <div className="mobile-sheet">
-              <div className="mobile-sheet-bar">
-                <strong>
-                  {mobileSheet === 'stations'
-                    ? '내 보유 역'
-                    : mobileSheet === 'inspector'
-                    ? '역 상세 정보'
-                    : '실시간 운행 기록'}
-                </strong>
-                <button className="btn-xs" onClick={() => setMobileSheet('none')}>
-                  ✕ 닫기
-                </button>
-              </div>
-              <div className="mobile-sheet-body">
-                {mobileSheet === 'stations' && (
-                  <MyStationsPanel
-                    map={map}
-                    state={gameState}
-                    myPlayerIndex={myPlayerIndex}
-                    selectedStationId={selectedStationId}
-                    legalActions={legalActions}
-                    onSelectStation={handleSelectStation}
-                  />
-                )}
-                {mobileSheet === 'inspector' && (
-                  <StationInspector
-                    map={map}
-                    state={gameState}
-                    stationId={selectedStationId}
-                    legalActions={legalActions}
-                    onAction={(act) => {
-                      handleAction(act);
-                      setMobileSheet('none');
-                    }}
-                    onFocusStation={handleSelectStation}
-                  />
-                )}
-                {mobileSheet === 'logs' && (
-                  <div className="log-list" style={{ maxHeight: '34dvh' }}>
-                    {logs.length === 0 ? (
-                      <div className="muted" style={{ fontSize: 13 }}>
-                        게임 시작 대기 중...
-                      </div>
-                    ) : (
-                      logs.map((line, i) => (
-                        <div key={i} className="log-item">
-                          {line}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </>
-      )}
+        )}
 
       <div className="action-dock">
         {gameState.phase === 'GAME_OVER' ? (
@@ -1508,6 +1520,7 @@ export function App() {
             </div>
           </div>
         )}
+      </div>
       </div>
 
       {showFullMap && (

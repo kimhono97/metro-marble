@@ -49,8 +49,8 @@ const CameraRig: React.FC<{
   useEffect(() => {
     const ctrl = controlsRef.current;
     if (cameraMode === 'overview') {
-      desiredTarget.current.set(1.2, 0, 0.5);
-      desiredPos.current = new THREE.Vector3(1.2, 38, 26);
+      desiredTarget.current.set(0.5, 0, 0.4);
+      desiredPos.current = new THREE.Vector3(0.5, 45, 31);
       isAnimating.current = true;
     } else if (focusTarget) {
       desiredTarget.current.set(focusTarget[0], 0, focusTarget[1]);
@@ -59,7 +59,7 @@ const CameraRig: React.FC<{
         // clamping only if zoomed super far out
         const curOffset = camera.position.clone().sub(ctrl.target);
         const curDist = curOffset.length();
-        if (curDist > 30 || curDist < 4) {
+        if (curDist > 34 || curDist < 4) {
           curOffset.set(0, 14.5, 12.5);
         }
         desiredPos.current = desiredTarget.current.clone().add(curOffset);
@@ -422,7 +422,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     <Canvas
       shadows
       dpr={isMobile ? [1, 1.5] : [1, 2]}
-      camera={{ position: [1.2, isMobile ? 38 : 34, isMobile ? 28 : 24], fov: isMobile ? 48 : 44, near: 0.5, far: 220 }}
+      camera={{ position: [0.5, isMobile ? 42 : 44, isMobile ? 30 : 30], fov: isMobile ? 48 : 44, near: 0.5, far: 240 }}
       style={{ width: '100%', height: '100%', background: '#0b1220', touchAction: 'none' }}
     >
       <color attach="background" args={['#0b1220']} />
