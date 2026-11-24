@@ -1,0 +1,113 @@
+import React, { useMemo } from 'react';
+import { CityMapSpec, GameState, PlayerAction } from '../../core';
+
+interface MyStationsPanelProps {
+  map: CityMapSpec;
+  state: GameState;
+  myPlayerIndex: number;
+  selectedStationId: string | null;
+  legalActions: PlayerAction[];
+  onSelectStation: (stationId: string) => void;
+}
+
+export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
+  map,
+  state,
+  myPlayerIndex,
+  selectedStationId,
+  legalActions,
+  onSelectStation,
+}) => {
+  const zoneColorById = useMemo(() => {
+    const m: Record<string, string> = {};
+    for (const z of map.zones) m[z.id] = z.color;
+    return m;
+  }, [map.zones]);
+
+  const buildableSet = useMemo(
+    () =>
+      new Set(
+        legalActions
+          .filter((a): a is Extract<PlayerAction, { type: 'BUILD_FACILITY' }> => a.type === 'BUILD_FACILITY')
+          .map((a) => a.stationId)
+      ),
+    [legalActions]
+  );
+
+  const liquidatableSet = useMemo(
+    () =>
+      new Set(
+        legalActions
+          .filter(
+            (a): a is Extract<PlayerAction, { type: 'MORTGAGE' | 'SELL_FACILITY' }> =>
+              a.type === 'MORTGAGE' || a.type === 'SELL_FACILITY'
+          )
+          .map((a) => a.stationId)
+      ),
+    [legalActions]
+  );
+
+  const owned = useMemo(() => {
+    return Object.values(state.cells)
+      .filter((c) => c.ownerIndex === myPlayerIndex)
+      .map((c) => ({ cell: c, station: map.stations[c.stationId] }))
+      .filter((x) => Boolean(x.station))
+      .sort((a, b) => {
+        const ga = a.station.deed?.groupId ?? 'ZZ';
+        const gb = b.station.deed?.groupId ?? 'ZZ';
+        if (ga !== gb) return ga.localeCompare(gb);
+        return (a.station.deed?.price ?? 0) - (b.station.deed?.price ?? 0);
+      });
+  }, [state.cells, myPlayerIndex, map.stations]);
+
+  const me = state.players[myPlayerIndex];
+  if (!me) return null;
+
+  return (
+    <div className="panel-card my-stations-card">
+      <div className="my-stations-head">
+        <span className="panel-title">내 보유 역 ({owned.length})</span>
+        {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
+      </div>
+      {owned.length === 0 ? (
+        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+          아직 보유한 역이 없습니다.
+        </div>
+      ) : (
+        <div className="my-stations-list">
+          {owned.map(({ cell, station }) => {
+            const deed = station.deed;
+            const dotColor =
+              deed?.kind === 'street' && deed.groupId
+                ? zoneColorById[deed.groupId]
+                : deed?.kind === 'hub'
+                ? '#f59e0b'
+                : '#06b6d4';
+            const canBuild = buildableSet.has(station.id);
+            const isDebtLiquid = state.phase === 'DEBT' && liquidatableSet.has(station.id);
+            const isSel = selectedStationId === station.id;
+            return (
+              <button
+                key={station.id}
+                type="button"
+                className={`station-chip ${isSel ? 'selected' : ''} ${canBuild ? 'can-build' : ''} ${
+                  isDebtLiquid ? 'debt-liquid' : ''
+                } ${cell.mortgaged ? 'mortgaged' : ''}`}
+                onClick={() => onSelectStation(station.id)}
+              >
+                <span className="dot" style={{ background: dotColor }} />
+                <span className="chip-name">{station.name}</span>
+                {cell.mortgaged ? (
+                  <span className="chip-badge mort">담보</span>
+                ) : cell.level > 0 ? (
+                  <span className="chip-badge lv">{cell.level === 5 ? '★' : `L${cell.level}`}</span>
+                ) : null}
+                {canBuild && <span className="chip-badge plus">+</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { CityMapSpec } from '../../core';
+import { CityMapSpec, ReplayRecord } from '../../core';
 import { AiDifficulty } from '../../ai/localAi';
-import { CITY_MAPS } from '../../maps';
+import { CITY_MAPS, getCityMapById } from '../../maps';
 import { RoomSeat, RoomSnapshot } from '../../multiplayer/protocol';
+import {
+  deleteReplayFromHistory,
+  downloadReplayJson,
+  formatShareableSummary,
+  loadReplayHistory,
+  parseReplayJson,
+} from '../../storage/replayStorage';
 
 export interface PlayerSlotConfig {
   id: string;
@@ -15,10 +22,11 @@ export interface PlayerSlotConfig {
 export interface GameLaunchConfig {
   map: CityMapSpec;
   maxRounds: number;
+  turnTimeoutSec: number;
   slots: PlayerSlotConfig[];
 }
 
-export type LobbyTab = 'single' | 'host' | 'join';
+export type LobbyTab = 'single' | 'host' | 'join' | 'history';
 
 const AI_NAME_POOL = [
   '사자교통',
@@ -68,7 +76,12 @@ interface GameSetupScreenProps {
   // Online Host props
   hostSnapshot: RoomSnapshot | null;
   hostConnStatus: string;
-  onCreateHostRoom: (params: { hostName: string; mapId: string; maxRounds: number }) => void;
+  onCreateHostRoom: (params: {
+    hostName: string;
+    mapId: string;
+    maxRounds: number;
+    turnTimeoutSec: number;
+  }) => void;
   onUpdateHostSeats: (seats: RoomSeat[], mapId: string, maxRounds: number) => void;
   onStartHostGame: () => void;
   onCloseHostRoom: () => void;
@@ -78,6 +91,8 @@ interface GameSetupScreenProps {
   guestClientId: string | null;
   onJoinRoom: (roomCode: string, playerName: string) => void;
   onLeaveGuestRoom: () => void;
+  // Replay playback
+  onPlayReplay: (replay: ReplayRecord) => void;
 }
 
 export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
@@ -95,10 +110,16 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   guestClientId,
   onJoinRoom,
   onLeaveGuestRoom,
+  onPlayReplay,
 }) => {
   const [tab, setTab] = useState<LobbyTab>(initialRoomCode ? 'join' : 'single');
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
+  const [singleTimeoutSec, setSingleTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
+  const [hostTimeoutSec, setHostTimeoutSec] = useState(45);
+  const [history, setHistory] = useState<ReplayRecord[]>(() => loadReplayHistory());
+  const [importError, setImportError] = useState<string>('');
+  const [copiedReplayId, setCopiedReplayId] = useState<string | null>(null);
   const [slots, setSlots] = useState<PlayerSlotConfig[]>(
     initialConfig?.slots ? initialConfig.slots.map((s) => ({ ...s })) : createInitialSlots()
   );
@@ -131,6 +152,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     onStartSingle({
       map: selectedMap,
       maxRounds,
+      turnTimeoutSec: singleTimeoutSec,
       slots: cleaned,
     });
   };
@@ -188,6 +210,16 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
             >
               🔗 방 코드로 참가
             </button>
+            <button
+              type="button"
+              className={`btn ${tab === 'history' ? 'btn-primary' : ''}`}
+              onClick={() => {
+                setHistory(loadReplayHistory());
+                setTab('history');
+              }}
+            >
+              📜 전적 / 리플레이 ({history.length})
+            </button>
           </div>
         </header>
 
@@ -223,7 +255,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               <div className="section-row">
                 <h2>2. 참가 운영사 설정</h2>
                 <div className="round-picker">
-                  <span className="muted">라운드 길이:</span>
+                  <span className="muted">라운드:</span>
                   {[20, 30, 40].map((r) => (
                     <button
                       type="button"
@@ -231,7 +263,20 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
                       onClick={() => setMaxRounds(r)}
                     >
-                      {r}라운드
+                      {r}R
+                    </button>
+                  ))}
+                  <span className="muted" style={{ marginLeft: 8 }}>
+                    턴 제한:
+                  </span>
+                  {[0, 30, 60].map((sec) => (
+                    <button
+                      type="button"
+                      key={sec}
+                      className={`btn ${singleTimeoutSec === sec ? 'btn-primary' : ''}`}
+                      onClick={() => setSingleTimeoutSec(sec)}
+                    >
+                      {sec === 0 ? '무제한' : `${sec}초`}
                     </button>
                   ))}
                 </div>
@@ -324,7 +369,20 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
                         onClick={() => setMaxRounds(r)}
                       >
-                        {r}라운드
+                        {r}R
+                      </button>
+                    ))}
+                    <span className="muted" style={{ marginLeft: 8 }}>
+                      턴 제한:
+                    </span>
+                    {[0, 30, 45, 60].map((sec) => (
+                      <button
+                        type="button"
+                        key={sec}
+                        className={`btn ${hostTimeoutSec === sec ? 'btn-primary' : ''}`}
+                        onClick={() => setHostTimeoutSec(sec)}
+                      >
+                        {sec === 0 ? '무제한' : `${sec}초`}
                       </button>
                     ))}
                   </div>
@@ -338,6 +396,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         hostName: slots[0].name.trim() || '서울메트로',
                         mapId: selectedMapId,
                         maxRounds,
+                        turnTimeoutSec: hostTimeoutSec,
                       })
                     }
                   >
@@ -573,6 +632,95 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 </section>
               </>
             )}
+          </div>
+        )}
+
+        {/* ================= TAB 4: HISTORY & REPLAYS ================= */}
+        {tab === 'history' && (
+          <div className="lobby-form-body">
+            <section className="lobby-section">
+              <div className="section-row">
+                <h2>저장된 전적 &amp; 리플레이 (Local Storage)</h2>
+                <label className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  📂 리플레이 파일 열기 (.mmreplay.json)
+                  <input
+                    type="file"
+                    accept=".json,.mmreplay.json"
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const text = await file.text();
+                        const rec = parseReplayJson(text);
+                        setImportError('');
+                        onPlayReplay(rec);
+                      } catch (err) {
+                        setImportError(err instanceof Error ? err.message : String(err));
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+              {importError && <div style={{ color: '#f87171', fontSize: 13, marginBottom: 10 }}>{importError}</div>}
+              {history.length === 0 ? (
+                <p className="muted" style={{ fontSize: 14 }}>
+                  아직 완료된 경기가 없습니다. 경기를 끝까지 플레이하면 자동으로 여기에 저장되며, 체스 기보처럼 3D로 리플레이할 수 있습니다.
+                </p>
+              ) : (
+                <div className="history-list">
+                  {history.map((rec) => {
+                    const m = getCityMapById(rec.mapId);
+                    const winner = rec.ranking[0];
+                    return (
+                      <div key={rec.id} className="history-row">
+                        <div>
+                          <div style={{ fontWeight: 800, fontSize: 15 }}>
+                            🥇 {winner?.name ?? '-'} ({winner?.worth.toLocaleString()}
+                            {m.currencyUnit})
+                            <span className="muted" style={{ fontWeight: 500, fontSize: 12, marginLeft: 8 }}>
+                              {m.name} · {rec.rules.maxRounds}R · {rec.actions.length}수 ·{' '}
+                              {new Date(rec.playedAt).toLocaleString('ko-KR')}
+                            </span>
+                          </div>
+                          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+                            {rec.ranking.map((r) => `${r.rank}위 ${r.name}(${r.worth}${m.currencyUnit})`).join(' · ')}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <button type="button" className="btn btn-primary" onClick={() => onPlayReplay(rec)}>
+                            🎬 재생
+                          </button>
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(
+                                formatShareableSummary(rec, m.name, m.currencyUnit)
+                              );
+                              setCopiedReplayId(rec.id);
+                              setTimeout(() => setCopiedReplayId(null), 1500);
+                            }}
+                          >
+                            {copiedReplayId === rec.id ? '✅ 복사됨' : '📋 공유'}
+                          </button>
+                          <button type="button" className="btn" onClick={() => downloadReplayJson(rec)}>
+                            💾 저장
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            onClick={() => setHistory(deleteReplayFromHistory(rec.id))}
+                          >
+                            삭제
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </div>
         )}
       </div>

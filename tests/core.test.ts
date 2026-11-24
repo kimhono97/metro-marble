@@ -3,9 +3,12 @@ import {
   GameSession,
   MapGraph,
   applyAction,
+  buildReplayRecord,
   createGame,
   getLegalActions,
   getMarketFactor,
+  getTimeoutDefaultAction,
+  reconstructReplayState,
 } from '../src/core';
 import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
@@ -151,5 +154,50 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     expect(s1.players[firstPicker].hqStationId).toBe('강남');
     expect(s1.players[firstPicker].cash).toBe(1500 - 230);
     expect(s1.cells['강남'].ownerIndex).toBe(firstPicker);
+  });
+
+  it('replays a full recorded game deterministically from ReplayRecord', async () => {
+    const ports = TEST_PLAYERS.map(
+      (p) => new LocalAiAdapter({ id: p.id, name: p.name, difficulty: 'medium', map: SEOUL_MAP })
+    );
+    const session = new GameSession({
+      map: SEOUL_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 777123,
+    });
+    const finalState = await session.runToEnd(4000);
+    const replay = buildReplayRecord({
+      map: SEOUL_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+
+    expect(replay.format).toBe('metro-marble-replay/v1');
+    expect(replay.actions.length).toBeGreaterThan(20);
+
+    const rebuilt = reconstructReplayState(replay, SEOUL_MAP);
+    expect(rebuilt.phase).toBe('GAME_OVER');
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+    expect(rebuilt.totalStops).toBe(finalState.totalStops);
+  });
+
+  it('picks safe timeout default actions across phases', () => {
+    const { state } = createGame(SEOUL_MAP, TEST_PLAYERS, 99);
+    const hqLegal = getLegalActions(state, SEOUL_MAP);
+    expect(getTimeoutDefaultAction(state, hqLegal, SEOUL_MAP).type).toBe('CHOOSE_HQ');
+
+    const debtState = { ...state, phase: 'DEBT' as const };
+    const debtFallback = getTimeoutDefaultAction(
+      debtState,
+      [
+        { type: 'MORTGAGE', stationId: '강남' },
+        { type: 'MORTGAGE', stationId: '신림' },
+        { type: 'DECLARE_BANKRUPT' },
+      ],
+      SEOUL_MAP
+    );
+    expect(debtFallback).toEqual({ type: 'MORTGAGE', stationId: '신림' });
   });
 });

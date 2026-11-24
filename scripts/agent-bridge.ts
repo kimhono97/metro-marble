@@ -117,6 +117,38 @@ function summarizeViewForAgent(
       };
     });
 
+  const zoneProgress = map.zones
+    .map((z) => {
+      const owned = z.stations.filter((id) => view.cells[id]?.ownerIndex === me.index);
+      if (owned.length === 0) return null;
+      const missing = z.stations
+        .filter((id) => view.cells[id]?.ownerIndex !== me.index)
+        .map((id) => ({
+          id,
+          name: map.stations[id].name,
+          owner:
+            view.cells[id]?.ownerIndex !== null
+              ? view.players[view.cells[id].ownerIndex!].name
+              : '미분양',
+        }));
+      return {
+        zoneId: z.id,
+        zoneName: z.name,
+        owned: owned.length,
+        total: z.stations.length,
+        monopoly: owned.length === z.stations.length,
+        missing,
+      };
+    })
+    .filter(Boolean);
+
+  const buildableStationIds = legalActions
+    .filter((a): a is Extract<PlayerAction, { type: 'BUILD_FACILITY' }> => a.type === 'BUILD_FACILITY')
+    .map((a) => a.stationId);
+  const mortgageableStationIds = legalActions
+    .filter((a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> => a.type === 'MORTGAGE')
+    .map((a) => a.stationId);
+
   return {
     round: view.round,
     maxRounds: view.rules.maxRounds,
@@ -133,6 +165,9 @@ function summarizeViewForAgent(
       releaseCards: me.releaseCards,
       ownedCount: myStations.length,
       ownedStations: myStations,
+      zoneProgress,
+      buildableStationIds,
+      mortgageableStationIds,
     },
     opponents: view.players
       .filter((p) => p.index !== me.index)

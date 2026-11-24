@@ -7,8 +7,12 @@ import {
   PlayerAction,
   PlayerInit,
   PlayerPort,
+  ReplayRecord,
+  buildReplayRecord,
   getCurrentPrice,
+  getMortgageValue,
   getPlayerNetWorth,
+  reconstructReplayState,
 } from './core';
 import { LocalAiAdapter } from './ai/localAi';
 import { getCityMapById } from './maps';
@@ -23,6 +27,9 @@ import { CornerMinimap, FullMapOverlay } from './ui/overview/FullMapOverlay';
 import { StationInspector } from './ui/hud/StationInspector';
 import { ValueChartModal } from './ui/hud/ValueChartModal';
 import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedbackOverlay';
+import { GameOverModal } from './ui/hud/GameOverModal';
+import { MyStationsPanel } from './ui/hud/MyStationsPanel';
+import { saveReplayToHistory } from './storage/replayStorage';
 import {
   GameLaunchConfig,
   GameSetupScreen,
@@ -219,11 +226,21 @@ export function App() {
     return params.get('room')?.trim().toUpperCase() || '';
   }, []);
 
-  const [screen, setScreen] = useState<'lobby' | 'game'>('lobby');
+  const [screen, setScreen] = useState<'lobby' | 'game' | 'replay'>('lobby');
   const [sessionMode, setSessionMode] = useState<'single' | 'host' | 'guest'>('single');
   const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
   const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
+  const [activeTimeoutSec, setActiveTimeoutSec] = useState<number>(0);
+  const [timeLeftSec, setTimeLeftSec] = useState<number | null>(null);
+  const [completedReplay, setCompletedReplay] = useState<ReplayRecord | null>(null);
+  const [showResultModal, setShowResultModal] = useState<boolean>(false);
+
+  // 3D Replay viewer state
+  const [replayRecord, setReplayRecord] = useState<ReplayRecord | null>(null);
+  const [replayStep, setReplayStep] = useState<number>(0);
+  const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
+  const hostTimeoutSecRef = useRef<number>(45);
 
   // Online Host state
   const [hostSnapshot, setHostSnapshot] = useState<RoomSnapshot | null>(null);
@@ -357,9 +374,54 @@ export function App() {
     setManualFocus(null);
     setActiveMove(null);
     setCenterFeedback(null);
+    setCompletedReplay(null);
+    setShowResultModal(false);
     setCameraMode('focus');
     setBanner('본사 역(주황색 표시)을 클릭해 본사를 설립하세요. (균일 230억)');
   }, []);
+
+  // Countdown timer for human decision when turnTimeoutSec > 0
+  useEffect(() => {
+    if (!pendingDecision || activeTimeoutSec <= 0) {
+      setTimeLeftSec(null);
+      return;
+    }
+    setTimeLeftSec(activeTimeoutSec);
+    const id = window.setInterval(() => {
+      setTimeLeftSec((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [pendingDecision, activeTimeoutSec]);
+
+  // Auto-advance 3D replay playback
+  useEffect(() => {
+    if (screen !== 'replay' || !replayPlaying || !replayRecord) return;
+    if (replayStep >= replayRecord.actions.length) {
+      setReplayPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
+    }, 480);
+    return () => window.clearTimeout(timer);
+  }, [screen, replayPlaying, replayRecord, replayStep]);
+
+  const handleOpenReplay = useCallback(
+    (rec: ReplayRecord) => {
+      teardownAll();
+      const map = getCityMapById(rec.mapId);
+      setActiveMap(map);
+      setReplayRecord(rec);
+      setReplayStep(0);
+      setReplayPlaying(false);
+      setShowResultModal(false);
+      setSelectedStationId(null);
+      setManualFocus(null);
+      setCameraMode('overview');
+      setScreen('replay');
+    },
+    [teardownAll]
+  );
 
   // ================= MODE 1: SINGLE PLAY =================
   const startSingleSession = useCallback(
@@ -369,6 +431,7 @@ export function App() {
       setSessionMode('single');
       setActiveMap(config.map);
       setActiveRoomCode(null);
+      setActiveTimeoutSec(config.turnTimeoutSec);
       setScreen('game');
       resetBoardUi();
 
@@ -401,6 +464,12 @@ export function App() {
         ports,
         seed,
         rules: { maxRounds: config.maxRounds },
+        turnTimeoutSec: config.turnTimeoutSec,
+        onTimeout: (pIdx) => {
+          const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
+          setBanner(msg);
+          setLogs((prev) => [msg, ...prev].slice(0, 80));
+        },
         presentation: {
           onEvents: async (events, nextState) => {
             await playEventsSequentially(events, nextState, map);
@@ -410,15 +479,26 @@ export function App() {
 
       sessionRef.current = session;
       setGameState(session.getState());
-      void session.runToEnd().catch(() => {});
+      void session
+        .runToEnd()
+        .then((finalState) => {
+          if (finalState.phase === 'GAME_OVER') {
+            const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog() });
+            saveReplayToHistory(rep);
+            setCompletedReplay(rep);
+            setShowResultModal(true);
+          }
+        })
+        .catch(() => {});
     },
     [teardownAll, resetBoardUi, playEventsSequentially]
   );
 
   // ================= MODE 2: ONLINE HOST =================
   const handleCreateHostRoom = useCallback(
-    async (params: { hostName: string; mapId: string; maxRounds: number }) => {
+    async (params: { hostName: string; mapId: string; maxRounds: number; turnTimeoutSec: number }) => {
       teardownAll();
+      hostTimeoutSecRef.current = params.turnTimeoutSec;
       const roomId = generateRoomCode();
       const clientId = generateClientId('host');
       const aiNames = pickRandomAiNames(2);
@@ -501,6 +581,7 @@ export function App() {
     setSessionMode('host');
     setActiveMap(map);
     setActiveRoomCode(snap.roomId);
+    setActiveTimeoutSec(hostTimeoutSecRef.current);
     setScreen('game');
     resetBoardUi();
 
@@ -545,6 +626,12 @@ export function App() {
       ports,
       seed,
       rules: { maxRounds: snap.maxRounds },
+      turnTimeoutSec: hostTimeoutSecRef.current,
+      onTimeout: (pIdx) => {
+        const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
+        setBanner(msg);
+        setLogs((prev) => [msg, ...prev].slice(0, 80));
+      },
       presentation: {
         onEvents: async (events, nextState) => {
           // Broadcast immediately so guests animate in parallel with host!
@@ -558,7 +645,17 @@ export function App() {
     const initState = session.getState();
     setGameState(initState);
     hostRoom.markGameStarted(initState);
-    void session.runToEnd().catch(() => {});
+    void session
+      .runToEnd()
+      .then((finalState) => {
+        if (finalState.phase === 'GAME_OVER') {
+          const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog() });
+          saveReplayToHistory(rep);
+          setCompletedReplay(rep);
+          setShowResultModal(true);
+        }
+      })
+      .catch(() => {});
   }, [resetBoardUi, playEventsSequentially]);
 
   // ================= MODE 3: ONLINE GUEST =================
@@ -647,12 +744,29 @@ export function App() {
   const highlightStationIds = useMemo(() => {
     const set = new Set<string>();
     for (const a of legalActions) {
-      if (a.type === 'CHOOSE_HQ' || a.type === 'PUBLIC_OFFERING_BUY') {
+      if (
+        a.type === 'CHOOSE_HQ' ||
+        a.type === 'PUBLIC_OFFERING_BUY' ||
+        (gameState?.phase === 'DEBT' && (a.type === 'MORTGAGE' || a.type === 'SELL_FACILITY'))
+      ) {
         set.add(a.stationId);
       }
     }
     return set;
-  }, [legalActions]);
+  }, [legalActions, gameState?.phase]);
+
+  const myPlayerIndex = useMemo(() => {
+    if (sessionMode === 'guest' && guestSnapshot && guestClientId) {
+      const seat = guestSnapshot.seats.find((s) => s.clientId === guestClientId);
+      return seat ? seat.index : 0;
+    }
+    return 0;
+  }, [sessionMode, guestSnapshot, guestClientId]);
+
+  const replayState = useMemo(() => {
+    if (screen !== 'replay' || !replayRecord || !activeMap) return null;
+    return reconstructReplayState(replayRecord, activeMap, replayStep);
+  }, [screen, replayRecord, activeMap, replayStep]);
 
   const focusTarget = useMemo<[number, number] | null>(() => {
     if (!map) return null;
@@ -689,6 +803,146 @@ export function App() {
     [pendingDecision]
   );
 
+  // ================= 3D REPLAY PLAYER SCREEN =================
+  if (screen === 'replay' && replayRecord && activeMap && replayState) {
+    const curAction = replayStep > 0 ? replayRecord.actions[replayStep - 1] : null;
+    return (
+      <div className="app-root">
+        <div className="viewport-3d">
+          <MetroScene
+            map={activeMap}
+            state={replayState}
+            cameraMode={cameraMode}
+            focusTarget={manualFocus}
+            focusTrigger={focusTrigger}
+            activeMove={null}
+            selectedStationId={selectedStationId}
+            highlightStationIds={new Set()}
+            onSelectStation={handleSelectStation}
+          />
+        </div>
+        <header className="top-bar">
+          <div className="brand">
+            <span className="brand-badge">▶</span>
+            <div>
+              <div className="brand-title">
+                METRO MARBLE · 3D 리플레이 ({activeMap.name})
+              </div>
+              <div className="brand-sub">
+                {replayState.round} / {replayRecord.rules.maxRounds} 라운드 · {replayStep} /{' '}
+                {replayRecord.actions.length}수 · 시드 #{replayRecord.seed}
+              </div>
+            </div>
+          </div>
+          <div className="top-actions">
+            <button className="btn" onClick={() => setShowChart(true)}>
+              주가 차트
+            </button>
+            <button
+              className="btn btn-danger"
+              onClick={() => {
+                setReplayPlaying(false);
+                setScreen('lobby');
+              }}
+            >
+              로비로 돌아가기
+            </button>
+          </div>
+        </header>
+
+        <aside className="left-hud">
+          {replayState.players.map((p) => {
+            const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+            return (
+              <div key={p.id} className="player-card" style={{ borderLeftColor: p.color }}>
+                <div className="player-head">
+                  <span className="player-name" style={{ color: p.color }}>
+                    P{p.index + 1}. {p.name}
+                  </span>
+                  <span className="turn-badge">{p.bankrupt ? '파산' : `정산 ${p.turnsUntilSettlement}턴`}</span>
+                </div>
+                <div className="player-stats">
+                  <div>
+                    <span className="muted">현금</span>
+                    <b>
+                      {p.cash.toLocaleString()}
+                      {activeMap.currencyUnit}
+                    </b>
+                  </div>
+                  <div>
+                    <span className="muted">기업가치</span>
+                    <b>
+                      {worth.toLocaleString()}
+                      {activeMap.currencyUnit}
+                    </b>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </aside>
+
+        <div className="action-dock">
+          <div className="dock-content">
+            <span style={{ fontSize: 14 }}>
+              🎬 {replayStep} / {replayRecord.actions.length}수
+              {curAction
+                ? ` · ${replayState.players[curAction.p]?.name ?? ''}: ${curAction.a.type}`
+                : ' · 시작 전'}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={replayRecord.actions.length}
+              value={replayStep}
+              onChange={(e) => {
+                setReplayPlaying(false);
+                setReplayStep(Number(e.target.value));
+              }}
+              style={{ width: 220 }}
+            />
+            <div className="dock-buttons">
+              <button className="btn" onClick={() => { setReplayPlaying(false); setReplayStep(0); }}>
+                ⏮
+              </button>
+              <button
+                className="btn"
+                onClick={() => { setReplayPlaying(false); setReplayStep((s) => Math.max(0, s - 1)); }}
+              >
+                ◀
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => setReplayPlaying((v) => !v)}
+              >
+                {replayPlaying ? '⏸ 일시정지' : '▶ 자동 재생'}
+              </button>
+              <button
+                className="btn"
+                onClick={() => {
+                  setReplayPlaying(false);
+                  setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
+                }}
+              >
+                ▶
+              </button>
+              <button
+                className="btn"
+                onClick={() => { setReplayPlaying(false); setReplayStep(replayRecord.actions.length); }}
+              >
+                ⏭
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {showChart && (
+          <ValueChartModal map={activeMap} state={replayState} onClose={() => setShowChart(false)} />
+        )}
+      </div>
+    );
+  }
+
   if (screen === 'lobby' || !map || !gameState) {
     return (
       <GameSetupScreen
@@ -706,6 +960,7 @@ export function App() {
         guestClientId={guestClientId}
         onJoinRoom={handleJoinRoom}
         onLeaveGuestRoom={teardownAll}
+        onPlayReplay={handleOpenReplay}
       />
     );
   }
@@ -855,6 +1110,15 @@ export function App() {
             </div>
           );
         })}
+
+        <MyStationsPanel
+          map={map}
+          state={gameState}
+          myPlayerIndex={myPlayerIndex}
+          selectedStationId={selectedStationId}
+          legalActions={legalActions}
+          onSelectStation={handleSelectStation}
+        />
       </aside>
 
       <aside className="right-hud">
@@ -900,8 +1164,13 @@ export function App() {
               {getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]).toLocaleString()}
               {map.currencyUnit})
             </strong>
+            {completedReplay && (
+              <button className="btn btn-primary btn-lg" onClick={() => setShowResultModal(true)}>
+                🏆 결과 / 리플레이 보기
+              </button>
+            )}
             <button
-              className="btn btn-primary btn-lg"
+              className="btn btn-lg"
               onClick={() => {
                 teardownAll();
                 setScreen('lobby');
@@ -1017,19 +1286,67 @@ export function App() {
             </div>
           </div>
         ) : gameState.phase === 'DEBT' && gameState.debt ? (
-          <div className="dock-content">
-            <span style={{ color: '#fca5a5' }}>
-              ⚠️ 빚 청산 필요 ({gameState.debt.amount}
-              {map.currencyUnit} · {gameState.debt.reason}) — 역을 클릭해 매각/담보 대출하세요
-            </span>
-            {bankruptAct && (
-              <button className="btn btn-danger" onClick={() => handleAction(bankruptAct)}>
-                파산 선언
-              </button>
-            )}
-          </div>
+          (() => {
+            const debtor = gameState.players[gameState.debt.debtorIndex];
+            const shortage = Math.max(0, gameState.debt.amount - (debtor?.cash ?? 0));
+            const mortActs = legalActions.filter(
+              (a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> => a.type === 'MORTGAGE'
+            );
+            const sellActs = legalActions.filter(
+              (a): a is Extract<PlayerAction, { type: 'SELL_FACILITY' }> => a.type === 'SELL_FACILITY'
+            );
+            const hasLiquidation = mortActs.length > 0 || sellActs.length > 0;
+            return (
+              <div className="dock-content">
+                {timeLeftSec !== null && (
+                  <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
+                )}
+                <span style={{ color: '#fcd34d' }}>
+                  ⚠️ 빚 청산 ({gameState.debt.reason}) · 부족액{' '}
+                  <b>
+                    {shortage}
+                    {map.currencyUnit}
+                  </b>
+                </span>
+                <div className="dock-buttons">
+                  {sellActs.slice(0, 4).map((a) => {
+                    const st = map.stations[a.stationId];
+                    const refund = Math.floor((st.deed?.houseCost ?? 0) / 2);
+                    return (
+                      <button key={`sell-${a.stationId}`} className="btn btn-warn" onClick={() => handleAction(a)}>
+                        📉 {st.name} 시설 매각 (+{refund}
+                        {map.currencyUnit})
+                      </button>
+                    );
+                  })}
+                  {mortActs.slice(0, 5).map((a) => {
+                    const st = map.stations[a.stationId];
+                    const mv = getMortgageValue(map, a.stationId);
+                    return (
+                      <button key={`mort-${a.stationId}`} className="btn btn-primary" onClick={() => handleAction(a)}>
+                        🏦 {st.name} 담보 대출 (+{mv}
+                        {map.currencyUnit})
+                      </button>
+                    );
+                  })}
+                  {bankruptAct && (
+                    <button
+                      className={hasLiquidation ? 'btn btn-xs btn-danger-subtle' : 'btn btn-danger btn-lg'}
+                      onClick={() => handleAction(bankruptAct)}
+                      title={hasLiquidation ? '먼저 위 담보 대출이나 시설 매각으로 파산을 막을 수 있습니다' : undefined}
+                    >
+                      파산 선언
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()
         ) : (
           <div className="dock-content">
+            {timeLeftSec !== null && (
+              <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
+            )}
             <div className="dock-buttons">
               {releaseAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(releaseAct)}>
@@ -1069,6 +1386,22 @@ export function App() {
       )}
       {showChart && (
         <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
+      )}
+      {showResultModal && completedReplay && (
+        <GameOverModal
+          map={map}
+          replay={completedReplay}
+          onOpenChart={() => {
+            setShowResultModal(false);
+            setShowChart(true);
+          }}
+          onStartReplay={handleOpenReplay}
+          onBackToLobby={() => {
+            teardownAll();
+            setScreen('lobby');
+          }}
+          onClose={() => setShowResultModal(false)}
+        />
       )}
     </div>
   );

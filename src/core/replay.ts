@@ -1,0 +1,124 @@
+import { applyAction, createGame } from './engine';
+import { getMortgageValue, getPlayerNetWorth } from './rules';
+import { CityMapSpec, GameState, PlayerAction, PlayerInit, RuleOptions } from './types';
+
+export interface ReplayActionEntry {
+  p: number;
+  a: PlayerAction;
+  c?: string;
+}
+
+export interface ReplayRankingEntry {
+  rank: number;
+  name: string;
+  color: string;
+  worth: number;
+  cash: number;
+  bankrupt: boolean;
+  hq: string | null;
+  ownedCount: number;
+}
+
+export interface ReplayRecord {
+  format: 'metro-marble-replay/v1';
+  id: string;
+  playedAt: string;
+  mapId: string;
+  seed: number;
+  rules: RuleOptions;
+  players: PlayerInit[];
+  actions: ReplayActionEntry[];
+  ranking: ReplayRankingEntry[];
+}
+
+export function buildReplayRecord(params: {
+  map: CityMapSpec;
+  state: GameState;
+  actions: ReplayActionEntry[];
+}): ReplayRecord {
+  const { map, state, actions } = params;
+  const players: PlayerInit[] = state.players.map((p) => ({
+    id: p.id,
+    name: p.name,
+    color: p.color,
+  }));
+
+  const ranking: ReplayRankingEntry[] = (
+    state.winnerOrder.length > 0 ? state.winnerOrder : state.players.map((p) => p.index)
+  ).map((idx, rankIdx) => {
+    const p = state.players[idx];
+    return {
+      rank: rankIdx + 1,
+      name: p.name,
+      color: p.color,
+      worth: getPlayerNetWorth(state, map, idx),
+      cash: p.cash,
+      bankrupt: p.bankrupt,
+      hq: p.hqStationId ? map.stations[p.hqStationId]?.name ?? p.hqStationId : null,
+      ownedCount: Object.values(state.cells).filter((c) => c.ownerIndex === idx).length,
+    };
+  });
+
+  return {
+    format: 'metro-marble-replay/v1',
+    id: `rep-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    playedAt: new Date().toISOString(),
+    mapId: state.mapId,
+    seed: state.seed,
+    rules: state.rules,
+    players,
+    actions,
+    ranking,
+  };
+}
+
+/** Deterministically reconstruct GameState up to `upToStep` (inclusive, 0 = initial state) */
+export function reconstructReplayState(
+  replay: ReplayRecord,
+  map: CityMapSpec,
+  upToStep = replay.actions.length
+): GameState {
+  let { state } = createGame(map, replay.players, replay.seed, replay.rules);
+  const limit = Math.max(0, Math.min(upToStep, replay.actions.length));
+  for (let i = 0; i < limit; i++) {
+    const res = applyAction(state, replay.actions[i].a, map);
+    state = res.state;
+  }
+  return state;
+}
+
+/** Safe, least-regret default action when a player's turn timer expires */
+export function getTimeoutDefaultAction(
+  state: GameState,
+  legalActions: PlayerAction[],
+  map: CityMapSpec
+): PlayerAction {
+  if (legalActions.length === 1) return legalActions[0];
+
+  switch (state.phase) {
+    case 'CHOOSE_HQ':
+      return legalActions[0];
+    case 'PUBLIC_OFFERING':
+      return legalActions.find((a) => a.type === 'PUBLIC_OFFERING_SKIP') ?? legalActions[0];
+    case 'PRE_ROLL':
+      return legalActions.find((a) => a.type === 'ROLL') ?? legalActions[0];
+    case 'BUY_OR_AUCTION':
+      return legalActions.find((a) => a.type === 'START_AUCTION') ?? legalActions[0];
+    case 'AUCTION':
+      return legalActions.find((a) => a.type === 'FOLD_AUCTION') ?? legalActions[0];
+    case 'POST_ROLL':
+      return legalActions.find((a) => a.type === 'END_TURN') ?? legalActions[0];
+    case 'DEBT': {
+      // Auto-liquidate smallest mortgage or facility before ever declaring bankruptcy
+      const mortgages = legalActions
+        .filter((a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> => a.type === 'MORTGAGE')
+        .sort((a, b) => getMortgageValue(map, a.stationId) - getMortgageValue(map, b.stationId));
+      if (mortgages.length > 0) return mortgages[0];
+      const sells = legalActions.filter((a) => a.type === 'SELL_FACILITY');
+      if (sells.length > 0) return sells[0];
+      return legalActions.find((a) => a.type === 'DECLARE_BANKRUPT') ?? legalActions[0];
+    }
+    default:
+      return legalActions[0];
+  }
+}
