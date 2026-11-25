@@ -78,13 +78,14 @@ export class LocalAiAdapter implements PlayerPort {
       );
       if (buys.length === 0) return { type: 'PUBLIC_OFFERING_SKIP' };
 
+      const safeReserve = this.getSafeReserve(view, me.index);
       const scored = buys
         .map((a) => ({
           action: a,
           score: this.scoreStationValue(view, me.index, a.stationId),
           price: this.estimatePrice(view, a.stationId),
         }))
-        .filter((x) => me.cash - x.price >= 120)
+        .filter((x) => me.cash - x.price >= safeReserve || this.completesZone(view, me.index, x.action.stationId))
         .sort((a, b) => b.score - a.score);
 
       if (scored.length > 0 && scored[0].score > 0.85) {
@@ -99,7 +100,12 @@ export class LocalAiAdapter implements PlayerPort {
       if (!buyAction) return { type: 'START_AUCTION' };
       const stId = view.pendingBuyStationId!;
       const price = this.estimatePrice(view, stId);
-      const reserve = this.difficulty === 'beginner' ? 250 : 120;
+      const reserve =
+        this.difficulty === 'beginner'
+          ? 260
+          : this.difficulty === 'weak'
+          ? 200
+          : Math.min(260, this.getSafeReserve(view, me.index));
       if (me.cash - price >= reserve || this.completesZone(view, me.index, stId)) {
         return buyAction;
       }
@@ -115,8 +121,25 @@ export class LocalAiAdapter implements PlayerPort {
       const stId = view.pendingTakeoverStationId;
       const cost = getTakeoverCost(view as never, this.map, stId);
       const valScore = this.scoreStationValue(view, me.index, stId);
-      const reserve = this.difficulty === 'strong' ? 150 : 280;
-      if (me.cash - cost >= reserve && (valScore >= 1.6 || (this.difficulty === 'strong' && valScore >= 1.2))) {
+      const safeReserve = this.getSafeReserve(view, me.index);
+      const cell = view.cells[stId];
+
+      if (this.difficulty === 'weak') {
+        // Weak AI only takes over when it directly completes a monopoly with huge cash margin
+        if (this.completesZone(view, me.index, stId) && me.cash - cost >= 450) {
+          return takeover;
+        }
+        return { type: 'SKIP_TAKEOVER' };
+      }
+      if (this.difficulty === 'medium') {
+        if (me.cash - cost >= safeReserve + 80 && valScore >= 1.6) {
+          return takeover;
+        }
+        return { type: 'SKIP_TAKEOVER' };
+      }
+      // Strong AI: strategic takeover for monopoly completion/blocking or high-level street
+      const highValue = valScore >= 1.4 || (cell && cell.level >= 2 && valScore >= 1.1);
+      if (me.cash - cost >= safeReserve && highValue) {
         return takeover;
       }
       return { type: 'SKIP_TAKEOVER' };
@@ -171,33 +194,82 @@ export class LocalAiAdapter implements PlayerPort {
 
     // 7. Building & Mortgaging (PRE_ROLL or POST_ROLL)
     if (this.difficulty !== 'beginner') {
+      const safeReserve = this.getSafeReserve(view, me.index);
       const builds = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'BUILD_FACILITY' }> => a.type === 'BUILD_FACILITY'
       );
-      const reserve = this.difficulty === 'strong' ? 120 : 200;
-      if (builds.length > 0 && me.cash > reserve) {
-        builds.sort((a, b) => {
-          const da = this.map.stations[a.stationId].deed?.price ?? 0;
-          const db = this.map.stations[b.stationId].deed?.price ?? 0;
-          return db - da;
+
+      // Filter builds by difficulty & cash safety
+      const eligibleBuilds = builds.filter((b) => {
+        const cell = view.cells[b.stationId];
+        const deed = this.map.stations[b.stationId]?.deed;
+        if (!cell || !deed?.houseCost) return false;
+        // In Free Build mode, weak AI stops at level 2 and keeps a simple reserve
+        if (view.rules.buildRule === 'free' && this.difficulty === 'weak' && cell.level >= 2) {
+          return false;
+        }
+        const minCashAfter =
+          this.difficulty === 'strong'
+            ? view.rules.buildRule === 'free'
+              ? safeReserve
+              : Math.min(safeReserve, 140)
+            : this.difficulty === 'medium'
+            ? safeReserve
+            : 220;
+        return me.cash - deed.houseCost >= minCashAfter;
+      });
+
+      if (eligibleBuilds.length > 0) {
+        eligibleBuilds.sort((a, b) => {
+          const sa = this.scoreBuildTarget(view, a.stationId);
+          const sb = this.scoreBuildTarget(view, b.stationId);
+          return sb - sa;
         });
-        return builds[0];
+        return eligibleBuilds[0];
       }
 
-      // Strong AI: redeem only if it unblocks a monopoly or no building is available
+      // Strong AI: proactively mortgage non-monopoly stations to fund monopoly development
+      if (
+        this.difficulty === 'strong' &&
+        view.rules.buildRule === 'monopoly' &&
+        this.hasUnfinishedMonopoly(view, me.index)
+      ) {
+        const mortgages = legalActions.filter(
+          (a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> =>
+            a.type === 'MORTGAGE' && !this.inMyMonopoly(view, me.index, a.stationId)
+        );
+        if (mortgages.length > 0 && me.cash < 260) {
+          mortgages.sort((a, b) => {
+            const pa = this.map.stations[a.stationId].deed?.price ?? 0;
+            const pb = this.map.stations[b.stationId].deed?.price ?? 0;
+            return pa - pb; // mortgage cheapest non-monopoly first
+          });
+          return mortgages[0];
+        }
+      }
+
+      // Redeem: Strong AI avoids mortgage<->redeem cycles while monopoly building is still active
       const redeems = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'REDEEM' }> => a.type === 'REDEEM'
       );
-      if (redeems.length > 0 && me.cash > 350) {
+      if (redeems.length > 0) {
+        const strongBuildingActive =
+          this.difficulty === 'strong' &&
+          view.rules.buildRule === 'monopoly' &&
+          this.hasUnfinishedMonopoly(view, me.index);
         const goodRedeem = redeems.find((r) => {
           const cost = getRedeemCost(this.map, r.stationId);
-          return me.cash - cost >= 250 && (this.difficulty !== 'strong' || this.inMyMonopoly(view, me.index, r.stationId));
+          const inMono = this.inMyMonopoly(view, me.index, r.stationId);
+          if (strongBuildingActive) {
+            return inMono && me.cash - cost >= 140;
+          }
+          return me.cash - cost >= safeReserve + 220;
         });
         if (goodRedeem) return goodRedeem;
       }
     }
 
-    // 8. Choice Transfer: pick best outgoing line before rolling (strictly better score prevents oscillation)
+    // 8. Choice Transfer: difficulty-differentiated route selection (hysteresis prevents oscillation)
     if (view.phase === 'PRE_ROLL' && !me.suspended && me.stationId) {
       const routeActs = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'SET_ROUTE' }> => a.type === 'SET_ROUTE'
@@ -205,16 +277,19 @@ export class LocalAiAdapter implements PlayerPort {
       if (routeActs.length > 0 && this.difficulty !== 'beginner') {
         const graph = new MapGraph(this.map, view.rules.loopDirection);
         const curScore = this.scoreRoute(view, graph, me.index, me.stationId, me.lineId, me.dir);
-        let bestAct: Extract<PlayerAction, { type: 'SET_ROUTE' }> | null = null;
-        let bestScore = curScore + 2; // hysteresis prevents oscillation
-        for (const act of routeActs) {
-          const sc = this.scoreRoute(view, graph, me.index, me.stationId, act.lineId, act.dir);
-          if (sc > bestScore) {
-            bestScore = sc;
-            bestAct = act;
+        // Weak AI only switches when current path has severe rent danger
+        if (this.difficulty !== 'weak' || curScore < -80) {
+          let bestAct: Extract<PlayerAction, { type: 'SET_ROUTE' }> | null = null;
+          let bestScore = curScore + (this.difficulty === 'weak' ? 30 : 2);
+          for (const act of routeActs) {
+            const sc = this.scoreRoute(view, graph, me.index, me.stationId, act.lineId, act.dir);
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestAct = act;
+            }
           }
+          if (bestAct) return bestAct;
         }
-        if (bestAct) return bestAct;
       }
     }
 
@@ -265,6 +340,49 @@ export class LocalAiAdapter implements PlayerPort {
     return 1.0;
   }
 
+  private getSafeReserve(view: PlayerView, playerIndex: number): number {
+    let maxOppRent = 0;
+    for (const cell of Object.values(view.cells)) {
+      if (cell.ownerIndex === null || cell.ownerIndex === playerIndex || cell.mortgaged) continue;
+      const r = getCurrentRent(view as never, this.map, cell.stationId, 7);
+      if (r > maxOppRent) maxOppRent = r;
+    }
+    if (this.difficulty === 'strong') {
+      const factor = view.rules.buildRule === 'free' ? 0.35 : 0.3;
+      return Math.max(140, Math.min(420, Math.round(maxOppRent * factor)));
+    }
+    if (this.difficulty === 'medium') {
+      const factor = view.rules.buildRule === 'free' ? 0.48 : 0.28;
+      return Math.max(180, Math.min(520, Math.round(maxOppRent * factor)));
+    }
+    return 220;
+  }
+
+  private hasUnfinishedMonopoly(view: PlayerView, playerIndex: number): boolean {
+    if (view.facilityStock <= 0 && view.complexStock <= 0) return false;
+    for (const zone of this.map.zones) {
+      if (!zone.stations.every((id) => view.cells[id]?.ownerIndex === playerIndex)) continue;
+      if (zone.stations.some((id) => view.cells[id]?.mortgaged)) continue;
+      if (zone.stations.some((id) => (view.cells[id]?.level ?? 0) < 5)) return true;
+    }
+    return false;
+  }
+
+  private scoreBuildTarget(view: PlayerView, stationId: string): number {
+    const deed = this.map.stations[stationId]?.deed;
+    const cell = view.cells[stationId];
+    if (!deed || !cell) return 0;
+    const nextRent = deed.rent[Math.min(cell.level + 1, deed.rent.length - 1)] ?? 0;
+    const curRent = deed.rent[cell.level] ?? 0;
+    const deltaRent = nextRent - curRent;
+    const cost = deed.houseCost || 100;
+    // Strong AI prioritizes rent ROI + high traffic stops
+    if (this.difficulty === 'strong') {
+      return (deltaRent / cost) * (1 + cell.stops * 0.08);
+    }
+    return deed.price;
+  }
+
   private scoreRoute(
     view: PlayerView,
     graph: MapGraph,
@@ -273,21 +391,27 @@ export class LocalAiAdapter implements PlayerPort {
     lineId: string,
     dir: 1 | -1
   ): number {
+    // Exact 2d6 probability weights for sums 2..12
+    const weights: [number, number][] = [
+      [2, 1], [3, 2], [4, 3], [5, 4], [6, 5], [7, 6],
+      [8, 5], [9, 4], [10, 3], [11, 2], [12, 1],
+    ];
     let total = 0;
-    // Expected value across common 2d6 rolls (5..9 weighted higher)
-    const sampleSteps = [4, 5, 6, 7, 8, 9, 10];
-    for (const s of sampleSteps) {
+    for (const [s, wProb] of weights) {
       const w = graph.walk(fromId, lineId, dir, s);
       const cell = view.cells[w.stopStationId];
       if (!cell) continue;
+      let ev = 0;
       if (cell.ownerIndex === null) {
-        total += 35 * this.scoreStationValue(view, playerIndex, w.stopStationId);
+        const mult = this.difficulty === 'strong' ? 50 : this.difficulty === 'medium' ? 35 : 15;
+        ev = mult * this.scoreStationValue(view, playerIndex, w.stopStationId);
       } else if (cell.ownerIndex === playerIndex) {
-        total += 10;
+        ev = 8;
       } else if (!cell.mortgaged) {
         const rent = getCurrentRent(view as never, this.map, w.stopStationId, s);
-        total -= rent * 0.8;
+        ev = -rent * (this.difficulty === 'strong' ? 1.15 : 0.85);
       }
+      total += (ev * wProb) / 36;
     }
     return total;
   }
