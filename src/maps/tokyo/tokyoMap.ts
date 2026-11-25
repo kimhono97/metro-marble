@@ -89,8 +89,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#FF9500',
     isLoop: false,
     stations: [
-      'shibuya', 'omotesando', 'aoyama1', 'akasakamitsuke', 'tameikesanno',
-      'shimbashi', 'ginza', 'nihombashi', 'kanda', 'suehirocho', 'ueno',
+      'shibuya', 'omotesando', 'gaiemmae', 'aoyama1', 'akasakamitsuke', 'tameikesanno',
+      'toranomon', 'shimbashi', 'ginza', 'kyobashi', 'nihombashi', 'mitsukoshimae',
+      'kanda', 'suehirocho', 'uenohirokoji', 'ueno',
     ],
   },
   {
@@ -99,8 +100,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#F62E36',
     isLoop: false,
     stations: [
-      'shinjuku', 'shinjuku3', 'yotsuya', 'akasakamitsuke', 'kokkaigijidomae',
-      'kasumigaseki', 'ginza', 'tokyo', 'otemachi', 'ochanomizu', 'hongo3', 'korakuen', 'ikebukuro',
+      'shinjuku', 'shinjuku3', 'shinjukugyoemmae', 'yotsuya3', 'yotsuya', 'akasakamitsuke',
+      'kokkaigijidomae', 'kasumigaseki', 'ginza', 'tokyo', 'otemachi', 'awajicho',
+      'ochanomizu', 'hongo3', 'korakuen', 'myogadani', 'shinotsuka', 'ikebukuro',
     ],
   },
   {
@@ -109,8 +111,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#B5B5AC',
     isLoop: false,
     stations: [
-      'ebisu', 'roppongi', 'kamiyacho', 'kasumigaseki', 'hibiya',
-      'ginza', 'hatchobori', 'kayabacho', 'akihabara', 'ueno',
+      'ebisu', 'hiroo', 'roppongi', 'kamiyacho', 'toranomonhills', 'kasumigaseki',
+      'hibiya', 'ginza', 'higashiginza', 'tsukiji', 'hatchobori', 'kayabacho',
+      'ningyocho', 'kodemmacho', 'akihabara', 'nakaokachimachi', 'ueno',
     ],
   },
   {
@@ -119,8 +122,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#00BB85',
     isLoop: false,
     stations: [
-      'harajuku', 'omotesando', 'akasaka', 'kokkaigijidomae', 'hibiya',
-      'otemachi', 'ochanomizu', 'nezu', 'nishinippori',
+      'harajuku', 'omotesando', 'nogizaka', 'akasaka', 'kokkaigijidomae', 'kasumigaseki',
+      'hibiya', 'nijubashimae', 'otemachi', 'shinochanomizu', 'yushima', 'nezu',
+      'sendagi', 'nishinippori',
     ],
   },
   {
@@ -129,7 +133,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#8F76D6',
     isLoop: false,
     stations: [
-      'shibuya', 'omotesando', 'aoyama1', 'nagatacho', 'kudanshita',
+      'shibuya', 'omotesando', 'aoyama1', 'nagatacho', 'hanzomon', 'kudanshita',
       'jimbocho', 'otemachi', 'mitsukoshimae', 'nihombashi',
     ],
   },
@@ -139,8 +143,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#00AC9B',
     isLoop: false,
     stations: [
-      'meguro', 'shirokanedai', 'azabujuban', 'roppongi1', 'tameikesanno',
-      'nagatacho', 'yotsuya', 'iidabashi', 'korakuen', 'komagome',
+      'meguro', 'shirokanedai', 'shirokanetakanawa', 'azabujuban', 'roppongi1', 'tameikesanno',
+      'nagatacho', 'yotsuya', 'ichigaya', 'iidabashi', 'korakuen', 'todaimae',
+      'honkomagome', 'komagome',
     ],
   },
   {
@@ -148,7 +153,10 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '유라쿠초선',
     color: '#C1A470',
     isLoop: false,
-    stations: ['ikebukuro', 'edogawabashi', 'iidabashi', 'ichigaya', 'nagatacho', 'sakuradamon', 'yurakucho'],
+    stations: [
+      'ikebukuro', 'higashiikebukuro', 'gokokuji', 'edogawabashi', 'iidabashi',
+      'ichigaya', 'kojimachi', 'nagatacho', 'sakuradamon', 'yurakucho',
+    ],
   },
   {
     id: 'E',
@@ -156,8 +164,9 @@ const LINES_RAW: SubwayLineSpec[] = [
     color: '#B6007A',
     isLoop: false,
     stations: [
-      'hamamatsucho', 'azabujuban', 'roppongi', 'yoyogi', 'shinjuku',
-      'iidabashi', 'korakuen', 'hongo3', 'ueno',
+      'hamamatsucho', 'akabanebashi', 'azabujuban', 'roppongi', 'aoyama1', 'kokuritsukyogijo',
+      'yoyogi', 'shinjuku', 'higashishinjuku', 'wakamatsukawada', 'ushigomeyanagicho',
+      'ushigomekagurazaka', 'iidabashi', 'korakuen', 'hongo3', 'ueno',
     ],
   },
   {
@@ -165,21 +174,31 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '미타선',
     color: '#0079C2',
     isLoop: false,
-    stations: ['meguro', 'shirokanetakanawa', 'tamachi', 'hibiya', 'otemachi', 'jimbocho', 'korakuen', 'sugamo'],
+    stations: [
+      'meguro', 'shirokanedai', 'shirokanetakanawa', 'tamachi', 'shibakoen', 'onarimon',
+      'uchisaiwaicho', 'hibiya', 'otemachi', 'jimbocho', 'suidobashi', 'korakuen',
+      'hakusan', 'sengoku', 'sugamo',
+    ],
   },
   {
     id: 'S',
     name: '신주쿠선',
     color: '#6CBB5A',
     isLoop: false,
-    stations: ['shinjuku', 'shinjuku3', 'ichigaya', 'kudanshita', 'jimbocho', 'akihabara'],
+    stations: [
+      'shinjuku', 'shinjuku3', 'akebonobashi', 'ichigaya', 'kudanshita',
+      'jimbocho', 'ogawamachi', 'akihabara',
+    ],
   },
   {
     id: 'JB',
     name: '주오·소부선',
     color: '#FFD400',
     isLoop: false,
-    stations: ['shinjuku', 'yoyogi', 'yotsuya', 'ichigaya', 'iidabashi', 'suidobashi', 'ochanomizu', 'akihabara'],
+    stations: [
+      'shinjuku', 'yoyogi', 'sendagaya', 'shinanomachi', 'yotsuya',
+      'ichigaya', 'iidabashi', 'suidobashi', 'ochanomizu', 'akihabara',
+    ],
   },
 ];
 
@@ -439,10 +458,13 @@ function buildTokyoStations(): Record<string, StationSpec> {
           const rawX = st0.x + (st1.x - st0.x) * t;
           const rawZ = st0.z + (st1.z - st0.z) * t;
           const [cx, cz] = pushOffRiver(rawX, rawZ, SUMIDA_WIDTH * 0.68);
+          const dotI18n = TOKYO_STATION_I18N[stId];
+          const koName = dotI18n?.ko?.name ?? stId;
           stations[stId] = {
             id: stId,
-            name: stId,
-            fullName: stId,
+            name: koName,
+            fullName: koName,
+            i18n: dotI18n,
             lat: st0.lat + (st1.lat - st0.lat) * t,
             lng: st0.lng + (st1.lng - st0.lng) * t,
             x: Number(cx.toFixed(3)),

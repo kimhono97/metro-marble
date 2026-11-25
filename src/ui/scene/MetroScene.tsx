@@ -515,7 +515,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                     letterSpacing: '-0.02em',
                   }}
                 >
-                  {st.name}
+                  {stationName(map, st.id)}
                 </div>
               </Html>
             )}
