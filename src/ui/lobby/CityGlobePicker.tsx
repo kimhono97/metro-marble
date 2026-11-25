@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import land110m from 'world-atlas/land-110m.json';
@@ -113,6 +114,8 @@ const GlobeCityMarker: React.FC<{
   const pulseRef = useRef<THREE.Mesh>(null);
   const labelRef = useRef<HTMLButtonElement>(null);
   const worldPos = useMemo(() => new THREE.Vector3(), []);
+  const pinDir = useMemo(() => new THREE.Vector3(), []);
+  const camDir = useMemo(() => new THREE.Vector3(), []);
 
   const pos = useMemo(() => latLngToVec3(city.lat, city.lng, GLOBE_RADIUS * 1.018), [city.lat, city.lng]);
   const pinColor = isSelected ? '#38bdf8' : city.available ? '#22c55e' : '#94a3b8';
@@ -127,9 +130,11 @@ const GlobeCityMarker: React.FC<{
     }
     if (markerRef.current && labelRef.current) {
       markerRef.current.getWorldPosition(worldPos);
-      // Only show pins clearly on the camera-facing hemisphere (prevents limb clipping)
-      const visible = worldPos.z > 0.48;
-      labelRef.current.style.opacity = visible ? (city.available || isSelected ? '1' : '0.8') : '0';
+      pinDir.copy(worldPos).normalize();
+      camDir.copy(state.camera.position).normalize();
+      // Only show pins clearly on the camera-facing hemisphere regardless of orbit angle
+      const visible = pinDir.dot(camDir) > 0.32;
+      labelRef.current.style.opacity = visible ? (city.available || isSelected ? '1' : '0.82') : '0';
       labelRef.current.style.pointerEvents = visible ? 'auto' : 'none';
     }
   });
@@ -178,8 +183,12 @@ const GlobeScene: React.FC<{
   onSelect: (city: GlobeCityPin) => void;
   compact?: boolean;
 }> = ({ cities, selectedId, onSelect, compact }) => {
-  const groupRef = useRef<THREE.Group>(null);
-  const draggingRef = useRef(false);
+  const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const { camera } = useThree();
+  const isFocusingRef = useRef(true);
+  const initializedRef = useRef(false);
+  const targetDirRef = useRef(new THREE.Vector3(0, 0, 1));
+  const curDirTmp = useMemo(() => new THREE.Vector3(), []);
 
   const selectedCity = cities.find((c) => c.id === selectedId) ?? cities[0];
 
@@ -190,23 +199,40 @@ const GlobeScene: React.FC<{
     };
   }, [earthTexture]);
 
-  // Rotate globe so selected city faces camera (+Z) at center
-  const targetRot = useMemo(() => {
-    const theta = (selectedCity.lng + 180) * (Math.PI / 180);
-    const rotY = Math.PI / 2 - theta;
-    const rotX = selectedCity.lat * (Math.PI / 180) * 0.92;
-    return { x: rotX, y: rotY };
-  }, [selectedCity.lat, selectedCity.lng]);
+  // Point camera directly at the selected city along its surface normal (works from any orbit angle)
+  useEffect(() => {
+    const dir = latLngToVec3(selectedCity.lat, selectedCity.lng, 1).normalize();
+    targetDirRef.current.copy(dir);
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      const initDist = compact ? 3.9 : 3.7;
+      camera.position.copy(dir).multiplyScalar(initDist);
+      camera.lookAt(0, 0, 0);
+      controlsRef.current?.update();
+      isFocusingRef.current = false;
+    } else {
+      isFocusingRef.current = true;
+    }
+  }, [selectedCity.id, selectedCity.lat, selectedCity.lng, camera, compact]);
 
   useFrame((_state, delta) => {
-    if (groupRef.current && !draggingRef.current) {
-      const curY = groupRef.current.rotation.y;
-      let diffY = targetRot.y - curY;
-      while (diffY > Math.PI) diffY -= Math.PI * 2;
-      while (diffY < -Math.PI) diffY += Math.PI * 2;
-      groupRef.current.rotation.y += diffY * Math.min(1, delta * 4.0);
-      groupRef.current.rotation.x += (targetRot.x - groupRef.current.rotation.x) * Math.min(1, delta * 4.0);
+    if (!isFocusingRef.current) return;
+    const dist = Math.max(2.55, Math.min(5.2, camera.position.length() || (compact ? 3.9 : 3.7)));
+    curDirTmp.copy(camera.position).normalize();
+    const angle = curDirTmp.angleTo(targetDirRef.current);
+    if (angle < 0.008) {
+      camera.position.copy(targetDirRef.current).multiplyScalar(dist);
+      controlsRef.current?.update();
+      isFocusingRef.current = false;
+      return;
     }
+    // Smooth spherical-arc interpolation around the globe (never cuts through the sphere)
+    const t = Math.min(1, delta * 5.5);
+    curDirTmp.lerp(targetDirRef.current, t);
+    if (curDirTmp.lengthSq() < 1e-4) curDirTmp.set(0, 1, 0);
+    curDirTmp.normalize();
+    camera.position.copy(curDirTmp).multiplyScalar(dist);
+    controlsRef.current?.update();
   });
 
   return (
@@ -215,7 +241,7 @@ const GlobeScene: React.FC<{
       <directionalLight position={[4, 5, 6]} intensity={0.95} color="#f0f9ff" />
       <pointLight position={[-4, -3, -4]} intensity={0.35} color="#38bdf8" />
 
-      <group ref={groupRef} rotation={[targetRot.x, targetRot.y, 0]}>
+      <group>
         {/* Textured Earth Sphere (Ocean + Filled Natural Earth Continents/Islands + Coastlines) */}
         <mesh>
           <sphereGeometry args={[GLOBE_RADIUS, 56, 56]} />
@@ -250,6 +276,7 @@ const GlobeScene: React.FC<{
       </group>
 
       <OrbitControls
+        ref={controlsRef}
         enableZoom
         minDistance={2.55}
         maxDistance={5.2}
@@ -257,10 +284,7 @@ const GlobeScene: React.FC<{
         rotateSpeed={0.55}
         zoomSpeed={0.65}
         onStart={() => {
-          draggingRef.current = true;
-        }}
-        onEnd={() => {
-          draggingRef.current = false;
+          isFocusingRef.current = false;
         }}
       />
     </>
