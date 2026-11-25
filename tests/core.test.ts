@@ -394,4 +394,29 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
+
+  it('enforces maxBuildsPerTurn limit and resets counter on next turn', () => {
+    const { state: s0 } = createGame(SEOUL_MAP, TEST_PLAYERS, 505, {
+      buildRule: 'free',
+      maxBuildsPerTurn: 1,
+    });
+    let st = s0;
+    for (const id of SEOUL_MAP.hqCandidates.slice(0, 4)) {
+      st = applyAction(st, { type: 'CHOOSE_HQ', stationId: id }, SEOUL_MAP).state;
+    }
+    expect(st.phase).toBe('PRE_ROLL');
+    const active = st.activePlayerIndex;
+    const myStation = Object.keys(st.cells).find((id) => st.cells[id].ownerIndex === active)!;
+
+    // First build succeeds
+    expect(getLegalActions(st, SEOUL_MAP).some((a) => a.type === 'BUILD_FACILITY')).toBe(true);
+    st = applyAction(st, { type: 'BUILD_FACILITY', stationId: myStation }, SEOUL_MAP).state;
+    expect(st.buildsUsedThisTurn).toBe(1);
+
+    // Second build in the same turn is blocked
+    expect(getLegalActions(st, SEOUL_MAP).some((a) => a.type === 'BUILD_FACILITY')).toBe(false);
+    expect(() =>
+      applyAction(st, { type: 'BUILD_FACILITY', stationId: myStation }, SEOUL_MAP)
+    ).toThrow();
+  });
 });

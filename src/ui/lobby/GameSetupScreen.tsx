@@ -160,6 +160,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [buildRule, setBuildRule] = useState<BuildRule>(
     initialConfig?.rules?.buildRule ?? 'monopoly'
   );
+  const [maxBuildsPerTurn, setMaxBuildsPerTurn] = useState<number>(
+    initialConfig?.rules?.maxBuildsPerTurn ?? 2
+  );
   const [settlementInterval, setSettlementInterval] = useState<number>(
     initialConfig?.rules?.settlementInterval ?? 5
   );
@@ -308,6 +311,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setMarketVolatility('standard');
       setStartingCash(1500);
       setBuildRule('monopoly');
+      setMaxBuildsPerTurn(2);
       setSettlementInterval(5);
       setEnableTakeover(false);
       setEnableTrade(false);
@@ -318,6 +322,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setMarketVolatility('standard');
       setStartingCash(1500);
       setBuildRule('free');
+      setMaxBuildsPerTurn(2);
       setSettlementInterval(3);
       setEnableTakeover(false);
       setEnableTrade(false);
@@ -328,6 +333,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setMarketVolatility('dynamic');
       setStartingCash(2200);
       setBuildRule('free');
+      setMaxBuildsPerTurn(3);
       setSettlementInterval(3);
       setEnableTakeover(true);
       setEnableTrade(true);
@@ -342,6 +348,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       marketVolatility === 'standard' &&
       startingCash === 1500 &&
       buildRule === 'monopoly' &&
+      maxBuildsPerTurn === 2 &&
       settlementInterval === 5 &&
       !enableTakeover &&
       !enableTrade
@@ -355,6 +362,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       marketVolatility === 'standard' &&
       startingCash === 1500 &&
       buildRule === 'free' &&
+      maxBuildsPerTurn === 2 &&
       settlementInterval === 3 &&
       !enableTakeover &&
       !enableTrade
@@ -368,6 +376,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       marketVolatility === 'dynamic' &&
       startingCash === 2200 &&
       buildRule === 'free' &&
+      maxBuildsPerTurn === 3 &&
       settlementInterval === 3 &&
       enableTakeover &&
       enableTrade
@@ -382,6 +391,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     marketVolatility,
     startingCash,
     buildRule,
+    maxBuildsPerTurn,
     settlementInterval,
     enableTakeover,
     enableTrade,
@@ -423,6 +433,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       loopDirection,
       transferMode,
       buildRule,
+      maxBuildsPerTurn,
       enableTakeover,
       enableTrade,
       startingCash,
@@ -682,6 +693,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   {selectedMap.currencyUnit}
                 </span>
                 <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
+                <span className="rule-chip">
+                  {maxBuildsPerTurn === 0
+                    ? `${t('lobby.setting.maxBuildsPerTurn')} ${t('common.unlimited')}`
+                    : t('lobby.setting.buildsChip', { count: maxBuildsPerTurn })}
+                </span>
                 <span className="rule-chip">
                   {t(
                     settlementInterval === 5
@@ -1271,6 +1287,23 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       onClick={() => setBuildRule(br)}
                     >
                       {t(`lobby.setting.buildRule.${br}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.maxBuildsPerTurn')}</span>
+                <div className="picker-group">
+                  {[0, 1, 2, 3].map((lim) => (
+                    <button
+                      type="button"
+                      key={lim}
+                      className={`btn ${maxBuildsPerTurn === lim ? 'btn-primary' : ''}`}
+                      onClick={() => setMaxBuildsPerTurn(lim)}
+                    >
+                      {lim === 0
+                        ? t('common.unlimited')
+                        : t('lobby.setting.buildsPerTurn', { count: lim })}
                     </button>
                   ))}
                 </div>

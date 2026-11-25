@@ -70,7 +70,14 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
       {!hideHeader && (
         <div className="my-stations-head">
           <span className="panel-title">내 보유 역 ({owned.length})</span>
-          {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
+          <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+            {state.rules.maxBuildsPerTurn > 0 && state.activePlayerIndex === myPlayerIndex && (
+              <span className="mini-tag" style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}>
+                건설 {Math.max(0, state.rules.maxBuildsPerTurn - state.buildsUsedThisTurn)}/{state.rules.maxBuildsPerTurn}
+              </span>
+            )}
+            {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
+          </div>
         </div>
       )}
       {owned.length === 0 ? (

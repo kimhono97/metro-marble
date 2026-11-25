@@ -106,6 +106,8 @@ export interface RuleOptions {
   loopDirection: LoopDirection;
   transferMode: TransferMode;
   buildRule: BuildRule;
+  /** Maximum facility/complex builds allowed per turn (0 = unlimited) */
+  maxBuildsPerTurn: number;
   enableTrade: boolean;
   enableTakeover: boolean;
   maxRounds: number;
@@ -246,6 +248,8 @@ export interface GameState {
   pendingTrade: TradeOffer | null;
   /** Target player indices already offered a trade during the current turn */
   tradeUsedThisTurn: number[];
+  /** Number of facility builds performed during the current turn */
+  buildsUsedThisTurn: number;
   auction: AuctionState | null;
   lastAuctionResult: {
     stationId: string;
@@ -360,6 +364,8 @@ export interface PlayerView {
   pendingTrade: TradeOffer | null;
   /** Target player indices already offered a trade during the current turn */
   tradeUsedThisTurn: number[];
+  /** Number of facility builds performed during the current turn */
+  buildsUsedThisTurn: number;
   auction: AuctionState | null;
   lastAuctionResult: GameState['lastAuctionResult'];
   debt: DebtState | null;

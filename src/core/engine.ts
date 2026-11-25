@@ -163,6 +163,7 @@ export function createGame(
     pendingTakeoverStationId: null,
     pendingTrade: null,
     tradeUsedThisTurn: [],
+    buildsUsedThisTurn: 0,
     auction: null,
     lastAuctionResult: null,
     debt: null,
@@ -197,6 +198,7 @@ export function createPlayerView(state: GameState, viewerIndex: number): PlayerV
     pendingTakeoverStationId: state.pendingTakeoverStationId,
     pendingTrade: state.pendingTrade,
     tradeUsedThisTurn: state.tradeUsedThisTurn,
+    buildsUsedThisTurn: state.buildsUsedThisTurn,
     auction: state.auction,
     lastAuctionResult: state.lastAuctionResult,
     debt: state.debt,
@@ -687,6 +689,7 @@ function startTurn(state: GameState, map: CityMapSpec, graph: MapGraph, events: 
   state.lastAuctionResult = null;
   state.pendingTrade = null;
   state.tradeUsedThisTurn = [];
+  state.buildsUsedThisTurn = 0;
   events.push({ type: 'TURN_STARTED', round: state.round, playerIndex: player.index });
 
   // Settlement Day countdown (Rule I25)
@@ -1192,6 +1195,7 @@ export function applyAction(
         state.facilityStock -= 1;
       }
       cell.level += 1;
+      state.buildsUsedThisTurn += 1;
       events.push({
         type: 'FACILITY_BUILT',
         playerIndex: pIdx,

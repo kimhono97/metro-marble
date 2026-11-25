@@ -5,6 +5,7 @@ export const CLASSIC_RULES: RuleOptions = {
   loopDirection: 'cw',
   transferMode: 'forced',
   buildRule: 'monopoly',
+  maxBuildsPerTurn: 2,
   enableTrade: false,
   enableTakeover: false,
   maxRounds: 30,
@@ -142,6 +143,9 @@ export function canBuildOn(
   if (!cell || !deed || deed.kind !== 'street' || !deed.groupId || !deed.houseCost) return false;
   if (cell.ownerIndex !== playerIndex || cell.mortgaged) return false;
   if (cell.level >= 5) return false;
+  if (state.rules.maxBuildsPerTurn > 0 && state.buildsUsedThisTurn >= state.rules.maxBuildsPerTurn) {
+    return false;
+  }
   if (player.cash < deed.houseCost) return false;
 
   if (state.rules.buildRule !== 'free') {
