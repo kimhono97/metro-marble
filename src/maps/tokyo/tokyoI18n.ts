@@ -7,27 +7,27 @@ export const TOKYO_MAP_I18N: LocalizedText<{
 }> = {
   ko: {
     name: '도쿄',
-    subtitle: '야마노테선 + 도쿄 메트로·도에이 14개 노선 · 51개 환승역',
+    subtitle: '야마노테선 + 도쿄 메트로·도에이·유리카모메 16개 노선 · 56개 환승역',
     currencyUnit: '억',
   },
   en: {
     name: 'Tokyo',
-    subtitle: 'Yamanote Loop + 14 Metro, Toei & JR Lines · 51 Transfer Stations',
+    subtitle: 'Yamanote Loop + 16 Metro, Toei & Bay Lines · 56 Transfer Stations',
     currencyUnit: 'B',
   },
   ja: {
     name: '東京',
-    subtitle: '山手線環状 + 東京メトロ・都営14路線 · 51乗換駅',
+    subtitle: '山手線環状 + メトロ・都営・ゆりかもめ16路線 · 56乗換駅',
     currencyUnit: '億',
   },
   'zh-CN': {
     name: '东京',
-    subtitle: '山手线环线 + 东京地铁·都营14条线路 · 51座换乘站',
+    subtitle: '山手线环线 + 地铁·都营·百合海鸥16条线路 · 56座换乘站',
     currencyUnit: '亿',
   },
   'zh-TW': {
     name: '東京',
-    subtitle: '山手線環線 + 東京地鐵·都營14條路線 · 51座轉乘站',
+    subtitle: '山手線環線 + 地鐵·都營·百合海鷗16條路線 · 56座轉乘站',
     currencyUnit: '億',
   },
 };
@@ -141,6 +141,8 @@ export const TOKYO_LINE_I18N: Record<string, LocalizedText<string>> = {
   I: { ko: '미타선', en: 'Mita Line', ja: '三田線', 'zh-CN': '三田线', 'zh-TW': '三田線' },
   S: { ko: '신주쿠선', en: 'Shinjuku Line', ja: '新宿線', 'zh-CN': '新宿线', 'zh-TW': '新宿線' },
   JB: { ko: '주오·소부선', en: 'Chuo-Sobu Line', ja: '中央・総武線', 'zh-CN': '中央·总武线', 'zh-TW': '中央·總武線' },
+  U: { ko: '유리카모메', en: 'Yurikamome', ja: 'ゆりかもめ', 'zh-CN': '百合海鸥号', 'zh-TW': '百合海鷗號' },
+  R: { ko: '린카이선', en: 'Rinkai Line', ja: 'りんかい線', 'zh-CN': '临海线', 'zh-TW': '臨海線' },
 };
 
 export const TOKYO_ZONE_I18N: Record<string, LocalizedText<string>> = {
@@ -158,6 +160,7 @@ export const TOKYO_ZONE_I18N: Record<string, LocalizedText<string>> = {
   L: { ko: '긴자·니혼바시', en: 'Ginza · Nihombashi', ja: '銀座・日本橋', 'zh-CN': '银座·日本桥', 'zh-TW': '銀座·日本橋' },
   M: { ko: '스미다·몬젠', en: 'Sumida · Monzen', ja: '隅田・門前', 'zh-CN': '隅田·门前', 'zh-TW': '隅田·門前' },
   N: { ko: '아사쿠사·스카이트리', en: 'Asakusa · Skytree', ja: '浅草・スカイツリー', 'zh-CN': '浅草·晴空塔', 'zh-TW': '淺草·晴空塔' },
+  O: { ko: '오다이바·토요스', en: 'Odaiba · Toyosu', ja: 'お台場・豊洲', 'zh-CN': '台场·丰洲', 'zh-TW': '台場·豐洲' },
 };
 
 type StationEntry = LocalizedText<{ name: string; fullName?: string }>;
@@ -323,6 +326,22 @@ export const TOKYO_STATION_I18N: Record<string, StationEntry> = {
   shinokachimachi: st('신오카치마치', 'Shin-Okachimachi', '新御徒町', '新御徒町', '新御徒町'),
   ginza1: st('긴자1초메', 'Ginza-1', '銀座一丁目', '银座一丁目', '銀座一丁目'),
   shintomicho: st('신토미초', 'Shintomicho', '新富町', '新富町', '新富町'),
+  // Tokyo Bay coastal loop (playable + intermediate stops)
+  toyosu: st('토요스', 'Toyosu', '豊洲', '丰洲', '豐洲'),
+  odaiba: st('오다이바', 'Odaiba', 'お台場', '台场', '台場', 'Odaiba / Tokyo Teleport'),
+  ariake: st('아리아케', 'Ariake', '有明', '有明', '有明', 'Ariake / Int’l Exhibition'),
+  takeshiba: st('타케시바', 'Takeshiba', '竹芝', '竹芝', '竹芝'),
+  hinode: st('히노데', 'Hinode', '日の出', '日之出', '日之出'),
+  shibaurafuto: st('시바우라부두', 'Shibaura-futo', '芝浦ふ頭', '芝浦埠头', '芝浦埠頭'),
+  daiba: st('다이바', 'Daiba', '台場', '台场', '台場'),
+  telecomcenter: st('텔레콤센터', 'Telecom Center', 'テレコムセンター', '电信中心', '電信中心'),
+  aomi: st('아오미', 'Aomi', '青海', '青海', '青海'),
+  tokyobigsight: st('도쿄빅사이트', 'Tokyo Big Sight', '東京ビッグサイト', '东京国际展示场', '東京國際展示場'),
+  shijomae: st('시조마에', 'Shijomae', '市場前', '市场前', '市場前'),
+  shintoyosu: st('신토요스', 'Shin-Toyosu', '新豊洲', '新丰洲', '新豐洲'),
+  oimachi: st('오이마치', 'Oimachi', '大井町', '大井町', '大井町'),
+  shinagawaseaside: st('시나가와시사이드', 'Shinagawa Seaside', '品川シーサイド', '品川海滨', '品川海濱'),
+  tennozu: st('텐노즈아일', 'Tennozu Isle', '天王洲アイル', '天王洲岛', '天王洲島'),
 };
 
 type CardEntry = LocalizedText<{ title: string; text: string }>;

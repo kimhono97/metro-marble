@@ -27,6 +27,7 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   hamamatsucho: { name: '하마마츠초', fullName: '하마마츠초', lat: 35.6556, lng: 139.7567 },
   tamachi: { name: '타마치', fullName: '타마치', lat: 35.6457, lng: 139.7476 },
   shinagawa: { name: '시나가와', fullName: '시나가와', lat: 35.6285, lng: 139.7388 },
+  osaki: { name: '오사키', fullName: '오사키', lat: 35.6197, lng: 139.7285 },
   gotanda: { name: '고탄다', fullName: '고탄다', lat: 35.6264, lng: 139.7234 },
   meguro: { name: '메구로', fullName: '메구로', lat: 35.6340, lng: 139.7158 },
   ebisu: { name: '에비스', fullName: '에비스', lat: 35.6467, lng: 139.7101 },
@@ -76,6 +77,12 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   kiyosumishirakawa: { name: '기요스미시라카와', fullName: '기요스미시라카와', lat: 35.6808, lng: 139.8015 },
   monzennakacho: { name: '몬젠나카초', fullName: '몬젠나카초', lat: 35.6718, lng: 139.7975 },
   tsukishima: { name: '츠키시마', fullName: '츠키시마', lat: 35.6642, lng: 139.7848 },
+
+  // Tokyo Bay Coastal Loop (Yurikamome & Rinkai)
+  shiodome: { name: '시오도메', fullName: '시오도메', lat: 35.6626, lng: 139.7604 },
+  toyosu: { name: '토요스', fullName: '토요스', lat: 35.6550, lng: 139.7960 },
+  odaiba: { name: '오다이바', fullName: '오다이바', lat: 35.6278, lng: 139.7785 },
+  ariake: { name: '아리아케', fullName: '아리아케', lat: 35.6345, lng: 139.7932 },
 };
 
 const LINES_RAW: SubwayLineSpec[] = [
@@ -166,7 +173,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     stations: [
       'ikebukuro', 'higashiikebukuro', 'gokokuji', 'edogawabashi', 'iidabashi',
       'ichigaya', 'kojimachi', 'nagatacho', 'sakuradamon', 'yurakucho',
-      'ginza1', 'shintomicho', 'tsukishima',
+      'ginza1', 'shintomicho', 'tsukishima', 'toyosu',
     ],
   },
   {
@@ -244,11 +251,29 @@ const LINES_RAW: SubwayLineSpec[] = [
       'asakusabashi', 'ryogoku', 'kinshicho',
     ],
   },
+  {
+    id: 'U',
+    name: '유리카모메',
+    color: '#0099CC',
+    isLoop: false,
+    stations: [
+      'shimbashi', 'shiodome', 'takeshiba', 'hinode', 'shibaurafuto',
+      'odaiba', 'daiba', 'telecomcenter', 'aomi', 'tokyobigsight',
+      'ariake', 'shijomae', 'shintoyosu', 'toyosu',
+    ],
+  },
+  {
+    id: 'R',
+    name: '린카이선',
+    color: '#00418E',
+    isLoop: false,
+    stations: ['osaki', 'oimachi', 'shinagawaseaside', 'tennozu', 'odaiba', 'ariake'],
+  },
 ];
 
 const ZONES: ZoneSpec[] = [
   { id: 'A', name: '스가모·북부', color: '#8B5A2B', stations: ['komagome', 'sugamo', 'nishinippori'] },
-  { id: 'B', name: '고탄다·메구로', color: '#5BA4CF', stations: ['gotanda', 'meguro', 'tamachi'] },
+  { id: 'B', name: '고탄다·메구로', color: '#5BA4CF', stations: ['osaki', 'gotanda', 'meguro', 'tamachi'] },
   { id: 'C', name: '분쿄·오차노미즈', color: '#E06D94', stations: ['hongo3', 'korakuen', 'ochanomizu'] },
   { id: 'D', name: '이이다바시·쿠단', color: '#F08C2E', stations: ['iidabashi', 'ichigaya', 'kudanshita'] },
   { id: 'E', name: '칸다·아키하바라', color: '#D94343', stations: ['jimbocho', 'kanda', 'akihabara'] },
@@ -261,12 +286,14 @@ const ZONES: ZoneSpec[] = [
   { id: 'L', name: '긴자·니혼바시', color: '#1E2A78', stations: ['kayabacho', 'nihombashi', 'ginza'] },
   { id: 'M', name: '스미다·몬젠', color: '#0EA5E9', stations: ['morishita', 'kiyosumishirakawa', 'monzennakacho', 'tsukishima'] },
   { id: 'N', name: '아사쿠사·스카이트리', color: '#EC4899', stations: ['kinshicho', 'asakusa', 'oshiage'] },
+  { id: 'O', name: '오다이바·토요스', color: '#06B6D4', stations: ['shiodome', 'toyosu', 'ariake', 'odaiba'] },
 ];
 
 const DEEDS: Record<string, DeedSpec> = {
   komagome: { kind: 'street', groupId: 'A', price: 60, rent: [1, 5, 20, 65, 110, 175], houseCost: 50 },
   sugamo: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 35, 100, 180, 255], houseCost: 50 },
   nishinippori: { kind: 'street', groupId: 'A', price: 70, rent: [3, 15, 45, 135, 235, 325], houseCost: 50 },
+  osaki: { kind: 'street', groupId: 'B', price: 85, rent: [4, 18, 50, 160, 250, 350], houseCost: 50 },
   gotanda: { kind: 'street', groupId: 'B', price: 90, rent: [4, 20, 55, 175, 265, 370], houseCost: 50 },
   meguro: { kind: 'street', groupId: 'B', price: 100, rent: [4, 20, 65, 190, 280, 385], houseCost: 50 },
   tamachi: { kind: 'street', groupId: 'B', price: 100, rent: [4, 20, 65, 190, 280, 385], houseCost: 50 },
@@ -309,6 +336,10 @@ const DEEDS: Record<string, DeedSpec> = {
   kinshicho: { kind: 'street', groupId: 'N', price: 240, rent: [28, 140, 390, 1080, 1380, 1680], houseCost: 150 },
   asakusa: { kind: 'street', groupId: 'N', price: 270, rent: [34, 170, 500, 1250, 1550, 1850], houseCost: 150 },
   oshiage: { kind: 'street', groupId: 'N', price: 300, rent: [40, 200, 580, 1400, 1720, 2020], houseCost: 200 },
+  shiodome: { kind: 'street', groupId: 'O', price: 260, rent: [34, 170, 510, 1260, 1540, 1820], houseCost: 150 },
+  toyosu: { kind: 'street', groupId: 'O', price: 280, rent: [36, 180, 540, 1320, 1620, 1920], houseCost: 200 },
+  ariake: { kind: 'street', groupId: 'O', price: 290, rent: [38, 190, 560, 1360, 1670, 1970], houseCost: 200 },
+  odaiba: { kind: 'street', groupId: 'O', price: 320, rent: [45, 235, 710, 1590, 1910, 2220], houseCost: 200 },
 
   // 4 Major Transfer Hubs
   tokyo: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
@@ -539,7 +570,7 @@ function buildTokyoStations(): Record<string, StationSpec> {
 export const TOKYO_MAP: CityMapSpec = {
   id: 'tokyo',
   name: '도쿄',
-  subtitle: '야마노테선 + 도쿄 메트로·도에이 14개 노선 · 51개 환승역',
+  subtitle: '야마노테선 + 도쿄 메트로·도에이·유리카모메 16개 노선 · 56개 환승역',
   currencyUnit: '억',
   nativeLocale: 'ja',
   i18n: TOKYO_MAP_I18N,

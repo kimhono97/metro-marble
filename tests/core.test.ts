@@ -422,11 +422,11 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
   });
 });
 
-describe('Tokyo Map (Yamanote + 14 Lines Across Sumida River) Invariants & Simulation', () => {
-  it('has 51 playable cells, 14 zones, 32 cards, and zero stations inside Sumida River', () => {
+describe('Tokyo Map (Yamanote + 16 Lines incl. East & Bay Loop) Invariants & Simulation', () => {
+  it('has 56 playable cells, 15 zones, 32 cards, and zero stations inside Sumida River', () => {
     const graph = new MapGraph(TOKYO_MAP);
-    expect(graph.cellIds).toHaveLength(51);
-    expect(TOKYO_MAP.zones).toHaveLength(14);
+    expect(graph.cellIds).toHaveLength(56);
+    expect(TOKYO_MAP.zones).toHaveLength(15);
     expect(TOKYO_MAP.cards).toHaveLength(32);
     expect(TOKYO_MAP.hqCandidates).toHaveLength(6);
 
