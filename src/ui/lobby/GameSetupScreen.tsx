@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BuildRule,
   CityMapSpec,
@@ -18,6 +18,7 @@ import {
   loadReplayHistory,
   parseReplayJson,
 } from '../../storage/replayStorage';
+import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 
 export interface PlayerSlotConfig {
   id: string;
@@ -28,6 +29,7 @@ export interface PlayerSlotConfig {
 }
 
 export type MarketVolatility = 'fixed' | 'standard' | 'dynamic';
+export type RulePresetId = 'classic' | 'speed' | 'hyper' | 'custom';
 
 export interface GameLaunchConfig {
   map: CityMapSpec;
@@ -37,7 +39,8 @@ export interface GameLaunchConfig {
   slots: PlayerSlotConfig[];
 }
 
-export type LobbyTab = 'single' | 'host' | 'join' | 'history';
+export type LobbyView = 'hub' | 'setup' | 'join' | 'history';
+export type SetupPlayMode = 'single' | 'online';
 
 const AI_NAME_POOL = [
   '사자교통',
@@ -125,10 +128,20 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onPlayReplay,
 }) => {
   const { t, locale, setLocale, mapName, mapSubtitle } = useI18n();
-  const [tab, setTab] = useState<LobbyTab>(initialRoomCode ? 'join' : 'single');
+  const [view, setView] = useState<LobbyView>(() =>
+    initialRoomCode ? 'join' : hostSnapshot ? 'setup' : 'hub'
+  );
+  const [playMode, setPlayMode] = useState<SetupPlayMode>(() =>
+    hostSnapshot ? 'online' : 'single'
+  );
+  const [showRulesModal, setShowRulesModal] = useState(false);
+
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
+  const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(
+    initialConfig?.map.id ?? CITY_MAPS[0].id
+  );
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
-  const [singleTimeoutSec, setSingleTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
+  const [turnTimeoutSec, setTurnTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
   const [loopDirection, setLoopDirection] = useState<LoopDirection>(
     initialConfig?.rules?.loopDirection ?? 'cw'
   );
@@ -153,7 +166,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [enableTakeover, setEnableTakeover] = useState<boolean>(
     initialConfig?.rules?.enableTakeover ?? false
   );
-  const [hostTimeoutSec, setHostTimeoutSec] = useState(45);
+
   const [history, setHistory] = useState<ReplayRecord[]>(() => loadReplayHistory());
   const [importError, setImportError] = useState<string>('');
   const [copiedReplayId, setCopiedReplayId] = useState<string | null>(null);
@@ -172,12 +185,139 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   useEffect(() => {
     if (initialRoomCode) {
-      setTab('join');
+      setView('join');
       setJoinCode(initialRoomCode);
     }
   }, [initialRoomCode]);
 
   const selectedMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
+
+  const globeCities = useMemo<GlobeCityPin[]>(() => {
+    const playable: GlobeCityPin[] = CITY_MAPS.map((m) => ({
+      id: m.id,
+      name: mapName(m),
+      subtitle: mapSubtitle(m),
+      lat: 37.5665,
+      lng: 126.978,
+      available: true,
+    }));
+    const upcoming: GlobeCityPin[] = [
+      {
+        id: 'tokyo',
+        name: '도쿄 야마노테',
+        subtitle: '야마노테선 순환 + 도쿄메트로',
+        lat: 35.6762,
+        lng: 139.6503,
+        available: false,
+      },
+      {
+        id: 'moscow',
+        name: '모스크바 콜체바야',
+        subtitle: '5호선 순환 + 방사형 노선망',
+        lat: 55.7558,
+        lng: 37.6173,
+        available: false,
+      },
+      {
+        id: 'london',
+        name: '런던 서클',
+        subtitle: '서클선 순환 + 언더그라운드',
+        lat: 51.5074,
+        lng: -0.1278,
+        available: false,
+      },
+    ];
+    return [...playable, ...upcoming];
+  }, [mapName, mapSubtitle]);
+
+  const focusedCity = globeCities.find((c) => c.id === focusedGlobeCityId) ?? globeCities[0];
+
+  const handleSelectGlobeCity = (city: GlobeCityPin) => {
+    setFocusedGlobeCityId(city.id);
+    if (city.available) {
+      setSelectedMapId(city.id);
+    }
+  };
+
+  const applyPreset = (preset: 'classic' | 'speed' | 'hyper') => {
+    if (preset === 'classic') {
+      setMaxRounds(30);
+      setLoopDirection('cw');
+      setTransferMode('forced');
+      setMarketVolatility('standard');
+      setStartingCash(1500);
+      setBuildRule('monopoly');
+      setSettlementInterval(5);
+      setEnableTakeover(false);
+    } else if (preset === 'speed') {
+      setMaxRounds(20);
+      setLoopDirection('cw');
+      setTransferMode('choice');
+      setMarketVolatility('standard');
+      setStartingCash(1500);
+      setBuildRule('free');
+      setSettlementInterval(3);
+      setEnableTakeover(false);
+    } else {
+      setMaxRounds(30);
+      setLoopDirection('ccw');
+      setTransferMode('choice');
+      setMarketVolatility('dynamic');
+      setStartingCash(2200);
+      setBuildRule('free');
+      setSettlementInterval(3);
+      setEnableTakeover(true);
+    }
+  };
+
+  const activePreset: RulePresetId = useMemo(() => {
+    if (
+      maxRounds === 30 &&
+      loopDirection === 'cw' &&
+      transferMode === 'forced' &&
+      marketVolatility === 'standard' &&
+      startingCash === 1500 &&
+      buildRule === 'monopoly' &&
+      settlementInterval === 5 &&
+      !enableTakeover
+    ) {
+      return 'classic';
+    }
+    if (
+      maxRounds === 20 &&
+      loopDirection === 'cw' &&
+      transferMode === 'choice' &&
+      marketVolatility === 'standard' &&
+      startingCash === 1500 &&
+      buildRule === 'free' &&
+      settlementInterval === 3 &&
+      !enableTakeover
+    ) {
+      return 'speed';
+    }
+    if (
+      maxRounds === 30 &&
+      loopDirection === 'ccw' &&
+      transferMode === 'choice' &&
+      marketVolatility === 'dynamic' &&
+      startingCash === 2200 &&
+      buildRule === 'free' &&
+      settlementInterval === 3 &&
+      enableTakeover
+    ) {
+      return 'hyper';
+    }
+    return 'custom';
+  }, [
+    maxRounds,
+    loopDirection,
+    transferMode,
+    marketVolatility,
+    startingCash,
+    buildRule,
+    settlementInterval,
+    enableTakeover,
+  ]);
 
   const updateSlot = (idx: number, patch: Partial<PlayerSlotConfig>) => {
     if (idx === 0 && patch.name !== undefined && slots[0].kind === 'human') {
@@ -193,9 +333,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         const usedNames = new Set(prev.slice(1).map((s) => s.name));
         const candidate =
           AI_NAME_POOL.find((n) => !usedNames.has(n)) ?? pickRandomAiNames(1)[0] ?? '서울철도';
-        return prev.map((s, i) =>
-          i === 0 ? { ...s, kind: 'ai', name: candidate } : s
-        );
+        return prev.map((s, i) => (i === 0 ? { ...s, kind: 'ai', name: candidate } : s));
       }
       return prev.map((s, i) =>
         i === 0 ? { ...s, kind: 'human', name: savedHumanName || '서울메트로' } : s
@@ -212,16 +350,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         : marketVolatility === 'dynamic'
         ? { marketBeta: 0.2, marketMinFactor: 0.6, marketMaxFactor: 1.4 }
         : { marketBeta: 0.1, marketMinFactor: 0.8, marketMaxFactor: 1.2 };
-    const isCustom =
-      loopDirection !== 'cw' ||
-      transferMode !== 'forced' ||
-      marketVolatility !== 'standard' ||
-      startingCash !== 1500 ||
-      buildRule !== 'monopoly' ||
-      settlementInterval !== 5 ||
-      enableTakeover;
     return {
-      preset: isCustom ? 'custom' : 'classic',
+      preset: activePreset === 'classic' ? 'classic' : 'custom',
       loopDirection,
       transferMode,
       buildRule,
@@ -242,7 +372,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     onStartSingle({
       map: selectedMap,
       maxRounds,
-      turnTimeoutSec: singleTimeoutSec,
+      turnTimeoutSec,
       rules: buildRuleOptions(),
       slots: cleaned,
     });
@@ -269,337 +399,330 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     hostSnapshot !== null &&
     hostSnapshot.seats.every((s) => s.kind !== 'remote' || (s.clientId !== null && s.connected));
 
+  const renderLangPicker = () => (
+    <label className="lang-picker" aria-label="Language">
+      <span className="lang-picker-icon" aria-hidden="true">🌐</span>
+      <select
+        className="lang-select"
+        value={locale}
+        onChange={(e) => setLocale(e.target.value as LocaleCode)}
+      >
+        {AVAILABLE_LOCALES.map((opt) => (
+          <option key={opt.code} value={opt.code}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+
   return (
     <div className="lobby-root">
-      <div className="lobby-card">
-        <header className="lobby-header">
-          <div className="lobby-top-row">
-            <div className="lobby-brand">
-              <span className="lobby-logo">M</span>
-              <div>
-                <h1>METRO MARBLE</h1>
-                <p>{t('lobby.subtitle')}</p>
+      <div className={`lobby-card ${view === 'hub' ? 'hub-mode' : ''}`}>
+        {/* ================= HEADER ================= */}
+        {view === 'hub' ? (
+          <header className="lobby-header">
+            <div className="lobby-top-row">
+              <div className="lobby-brand">
+                <span className="lobby-logo">M</span>
+                <div>
+                  <h1>METRO MARBLE</h1>
+                  <p>{t('lobby.subtitle')}</p>
+                </div>
               </div>
+              {renderLangPicker()}
             </div>
-            <label className="lang-picker" aria-label="Language">
-              <span className="lang-picker-icon" aria-hidden="true">🌐</span>
-              <select
-                className="lang-select"
-                value={locale}
-                onChange={(e) => setLocale(e.target.value as LocaleCode)}
-              >
-                {AVAILABLE_LOCALES.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="lobby-tabs">
+          </header>
+        ) : (
+          <header className="lobby-sub-header">
             <button
               type="button"
-              className={`btn ${tab === 'single' ? 'btn-primary' : ''}`}
-              onClick={() => setTab('single')}
+              className="btn"
+              onClick={() => setView('hub')}
             >
-              싱글 플레이
+              {t('lobby.backHome')}
             </button>
-            <button
-              type="button"
-              className={`btn ${tab === 'host' ? 'btn-primary' : ''}`}
-              onClick={() => setTab('host')}
-            >
-              🌐 온라인 방 만들기
-            </button>
-            <button
-              type="button"
-              className={`btn ${tab === 'join' ? 'btn-primary' : ''}`}
-              onClick={() => setTab('join')}
-            >
-              🔗 방 코드로 참가
-            </button>
-            <button
-              type="button"
-              className={`btn ${tab === 'history' ? 'btn-primary' : ''}`}
-              onClick={() => {
-                setHistory(loadReplayHistory());
-                setTab('history');
-              }}
-            >
-              📜 전적 / 리플레이 ({history.length})
-            </button>
-          </div>
-        </header>
-
-        {/* ================= TAB 1: SINGLE PLAY ================= */}
-        {tab === 'single' && (
-          <form onSubmit={handleSingleSubmit} className="lobby-form-body">
-            <section className="lobby-section">
-              <h2>{t('lobby.section.map')}</h2>
-              <div className="map-grid">
-                {CITY_MAPS.map((m) => (
-                  <button
-                    type="button"
-                    key={m.id}
-                    className={`map-tile ${selectedMapId === m.id ? 'selected' : ''}`}
-                    onClick={() => setSelectedMapId(m.id)}
-                  >
-                    <div className="map-tile-title">{mapName(m)}</div>
-                    <div className="map-tile-sub">{mapSubtitle(m)}</div>
-                  </button>
-                ))}
-                <div className="map-tile disabled">
-                  <div className="map-tile-title">도쿄 야마노테 (예정)</div>
-                  <div className="map-tile-sub">야마노테선 순환 + 도쿄메트로</div>
-                </div>
-                <div className="map-tile disabled">
-                  <div className="map-tile-title">모스크바 콜체바야 (예정)</div>
-                  <div className="map-tile-sub">5호선 순환 + 방사형 노선망</div>
-                </div>
-              </div>
-            </section>
-
-            <section className="lobby-section">
-              <h2>{t('lobby.section.settings')}</h2>
-              <div className="settings-grid">
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.rounds')}</span>
-                  <div className="picker-group">
-                    {[20, 30, 40].map((r) => (
-                      <button
-                        type="button"
-                        key={r}
-                        className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
-                        onClick={() => setMaxRounds(r)}
-                      >
-                        {t('common.roundsShort', { rounds: r })}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.turnTimeout')}</span>
-                  <div className="picker-group">
-                    {[0, 30, 60].map((sec) => (
-                      <button
-                        type="button"
-                        key={sec}
-                        className={`btn ${singleTimeoutSec === sec ? 'btn-primary' : ''}`}
-                        onClick={() => setSingleTimeoutSec(sec)}
-                      >
-                        {sec === 0 ? t('common.unlimited') : t('common.seconds', { sec })}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.loopDirection')}</span>
-                  <div className="picker-group">
-                    {(['cw', 'ccw'] as LoopDirection[]).map((dir) => (
-                      <button
-                        type="button"
-                        key={dir}
-                        className={`btn ${loopDirection === dir ? 'btn-primary' : ''}`}
-                        onClick={() => setLoopDirection(dir)}
-                      >
-                        {t(`lobby.setting.loopDirection.${dir}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.transferMode')}</span>
-                  <div className="picker-group">
-                    {(['forced', 'choice', 'random'] as TransferMode[]).map((mode) => (
-                      <button
-                        type="button"
-                        key={mode}
-                        className={`btn ${transferMode === mode ? 'btn-primary' : ''}`}
-                        onClick={() => setTransferMode(mode)}
-                      >
-                        {t(`lobby.setting.transferMode.${mode}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.marketVolatility')}</span>
-                  <div className="picker-group">
-                    {(['fixed', 'standard', 'dynamic'] as MarketVolatility[]).map((vol) => (
-                      <button
-                        type="button"
-                        key={vol}
-                        className={`btn ${marketVolatility === vol ? 'btn-primary' : ''}`}
-                        onClick={() => setMarketVolatility(vol)}
-                      >
-                        {t(`lobby.setting.marketVolatility.${vol}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.startingCash')}</span>
-                  <div className="picker-group">
-                    {[1000, 1500, 2200].map((cash) => (
-                      <button
-                        type="button"
-                        key={cash}
-                        className={`btn ${startingCash === cash ? 'btn-primary' : ''}`}
-                        onClick={() => setStartingCash(cash)}
-                      >
-                        {cash.toLocaleString()}
-                        {selectedMap.currencyUnit}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.buildRule')}</span>
-                  <div className="picker-group">
-                    {(['monopoly', 'free'] as BuildRule[]).map((br) => (
-                      <button
-                        type="button"
-                        key={br}
-                        className={`btn ${buildRule === br ? 'btn-primary' : ''}`}
-                        onClick={() => setBuildRule(br)}
-                      >
-                        {t(`lobby.setting.buildRule.${br}`)}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.settlementInterval')}</span>
-                  <div className="picker-group">
-                    {[5, 3].map((iv) => (
-                      <button
-                        type="button"
-                        key={iv}
-                        className={`btn ${settlementInterval === iv ? 'btn-primary' : ''}`}
-                        onClick={() => setSettlementInterval(iv)}
-                      >
-                        {t(iv === 5 ? 'lobby.setting.settlementInterval.5' : 'lobby.setting.settlementInterval.3')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div className="setting-item">
-                  <span className="setting-label">{t('lobby.setting.takeover')}</span>
-                  <div className="picker-group">
-                    {[false, true].map((flag) => (
-                      <button
-                        type="button"
-                        key={String(flag)}
-                        className={`btn ${enableTakeover === flag ? 'btn-primary' : ''}`}
-                        onClick={() => setEnableTakeover(flag)}
-                      >
-                        {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section className="lobby-section">
-              <div className="section-row">
-                <h2>{t('lobby.section.players')}</h2>
-                {isSpectateMode && (
-                  <span className="spectate-pill">{t('lobby.spectateBadge')}</span>
-                )}
-              </div>
-
-              <div className="roster-list">
-                {slots.map((slot, idx) => (
-                  <div key={slot.id} className="roster-row" style={{ borderLeftColor: slot.color }}>
-                    <div className="roster-badge" style={{ background: slot.color }}>
-                      P{idx + 1}
-                    </div>
-                    {idx === 0 ? (
-                      <div className="role-switch" role="group" aria-label="P1 참가 유형">
-                        <button
-                          type="button"
-                          className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
-                          onClick={() => setPrimarySlotKind('human')}
-                        >
-                          나
-                        </button>
-                        <button
-                          type="button"
-                          className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
-                          onClick={() => setPrimarySlotKind('ai')}
-                          title="4인 모두 AI로 두고 관전합니다"
-                        >
-                          로컬 AI
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="roster-role">로컬 AI {idx}</div>
-                    )}
-                    {slot.kind === 'human' ? (
-                      <input
-                        type="text"
-                        className="roster-input"
-                        value={slot.name}
-                        maxLength={14}
-                        onChange={(e) => updateSlot(idx, { name: e.target.value })}
-                        placeholder="운영사 이름"
-                        aria-label={`P${idx + 1} 이름`}
-                      />
-                    ) : (
-                      <div className="roster-ai-name" title="로컬 AI 이름은 랜덤 배정됩니다">
-                        {slot.name}
-                      </div>
-                    )}
-                    {slot.kind === 'human' ? (
-                      <div className="roster-human-tag">직접 조종</div>
-                    ) : (
-                      <div className="diff-group">
-                        {DIFF_OPTIONS.map((opt) => (
-                          <button
-                            type="button"
-                            key={opt.value}
-                            title={opt.desc}
-                            className={`diff-btn ${slot.difficulty === opt.value ? 'active' : ''}`}
-                            onClick={() => updateSlot(idx, { difficulty: opt.value })}
-                          >
-                            {opt.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <footer className="lobby-footer">
-              <div className="lobby-hints desktop-only-hints">
-                <span>• 마우스 드래그: 회전 · 휠: 자유 확대/축소 · 우클릭: 이동</span>
-                <span>• Space: 주사위/차례 끝 · M: 전체 전략 노선도</span>
-              </div>
-              <div className="lobby-hints touch-only-hints">
-                <span>• 한 손 드래그: 회전 · 두 손 핀치: 확대/축소 · 역 터치: 상세</span>
-              </div>
-              <button type="submit" className="btn btn-primary btn-xl">
-                {isSpectateMode ? '👁️ AI 관전 시작하기' : '🚇 싱글 게임 시작하기'}
-              </button>
-            </footer>
-          </form>
+            <h1 className="lobby-sub-title">
+              {view === 'setup'
+                ? t('lobby.setupTitle')
+                : view === 'join'
+                ? t('lobby.hub.joinRoom')
+                : t('lobby.hub.history', { count: history.length })}
+            </h1>
+            {renderLangPicker()}
+          </header>
         )}
 
-        {/* ================= TAB 2: ONLINE HOST ROOM ================= */}
-        {tab === 'host' && (
+        {/* ================= VIEW 1: TITLE HUB ================= */}
+        {view === 'hub' && (
+          <div className="hub-body">
+            <div className="hub-globe-stage">
+              <CityGlobePicker
+                cities={globeCities}
+                selectedId={focusedGlobeCityId}
+                onSelect={handleSelectGlobeCity}
+              />
+              <div className="hub-city-caption">
+                <span className="hub-city-name">{focusedCity.name}</span>
+                <span className="muted" style={{ fontSize: 12 }}>
+                  {focusedCity.available ? focusedCity.subtitle : `${focusedCity.subtitle} · ${t('lobby.citySoon')}`}
+                </span>
+              </div>
+            </div>
+
+            <div className="hub-actions">
+              <button
+                type="button"
+                className="hub-hero-btn"
+                onClick={() => setView('setup')}
+              >
+                <span className="hub-btn-title">{t('lobby.hub.newGame')}</span>
+                <span className="hub-btn-sub">{t('lobby.hub.newGameDesc')}</span>
+              </button>
+
+              <div className="hub-secondary-grid">
+                <button
+                  type="button"
+                  className="hub-card-btn"
+                  onClick={() => setView('join')}
+                >
+                  <span className="hub-btn-title">{t('lobby.hub.joinRoom')}</span>
+                  <span className="hub-btn-sub">{t('lobby.hub.joinRoomDesc')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="hub-card-btn"
+                  onClick={() => {
+                    setHistory(loadReplayHistory());
+                    setView('history');
+                  }}
+                >
+                  <span className="hub-btn-title">
+                    {t('lobby.hub.history', { count: history.length })}
+                  </span>
+                  <span className="hub-btn-sub">{t('lobby.hub.historyDesc')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ================= VIEW 2: UNIFIED NEW GAME SETUP ================= */}
+        {view === 'setup' && (
           <div className="lobby-form-body">
-            {!hostSnapshot ? (
+            {/* Play Mode Switcher: Single vs Online Room */}
+            <div className="mode-switch-bar" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playMode === 'single'}
+                className={`mode-switch-tab ${playMode === 'single' ? 'active' : ''}`}
+                disabled={hostSnapshot !== null}
+                onClick={() => setPlayMode('single')}
+              >
+                {t('lobby.mode.single')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={playMode === 'online'}
+                className={`mode-switch-tab ${playMode === 'online' ? 'active' : ''}`}
+                onClick={() => setPlayMode('online')}
+              >
+                {t('lobby.mode.online')}
+              </button>
+            </div>
+
+            {/* 1. City Map (3D Interactive Globe + City Cards) */}
+            <section className="lobby-section">
+              <div className="section-row">
+                <h2>{t('lobby.section.map')}</h2>
+                <span className="muted" style={{ fontSize: 12 }}>{t('lobby.globeHint')}</span>
+              </div>
+              <div className="globe-picker-layout">
+                <CityGlobePicker
+                  cities={globeCities}
+                  selectedId={focusedGlobeCityId}
+                  onSelect={handleSelectGlobeCity}
+                  compact
+                />
+                <div className="globe-city-list">
+                  {globeCities.map((city) => (
+                    <button
+                      type="button"
+                      key={city.id}
+                      className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
+                        !city.available ? 'disabled' : ''
+                      }`}
+                      onClick={() => handleSelectGlobeCity(city)}
+                    >
+                      <div className="map-tile-title">
+                        {city.name}
+                        {!city.available && (
+                          <span className="city-soon-tag">{t('lobby.citySoon')}</span>
+                        )}
+                      </div>
+                      <div className="map-tile-sub">{city.subtitle}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* 2. Game Rules (Presets + Summary Chips + Detail Modal) */}
+            <section className="lobby-section">
+              <div className="section-row">
+                <h2>{t('lobby.section.settings')}</h2>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setShowRulesModal(true)}
+                >
+                  {t('lobby.rulesModalBtn')}
+                </button>
+              </div>
+              <div className="preset-grid">
+                {(['classic', 'speed', 'hyper'] as const).map((pid) => (
+                  <button
+                    type="button"
+                    key={pid}
+                    className={`preset-card ${activePreset === pid ? 'selected' : ''}`}
+                    onClick={() => applyPreset(pid)}
+                  >
+                    <div className="preset-title">{t(`lobby.preset.${pid}`)}</div>
+                    <div className="preset-desc">{t(`lobby.preset.${pid}Desc`)}</div>
+                  </button>
+                ))}
+              </div>
+              <div className="rule-summary-chips">
+                <span className="rule-chip">{t('common.roundsShort', { rounds: maxRounds })}</span>
+                <span className="rule-chip">
+                  {turnTimeoutSec === 0
+                    ? `${t('lobby.setting.turnTimeout')} ${t('common.unlimited')}`
+                    : `${t('lobby.setting.turnTimeout')} ${t('common.seconds', { sec: turnTimeoutSec })}`}
+                </span>
+                <span className="rule-chip">{t(`lobby.setting.loopDirection.${loopDirection}`)}</span>
+                <span className="rule-chip">
+                  {t('lobby.setting.transferMode')} {t(`lobby.setting.transferMode.${transferMode}`)}
+                </span>
+                <span className="rule-chip">
+                  {t('lobby.setting.marketVolatility')} {t(`lobby.setting.marketVolatility.${marketVolatility}`)}
+                </span>
+                <span className="rule-chip">
+                  {startingCash.toLocaleString()}
+                  {selectedMap.currencyUnit}
+                </span>
+                <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
+                <span className="rule-chip">
+                  {t(
+                    settlementInterval === 5
+                      ? 'lobby.setting.settlementInterval.5'
+                      : 'lobby.setting.settlementInterval.3'
+                  )}
+                </span>
+                {enableTakeover && (
+                  <span className="rule-chip accent">⚡ {t('lobby.setting.takeover')}</span>
+                )}
+              </div>
+            </section>
+
+            {/* 3. Participants: Single Play OR Online Host */}
+            {playMode === 'single' ? (
+              <form onSubmit={handleSingleSubmit} className="lobby-form-body">
+                <section className="lobby-section">
+                  <div className="section-row">
+                    <h2>{t('lobby.section.players')}</h2>
+                    {isSpectateMode && (
+                      <span className="spectate-pill">{t('lobby.spectateBadge')}</span>
+                    )}
+                  </div>
+
+                  <div className="roster-list">
+                    {slots.map((slot, idx) => (
+                      <div key={slot.id} className="roster-row" style={{ borderLeftColor: slot.color }}>
+                        <div className="roster-badge" style={{ background: slot.color }}>
+                          P{idx + 1}
+                        </div>
+                        {idx === 0 ? (
+                          <div className="role-switch" role="group" aria-label="P1 참가 유형">
+                            <button
+                              type="button"
+                              className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
+                              onClick={() => setPrimarySlotKind('human')}
+                            >
+                              {t('lobby.role.me')}
+                            </button>
+                            <button
+                              type="button"
+                              className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
+                              onClick={() => setPrimarySlotKind('ai')}
+                              title="4인 모두 AI로 두고 관전합니다"
+                            >
+                              {t('lobby.role.localAi')}
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="roster-role">{t('lobby.role.localAiN', { n: idx })}</div>
+                        )}
+                        {slot.kind === 'human' ? (
+                          <input
+                            type="text"
+                            className="roster-input"
+                            value={slot.name}
+                            maxLength={14}
+                            onChange={(e) => updateSlot(idx, { name: e.target.value })}
+                            placeholder={t('lobby.playerNamePlaceholder')}
+                            aria-label={`P${idx + 1} 이름`}
+                          />
+                        ) : (
+                          <div className="roster-ai-name" title={t('lobby.aiNameTooltip')}>
+                            {slot.name}
+                          </div>
+                        )}
+                        {slot.kind === 'human' ? (
+                          <div className="roster-human-tag">{t('lobby.role.humanTag')}</div>
+                        ) : (
+                          <div className="diff-group">
+                            {DIFF_OPTIONS.map((opt) => (
+                              <button
+                                type="button"
+                                key={opt.value}
+                                title={opt.desc}
+                                className={`diff-btn ${slot.difficulty === opt.value ? 'active' : ''}`}
+                                onClick={() => updateSlot(idx, { difficulty: opt.value })}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <footer className="lobby-footer">
+                  <div className="lobby-hints desktop-only-hints">
+                    <span>{t('lobby.hint.desktop1')}</span>
+                    <span>{t('lobby.hint.desktop2')}</span>
+                  </div>
+                  <div className="lobby-hints touch-only-hints">
+                    <span>{t('lobby.hint.touch')}</span>
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-xl">
+                    {isSpectateMode ? t('lobby.startSpectate') : t('lobby.startSingle')}
+                  </button>
+                </footer>
+              </form>
+            ) : !hostSnapshot ? (
               <section className="lobby-section">
-                <h2>온라인 멀티플레이 방 만들기</h2>
-                <p className="muted" style={{ fontSize: 14, marginTop: 0 }}>
-                  방을 만들면 6자리 방 코드와 초대 링크가 생성됩니다. 친구 브라우저나 외부 에이전트가 참가할 수 있습니다.
+                <h2>{t('lobby.section.players')}</h2>
+                <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
+                  {t('lobby.host.desc')}
                 </p>
                 <div className="online-setup-row">
                   <label className="online-field">
-                    <span>내 운영사 이름 (방장)</span>
+                    <span>{t('lobby.host.nameLabel')}</span>
                     <input
                       type="text"
                       className="roster-input"
@@ -608,36 +731,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       onChange={(e) => updateSlot(0, { name: e.target.value })}
                     />
                   </label>
-                  <div className="round-picker">
-                    <div className="picker-group">
-                      <span className="muted">라운드:</span>
-                      {[20, 30, 40].map((r) => (
-                        <button
-                          type="button"
-                          key={r}
-                          className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
-                          onClick={() => setMaxRounds(r)}
-                        >
-                          {r}R
-                        </button>
-                      ))}
-                    </div>
-                    <div className="picker-group">
-                      <span className="muted">턴 제한:</span>
-                      {[0, 30, 45, 60].map((sec) => (
-                        <button
-                          type="button"
-                          key={sec}
-                          className={`btn ${hostTimeoutSec === sec ? 'btn-primary' : ''}`}
-                          onClick={() => setHostTimeoutSec(sec)}
-                        >
-                          {sec === 0 ? '무제한' : `${sec}초`}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
-                <div style={{ marginTop: 18 }}>
+                <footer className="lobby-footer" style={{ marginTop: 14 }}>
+                  <div className="lobby-hints">
+                    <span>• 위에서 선택한 도시 맵과 게임 규칙이 온라인 방에 그대로 적용됩니다.</span>
+                  </div>
                   <button
                     type="button"
                     className="btn btn-primary btn-xl"
@@ -646,39 +744,39 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         hostName: slots[0].name.trim() || '서울메트로',
                         mapId: selectedMapId,
                         maxRounds,
-                        turnTimeoutSec: hostTimeoutSec,
+                        turnTimeoutSec: turnTimeoutSec || 45,
                         rules: buildRuleOptions(),
                       })
                     }
                   >
-                    🌐 온라인 방 열기
+                    {t('lobby.host.openRoom')}
                   </button>
-                </div>
+                </footer>
               </section>
             ) : (
               <>
                 <div className="room-code-banner">
                   <div>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      방 코드 (연결 상태: {hostConnStatus})
+                      {t('lobby.host.roomCodeLabel', { status: hostConnStatus })}
                     </div>
                     <div className="room-code-text">{hostSnapshot.roomId}</div>
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button type="button" className="btn btn-primary" onClick={handleCopyInvite}>
-                      {copied ? '✅ 초대 링크 복사됨!' : '🔗 초대 링크 복사'}
+                      {copied ? t('lobby.host.copiedInvite') : t('lobby.host.copyInvite')}
                     </button>
                     <button type="button" className="btn btn-success" onClick={handleCopyAgentPrompt}>
-                      {copiedAgent ? '✅ 에이전트 프롬프트 복사됨!' : '🤖 에이전트 초대 프롬프트'}
+                      {copiedAgent ? t('lobby.host.copiedAgent') : t('lobby.host.copyAgent')}
                     </button>
                     <button type="button" className="btn btn-danger" onClick={onCloseHostRoom}>
-                      방 닫기
+                      {t('lobby.host.closeRoom')}
                     </button>
                   </div>
                 </div>
 
                 <section className="lobby-section">
-                  <h2>좌석 구성 (온라인 초대 / 로컬 AI 혼합 가능)</h2>
+                  <h2>{t('lobby.host.seatsTitle')}</h2>
                   <div className="roster-list">
                     {hostSnapshot.seats.map((seat, idx) => (
                       <div key={seat.id} className="roster-row" style={{ borderLeftColor: seat.color }}>
@@ -790,12 +888,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         )}
 
-        {/* ================= TAB 3: JOIN ROOM (GUEST) ================= */}
-        {tab === 'join' && (
+        {/* ================= VIEW 3: JOIN ROOM (GUEST) ================= */}
+        {view === 'join' && (
           <div className="lobby-form-body">
             {!guestSnapshot ? (
               <section className="lobby-section">
-                <h2>방 코드로 참가</h2>
                 <p className="muted" style={{ fontSize: 14, marginTop: 0 }}>
                   방장에게 받은 6자리 방 코드를 입력하고 내 운영사 이름을 정해 입장하세요.
                 </p>
@@ -840,17 +937,17 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <div className="room-code-banner">
                   <div>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      참가 중인 방 (연결 상태: {guestConnStatus})
+                      {t('lobby.join.roomCodeLabel', { status: guestConnStatus })}
                     </div>
                     <div className="room-code-text">{guestSnapshot.roomId}</div>
                   </div>
                   <button type="button" className="btn btn-danger" onClick={onLeaveGuestRoom}>
-                    방 나가기
+                    {t('lobby.join.leaveRoom')}
                   </button>
                 </div>
 
                 <section className="lobby-section">
-                  <h2>대기실 현황 — 방장이 게임을 시작하면 자동으로 입장합니다</h2>
+                  <h2>{t('lobby.join.waitingTitle')}</h2>
                   <div className="roster-list">
                     {guestSnapshot.seats.map((seat, idx) => {
                       const isMe = seat.clientId === guestClientId;
@@ -886,8 +983,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         )}
 
-        {/* ================= TAB 4: HISTORY & REPLAYS ================= */}
-        {tab === 'history' && (
+        {/* ================= VIEW 4: HISTORY & REPLAYS ================= */}
+        {view === 'history' && (
           <div className="lobby-form-body">
             <section className="lobby-section">
               <div className="section-row">
@@ -975,6 +1072,185 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         )}
       </div>
+
+      {/* ================= DETAILED RULES MODAL ================= */}
+      {showRulesModal && (
+        <div className="modal-backdrop" onClick={() => setShowRulesModal(false)}>
+          <div
+            className="modal-card rules-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <h3>{t('lobby.rulesModalTitle')}</h3>
+                <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+                  {t('lobby.rulesModalDesc')}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setShowRulesModal(false)}
+              >
+                {t('common.close')}
+              </button>
+            </div>
+
+            <div className="settings-grid" style={{ marginTop: 14 }}>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.rounds')}</span>
+                <div className="picker-group">
+                  {[20, 30, 40].map((r) => (
+                    <button
+                      type="button"
+                      key={r}
+                      className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
+                      onClick={() => setMaxRounds(r)}
+                    >
+                      {t('common.roundsShort', { rounds: r })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.turnTimeout')}</span>
+                <div className="picker-group">
+                  {[0, 30, 60].map((sec) => (
+                    <button
+                      type="button"
+                      key={sec}
+                      className={`btn ${turnTimeoutSec === sec ? 'btn-primary' : ''}`}
+                      onClick={() => setTurnTimeoutSec(sec)}
+                    >
+                      {sec === 0 ? t('common.unlimited') : t('common.seconds', { sec })}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.loopDirection')}</span>
+                <div className="picker-group">
+                  {(['cw', 'ccw'] as LoopDirection[]).map((dir) => (
+                    <button
+                      type="button"
+                      key={dir}
+                      className={`btn ${loopDirection === dir ? 'btn-primary' : ''}`}
+                      onClick={() => setLoopDirection(dir)}
+                    >
+                      {t(`lobby.setting.loopDirection.${dir}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.transferMode')}</span>
+                <div className="picker-group">
+                  {(['forced', 'choice', 'random'] as TransferMode[]).map((mode) => (
+                    <button
+                      type="button"
+                      key={mode}
+                      className={`btn ${transferMode === mode ? 'btn-primary' : ''}`}
+                      onClick={() => setTransferMode(mode)}
+                    >
+                      {t(`lobby.setting.transferMode.${mode}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.marketVolatility')}</span>
+                <div className="picker-group">
+                  {(['fixed', 'standard', 'dynamic'] as MarketVolatility[]).map((vol) => (
+                    <button
+                      type="button"
+                      key={vol}
+                      className={`btn ${marketVolatility === vol ? 'btn-primary' : ''}`}
+                      onClick={() => setMarketVolatility(vol)}
+                    >
+                      {t(`lobby.setting.marketVolatility.${vol}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.startingCash')}</span>
+                <div className="picker-group">
+                  {[1000, 1500, 2200].map((cash) => (
+                    <button
+                      type="button"
+                      key={cash}
+                      className={`btn ${startingCash === cash ? 'btn-primary' : ''}`}
+                      onClick={() => setStartingCash(cash)}
+                    >
+                      {cash.toLocaleString()}
+                      {selectedMap.currencyUnit}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.buildRule')}</span>
+                <div className="picker-group">
+                  {(['monopoly', 'free'] as BuildRule[]).map((br) => (
+                    <button
+                      type="button"
+                      key={br}
+                      className={`btn ${buildRule === br ? 'btn-primary' : ''}`}
+                      onClick={() => setBuildRule(br)}
+                    >
+                      {t(`lobby.setting.buildRule.${br}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.settlementInterval')}</span>
+                <div className="picker-group">
+                  {[5, 3].map((iv) => (
+                    <button
+                      type="button"
+                      key={iv}
+                      className={`btn ${settlementInterval === iv ? 'btn-primary' : ''}`}
+                      onClick={() => setSettlementInterval(iv)}
+                    >
+                      {t(
+                        iv === 5
+                          ? 'lobby.setting.settlementInterval.5'
+                          : 'lobby.setting.settlementInterval.3'
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.takeover')}</span>
+                <div className="picker-group">
+                  {[false, true].map((flag) => (
+                    <button
+                      type="button"
+                      key={String(flag)}
+                      className={`btn ${enableTakeover === flag ? 'btn-primary' : ''}`}
+                      onClick={() => setEnableTakeover(flag)}
+                    >
+                      {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-footer-end">
+              <button
+                type="button"
+                className="btn btn-primary btn-lg"
+                onClick={() => setShowRulesModal(false)}
+              >
+                {t('lobby.rulesApply')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

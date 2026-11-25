@@ -13,7 +13,13 @@ async function captureViewport(browser, name, width, height) {
   const page = await context.newPage();
 
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: path.join(OUT_DIR, `${name}_hub.png`), fullPage: false });
+
+  // Enter Unified New Game Setup
+  const newGameBtn = page.getByRole('button', { name: /새 게임 시작/ });
+  await newGameBtn.click();
+  await page.waitForTimeout(900);
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_lobby.png`), fullPage: false });
 
   // Start single play game
