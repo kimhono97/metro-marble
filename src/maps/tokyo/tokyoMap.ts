@@ -67,6 +67,15 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   ochanomizu: { name: '오차노미즈', fullName: '오차노미즈', lat: 35.6998, lng: 139.7652 },
   hongo3: { name: '혼고3초메', fullName: '혼고3초메', lat: 35.7068, lng: 139.7600 },
   korakuen: { name: '코라쿠엔', fullName: '코라쿠엔', lat: 35.7077, lng: 139.7519 },
+
+  // East Tokyo / Across Sumida River (7 playable transfer hubs)
+  asakusa: { name: '아사쿠사', fullName: '아사쿠사', lat: 35.7118, lng: 139.7960 },
+  oshiage: { name: '오시아게', fullName: '오시아게', lat: 35.7107, lng: 139.8145 },
+  kinshicho: { name: '긴시초', fullName: '긴시초', lat: 35.6967, lng: 139.8141 },
+  morishita: { name: '모리시타', fullName: '모리시타', lat: 35.6881, lng: 139.8005 },
+  kiyosumishirakawa: { name: '기요스미시라카와', fullName: '기요스미시라카와', lat: 35.6808, lng: 139.8015 },
+  monzennakacho: { name: '몬젠나카초', fullName: '몬젠나카초', lat: 35.6718, lng: 139.7975 },
+  tsukishima: { name: '츠키시마', fullName: '츠키시마', lat: 35.6642, lng: 139.7848 },
 };
 
 const LINES_RAW: SubwayLineSpec[] = [
@@ -91,7 +100,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     stations: [
       'shibuya', 'omotesando', 'gaiemmae', 'aoyama1', 'akasakamitsuke', 'tameikesanno',
       'toranomon', 'shimbashi', 'ginza', 'kyobashi', 'nihombashi', 'mitsukoshimae',
-      'kanda', 'suehirocho', 'uenohirokoji', 'ueno',
+      'kanda', 'suehirocho', 'uenohirokoji', 'ueno', 'inaricho', 'tawaramachi', 'asakusa',
     ],
   },
   {
@@ -134,7 +143,8 @@ const LINES_RAW: SubwayLineSpec[] = [
     isLoop: false,
     stations: [
       'shibuya', 'omotesando', 'aoyama1', 'nagatacho', 'hanzomon', 'kudanshita',
-      'jimbocho', 'otemachi', 'mitsukoshimae', 'nihombashi',
+      'jimbocho', 'otemachi', 'mitsukoshimae', 'suitengumae', 'kiyosumishirakawa',
+      'sumiyoshi', 'kinshicho', 'oshiage',
     ],
   },
   {
@@ -156,17 +166,50 @@ const LINES_RAW: SubwayLineSpec[] = [
     stations: [
       'ikebukuro', 'higashiikebukuro', 'gokokuji', 'edogawabashi', 'iidabashi',
       'ichigaya', 'kojimachi', 'nagatacho', 'sakuradamon', 'yurakucho',
+      'ginza1', 'shintomicho', 'tsukishima',
     ],
   },
   {
-    id: 'E',
-    name: '오에도선',
+    id: 'T',
+    name: '토자이선',
+    color: '#009BBF',
+    isLoop: false,
+    stations: [
+      'takadanobaba', 'waseda', 'kagurazaka', 'iidabashi', 'kudanshita',
+      'takebashi', 'otemachi', 'nihombashi', 'kayabacho', 'monzennakacho',
+    ],
+  },
+  {
+    id: 'A',
+    name: '아사쿠사선',
+    color: '#E85298',
+    isLoop: false,
+    stations: [
+      'gotanda', 'takanawadai', 'sengakuji', 'tamachi', 'hamamatsucho', 'shimbashi',
+      'higashiginza', 'takaracho', 'nihombashi', 'ningyocho', 'higashinihombashi',
+      'asakusabashi', 'kuramae', 'asakusa', 'honjoazumabashi', 'oshiage',
+    ],
+  },
+  {
+    id: 'Ew',
+    name: '오에도선(서)',
     color: '#B6007A',
     isLoop: false,
     stations: [
       'hamamatsucho', 'akabanebashi', 'azabujuban', 'roppongi', 'aoyama1', 'kokuritsukyogijo',
       'yoyogi', 'shinjuku', 'higashishinjuku', 'wakamatsukawada', 'ushigomeyanagicho',
       'ushigomekagurazaka', 'iidabashi', 'korakuen', 'hongo3', 'ueno',
+    ],
+  },
+  {
+    id: 'Ee',
+    name: '오에도선(동)',
+    color: '#B6007A',
+    isLoop: false,
+    stations: [
+      'hamamatsucho', 'shiodome', 'tsukijishijo', 'kachidoki', 'tsukishima',
+      'monzennakacho', 'kiyosumishirakawa', 'morishita', 'ryogoku', 'kuramae',
+      'shinokachimachi', 'ueno',
     ],
   },
   {
@@ -187,7 +230,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     isLoop: false,
     stations: [
       'shinjuku', 'shinjuku3', 'akebonobashi', 'ichigaya', 'kudanshita',
-      'jimbocho', 'ogawamachi', 'akihabara',
+      'jimbocho', 'ogawamachi', 'akihabara', 'bakuroyokoyama', 'hamacho', 'morishita',
     ],
   },
   {
@@ -198,6 +241,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     stations: [
       'shinjuku', 'yoyogi', 'sendagaya', 'shinanomachi', 'yotsuya',
       'ichigaya', 'iidabashi', 'suidobashi', 'ochanomizu', 'akihabara',
+      'asakusabashi', 'ryogoku', 'kinshicho',
     ],
   },
 ];
@@ -215,6 +259,8 @@ const ZONES: ZoneSpec[] = [
   { id: 'J', name: '아카사카·나가타초', color: '#4A7BD0', stations: ['tameikesanno', 'akasakamitsuke', 'nagatacho', 'kokkaigijidomae'] },
   { id: 'K', name: '마루노우치·히비야', color: '#3949AB', stations: ['kasumigaseki', 'yurakucho', 'hibiya'] },
   { id: 'L', name: '긴자·니혼바시', color: '#1E2A78', stations: ['kayabacho', 'nihombashi', 'ginza'] },
+  { id: 'M', name: '스미다·몬젠', color: '#0EA5E9', stations: ['morishita', 'kiyosumishirakawa', 'monzennakacho', 'tsukishima'] },
+  { id: 'N', name: '아사쿠사·스카이트리', color: '#EC4899', stations: ['kinshicho', 'asakusa', 'oshiage'] },
 ];
 
 const DEEDS: Record<string, DeedSpec> = {
@@ -256,6 +302,13 @@ const DEEDS: Record<string, DeedSpec> = {
   kayabacho: { kind: 'street', groupId: 'L', price: 340, rent: [54, 270, 785, 1735, 2055, 2375], houseCost: 200 },
   nihombashi: { kind: 'street', groupId: 'L', price: 370, rent: [66, 295, 865, 1960, 2345, 2735], houseCost: 200 },
   ginza: { kind: 'street', groupId: 'L', price: 400, rent: [80, 320, 960, 2240, 2720, 3200], houseCost: 200 },
+  morishita: { kind: 'street', groupId: 'M', price: 150, rent: [13, 65, 190, 565, 785, 970], houseCost: 100 },
+  kiyosumishirakawa: { kind: 'street', groupId: 'M', price: 160, rent: [14, 70, 215, 600, 840, 1080], houseCost: 100 },
+  monzennakacho: { kind: 'street', groupId: 'M', price: 170, rent: [16, 80, 230, 635, 875, 1115], houseCost: 100 },
+  tsukishima: { kind: 'street', groupId: 'M', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
+  kinshicho: { kind: 'street', groupId: 'N', price: 240, rent: [28, 140, 390, 1080, 1380, 1680], houseCost: 150 },
+  asakusa: { kind: 'street', groupId: 'N', price: 270, rent: [34, 170, 500, 1250, 1550, 1850], houseCost: 150 },
+  oshiage: { kind: 'street', groupId: 'N', price: 300, rent: [40, 200, 580, 1400, 1720, 2020], houseCost: 200 },
 
   // 4 Major Transfer Hubs
   tokyo: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
@@ -304,9 +357,9 @@ const CARDS: CardSpec[] = [
 ];
 
 const CENTER_LAT = 35.682;
-const CENTER_LNG = 139.738;
-const SCALE_X = 270;
-const SCALE_Z = 225;
+const CENTER_LNG = 139.754;
+const SCALE_X = 235;
+const SCALE_Z = 215;
 
 function projectGeo(lat: number, lng: number): [number, number] {
   return [(lng - CENTER_LNG) * SCALE_X, -(lat - CENTER_LAT) * SCALE_Z];
@@ -347,19 +400,20 @@ function relaxCellPositions(
   }
 }
 
-/** Sumida River (隅田川) running north-south along Tokyo's eastern side into Tokyo Bay */
+/** Sumida River (隅田川) flowing between West Tokyo (Asakusa/Kayabacho) and East Tokyo (Oshiage/Morishita/Monzen) */
 const SUMIDA_RIVER_GEO: [number, number][] = [
-  [35.742, 139.806],
-  [35.724, 139.804],
-  [35.706, 139.798],
-  [35.690, 139.795],
-  [35.676, 139.793],
-  [35.662, 139.786],
-  [35.645, 139.776],
-  [35.622, 139.766],
+  [35.740, 139.808],
+  [35.722, 139.804],
+  [35.710, 139.802],
+  [35.698, 139.794],
+  [35.686, 139.791],
+  [35.674, 139.789],
+  [35.662, 139.776],
+  [35.646, 139.768],
+  [35.622, 139.760],
 ];
 const SUMIDA_WORLD: [number, number][] = SUMIDA_RIVER_GEO.map(([lat, lng]) => projectGeo(lat, lng));
-const SUMIDA_WIDTH = 1.45;
+const SUMIDA_WIDTH = 1.2;
 
 function pointToSegmentDist(
   px: number,
@@ -482,7 +536,7 @@ function buildTokyoStations(): Record<string, StationSpec> {
 export const TOKYO_MAP: CityMapSpec = {
   id: 'tokyo',
   name: '도쿄',
-  subtitle: '야마노테선 순환 + 도쿄 메트로·도에이 11개 노선 · 44개 환승역',
+  subtitle: '야마노테선 + 도쿄 메트로·도에이 14개 노선 · 51개 환승역',
   currencyUnit: '억',
   nativeLocale: 'ja',
   i18n: TOKYO_MAP_I18N,

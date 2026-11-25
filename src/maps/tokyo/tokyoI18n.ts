@@ -7,27 +7,27 @@ export const TOKYO_MAP_I18N: LocalizedText<{
 }> = {
   ko: {
     name: '도쿄',
-    subtitle: '야마노테선 순환 + 도쿄 메트로·도에이 11개 노선 · 44개 환승역',
+    subtitle: '야마노테선 + 도쿄 메트로·도에이 14개 노선 · 51개 환승역',
     currencyUnit: '억',
   },
   en: {
     name: 'Tokyo',
-    subtitle: 'Yamanote Loop + 11 Metro & JR Lines · 44 Transfer Stations',
+    subtitle: 'Yamanote Loop + 14 Metro, Toei & JR Lines · 51 Transfer Stations',
     currencyUnit: 'B',
   },
   ja: {
     name: '東京',
-    subtitle: '山手線環状 + 東京メトロ・都営11路線 · 44乗換駅',
+    subtitle: '山手線環状 + 東京メトロ・都営14路線 · 51乗換駅',
     currencyUnit: '億',
   },
   'zh-CN': {
     name: '东京',
-    subtitle: '山手线环线 + 东京地铁·都营11条线路 · 44座换乘站',
+    subtitle: '山手线环线 + 东京地铁·都营14条线路 · 51座换乘站',
     currencyUnit: '亿',
   },
   'zh-TW': {
     name: '東京',
-    subtitle: '山手線環線 + 東京地鐵·都營11條路線 · 44座轉乘站',
+    subtitle: '山手線環線 + 東京地鐵·都營14條路線 · 51座轉乘站',
     currencyUnit: '億',
   },
 };
@@ -134,7 +134,10 @@ export const TOKYO_LINE_I18N: Record<string, LocalizedText<string>> = {
   Z: { ko: '한조몬선', en: 'Hanzomon Line', ja: '半蔵門線', 'zh-CN': '半藏门线', 'zh-TW': '半藏門線' },
   N: { ko: '남보쿠선', en: 'Namboku Line', ja: '南北線', 'zh-CN': '南北线', 'zh-TW': '南北線' },
   Y: { ko: '유라쿠초선', en: 'Yurakucho Line', ja: '有楽町線', 'zh-CN': '有乐町线', 'zh-TW': '有樂町線' },
-  E: { ko: '오에도선', en: 'Oedo Line', ja: '大江戸線', 'zh-CN': '大江户线', 'zh-TW': '大江戶線' },
+  T: { ko: '토자이선', en: 'Tozai Line', ja: '東西線', 'zh-CN': '东西线', 'zh-TW': '東西線' },
+  A: { ko: '아사쿠사선', en: 'Asakusa Line', ja: '浅草線', 'zh-CN': '浅草线', 'zh-TW': '淺草線' },
+  Ew: { ko: '오에도선(서)', en: 'Oedo Line (W)', ja: '大江戸線(西)', 'zh-CN': '大江户线(西)', 'zh-TW': '大江戶線(西)' },
+  Ee: { ko: '오에도선(동)', en: 'Oedo Line (E)', ja: '大江戸線(東)', 'zh-CN': '大江户线(东)', 'zh-TW': '大江戶線(東)' },
   I: { ko: '미타선', en: 'Mita Line', ja: '三田線', 'zh-CN': '三田线', 'zh-TW': '三田線' },
   S: { ko: '신주쿠선', en: 'Shinjuku Line', ja: '新宿線', 'zh-CN': '新宿线', 'zh-TW': '新宿線' },
   JB: { ko: '주오·소부선', en: 'Chuo-Sobu Line', ja: '中央・総武線', 'zh-CN': '中央·总武线', 'zh-TW': '中央·總武線' },
@@ -153,6 +156,8 @@ export const TOKYO_ZONE_I18N: Record<string, LocalizedText<string>> = {
   J: { ko: '아카사카·나가타초', en: 'Akasaka · Nagatacho', ja: '赤坂・永田町', 'zh-CN': '赤坂·永田町', 'zh-TW': '赤坂·永田町' },
   K: { ko: '마루노우치·히비야', en: 'Marunouchi · Hibiya', ja: '丸の内・日比谷', 'zh-CN': '丸之内·日比谷', 'zh-TW': '丸之內·日比谷' },
   L: { ko: '긴자·니혼바시', en: 'Ginza · Nihombashi', ja: '銀座・日本橋', 'zh-CN': '银座·日本桥', 'zh-TW': '銀座·日本橋' },
+  M: { ko: '스미다·몬젠', en: 'Sumida · Monzen', ja: '隅田・門前', 'zh-CN': '隅田·门前', 'zh-TW': '隅田·門前' },
+  N: { ko: '아사쿠사·스카이트리', en: 'Asakusa · Skytree', ja: '浅草・スカイツリー', 'zh-CN': '浅草·晴空塔', 'zh-TW': '淺草·晴空塔' },
 };
 
 type StationEntry = LocalizedText<{ name: string; fullName?: string }>;
@@ -221,6 +226,15 @@ export const TOKYO_STATION_I18N: Record<string, StationEntry> = {
   hongo3: st('혼고3초메', 'Hongo-3', '本郷三丁目', '本乡三丁目', '本鄉三丁目', 'Hongo-sanchome'),
   korakuen: st('코라쿠엔', 'Korakuen', '後楽園', '后乐园', '後樂園'),
 
+  // East Tokyo / Across Sumida River transfer stations (7 new playable cells)
+  asakusa: st('아사쿠사', 'Asakusa', '浅草', '浅草', '淺草'),
+  oshiage: st('오시아게', 'Oshiage', '押上', '押上', '押上', 'Oshiage (Skytree)'),
+  kinshicho: st('긴시초', 'Kinshicho', '錦糸町', '锦糸町', '錦糸町'),
+  morishita: st('모리시타', 'Morishita', '森下', '森下', '森下'),
+  kiyosumishirakawa: st('기요스미시라카와', 'Kiyosumi-S.', '清澄白河', '清澄白河', '清澄白河', 'Kiyosumi-shirakawa'),
+  monzennakacho: st('몬젠나카초', 'Monzen-N.', '門前仲町', '门前仲町', '門前仲町', 'Monzen-nakacho'),
+  tsukishima: st('츠키시마', 'Tsukishima', '月島', '月岛', '月島'),
+
   // Intermediate omitted stops (dots — 51 real Tokyo stations)
   takanawagw: st('타카나와GW', 'Takanawa GW', '高輪ゲートウェイ', '高轮Gateway', '高輪Gateway'),
   osaki: st('오사키', 'Osaki', '大崎', '大崎', '大崎'),
@@ -285,6 +299,30 @@ export const TOKYO_STATION_I18N: Record<string, StationEntry> = {
   ogawamachi: st('오가와마치', 'Ogawamachi', '小川町', '小川町', '小川町'),
   sendagaya: st('센다가야', 'Sendagaya', '千駄ケ谷', '千驮谷', '千駄谷'),
   shinanomachi: st('시나노마치', 'Shinanomachi', '信濃町', '信浓町', '信濃町'),
+  // East Tokyo intermediate stops
+  inaricho: st('이나리초', 'Inaricho', '稲荷町', '稻荷町', '稻荷町'),
+  tawaramachi: st('타와라마치', 'Tawaramachi', '田原町', '田原町', '田原町'),
+  takanawadai: st('타카나와다이', 'Takanawadai', '高輪台', '高轮台', '高輪台'),
+  sengakuji: st('센가쿠지', 'Sengakuji', '泉岳寺', '泉岳寺', '泉岳寺'),
+  takaracho: st('타카라초', 'Takaracho', '宝町', '宝町', '寶町'),
+  higashinihombashi: st('히가시니혼바시', 'Higashi-Nihombashi', '東日本橋', '东日本桥', '東日本橋'),
+  asakusabashi: st('아사쿠사바시', 'Asakusabashi', '浅草橋', '浅草桥', '淺草橋'),
+  kuramae: st('쿠라마에', 'Kuramae', '蔵前', '藏前', '藏前'),
+  honjoazumabashi: st('혼조아즈마바시', 'Honjo-Azumabashi', '本所吾妻橋', '本所吾妻桥', '本所吾妻橋'),
+  waseda: st('와세다', 'Waseda', '早稲田', '早稻田', '早稻田'),
+  kagurazaka: st('카구라자카', 'Kagurazaka', '神楽坂', '神乐坂', '神樂坂'),
+  takebashi: st('타케바시', 'Takebashi', '竹橋', '竹桥', '竹橋'),
+  suitengumae: st('스이텐구마에', 'Suitengumae', '水天宮前', '水天宫前', '水天宮前'),
+  sumiyoshi: st('스미요시', 'Sumiyoshi', '住吉', '住吉', '住吉'),
+  ryogoku: st('료고쿠', 'Ryogoku', '両国', '两国', '兩國'),
+  bakuroyokoyama: st('바쿠로요코야마', 'Bakuro-Yokoyama', '馬喰横山', '马喰横山', '馬喰橫山'),
+  hamacho: st('하마초', 'Hamacho', '浜町', '滨町', '濱町'),
+  shiodome: st('시오도메', 'Shiodome', '汐留', '汐留', '汐留'),
+  tsukijishijo: st('츠키지시조', 'Tsukijishijo', '築地市場', '筑地市场', '築地市場'),
+  kachidoki: st('카치도키', 'Kachidoki', '勝どき', '胜哄', '勝鬨'),
+  shinokachimachi: st('신오카치마치', 'Shin-Okachimachi', '新御徒町', '新御徒町', '新御徒町'),
+  ginza1: st('긴자1초메', 'Ginza-1', '銀座一丁目', '银座一丁目', '銀座一丁目'),
+  shintomicho: st('신토미초', 'Shintomicho', '新富町', '新富町', '新富町'),
 };
 
 type CardEntry = LocalizedText<{ title: string; text: string }>;
