@@ -358,8 +358,8 @@ const CARDS: CardSpec[] = [
 
 const CENTER_LAT = 35.682;
 const CENTER_LNG = 139.754;
-const SCALE_X = 235;
-const SCALE_Z = 215;
+const SCALE_X = 290;
+const SCALE_Z = 255;
 
 function projectGeo(lat: number, lng: number): [number, number] {
   return [(lng - CENTER_LNG) * SCALE_X, -(lat - CENTER_LAT) * SCALE_Z];
@@ -367,8 +367,8 @@ function projectGeo(lat: number, lng: number): [number, number] {
 
 function relaxCellPositions(
   positions: Record<string, [number, number]>,
-  minDist = 2.05,
-  iterations = 48
+  minDist = 2.65,
+  iterations = 100
 ): void {
   const keys = Object.keys(positions);
   const orig: Record<string, [number, number]> = {};
@@ -383,7 +383,7 @@ function relaxCellPositions(
         const dz = b[1] - a[1];
         const dist = Math.hypot(dx, dz) || 0.001;
         if (dist < minDist) {
-          const push = (minDist - dist) * 0.44;
+          const push = (minDist - dist) * 0.48;
           const nx = dx / dist;
           const nz = dz / dist;
           a[0] -= nx * push;
@@ -393,9 +393,12 @@ function relaxCellPositions(
         }
       }
     }
-    for (const k of keys) {
-      positions[k][0] += (orig[k][0] - positions[k][0]) * 0.06;
-      positions[k][1] += (orig[k][1] - positions[k][1]) * 0.06;
+    // Gentle spring toward real geography early on, then release for clean zero-overlap finish
+    if (iter < iterations - 25) {
+      for (const k of keys) {
+        positions[k][0] += (orig[k][0] - positions[k][0]) * 0.025;
+        positions[k][1] += (orig[k][1] - positions[k][1]) * 0.025;
+      }
     }
   }
 }
