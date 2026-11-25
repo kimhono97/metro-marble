@@ -304,6 +304,9 @@ class SoundEngine {
   // BGM state
   private activeBgmConfig: BgmConfig | null = null;
   private bgmAudioEl: HTMLAudioElement | null = null;
+  private bgmBufferSource: AudioBufferSourceNode | null = null;
+  private bgmBufferCache = new Map<BgmTheme, AudioBuffer>();
+  private bgmRenderSeq = 0;
   private bgmTimer: number | null = null;
   private bgmStep = 0;
   private unlocked = false;
@@ -383,19 +386,25 @@ class SoundEngine {
   unlock(): void {
     this.unlocked = true;
     this.ensureContext();
-    if (this.prefs.bgmEnabled && this.activeBgmConfig && !this.bgmTimer && !this.bgmAudioEl) {
+    if (
+      this.prefs.bgmEnabled &&
+      this.activeBgmConfig &&
+      !this.bgmBufferSource &&
+      !this.bgmTimer &&
+      !this.bgmAudioEl
+    ) {
       this.beginBgmPlayback(this.activeBgmConfig);
     }
   }
 
-  // ==================== BGM (Hybrid: Real Audio File -> Pentatonic Fallback) ====================
+  // ==================== BGM (Hybrid: Real Audio File -> Offline Pre-rendered AudioBuffer Loop) ====================
 
   startBgm(config: BgmConfig): void {
     const same =
       this.activeBgmConfig &&
       this.activeBgmConfig.url === config.url &&
       this.activeBgmConfig.theme === config.theme;
-    if (same && (this.bgmTimer !== null || this.bgmAudioEl !== null)) {
+    if (same && (this.bgmBufferSource !== null || this.bgmTimer !== null || this.bgmAudioEl !== null)) {
       return;
     }
     this.stopBgm();
@@ -411,6 +420,16 @@ class SoundEngine {
   }
 
   private pauseBgmInternal(): void {
+    this.bgmRenderSeq += 1;
+    if (this.bgmBufferSource) {
+      try {
+        this.bgmBufferSource.stop();
+        this.bgmBufferSource.disconnect();
+      } catch {
+        // ignore if already stopped
+      }
+      this.bgmBufferSource = null;
+    }
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer);
       this.bgmTimer = null;
@@ -455,51 +474,146 @@ class SoundEngine {
   }
 
   private startProceduralBgm(theme: BgmTheme): void {
-    if (this.bgmTimer !== null || !this.prefs.bgmEnabled) return;
+    if (this.bgmBufferSource !== null || this.bgmTimer !== null || !this.prefs.bgmEnabled) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.bgmGain) return;
 
+    const OfflineCtx =
+      typeof window !== 'undefined'
+        ? window.OfflineAudioContext ||
+          (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext })
+            .webkitOfflineAudioContext
+        : undefined;
+
+    if (!OfflineCtx) {
+      this.startProceduralBgmFallback(theme, ctx);
+      return;
+    }
+
+    const cached = this.bgmBufferCache.get(theme);
+    if (cached) {
+      this.playLoopBuffer(ctx, cached);
+      return;
+    }
+
+    const seq = ++this.bgmRenderSeq;
+    void this.renderThemeBuffer(theme, ctx, OfflineCtx)
+      .then((buf) => {
+        if (seq !== this.bgmRenderSeq || !this.prefs.bgmEnabled || !this.ctx || !this.bgmGain) {
+          return;
+        }
+        this.bgmBufferCache.set(theme, buf);
+        this.playLoopBuffer(this.ctx, buf);
+      })
+      .catch(() => {
+        if (seq === this.bgmRenderSeq && this.prefs.bgmEnabled && this.ctx) {
+          this.startProceduralBgmFallback(theme, this.ctx);
+        }
+      });
+  }
+
+  private playLoopBuffer(ctx: AudioContext, buffer: AudioBuffer): void {
+    if (!this.bgmGain) return;
+    if (this.bgmBufferSource) {
+      try {
+        this.bgmBufferSource.stop();
+        this.bgmBufferSource.disconnect();
+      } catch {
+        // ignore
+      }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.connect(this.bgmGain);
+    src.start(0);
+    this.bgmBufferSource = src;
+  }
+
+  /**
+   * Renders one complete loop of the theme offline on a dedicated audio render thread,
+   * then wraps the decay tail back onto the start of the buffer for a 100% seamless,
+   * zero-click, zero-jitter hardware-clock loop.
+   */
+  private async renderThemeBuffer(
+    theme: BgmTheme,
+    liveCtx: AudioContext,
+    OfflineCtx: typeof OfflineAudioContext
+  ): Promise<AudioBuffer> {
+    const pattern = THEME_PHRASES[theme] ?? THEME_PHRASES.default;
+    const sampleRate = liveCtx.sampleRate || 44100;
+    const stepSec = pattern.tempoMs / 1000;
+    const loopSteps = pattern.melody.length;
+    const loopDur = loopSteps * stepSec;
+    const tailSec = 1.8;
+    const totalFrames = Math.ceil((loopDur + tailSec) * sampleRate);
+
+    const offline = new OfflineCtx(1, totalFrames, sampleRate);
+    for (let idx = 0; idx < loopSteps; idx++) {
+      this.schedulePatternStep(offline, offline.destination, pattern, idx, idx * stepSec);
+    }
+
+    const rendered = await offline.startRendering();
+    const loopFrames = Math.max(1, Math.round(loopDur * sampleRate));
+    const loopBuf = liveCtx.createBuffer(1, loopFrames, sampleRate);
+    const src = rendered.getChannelData(0);
+    const dst = loopBuf.getChannelData(0);
+
+    // Copy primary loop body
+    for (let i = 0; i < loopFrames && i < src.length; i++) {
+      dst[i] = src[i];
+    }
+    // Wrap decay tail cleanly into the beginning so loop boundary has zero click/cut
+    for (let i = loopFrames; i < src.length; i++) {
+      dst[(i - loopFrames) % loopFrames] += src[i];
+    }
+    return loopBuf;
+  }
+
+  private schedulePatternStep(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    pattern: ThemePattern,
+    idx: number,
+    startTime: number
+  ): void {
+    const mNote = pattern.melody[idx];
+    const hNote = pattern.harmony ? pattern.harmony[idx % pattern.harmony.length] : null;
+    const bNote = pattern.bass[idx % pattern.bass.length];
+    const pHit = pattern.perc ? pattern.perc[idx % pattern.perc.length] : null;
+
+    if (mNote !== null) {
+      this.playTraditionalPluck(
+        ctx,
+        dest,
+        midiToHz(mNote),
+        startTime,
+        0.34,
+        pattern.timbre === 'koto' || pattern.timbre === 'guzheng' ? 0.95 : 1.25,
+        pattern.timbre
+      );
+    }
+    if (hNote !== null) {
+      this.playTraditionalPluck(ctx, dest, midiToHz(hNote), startTime, 0.14, 0.72, pattern.timbre);
+    }
+    if (bNote !== null) {
+      this.playWarmPad(ctx, dest, midiToHz(bNote), startTime, 0.21, 1.35);
+    }
+    if (pHit !== null) {
+      this.playSoftPerc(ctx, dest, pHit, startTime);
+    }
+  }
+
+  private startProceduralBgmFallback(theme: BgmTheme, ctx: AudioContext): void {
+    if (this.bgmTimer !== null || !this.prefs.bgmEnabled || !this.bgmGain) return;
     const pattern = THEME_PHRASES[theme] ?? THEME_PHRASES.default;
     this.bgmStep = 0;
 
     const tick = () => {
       if (!this.prefs.bgmEnabled || !this.ctx || !this.bgmGain) return;
       if (this.ctx.state === 'suspended') return;
-      const now = this.ctx.currentTime;
       const idx = this.bgmStep % pattern.melody.length;
-      const mNote = pattern.melody[idx];
-      const hNote = pattern.harmony ? pattern.harmony[idx % pattern.harmony.length] : null;
-      const bNote = pattern.bass[idx % pattern.bass.length];
-      const pHit = pattern.perc ? pattern.perc[idx % pattern.perc.length] : null;
-
-      if (mNote !== null) {
-        this.playTraditionalPluck(
-          this.ctx,
-          this.bgmGain,
-          midiToHz(mNote),
-          now,
-          0.34,
-          pattern.timbre === 'koto' || pattern.timbre === 'guzheng' ? 0.95 : 1.25,
-          pattern.timbre
-        );
-      }
-      if (hNote !== null) {
-        this.playTraditionalPluck(
-          this.ctx,
-          this.bgmGain,
-          midiToHz(hNote),
-          now,
-          0.14,
-          0.72,
-          pattern.timbre
-        );
-      }
-      if (bNote !== null) {
-        this.playWarmPad(this.ctx, this.bgmGain, midiToHz(bNote), now, 0.21, 1.35);
-      }
-      if (pHit !== null) {
-        this.playSoftPerc(this.ctx, this.bgmGain, pHit, now);
-      }
+      this.schedulePatternStep(this.ctx, this.bgmGain, pattern, idx, this.ctx.currentTime);
       this.bgmStep += 1;
     };
 
@@ -509,7 +623,7 @@ class SoundEngine {
 
   /** Soft plucked string tailored per regional instrument (Gayageum / Koto / Guzheng / Balalaika / Harp) */
   private playTraditionalPluck(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     dest: AudioNode,
     freq: number,
     startTime: number,
@@ -567,7 +681,7 @@ class SoundEngine {
 
   /** Subtle acoustic traditional percussion (Janggu / Taiko / Muyu woodblock / Soft brush) */
   private playSoftPerc(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     dest: AudioNode,
     kind: Exclude<PercHit, null>,
     startTime: number
@@ -623,7 +737,7 @@ class SoundEngine {
 
   /** Soft warm drone bass pad */
   private playWarmPad(
-    ctx: AudioContext,
+    ctx: BaseAudioContext,
     dest: AudioNode,
     freq: number,
     startTime: number,
