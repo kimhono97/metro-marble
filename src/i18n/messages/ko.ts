@@ -264,6 +264,8 @@ export const KO_MESSAGES = {
   // In-game HUD & panels
   'hud.cash': '현금',
   'hud.netWorth': '기업가치',
+  'hud.totalShort': '총',
+  'hud.secShort': '초',
   'hud.hq': '본사',
   'hud.unassigned': '미정',
   'hud.bankrupt': '파산',

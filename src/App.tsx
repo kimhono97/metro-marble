@@ -1678,11 +1678,11 @@ export function App() {
                 </div>
                 <div className="ms-cash">
                   {p.cash.toLocaleString()}
-                  {map.currencyUnit}
+                  {currencyUnit(map)}
                 </div>
                 <div className="ms-worth">
-                  총 {worth.toLocaleString()}
-                  {map.currencyUnit}
+                  {t('hud.totalShort')} {worth.toLocaleString()}
+                  {currencyUnit(map)}
                 </div>
               </button>
             );
@@ -2092,12 +2092,12 @@ export function App() {
             return (
               <div className="dock-content">
                 <span>
-                  {t('dock.takeoverTitle', { station: st.name, owner: ownerName })}
+                  {t('dock.takeoverTitle', { station: stationName(map, stId), owner: ownerName })}
                 </span>
                 <div className="dock-buttons">
                   {takeoverAct && (
                     <button className="btn btn-warn btn-lg" onClick={() => handleAction(takeoverAct)}>
-                      {t('dock.takeoverBuy', { cost: cost.toLocaleString(), unit: map.currencyUnit })}
+                      {t('dock.takeoverBuy', { cost: cost.toLocaleString(), unit: currencyUnit(map) })}
                     </button>
                   )}
                   {skipTakeoverAct && (
@@ -2143,13 +2143,16 @@ export function App() {
             return (
               <div className="dock-content">
                 {timeLeftSec !== null && (
-                  <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
+                  <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>
+                    ⏱ {timeLeftSec}
+                    {t('hud.secShort')}
+                  </span>
                 )}
                 <span style={{ color: '#fcd34d' }}>
                   ⚠️ 빚 청산 ({debtReason(gameState.debt.reason, map)}) · 부족액{' '}
                   <b>
                     {shortage}
-                    {map.currencyUnit}
+                    {currencyUnit(map)}
                   </b>
                 </span>
                 <div className="dock-buttons">
@@ -2158,18 +2161,17 @@ export function App() {
                     const refund = Math.floor((st.deed?.houseCost ?? 0) / 2);
                     return (
                       <button key={`sell-${a.stationId}`} className="btn btn-warn" onClick={() => handleAction(a)}>
-                        📉 {st.name} 시설 매각 (+{refund}
-                        {map.currencyUnit})
+                        📉 {stationName(map, a.stationId)} 시설 매각 (+{refund}
+                        {currencyUnit(map)})
                       </button>
                     );
                   })}
                   {mortActs.slice(0, 5).map((a) => {
-                    const st = map.stations[a.stationId];
                     const mv = getMortgageValue(map, a.stationId);
                     return (
                       <button key={`mort-${a.stationId}`} className="btn btn-primary" onClick={() => handleAction(a)}>
-                        🏦 {st.name} 담보 대출 (+{mv}
-                        {map.currencyUnit})
+                        🏦 {stationName(map, a.stationId)} 담보 대출 (+{mv}
+                        {currencyUnit(map)})
                       </button>
                     );
                   })}
@@ -2189,7 +2191,10 @@ export function App() {
         ) : (
           <div className="dock-content">
             {timeLeftSec !== null && (
-              <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
+              <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>
+                ⏱ {timeLeftSec}
+                {t('hud.secShort')}
+              </span>
             )}
             {rollAct && setRouteActs.length > 0 && (() => {
               const activeP = gameState.players[gameState.activePlayerIndex];

@@ -263,6 +263,8 @@ export const JA_MESSAGES: MessageDict = {
   // In-game HUD & panels
   'hud.cash': '現金',
   'hud.netWorth': '企業価値',
+  'hud.totalShort': '計',
+  'hud.secShort': '秒',
   'hud.hq': '本社',
   'hud.unassigned': '未定',
   'hud.bankrupt': '破産',

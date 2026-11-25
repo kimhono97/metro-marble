@@ -263,6 +263,8 @@ export const EN_MESSAGES: MessageDict = {
   // In-game HUD & panels
   'hud.cash': 'Cash',
   'hud.netWorth': 'Net Worth',
+  'hud.totalShort': 'Net',
+  'hud.secShort': 's',
   'hud.hq': 'HQ',
   'hud.unassigned': 'TBD',
   'hud.bankrupt': 'Bankrupt',

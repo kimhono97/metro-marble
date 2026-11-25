@@ -263,6 +263,8 @@ export const ZH_CN_MESSAGES: MessageDict = {
   // In-game HUD & panels
   'hud.cash': '现金',
   'hud.netWorth': '企业市值',
+  'hud.totalShort': '总',
+  'hud.secShort': '秒',
   'hud.hq': '总部',
   'hud.unassigned': '未定',
   'hud.bankrupt': '破产',
