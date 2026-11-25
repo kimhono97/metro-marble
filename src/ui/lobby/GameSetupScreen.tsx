@@ -166,6 +166,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [enableTakeover, setEnableTakeover] = useState<boolean>(
     initialConfig?.rules?.enableTakeover ?? false
   );
+  const [enableTrade, setEnableTrade] = useState<boolean>(
+    initialConfig?.rules?.enableTrade ?? false
+  );
 
   const [history, setHistory] = useState<ReplayRecord[]>(() => loadReplayHistory());
   const [importError, setImportError] = useState<string>('');
@@ -307,6 +310,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setBuildRule('monopoly');
       setSettlementInterval(5);
       setEnableTakeover(false);
+      setEnableTrade(false);
     } else if (preset === 'speed') {
       setMaxRounds(20);
       setLoopDirection('cw');
@@ -316,6 +320,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setBuildRule('free');
       setSettlementInterval(3);
       setEnableTakeover(false);
+      setEnableTrade(false);
     } else {
       setMaxRounds(30);
       setLoopDirection('ccw');
@@ -325,6 +330,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setBuildRule('free');
       setSettlementInterval(3);
       setEnableTakeover(true);
+      setEnableTrade(true);
     }
   };
 
@@ -337,7 +343,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       startingCash === 1500 &&
       buildRule === 'monopoly' &&
       settlementInterval === 5 &&
-      !enableTakeover
+      !enableTakeover &&
+      !enableTrade
     ) {
       return 'classic';
     }
@@ -349,7 +356,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       startingCash === 1500 &&
       buildRule === 'free' &&
       settlementInterval === 3 &&
-      !enableTakeover
+      !enableTakeover &&
+      !enableTrade
     ) {
       return 'speed';
     }
@@ -361,7 +369,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       startingCash === 2200 &&
       buildRule === 'free' &&
       settlementInterval === 3 &&
-      enableTakeover
+      enableTakeover &&
+      enableTrade
     ) {
       return 'hyper';
     }
@@ -375,6 +384,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     buildRule,
     settlementInterval,
     enableTakeover,
+    enableTrade,
   ]);
 
   const updateSlot = (idx: number, patch: Partial<PlayerSlotConfig>) => {
@@ -414,6 +424,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       transferMode,
       buildRule,
       enableTakeover,
+      enableTrade,
       startingCash,
       settlementInterval,
       maxRounds,
@@ -680,6 +691,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 </span>
                 {enableTakeover && (
                   <span className="rule-chip accent">⚡ {t('lobby.setting.takeover')}</span>
+                )}
+                {enableTrade && (
+                  <span className="rule-chip accent">🤝 {t('lobby.setting.trade')}</span>
                 )}
               </div>
             </section>
@@ -1289,6 +1303,21 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       key={String(flag)}
                       className={`btn ${enableTakeover === flag ? 'btn-primary' : ''}`}
                       onClick={() => setEnableTakeover(flag)}
+                    >
+                      {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="setting-item">
+                <span className="setting-label">{t('lobby.setting.trade')}</span>
+                <div className="picker-group">
+                  {[false, true].map((flag) => (
+                    <button
+                      type="button"
+                      key={String(flag)}
+                      className={`btn ${enableTrade === flag ? 'btn-primary' : ''}`}
+                      onClick={() => setEnableTrade(flag)}
                     >
                       {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
                     </button>

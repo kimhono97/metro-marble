@@ -10,6 +10,7 @@ import {
   ReplayRecord,
   RuleOptions,
   buildReplayRecord,
+  canProposeTrade,
   getCurrentPrice,
   getMortgageValue,
   getPlayerNetWorth,
@@ -31,6 +32,7 @@ import { ValueChartModal } from './ui/hud/ValueChartModal';
 import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedbackOverlay';
 import { GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
+import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { saveReplayToHistory } from './storage/replayStorage';
 import {
   GameLaunchConfig,
@@ -106,6 +108,31 @@ function formatEventLine(ev: DomainEvent, state: GameState, map: CityMapSpec): s
       } (-${ev.cost}${map.currencyUnit})`;
     case 'STATION_MORTGAGED':
       return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 담보 대출 (+${ev.amount}${map.currencyUnit})`;
+    case 'TRADE_PROPOSED':
+      return translate('ko', 'event.tradeProposed', {
+        proposer: pName(ev.proposerIndex),
+        target: pName(ev.targetIndex),
+      });
+    case 'TRADE_ACCEPTED': {
+      const giveParts = [
+        ...ev.offerStations.map((id) => stName(id)),
+        ...(ev.offerCash > 0 ? [`${ev.offerCash}${map.currencyUnit}`] : []),
+      ];
+      const getParts = [
+        ...ev.requestStations.map((id) => stName(id)),
+        ...(ev.requestCash > 0 ? [`${ev.requestCash}${map.currencyUnit}`] : []),
+      ];
+      return translate('ko', 'event.tradeAccepted', {
+        proposer: pName(ev.proposerIndex),
+        target: pName(ev.targetIndex),
+        summary: `${giveParts.join('+') || '-'} ⇄ ${getParts.join('+') || '-'}`,
+      });
+    }
+    case 'TRADE_REJECTED':
+      return translate('ko', 'event.tradeRejected', {
+        proposer: pName(ev.proposerIndex),
+        target: pName(ev.targetIndex),
+      });
     case 'SUSPENDED':
       return translate('ko', 'event.suspended', {
         player: pName(ev.playerIndex),
@@ -247,6 +274,17 @@ function buildFeedbackForEvent(
         subtitle: formatSuspendReason(ev.reason, map, 'ko'),
       };
     }
+    case 'TRADE_ACCEPTED': {
+      const p = player(ev.proposerIndex);
+      const tgt = player(ev.targetIndex);
+      return {
+        id,
+        kind: 'auction',
+        actorName: `${p.name} ⇄ ${tgt.name}`,
+        actorColor: p.color,
+        title: translate('ko', 'feedback.tradeAccepted'),
+      };
+    }
     default:
       return null;
   }
@@ -320,6 +358,7 @@ export function App() {
   const [focusTrigger, setFocusTrigger] = useState(0);
   const [showFullMap, setShowFullMap] = useState(false);
   const [showChart, setShowChart] = useState(false);
+  const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [manualFocus, setManualFocus] = useState<[number, number] | null>(null);
   const [activeMove, setActiveMove] = useState<ActiveTrainMove | null>(null);
@@ -781,13 +820,14 @@ export function App() {
       if (e.key === 'Escape') {
         setShowFullMap(false);
         setShowChart(false);
+        setShowTradeModal(false);
         return;
       }
       if (e.key === 'm' || e.key === 'M') {
         setShowFullMap((v) => !v);
         return;
       }
-      if (e.code === 'Space' && pendingDecision && !showFullMap && !showChart) {
+      if (e.code === 'Space' && pendingDecision && !showFullMap && !showChart && !showTradeModal) {
         const roll = pendingDecision.legalActions.find((a) => a.type === 'ROLL');
         if (roll) {
           e.preventDefault();
@@ -803,7 +843,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, pendingDecision, showFullMap, showChart]);
+  }, [screen, pendingDecision, showFullMap, showChart, showTradeModal]);
 
   const map = activeMap;
   const legalActions = useMemo(() => pendingDecision?.legalActions ?? [], [pendingDecision]);
@@ -1087,6 +1127,11 @@ export function App() {
   const bankruptAct = legalActions.find((a) => a.type === 'DECLARE_BANKRUPT');
   const bidActs = legalActions.filter((a): a is Extract<PlayerAction, { type: 'BID' }> => a.type === 'BID');
   const foldAct = legalActions.find((a) => a.type === 'FOLD_AUCTION');
+  const acceptTradeAct = legalActions.find((a) => a.type === 'ACCEPT_TRADE');
+  const rejectTradeAct = legalActions.find((a) => a.type === 'REJECT_TRADE');
+  const canOpenTrade =
+    isHumanTurn &&
+    canProposeTrade(gameState, map, gameState.activePlayerIndex);
 
   return (
     <div className="app-root">
@@ -1603,6 +1648,26 @@ export function App() {
               </div>
             );
           })()
+        ) : gameState.phase === 'TRADE_OFFER' && gameState.pendingTrade ? (
+          <div className="dock-content">
+            <span>
+              {t('dock.tradeOfferTitle', {
+                proposer: gameState.players[gameState.pendingTrade.proposerIndex]?.name ?? '',
+              })}
+            </span>
+            <div className="dock-buttons">
+              {acceptTradeAct && (
+                <button className="btn btn-success btn-lg" onClick={() => handleAction(acceptTradeAct)}>
+                  {t('dock.tradeAccept')}
+                </button>
+              )}
+              {rejectTradeAct && (
+                <button className="btn btn-danger btn-lg" onClick={() => handleAction(rejectTradeAct)}>
+                  {t('dock.tradeReject')}
+                </button>
+              )}
+            </div>
+          </div>
         ) : gameState.phase === 'DEBT' && gameState.debt ? (
           (() => {
             const debtor = gameState.players[gameState.debt.debtorIndex];
@@ -1719,6 +1784,15 @@ export function App() {
                   {map.currencyUnit})
                 </button>
               )}
+              {canOpenTrade && (
+                <button
+                  type="button"
+                  className="btn btn-lg"
+                  onClick={() => setShowTradeModal(true)}
+                >
+                  {t('dock.tradeBtn')}
+                </button>
+              )}
               {rollAct && (
                 <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
                   {t('dock.rollDice')}
@@ -1749,6 +1823,24 @@ export function App() {
       )}
       {showChart && (
         <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
+      )}
+      {showTradeModal && canOpenTrade && (
+        <TradeProposeModal
+          map={map}
+          state={gameState}
+          proposerIndex={gameState.activePlayerIndex}
+          onSubmit={(act) => handleAction(act)}
+          onClose={() => setShowTradeModal(false)}
+        />
+      )}
+      {gameState.phase === 'TRADE_OFFER' && isHumanTurn && gameState.pendingTrade && (
+        <TradeResponseModal
+          map={map}
+          state={gameState}
+          offer={gameState.pendingTrade}
+          onAccept={() => handleAction({ type: 'ACCEPT_TRADE' })}
+          onReject={() => handleAction({ type: 'REJECT_TRADE' })}
+        />
       )}
       {showResultModal && completedReplay && (
         <GameOverModal

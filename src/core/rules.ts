@@ -213,6 +213,113 @@ export function canRedeem(
   return player.cash >= getRedeemCost(map, stationId);
 }
 
+export function canTradeStation(
+  state: Pick<GameState, 'cells' | 'rules'>,
+  map: CityMapSpec,
+  ownerIndex: number,
+  stationId: string
+): boolean {
+  const cell = state.cells[stationId];
+  const deed = map.stations[stationId]?.deed;
+  if (!cell || !deed) return false;
+  if (cell.ownerIndex !== ownerIndex || cell.level > 0) return false;
+  if (state.rules.buildRule !== 'free' && deed.kind === 'street' && deed.groupId) {
+    const zone = map.zones.find((z) => z.id === deed.groupId);
+    if (zone && zone.stations.some((id) => (state.cells[id]?.level ?? 0) > 0)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function getTradeableStations(
+  state: Pick<GameState, 'cells' | 'rules'>,
+  map: CityMapSpec,
+  ownerIndex: number
+): string[] {
+  return Object.keys(state.cells).filter((id) => canTradeStation(state, map, ownerIndex, id));
+}
+
+export function getTradeTargets(
+  state: Pick<GameState, 'players' | 'cells' | 'rules' | 'tradeUsedThisTurn'>,
+  map: CityMapSpec,
+  proposerIndex: number
+): number[] {
+  const proposer = state.players[proposerIndex];
+  if (!proposer || proposer.bankrupt) return [];
+  const proposerAssets = proposer.cash > 0 || getTradeableStations(state, map, proposerIndex).length > 0;
+  if (!proposerAssets) return [];
+
+  const targets: number[] = [];
+  for (const p of state.players) {
+    if (p.index === proposerIndex || p.bankrupt) continue;
+    if (state.tradeUsedThisTurn.includes(p.index)) continue;
+    const targetAssets = p.cash > 0 || getTradeableStations(state, map, p.index).length > 0;
+    if (targetAssets) targets.push(p.index);
+  }
+  return targets;
+}
+
+export function canProposeTrade(
+  state: Pick<GameState, 'phase' | 'players' | 'cells' | 'rules' | 'tradeUsedThisTurn'>,
+  map: CityMapSpec,
+  proposerIndex: number
+): boolean {
+  if (!state.rules.enableTrade) return false;
+  if (state.phase !== 'PRE_ROLL' && state.phase !== 'POST_ROLL') return false;
+  return getTradeTargets(state, map, proposerIndex).length > 0;
+}
+
+export function isValidTradeProposal(
+  state: Pick<GameState, 'phase' | 'players' | 'cells' | 'rules' | 'tradeUsedThisTurn'>,
+  map: CityMapSpec,
+  proposerIndex: number,
+  proposal: {
+    targetIndex: number;
+    offerStations: string[];
+    offerCash: number;
+    requestStations: string[];
+    requestCash: number;
+  }
+): boolean {
+  if (!state.rules.enableTrade) return false;
+  if (state.phase !== 'PRE_ROLL' && state.phase !== 'POST_ROLL') return false;
+  const proposer = state.players[proposerIndex];
+  const target = state.players[proposal.targetIndex];
+  if (!proposer || !target || proposer.bankrupt || target.bankrupt) return false;
+  if (proposal.targetIndex === proposerIndex) return false;
+  if (state.tradeUsedThisTurn.includes(proposal.targetIndex)) return false;
+
+  if (!Number.isInteger(proposal.offerCash) || proposal.offerCash < 0 || proposal.offerCash > proposer.cash) {
+    return false;
+  }
+  if (!Number.isInteger(proposal.requestCash) || proposal.requestCash < 0 || proposal.requestCash > target.cash) {
+    return false;
+  }
+
+  const offerSet = new Set(proposal.offerStations);
+  const reqSet = new Set(proposal.requestStations);
+  if (offerSet.size !== proposal.offerStations.length || reqSet.size !== proposal.requestStations.length) {
+    return false;
+  }
+
+  // Both sides must exchange something (prevents one-sided gifting / kingmaking)
+  const proposerGives = proposal.offerStations.length > 0 || proposal.offerCash > 0;
+  const targetGives = proposal.requestStations.length > 0 || proposal.requestCash > 0;
+  if (!proposerGives || !targetGives) return false;
+
+  // At least one station must be involved (pure cash-for-cash swap is meaningless)
+  if (proposal.offerStations.length === 0 && proposal.requestStations.length === 0) return false;
+
+  for (const id of proposal.offerStations) {
+    if (!canTradeStation(state, map, proposerIndex, id)) return false;
+  }
+  for (const id of proposal.requestStations) {
+    if (!canTradeStation(state, map, proposal.targetIndex, id)) return false;
+  }
+  return true;
+}
+
 /** Rule I36: Company value = cash + current price of unmortgaged stations + 50% base price of mortgaged + facility build cost */
 export function getPlayerNetWorth(state: GameState, map: CityMapSpec, playerIndex: number): number {
   const player = state.players[playerIndex];
@@ -240,6 +347,9 @@ export function getActiveDeciderIndex(state: GameState): number {
   }
   if (state.phase === 'AUCTION' && state.auction) {
     return state.auction.activeBidders[state.auction.turnCursor] ?? state.activePlayerIndex;
+  }
+  if (state.phase === 'TRADE_OFFER' && state.pendingTrade) {
+    return state.pendingTrade.targetIndex;
   }
   if (state.phase === 'DEBT' && state.debt) {
     return state.debt.debtorIndex;

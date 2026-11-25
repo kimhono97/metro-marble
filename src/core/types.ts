@@ -191,6 +191,16 @@ export interface DebtState {
   reason: DebtReason;
 }
 
+export interface TradeOffer {
+  proposerIndex: number;
+  targetIndex: number;
+  offerStations: string[];
+  offerCash: number;
+  requestStations: string[];
+  requestCash: number;
+  resumePhase: 'PRE_ROLL' | 'POST_ROLL';
+}
+
 export interface RoundOhlc {
   round: number;
   open: number;
@@ -206,6 +216,7 @@ export type TurnPhase =
   | 'BUY_OR_AUCTION'
   | 'TAKEOVER_OFFER'
   | 'AUCTION'
+  | 'TRADE_OFFER'
   | 'POST_ROLL'
   | 'DEBT'
   | 'GAME_OVER';
@@ -232,6 +243,9 @@ export interface GameState {
   lastMovePath: string[];
   pendingBuyStationId: string | null;
   pendingTakeoverStationId: string | null;
+  pendingTrade: TradeOffer | null;
+  /** Target player indices already offered a trade during the current turn */
+  tradeUsedThisTurn: number[];
   auction: AuctionState | null;
   lastAuctionResult: {
     stationId: string;
@@ -265,6 +279,16 @@ export type PlayerAction =
   | { type: 'SELL_FACILITY'; stationId: string }
   | { type: 'MORTGAGE'; stationId: string }
   | { type: 'REDEEM'; stationId: string }
+  | {
+      type: 'PROPOSE_TRADE';
+      targetIndex: number;
+      offerStations: string[];
+      offerCash: number;
+      requestStations: string[];
+      requestCash: number;
+    }
+  | { type: 'ACCEPT_TRADE' }
+  | { type: 'REJECT_TRADE' }
   | { type: 'DECLARE_BANKRUPT' }
   | { type: 'END_TURN' };
 
@@ -292,6 +316,25 @@ export type DomainEvent =
   | { type: 'FACILITY_SOLD'; playerIndex: number; stationId: string; newLevel: number; refund: number }
   | { type: 'STATION_MORTGAGED'; playerIndex: number; stationId: string; amount: number }
   | { type: 'STATION_REDEEMED'; playerIndex: number; stationId: string; cost: number }
+  | {
+      type: 'TRADE_PROPOSED';
+      proposerIndex: number;
+      targetIndex: number;
+      offerStations: string[];
+      offerCash: number;
+      requestStations: string[];
+      requestCash: number;
+    }
+  | {
+      type: 'TRADE_ACCEPTED';
+      proposerIndex: number;
+      targetIndex: number;
+      offerStations: string[];
+      offerCash: number;
+      requestStations: string[];
+      requestCash: number;
+    }
+  | { type: 'TRADE_REJECTED'; proposerIndex: number; targetIndex: number }
   | { type: 'PLAYER_BANKRUPT'; playerIndex: number; creditorIndex: number | null }
   | { type: 'GAME_ENDED'; ranking: number[] };
 
@@ -314,6 +357,9 @@ export interface PlayerView {
   lastMovePath: string[];
   pendingBuyStationId: string | null;
   pendingTakeoverStationId: string | null;
+  pendingTrade: TradeOffer | null;
+  /** Target player indices already offered a trade during the current turn */
+  tradeUsedThisTurn: number[];
   auction: AuctionState | null;
   lastAuctionResult: GameState['lastAuctionResult'];
   debt: DebtState | null;

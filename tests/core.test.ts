@@ -302,4 +302,96 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     expect(r1.winnerOrder).toEqual(r2.winnerOrder);
     expect(r1.players.map((p) => p.cash)).toEqual(r2.players.map((p) => p.cash));
   });
+
+  it('supports station trade negotiation (propose, accept, reject, per-turn limit, and deterministic replay)', async () => {
+    // 1. Unit test: propose -> accept transfers stations & cash, and blocks repeat trade to same target in same turn
+    const { state: s0 } = createGame(SEOUL_MAP, TEST_PLAYERS, 1234, { enableTrade: true });
+    // Complete HQ picks
+    let st = s0;
+    const hqIds = SEOUL_MAP.hqCandidates.slice(0, 4);
+    for (const id of hqIds) {
+      st = applyAction(st, { type: 'CHOOSE_HQ', stationId: id }, SEOUL_MAP).state;
+    }
+    expect(st.phase).toBe('PRE_ROLL');
+    const p0 = st.activePlayerIndex;
+    const p1 = (p0 + 1) % 4;
+    const p0Station = Object.keys(st.cells).find((id) => st.cells[id].ownerIndex === p0)!;
+    const p1Station = Object.keys(st.cells).find((id) => st.cells[id].ownerIndex === p1)!;
+    const p0CashBefore = st.players[p0].cash;
+    const p1CashBefore = st.players[p1].cash;
+
+    const proposed = applyAction(
+      st,
+      {
+        type: 'PROPOSE_TRADE',
+        targetIndex: p1,
+        offerStations: [p0Station],
+        offerCash: 100,
+        requestStations: [p1Station],
+        requestCash: 0,
+      },
+      SEOUL_MAP
+    );
+    expect(proposed.state.phase).toBe('TRADE_OFFER');
+    expect(proposed.state.pendingTrade?.targetIndex).toBe(p1);
+    expect(getLegalActions(proposed.state, SEOUL_MAP)).toEqual([
+      { type: 'ACCEPT_TRADE' },
+      { type: 'REJECT_TRADE' },
+    ]);
+
+    // Reject path restores PRE_ROLL without changing assets
+    const rejected = applyAction(proposed.state, { type: 'REJECT_TRADE' }, SEOUL_MAP);
+    expect(rejected.state.phase).toBe('PRE_ROLL');
+    expect(rejected.state.pendingTrade).toBeNull();
+    expect(rejected.state.cells[p0Station].ownerIndex).toBe(p0);
+    expect(rejected.state.tradeUsedThisTurn).toContain(p1);
+    // Repeat proposal to same target in same turn must throw
+    expect(() =>
+      applyAction(
+        rejected.state,
+        {
+          type: 'PROPOSE_TRADE',
+          targetIndex: p1,
+          offerStations: [p0Station],
+          offerCash: 50,
+          requestStations: [p1Station],
+          requestCash: 0,
+        },
+        SEOUL_MAP
+      )
+    ).toThrow();
+
+    // Accept path swaps ownership and cash cleanly
+    const accepted = applyAction(proposed.state, { type: 'ACCEPT_TRADE' }, SEOUL_MAP);
+    expect(accepted.state.phase).toBe('PRE_ROLL');
+    expect(accepted.state.cells[p0Station].ownerIndex).toBe(p1);
+    expect(accepted.state.cells[p1Station].ownerIndex).toBe(p0);
+    expect(accepted.state.players[p0].cash).toBe(p0CashBefore - 100);
+    expect(accepted.state.players[p1].cash).toBe(p1CashBefore + 100);
+
+    // 2. Full 4-AI match with enableTrade=true completes cleanly and replays deterministically
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SEOUL_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SEOUL_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SEOUL_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SEOUL_MAP }),
+    ];
+    const session = new GameSession({
+      map: SEOUL_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261126,
+      rules: { enableTrade: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    const replay = buildReplayRecord({
+      map: SEOUL_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, SEOUL_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
 });

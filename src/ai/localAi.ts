@@ -4,11 +4,17 @@ import {
   PlayerAction,
   PlayerPort,
   PlayerView,
+  TradeOffer,
+  canProposeTrade,
+  canTradeStation,
   getCurrentPrice,
   getCurrentRent,
   getMortgageValue,
   getRedeemCost,
   getTakeoverCost,
+  getTradeTargets,
+  getTradeableStations,
+  isValidTradeProposal,
 } from '../core';
 
 export type AiDifficulty = 'beginner' | 'weak' | 'medium' | 'strong';
@@ -165,6 +171,13 @@ export class LocalAiAdapter implements PlayerPort {
       return { type: 'FOLD_AUCTION' };
     }
 
+    // 4b. Incoming Trade Offer Evaluation
+    if (view.phase === 'TRADE_OFFER' && view.pendingTrade) {
+      return this.evaluateIncomingTrade(view, me.index, view.pendingTrade)
+        ? { type: 'ACCEPT_TRADE' }
+        : { type: 'REJECT_TRADE' };
+    }
+
     // 5. Debt Resolution
     if (view.phase === 'DEBT') {
       const mortgages = legalActions.filter(
@@ -266,6 +279,17 @@ export class LocalAiAdapter implements PlayerPort {
           return me.cash - cost >= safeReserve + 220;
         });
         if (goodRedeem) return goodRedeem;
+      }
+
+      // 7b. Proactive Trade Proposal (when enableTrade is ON)
+      // Pace proposals deterministically by round to avoid nagging human opponents every turn
+      if (
+        view.phase === 'PRE_ROLL' &&
+        canProposeTrade(view, this.map, me.index) &&
+        (view.round + me.index) % 3 === 0
+      ) {
+        const proposal = this.findStrategicTradeProposal(view, me.index);
+        if (proposal) return proposal;
       }
     }
 
@@ -414,5 +438,167 @@ export class LocalAiAdapter implements PlayerPort {
       total += (ev * wProb) / 36;
     }
     return total;
+  }
+
+  private stationTradeBaseValue(view: PlayerView, stationId: string): number {
+    const cell = view.cells[stationId];
+    if (!cell) return 0;
+    return cell.mortgaged ? getMortgageValue(this.map, stationId) : this.estimatePrice(view, stationId);
+  }
+
+  private evaluateIncomingTrade(view: PlayerView, myIndex: number, offer: TradeOffer): boolean {
+    const me = view.players[myIndex];
+    const oppIndex = offer.proposerIndex;
+
+    const gainStationsVal = offer.offerStations.reduce(
+      (sum, id) => sum + this.stationTradeBaseValue(view, id),
+      0
+    );
+    const giveStationsVal = offer.requestStations.reduce(
+      (sum, id) => sum + this.stationTradeBaseValue(view, id),
+      0
+    );
+
+    const rawDelta = gainStationsVal + offer.offerCash - (giveStationsVal + offer.requestCash);
+
+    // Beginner accepts simple fair-ish trades without monopoly foresight
+    if (this.difficulty === 'beginner') {
+      return rawDelta >= -40;
+    }
+
+    // Simulate post-trade ownership to evaluate monopoly impact
+    const offerSet = new Set(offer.offerStations);
+    const reqSet = new Set(offer.requestStations);
+    const ownerAfter = (id: string): number | null => {
+      if (offerSet.has(id)) return myIndex;
+      if (reqSet.has(id)) return oppIndex;
+      return view.cells[id]?.ownerIndex ?? null;
+    };
+
+    let myNewMonopolies = 0;
+    let myLostMonopolies = 0;
+    let myNearMonopoliesDelta = 0;
+    let oppNewMonopolies = 0;
+
+    for (const zone of this.map.zones) {
+      const beforeMy = zone.stations.filter((id) => view.cells[id]?.ownerIndex === myIndex).length;
+      const afterMy = zone.stations.filter((id) => ownerAfter(id) === myIndex).length;
+      const beforeOpp = zone.stations.filter((id) => view.cells[id]?.ownerIndex === oppIndex).length;
+      const afterOpp = zone.stations.filter((id) => ownerAfter(id) === oppIndex).length;
+      const n = zone.stations.length;
+
+      if (beforeMy < n && afterMy === n) myNewMonopolies += 1;
+      if (beforeMy === n && afterMy < n) myLostMonopolies += 1;
+      if (beforeOpp < n && afterOpp === n) oppNewMonopolies += 1;
+      if (afterMy === n - 1 && beforeMy < n - 1) myNearMonopoliesDelta += 1;
+      if (beforeMy === n - 1 && afterMy < n - 1) myNearMonopoliesDelta -= 1;
+    }
+
+    // Cash safety check: avoid draining reserve unless completing a monopoly
+    const safeReserve = this.getSafeReserve(view, myIndex);
+    if (
+      offer.requestCash > 0 &&
+      me.cash - offer.requestCash + offer.offerCash < Math.round(safeReserve * 0.6) &&
+      myNewMonopolies === 0
+    ) {
+      return false;
+    }
+
+    const myMonoBonus = this.difficulty === 'strong' ? 360 : this.difficulty === 'medium' ? 280 : 180;
+    const oppMonoPenaltyBase = this.difficulty === 'strong' ? 400 : this.difficulty === 'medium' ? 260 : 120;
+    // Allow mutual win-win monopoly swaps by softening opponent penalty when I also complete one
+    const oppMonoPenalty = myNewMonopolies > 0 ? Math.round(oppMonoPenaltyBase * 0.55) : oppMonoPenaltyBase;
+    const nearBonus = this.difficulty === 'weak' ? 20 : 70;
+
+    const strategicDelta =
+      rawDelta +
+      myNewMonopolies * myMonoBonus -
+      myLostMonopolies * 450 -
+      oppNewMonopolies * oppMonoPenalty +
+      myNearMonopoliesDelta * nearBonus;
+
+    const threshold = this.difficulty === 'strong' ? 45 : this.difficulty === 'medium' ? 25 : 10;
+    return strategicDelta >= threshold;
+  }
+
+  private findStrategicTradeProposal(
+    view: PlayerView,
+    myIndex: number
+  ): Extract<PlayerAction, { type: 'PROPOSE_TRADE' }> | null {
+    const me = view.players[myIndex];
+    const targets = getTradeTargets(view, this.map, myIndex);
+    if (targets.length === 0) return null;
+
+    const safeReserve = this.getSafeReserve(view, myIndex);
+    const myTradeable = getTradeableStations(view, this.map, myIndex).filter(
+      (id) => !this.inMyMonopoly(view, myIndex, id)
+    );
+
+    // Find zones where I am 1 station away from monopoly
+    for (const zone of this.map.zones) {
+      const ownedByMe = zone.stations.filter((id) => view.cells[id]?.ownerIndex === myIndex);
+      if (ownedByMe.length !== zone.stations.length - 1) continue;
+
+      const missingId = zone.stations.find((id) => view.cells[id]?.ownerIndex !== myIndex);
+      if (!missingId) continue;
+      const targetIndex = view.cells[missingId]?.ownerIndex;
+      if (targetIndex === null || targetIndex === undefined || !targets.includes(targetIndex)) continue;
+      if (!canTradeStation(view, this.map, targetIndex, missingId)) continue;
+
+      const target = view.players[targetIndex];
+      const missingVal = this.stationTradeBaseValue(view, missingId);
+
+      // Strategy 1 (medium/strong): 1:1 station swap with a station the opponent wants + cash equalizer
+      if (this.difficulty === 'medium' || this.difficulty === 'strong') {
+        const swapCandidate = myTradeable.find((myId) => {
+          const deed = this.map.stations[myId]?.deed;
+          if (!deed?.groupId || deed.groupId === zone.id) return false;
+          const z = this.map.zones.find((zz) => zz.id === deed.groupId);
+          if (!z) return false;
+          // Don't give away a station from another zone where I already hold 2+
+          const myCount = z.stations.filter((id) => view.cells[id]?.ownerIndex === myIndex).length;
+          if (myCount >= 2) return false;
+          const oppCount = z.stations.filter((id) => view.cells[id]?.ownerIndex === targetIndex).length;
+          return oppCount >= 1;
+        });
+
+        if (swapCandidate) {
+          const giveVal = this.stationTradeBaseValue(view, swapCandidate);
+          const diff = missingVal - giveVal;
+          const offerCash = diff > 0 ? Math.min(Math.max(0, me.cash - safeReserve), Math.round(diff + 40)) : 0;
+          const requestCash = diff < -50 ? Math.min(target.cash, Math.round(-diff * 0.7)) : 0;
+          const proposal = {
+            type: 'PROPOSE_TRADE' as const,
+            targetIndex,
+            offerStations: [swapCandidate],
+            offerCash,
+            requestStations: [missingId],
+            requestCash,
+          };
+          if (isValidTradeProposal(view, this.map, myIndex, proposal)) {
+            return proposal;
+          }
+        }
+      }
+
+      // Strategy 2: Cash buyout when I have comfortable cash margin
+      const mult = this.difficulty === 'strong' ? 1.5 : this.difficulty === 'medium' ? 1.4 : 1.25;
+      const offerCash = Math.round(missingVal * mult);
+      if (me.cash - offerCash >= safeReserve) {
+        const proposal = {
+          type: 'PROPOSE_TRADE' as const,
+          targetIndex,
+          offerStations: [],
+          offerCash,
+          requestStations: [missingId],
+          requestCash: 0,
+        };
+        if (isValidTradeProposal(view, this.map, myIndex, proposal)) {
+          return proposal;
+        }
+      }
+    }
+
+    return null;
   }
 }

@@ -13,6 +13,7 @@ import {
   getPlayerNetWorth,
   getRedeemCost,
   getTakeoverCost,
+  isValidTradeProposal,
 } from './rules';
 import {
   CellState,
@@ -160,6 +161,8 @@ export function createGame(
     lastMovePath: [],
     pendingBuyStationId: null,
     pendingTakeoverStationId: null,
+    pendingTrade: null,
+    tradeUsedThisTurn: [],
     auction: null,
     lastAuctionResult: null,
     debt: null,
@@ -192,6 +195,8 @@ export function createPlayerView(state: GameState, viewerIndex: number): PlayerV
     lastMovePath: state.lastMovePath,
     pendingBuyStationId: state.pendingBuyStationId,
     pendingTakeoverStationId: state.pendingTakeoverStationId,
+    pendingTrade: state.pendingTrade,
+    tradeUsedThisTurn: state.tradeUsedThisTurn,
     auction: state.auction,
     lastAuctionResult: state.lastAuctionResult,
     debt: state.debt,
@@ -301,6 +306,10 @@ export function getLegalActions(state: GameState, map: CityMapSpec): PlayerActio
       }
     }
     return actions;
+  }
+
+  if (state.phase === 'TRADE_OFFER' && state.pendingTrade) {
+    return [{ type: 'ACCEPT_TRADE' }, { type: 'REJECT_TRADE' }];
   }
 
   if (state.phase === 'POST_ROLL') {
@@ -676,6 +685,8 @@ function startTurn(state: GameState, map: CityMapSpec, graph: MapGraph, events: 
   player.doublesCount = 0;
   player.hasRolledThisTurn = false;
   state.lastAuctionResult = null;
+  state.pendingTrade = null;
+  state.tradeUsedThisTurn = [];
   events.push({ type: 'TURN_STARTED', round: state.round, playerIndex: player.index });
 
   // Settlement Day countdown (Rule I25)
@@ -1257,6 +1268,79 @@ export function applyAction(
         stationId: action.stationId,
         cost,
       });
+      break;
+    }
+
+    case 'PROPOSE_TRADE': {
+      const proposerIndex = state.activePlayerIndex;
+      if (!isValidTradeProposal(state, map, proposerIndex, action)) {
+        throw new Error('Illegal trade proposal');
+      }
+      const resumePhase = state.phase === 'PRE_ROLL' ? 'PRE_ROLL' : 'POST_ROLL';
+      state.tradeUsedThisTurn.push(action.targetIndex);
+      state.pendingTrade = {
+        proposerIndex,
+        targetIndex: action.targetIndex,
+        offerStations: [...action.offerStations],
+        offerCash: action.offerCash,
+        requestStations: [...action.requestStations],
+        requestCash: action.requestCash,
+        resumePhase,
+      };
+      state.phase = 'TRADE_OFFER';
+      events.push({
+        type: 'TRADE_PROPOSED',
+        proposerIndex,
+        targetIndex: action.targetIndex,
+        offerStations: [...action.offerStations],
+        offerCash: action.offerCash,
+        requestStations: [...action.requestStations],
+        requestCash: action.requestCash,
+      });
+      break;
+    }
+
+    case 'ACCEPT_TRADE': {
+      const offer = state.pendingTrade;
+      if (state.phase !== 'TRADE_OFFER' || !offer) {
+        throw new Error('No pending trade to accept');
+      }
+      const proposer = state.players[offer.proposerIndex];
+      const target = state.players[offer.targetIndex];
+      proposer.cash = proposer.cash - offer.offerCash + offer.requestCash;
+      target.cash = target.cash - offer.requestCash + offer.offerCash;
+      for (const stId of offer.offerStations) {
+        state.cells[stId].ownerIndex = offer.targetIndex;
+      }
+      for (const stId of offer.requestStations) {
+        state.cells[stId].ownerIndex = offer.proposerIndex;
+      }
+      events.push({
+        type: 'TRADE_ACCEPTED',
+        proposerIndex: offer.proposerIndex,
+        targetIndex: offer.targetIndex,
+        offerStations: [...offer.offerStations],
+        offerCash: offer.offerCash,
+        requestStations: [...offer.requestStations],
+        requestCash: offer.requestCash,
+      });
+      state.pendingTrade = null;
+      state.phase = offer.resumePhase;
+      break;
+    }
+
+    case 'REJECT_TRADE': {
+      const offer = state.pendingTrade;
+      if (state.phase !== 'TRADE_OFFER' || !offer) {
+        throw new Error('No pending trade to reject');
+      }
+      events.push({
+        type: 'TRADE_REJECTED',
+        proposerIndex: offer.proposerIndex,
+        targetIndex: offer.targetIndex,
+      });
+      state.pendingTrade = null;
+      state.phase = offer.resumePhase;
       break;
     }
 
