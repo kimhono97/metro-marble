@@ -397,6 +397,55 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: -46.6333,
         available: false,
       },
+      // Tier-2 roadmap candidates (lower priority: tram, cable car, monorail & coastal rail hybrids)
+      {
+        id: 'sanfrancisco',
+        name: t('city.sanfrancisco'),
+        subtitle: t('city.sanfranciscoSub'),
+        lat: 37.7749,
+        lng: -122.4194,
+        available: false,
+      },
+      {
+        id: 'istanbul',
+        name: t('city.istanbul'),
+        subtitle: t('city.istanbulSub'),
+        lat: 41.0082,
+        lng: 28.9784,
+        available: false,
+      },
+      {
+        id: 'cairo',
+        name: t('city.cairo'),
+        subtitle: t('city.cairoSub'),
+        lat: 30.0444,
+        lng: 31.2357,
+        available: false,
+      },
+      {
+        id: 'dubai',
+        name: t('city.dubai'),
+        subtitle: t('city.dubaiSub'),
+        lat: 25.2048,
+        lng: 55.2708,
+        available: false,
+      },
+      {
+        id: 'lisbon',
+        name: t('city.lisbon'),
+        subtitle: t('city.lisbonSub'),
+        lat: 38.7223,
+        lng: -9.1393,
+        available: false,
+      },
+      {
+        id: 'capetown',
+        name: t('city.capetown'),
+        subtitle: t('city.capetownSub'),
+        lat: -33.9249,
+        lng: 18.4241,
+        available: false,
+      },
     ].filter((c) => !playableIds.has(c.id));
     return [...playable, ...upcoming];
   }, [mapName, mapSubtitle, t]);

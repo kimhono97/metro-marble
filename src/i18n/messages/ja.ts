@@ -247,6 +247,18 @@ export const JA_MESSAGES: MessageDict = {
   'city.mexicocitySub': '12路線高密度メトロ網',
   'city.saopaulo': 'サンパウロ',
   'city.saopauloSub': 'サンパウロ地下鉄 + CPTM',
+  'city.sanfrancisco': 'サンフランシスコ',
+  'city.sanfranciscoSub': 'ケーブルカー + Muniメトロ + BART',
+  'city.istanbul': 'イスタンブール',
+  'city.istanbulSub': 'ボスポラス地下鉄・トラム・マルマライ',
+  'city.cairo': 'カイロ',
+  'city.cairoSub': 'ナイル地下鉄 + モノレール + LRT',
+  'city.dubai': 'ドバイ',
+  'city.dubaiSub': 'ドバイメトロ + トラム + パームモノレール',
+  'city.lisbon': 'リスボン',
+  'city.lisbonSub': '歴史的路面電車トラム + メトロ',
+  'city.capetown': 'ケープタウン',
+  'city.capetownSub': 'ケープ半島メトロレール + BRT',
 
   // In-game HUD & panels
   'hud.cash': '現金',
