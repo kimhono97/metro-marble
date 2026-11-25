@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor } from '../../core';
+import { useI18n } from '../../i18n';
 
 interface MapSvgProps {
   map: CityMapSpec;
@@ -131,6 +132,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   pan = [0, 0],
   isSmallScreen = false,
 }) => {
+  const { stationName } = useI18n();
   const bounds = useMemo(() => {
     const sts = Object.values(map.stations);
     const xs = sts.map((s) => s.x);
@@ -161,13 +163,14 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
     for (const st of cellStations) {
       const price = getCurrentPrice(state, map, st.id);
       const factor = getMarketFactor(state, st.id);
+      const localName = stationName(map, st.id);
       // Avoid clipping station names on desktop or when zoomed in
       const displayName =
-        isSmallScreen && zoom < 1.5 && st.name.length > 6 ? `${st.name.slice(0, 5)}…` : st.name;
+        isSmallScreen && zoom < 1.5 && localName.length > 8 ? `${localName.slice(0, 7)}…` : localName;
       m[st.id] = `${displayName} ${price}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
     }
     return m;
-  }, [cellStations, state, map, isSmallScreen, zoom]);
+  }, [cellStations, state, map, isSmallScreen, zoom, stationName]);
 
   const playerMarkerBoxes = useMemo<Box[]>(() => {
     const boxes: Box[] = [];
@@ -340,27 +343,30 @@ export const CornerMinimap: React.FC<{
   highlightStationIds: Set<string>;
   onSelectStation: (stationId: string) => void;
   onExpand: () => void;
-}> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onExpand }) => (
-  <div className="minimap-card">
-    <div className="minimap-header">
-      <span>전체 노선 미니맵</span>
-      <button className="btn-xs" onClick={onExpand}>
-        확대
-        <kbd className="kbd-hint">M</kbd>
-      </button>
+}> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onExpand }) => {
+  const { t } = useI18n();
+  return (
+    <div className="minimap-card">
+      <div className="minimap-header">
+        <span>{t('map.minimapTitle')}</span>
+        <button className="btn-xs" onClick={onExpand}>
+          {t('map.expand')}
+          <kbd className="kbd-hint">M</kbd>
+        </button>
+      </div>
+      <div className="minimap-body">
+        <StrategicMapSvg
+          map={map}
+          state={state}
+          selectedStationId={selectedStationId}
+          highlightStationIds={highlightStationIds}
+          onSelectStation={onSelectStation}
+          compact
+        />
+      </div>
     </div>
-    <div className="minimap-body">
-      <StrategicMapSvg
-        map={map}
-        state={state}
-        selectedStationId={selectedStationId}
-        highlightStationIds={highlightStationIds}
-        onSelectStation={onSelectStation}
-        compact
-      />
-    </div>
-  </div>
-);
+  );
+};
 
 export const FullMapOverlay: React.FC<{
   map: CityMapSpec;
@@ -370,6 +376,7 @@ export const FullMapOverlay: React.FC<{
   onSelectStation: (stationId: string) => void;
   onClose: () => void;
 }> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onClose }) => {
+  const { t, mapName } = useI18n();
   const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 639;
   const [zoom, setZoom] = useState(isSmallScreen ? 1.55 : 1);
   const [pan, setPan] = useState<[number, number]>([0, 0]);
@@ -390,19 +397,17 @@ export const FullMapOverlay: React.FC<{
       <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>{map.name} — 전체 전략 노선도</h3>
+            <h3>{t('map.fullTitle', { mapName: mapName(map) })}</h3>
             <p className="muted" style={{ wordBreak: 'keep-all' }}>
-              {isSmallScreen
-                ? '핀치·버튼으로 확대하고 드래그해 이동한 뒤 역을 탭하세요.'
-                : '역을 클릭하면 3D 카메라가 포커스됩니다. (휠/+/- 확대, 드래그 이동)'}
+              {t('map.fullHint')}
             </p>
           </div>
           <div className="modal-controls-row">
             <button className="btn" onClick={() => setZoom((z) => clampZoom(z + 0.45))}>
-              + 확대
+              {t('map.zoomIn')}
             </button>
             <button className="btn" onClick={() => setZoom((z) => clampZoom(z - 0.45))}>
-              - 축소
+              {t('map.zoomOut')}
             </button>
             {zoom > 1 && (
               <button
@@ -416,7 +421,7 @@ export const FullMapOverlay: React.FC<{
               </button>
             )}
             <button className="btn" onClick={onClose}>
-              닫기
+              {t('common.close')}
               {!isSmallScreen && <kbd className="kbd-hint">Esc</kbd>}
             </button>
           </div>

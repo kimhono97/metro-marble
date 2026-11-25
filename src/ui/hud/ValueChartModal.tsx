@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CityMapSpec, GameState, getPlayerNetWorth } from '../../core';
+import { useI18n } from '../../i18n';
 
 type ChartViewMode = 'compare' | 'candle';
 
@@ -8,6 +9,8 @@ export const ValueChartModal: React.FC<{
   state: GameState;
   onClose: () => void;
 }> = ({ map, state, onClose }) => {
+  const { t, currencyUnit } = useI18n();
+  const unit = currencyUnit(map);
   const [viewMode, setViewMode] = useState<ChartViewMode>('compare');
   const [selectedIdx, setSelectedIdx] = useState(0);
 
@@ -58,15 +61,13 @@ export const ValueChartModal: React.FC<{
       <div className="modal-card modal-wide chart-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>운영사 기업 가치 추이 (R{maxRound})</h3>
+            <h3>{t('chart.title', { round: maxRound })}</h3>
             <p className="muted" style={{ wordBreak: 'keep-all', margin: '4px 0 0', fontSize: 13 }}>
-              {viewMode === 'compare'
-                ? '모든 운영사의 라운드별 기업가치(종가) 비교 추이'
-                : '선택한 운영사의 라운드별 봉차트 (시가·고가·저가·종가)'}
+              {viewMode === 'compare' ? t('chart.descCompare') : t('chart.descCandle')}
             </p>
           </div>
           <button type="button" className="btn" onClick={onClose}>
-            닫기
+            {t('common.close')}
           </button>
         </div>
 
@@ -79,7 +80,7 @@ export const ValueChartModal: React.FC<{
             className={`chart-mode-tab ${viewMode === 'compare' ? 'active' : ''}`}
             onClick={() => setViewMode('compare')}
           >
-            📈 전체 운영사 비교
+            {t('chart.tabCompare')}
           </button>
           <button
             type="button"
@@ -88,7 +89,7 @@ export const ValueChartModal: React.FC<{
             className={`chart-mode-tab ${viewMode === 'candle' ? 'active' : ''}`}
             onClick={() => setViewMode('candle')}
           >
-            🕯️ 운영사별 봉차트
+            {t('chart.tabCandle')}
           </button>
         </div>
 
@@ -108,7 +109,7 @@ export const ValueChartModal: React.FC<{
                   >
                     <span className="dot" style={{ background: p.color }} />
                     {p.name} ({worth.toLocaleString()}
-                    {map.currencyUnit})
+                    {unit})
                   </button>
                 );
               })}
@@ -131,7 +132,7 @@ export const ValueChartModal: React.FC<{
                       />
                       <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={12} fill="#cbd5e1">
                         {v.toLocaleString()}
-                        {map.currencyUnit}
+                        {unit}
                       </text>
                     </g>
                   );
@@ -203,7 +204,7 @@ export const ValueChartModal: React.FC<{
                   >
                     <span className="dot" style={{ background: p.color }} />
                     {p.name} ({worth.toLocaleString()}
-                    {map.currencyUnit})
+                    {unit})
                   </button>
                 );
               })}
@@ -213,17 +214,17 @@ export const ValueChartModal: React.FC<{
               <div className="ohlc-summary-bar">
                 <span>R{latestBar.round}</span>
                 <span>
-                  시가 <b>{latestBar.open.toLocaleString()}</b>
+                  {t('chart.open')} <b>{latestBar.open.toLocaleString()}</b>
                 </span>
                 <span style={{ color: '#f87171' }}>
-                  고가 <b>{latestBar.high.toLocaleString()}</b>
+                  {t('chart.high')} <b>{latestBar.high.toLocaleString()}</b>
                 </span>
                 <span style={{ color: '#60a5fa' }}>
-                  저가 <b>{latestBar.low.toLocaleString()}</b>
+                  {t('chart.low')} <b>{latestBar.low.toLocaleString()}</b>
                 </span>
                 <span>
-                  종가 <b>{latestBar.close.toLocaleString()}</b>
-                  {map.currencyUnit}
+                  {t('chart.close')} <b>{latestBar.close.toLocaleString()}</b>
+                  {unit}
                 </span>
               </div>
             )}
@@ -245,7 +246,7 @@ export const ValueChartModal: React.FC<{
                       />
                       <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={12} fill="#cbd5e1">
                         {v.toLocaleString()}
-                        {map.currencyUnit}
+                        {unit}
                       </text>
                     </g>
                   );

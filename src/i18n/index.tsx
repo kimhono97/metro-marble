@@ -9,17 +9,29 @@ import {
   SuspendReason,
   ZoneSpec,
 } from '../core';
+import { EN_MESSAGES } from './messages/en';
+import { JA_MESSAGES } from './messages/ja';
 import { KO_MESSAGES, MessageDict, MessageKey } from './messages/ko';
+import { ZH_CN_MESSAGES } from './messages/zh-CN';
+import { ZH_TW_MESSAGES } from './messages/zh-TW';
 
 export type { LocaleCode, MessageKey };
 
-/** Locales currently enabled in UI selector (Stage 3 will add ja, en, zh-CN, zh-TW) */
+/** All 5 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
+  { code: 'en', label: 'English' },
+  { code: 'ja', label: '日本語' },
+  { code: 'zh-CN', label: '简体中文' },
+  { code: 'zh-TW', label: '繁體中文' },
 ];
 
-const DICTIONARIES: Partial<Record<LocaleCode, MessageDict>> = {
+const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   ko: KO_MESSAGES,
+  en: EN_MESSAGES,
+  ja: JA_MESSAGES,
+  'zh-CN': ZH_CN_MESSAGES,
+  'zh-TW': ZH_TW_MESSAGES,
 };
 
 export function translate(

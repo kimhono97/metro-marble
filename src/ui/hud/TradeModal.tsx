@@ -10,6 +10,7 @@ import {
   getTradeableStations,
   isValidTradeProposal,
 } from '../../core';
+import { useI18n } from '../../i18n';
 
 interface TradeProposeModalProps {
   map: CityMapSpec;
@@ -26,6 +27,9 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
   onSubmit,
   onClose,
 }) => {
+  const { t, stationName, currencyUnit } = useI18n();
+  const unit = currencyUnit(map);
+
   const targets = useMemo(
     () => getTradeTargets(state, map, proposerIndex),
     [state, map, proposerIndex]
@@ -89,20 +93,19 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
       <div className="modal-card trade-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>🤝 역 거래 협상</h3>
+            <h3>{t('trade.title')}</h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-              건물이 없는 역과 현금을 조합해 상대 운영사에게 1:1 거래를 제안합니다. (턴당 상대별 1회)
+              {t('trade.desc')}
             </p>
           </div>
           <button type="button" className="btn" onClick={onClose}>
-            닫기
+            {t('common.close')}
           </button>
         </div>
 
-        {/* Target selector */}
         <div className="trade-target-bar">
           <span className="muted" style={{ fontSize: 12, fontWeight: 700 }}>
-            거래 상대:
+            {t('trade.targetLabel')}
           </span>
           {targets.map((idx) => {
             const p = state.players[idx];
@@ -119,7 +122,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                 <strong>{p.name}</strong>
                 <span className="muted" style={{ fontSize: 11 }}>
                   {p.cash.toLocaleString()}
-                  {map.currencyUnit} · 역 {stCount}
+                  {unit} · {t('trade.stationsCount', { count: stCount })}
                 </span>
               </button>
             );
@@ -128,23 +131,20 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
 
         {target && (
           <div className="trade-columns">
-            {/* Left: My Offer */}
             <div className="trade-col">
               <div className="trade-col-head" style={{ borderLeftColor: proposer.color }}>
-                <strong>내가 주는 것 ({proposer.name})</strong>
+                <strong>{t('trade.myGive', { name: proposer.name })}</strong>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  보유 {proposer.cash.toLocaleString()}
-                  {map.currencyUnit}
+                  {t('trade.holding', { amount: proposer.cash.toLocaleString(), unit })}
                 </span>
               </div>
               <div className="trade-station-list">
                 {myStations.length === 0 ? (
                   <div className="muted" style={{ fontSize: 12, padding: 8 }}>
-                    거래 가능한 역이 없습니다.
+                    {t('trade.noTradeable')}
                   </div>
                 ) : (
                   myStations.map((id) => {
-                    const st = map.stations[id];
                     const cell = state.cells[id];
                     const selected = offerStations.includes(id);
                     const val = stationValue(id);
@@ -157,12 +157,12 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                       >
                         <span className="dot" style={{ background: getZoneColor(id) }} />
                         <span className="trade-st-name">
-                          {st.name}
-                          {cell.mortgaged && <em className="mort-tag">담보</em>}
+                          {stationName(map, id)}
+                          {cell.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                         </span>
                         <span className="muted" style={{ fontSize: 12 }}>
                           {val.toLocaleString()}
-                          {map.currencyUnit}
+                          {unit}
                         </span>
                       </button>
                     );
@@ -171,10 +171,10 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               </div>
               <div className="trade-cash-box">
                 <label className="trade-cash-label">
-                  <span>제시 현금</span>
+                  <span>{t('trade.offerCash')}</span>
                   <strong>
                     {offerCash.toLocaleString()}
-                    {map.currencyUnit}
+                    {unit}
                   </strong>
                 </label>
                 <input
@@ -203,23 +203,20 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               </div>
             </div>
 
-            {/* Right: Request from Target */}
             <div className="trade-col">
               <div className="trade-col-head" style={{ borderLeftColor: target.color }}>
-                <strong>상대에게 받을 것 ({target.name})</strong>
+                <strong>{t('trade.targetGive', { name: target.name })}</strong>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  보유 {target.cash.toLocaleString()}
-                  {map.currencyUnit}
+                  {t('trade.holding', { amount: target.cash.toLocaleString(), unit })}
                 </span>
               </div>
               <div className="trade-station-list">
                 {targetStations.length === 0 ? (
                   <div className="muted" style={{ fontSize: 12, padding: 8 }}>
-                    거래 가능한 역이 없습니다.
+                    {t('trade.noTradeable')}
                   </div>
                 ) : (
                   targetStations.map((id) => {
-                    const st = map.stations[id];
                     const cell = state.cells[id];
                     const selected = requestStations.includes(id);
                     const val = stationValue(id);
@@ -232,12 +229,12 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                       >
                         <span className="dot" style={{ background: getZoneColor(id) }} />
                         <span className="trade-st-name">
-                          {st.name}
-                          {cell.mortgaged && <em className="mort-tag">담보</em>}
+                          {stationName(map, id)}
+                          {cell.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                         </span>
                         <span className="muted" style={{ fontSize: 12 }}>
                           {val.toLocaleString()}
-                          {map.currencyUnit}
+                          {unit}
                         </span>
                       </button>
                     );
@@ -246,10 +243,10 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               </div>
               <div className="trade-cash-box">
                 <label className="trade-cash-label">
-                  <span>요청 현금</span>
+                  <span>{t('trade.requestCash')}</span>
                   <strong>
                     {requestCash.toLocaleString()}
-                    {map.currencyUnit}
+                    {unit}
                   </strong>
                 </label>
                 <input
@@ -283,18 +280,18 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
         <div className="trade-summary-footer">
           <div className="trade-val-compare">
             <span>
-              내 제시 가치: <b>{offerTotal.toLocaleString()}</b>
-              {map.currencyUnit}
+              {t('trade.myVal')} <b>{offerTotal.toLocaleString()}</b>
+              {unit}
             </span>
             <span className="muted">⇄</span>
             <span>
-              상대 제시 가치: <b>{requestTotal.toLocaleString()}</b>
-              {map.currencyUnit}
+              {t('trade.targetVal')} <b>{requestTotal.toLocaleString()}</b>
+              {unit}
             </span>
           </div>
           <div className="trade-footer-btns">
             <button type="button" className="btn" onClick={onClose}>
-              취소
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -306,7 +303,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                 onClose();
               }}
             >
-              🤝 거래 제안 보내기
+              {t('trade.sendProposal')}
             </button>
           </div>
         </div>
@@ -330,6 +327,8 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
   onAccept,
   onReject,
 }) => {
+  const { t, stationName, currencyUnit } = useI18n();
+  const unit = currencyUnit(map);
   const proposer = state.players[offer.proposerIndex];
   const target = state.players[offer.targetIndex];
 
@@ -355,11 +354,9 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
       <div className="modal-card trade-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>
-              🤝 <span style={{ color: proposer.color }}>{proposer.name}</span>의 거래 제안
-            </h3>
+            <h3>{t('trade.incomingTitle', { proposer: proposer.name })}</h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
-              {target.name}님에게 아래 조건으로 역 거래를 제안했습니다.
+              {t('trade.incomingDesc', { target: target.name })}
             </p>
           </div>
         </div>
@@ -367,10 +364,9 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
         <div className="trade-columns">
           <div className="trade-col">
             <div className="trade-col-head" style={{ borderLeftColor: proposer.color }}>
-              <strong>내가 받는 것 (from {proposer.name})</strong>
+              <strong>{t('trade.iReceive', { name: proposer.name })}</strong>
               <span className="muted" style={{ fontSize: 12 }}>
-                약 {receiveVal.toLocaleString()}
-                {map.currencyUnit}
+                {t('trade.approxVal', { amount: receiveVal.toLocaleString(), unit })}
               </span>
             </div>
             <div className="trade-offer-items">
@@ -378,24 +374,23 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
                 <div key={id} className="trade-station-item selected">
                   <span className="dot" style={{ background: getZoneColor(id) }} />
                   <span className="trade-st-name">
-                    {map.stations[id]?.name ?? id}
-                    {state.cells[id]?.mortgaged && <em className="mort-tag">담보</em>}
+                    {stationName(map, id)}
+                    {state.cells[id]?.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                   </span>
                   <span className="muted" style={{ fontSize: 12 }}>
                     {stationValue(id).toLocaleString()}
-                    {map.currencyUnit}
+                    {unit}
                   </span>
                 </div>
               ))}
               {offer.offerCash > 0 && (
                 <div className="trade-cash-pill positive">
-                  💵 현금 +{offer.offerCash.toLocaleString()}
-                  {map.currencyUnit}
+                  {t('trade.cashPlus', { amount: offer.offerCash.toLocaleString(), unit })}
                 </div>
               )}
               {offer.offerStations.length === 0 && offer.offerCash === 0 && (
                 <div className="muted" style={{ fontSize: 12 }}>
-                  없음
+                  {t('trade.none')}
                 </div>
               )}
             </div>
@@ -403,10 +398,9 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
 
           <div className="trade-col">
             <div className="trade-col-head" style={{ borderLeftColor: target.color }}>
-              <strong>내가 주는 것 (to {proposer.name})</strong>
+              <strong>{t('trade.iGive', { name: proposer.name })}</strong>
               <span className="muted" style={{ fontSize: 12 }}>
-                약 {giveVal.toLocaleString()}
-                {map.currencyUnit}
+                {t('trade.approxVal', { amount: giveVal.toLocaleString(), unit })}
               </span>
             </div>
             <div className="trade-offer-items">
@@ -414,24 +408,23 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
                 <div key={id} className="trade-station-item selected">
                   <span className="dot" style={{ background: getZoneColor(id) }} />
                   <span className="trade-st-name">
-                    {map.stations[id]?.name ?? id}
-                    {state.cells[id]?.mortgaged && <em className="mort-tag">담보</em>}
+                    {stationName(map, id)}
+                    {state.cells[id]?.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                   </span>
                   <span className="muted" style={{ fontSize: 12 }}>
                     {stationValue(id).toLocaleString()}
-                    {map.currencyUnit}
+                    {unit}
                   </span>
                 </div>
               ))}
               {offer.requestCash > 0 && (
                 <div className="trade-cash-pill negative">
-                  💵 현금 -{offer.requestCash.toLocaleString()}
-                  {map.currencyUnit}
+                  {t('trade.cashMinus', { amount: offer.requestCash.toLocaleString(), unit })}
                 </div>
               )}
               {offer.requestStations.length === 0 && offer.requestCash === 0 && (
                 <div className="muted" style={{ fontSize: 12 }}>
-                  없음
+                  {t('trade.none')}
                 </div>
               )}
             </div>
@@ -441,20 +434,20 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
         <div className="trade-summary-footer">
           <div className="trade-val-compare">
             <span>
-              추정 순이익:{' '}
+              {t('trade.estNet')}{' '}
               <b style={{ color: receiveVal - giveVal >= 0 ? '#4ade80' : '#f87171' }}>
                 {receiveVal - giveVal >= 0 ? '+' : ''}
                 {(receiveVal - giveVal).toLocaleString()}
-                {map.currencyUnit}
+                {unit}
               </b>
             </span>
           </div>
           <div className="trade-footer-btns">
             <button type="button" className="btn btn-danger btn-lg" onClick={onReject}>
-              ❌ 거절
+              {t('dock.tradeReject')}
             </button>
             <button type="button" className="btn btn-success btn-lg" onClick={onAccept}>
-              ✅ 거래 수락
+              {t('dock.tradeAccept')}
             </button>
           </div>
         </div>

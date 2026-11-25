@@ -127,7 +127,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onLeaveGuestRoom,
   onPlayReplay,
 }) => {
-  const { t, locale, setLocale, mapName, mapSubtitle } = useI18n();
+  const { t, locale, setLocale, mapName, mapSubtitle, currencyUnit } = useI18n();
   const [view, setView] = useState<LobbyView>(() =>
     initialRoomCode ? 'join' : hostSnapshot ? 'setup' : 'hub'
   );
@@ -210,31 +210,31 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     const upcoming: GlobeCityPin[] = [
       {
         id: 'tokyo',
-        name: '도쿄',
-        subtitle: '야마노테선 순환 + 도쿄메트로',
+        name: t('city.tokyo'),
+        subtitle: t('city.tokyoSub'),
         lat: 35.6762,
         lng: 139.6503,
         available: false,
       },
       {
         id: 'moscow',
-        name: '모스크바',
-        subtitle: '5호선 순환 + 방사형 노선망',
+        name: t('city.moscow'),
+        subtitle: t('city.moscowSub'),
         lat: 55.7558,
         lng: 37.6173,
         available: false,
       },
       {
         id: 'london',
-        name: '런던',
-        subtitle: '서클선 순환 + 언더그라운드',
+        name: t('city.london'),
+        subtitle: t('city.londonSub'),
         lat: 51.5074,
         lng: -0.1278,
         available: false,
       },
     ];
     return [...playable, ...upcoming];
-  }, [mapName, mapSubtitle]);
+  }, [mapName, mapSubtitle, t]);
 
   const focusedCity = globeCities.find((c) => c.id === focusedGlobeCityId) ?? globeCities[0];
 
@@ -690,7 +690,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 </span>
                 <span className="rule-chip">
                   {startingCash.toLocaleString()}
-                  {selectedMap.currencyUnit}
+                  {currencyUnit(selectedMap)}
                 </span>
                 <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
                 <span className="rule-chip">
@@ -1271,7 +1271,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       onClick={() => setStartingCash(cash)}
                     >
                       {cash.toLocaleString()}
-                      {selectedMap.currencyUnit}
+                      {currencyUnit(selectedMap)}
                     </button>
                   ))}
                 </div>

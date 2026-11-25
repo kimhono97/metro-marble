@@ -40,7 +40,16 @@ import {
   pickRandomAiNames,
 } from './ui/lobby/GameSetupScreen';
 import { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
-import { formatSuspendReason, translate, useI18n } from './i18n';
+import {
+  LocaleCode,
+  formatSuspendReason,
+  getLocalizedCard,
+  getLocalizedCurrencyUnit,
+  getLocalizedLineName,
+  getLocalizedStationName,
+  translate,
+  useI18n,
+} from './i18n';
 import {
   DecisionRequestMsg,
   RoomSeat,
@@ -50,98 +59,166 @@ import {
 } from './multiplayer/protocol';
 import { RemotePlayerAdapter } from './multiplayer/remotePlayerAdapter';
 
-function formatEventLine(ev: DomainEvent, state: GameState, map: CityMapSpec): string | null {
+function formatEventLine(
+  ev: DomainEvent,
+  state: GameState,
+  map: CityMapSpec,
+  locale: LocaleCode
+): string | null {
   const pName = (idx: number) => state.players[idx]?.name ?? `P${idx + 1}`;
-  const stName = (id: string) => map.stations[id]?.name ?? id;
+  const stName = (id: string) => getLocalizedStationName(map.stations[id], locale) || id;
+  const lnName = (id: string) =>
+    getLocalizedLineName(map.lines.find((l) => l.id === id), locale) || id;
+  const unit = getLocalizedCurrencyUnit(map, locale);
 
   switch (ev.type) {
     case 'HQ_CHOSEN':
-      return `${pName(ev.playerIndex)} 본사 설립 → ${stName(ev.stationId)} (${ev.price}${map.currencyUnit})`;
-    case 'SETTLEMENT_PAID':
-      return `[정산일] ${pName(ev.playerIndex)} 운임 정산 +${ev.amount}${map.currencyUnit}`;
-    case 'CARD_DRAWN':
-      return `[${ev.deck === 'news' ? '뉴스' : '공문'}] ${pName(ev.playerIndex)}: 「${ev.title}」 ${
-        ev.cashDelta
-          ? ev.cashDelta > 0
-            ? `+${ev.cashDelta}${map.currencyUnit}`
-            : `${ev.cashDelta}${map.currencyUnit}`
-          : ''
-      }`;
-    case 'PUBLIC_OFFERING_BOUGHT':
-      return `[공모] ${pName(ev.playerIndex)} → ${stName(ev.stationId)} 인수 (${ev.price}${map.currencyUnit})`;
-    case 'DICE_ROLLED':
-      return `${pName(ev.playerIndex)} 주사위 ${ev.dice[0]}+${ev.dice[1]}=${ev.dice[0] + ev.dice[1]}${
-        ev.isDouble ? ' (더블!)' : ''
-      }`;
-    case 'TRAIN_MOVED':
-      return `${pName(ev.playerIndex)} 이동 → ${stName(ev.toStationId)} (다음: ${
-        map.lines.find((l) => l.id === ev.nextLineId)?.name ?? ev.nextLineId
-      })`;
-    case 'ROUTE_CHANGED':
-      return translate('ko', 'event.routeChanged', {
+      return translate(locale, 'event.hqChosen', {
         player: pName(ev.playerIndex),
-        line: map.lines.find((l) => l.id === ev.lineId)?.name ?? ev.lineId,
+        station: stName(ev.stationId),
+        price: ev.price,
+        unit,
+      });
+    case 'SETTLEMENT_PAID':
+      return translate(locale, 'event.settlementPaid', {
+        player: pName(ev.playerIndex),
+        amount: ev.amount,
+        unit,
+      });
+    case 'CARD_DRAWN': {
+      const cardSpec = map.cards.find((c) => c.id === ev.cardId);
+      const locCard = getLocalizedCard(cardSpec, locale);
+      const deckLabel = translate(locale, ev.deck === 'news' ? 'event.deck.news' : 'event.deck.notice');
+      const delta = ev.cashDelta
+        ? ` ${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${unit}`
+        : '';
+      return translate(locale, 'event.cardDrawn', {
+        player: pName(ev.playerIndex),
+        deck: deckLabel,
+        title: locCard.title || ev.title,
+        delta,
+      });
+    }
+    case 'PUBLIC_OFFERING_BOUGHT':
+      return translate(locale, 'event.publicOfferingBought', {
+        player: pName(ev.playerIndex),
+        station: stName(ev.stationId),
+        price: ev.price,
+        unit,
+      });
+    case 'DICE_ROLLED':
+      return translate(locale, 'event.diceRolled', {
+        player: pName(ev.playerIndex),
+        d1: ev.dice[0],
+        d2: ev.dice[1],
+        sum: ev.dice[0] + ev.dice[1],
+        doubleTag: ev.isDouble ? translate(locale, 'event.doubleTag') : '',
+      });
+    case 'TRAIN_MOVED':
+      return translate(locale, 'event.trainMoved', {
+        player: pName(ev.playerIndex),
+        station: stName(ev.toStationId),
+      });
+    case 'ROUTE_CHANGED':
+      return translate(locale, 'event.routeChanged', {
+        player: pName(ev.playerIndex),
+        line: lnName(ev.lineId),
       });
     case 'STATION_BOUGHT':
-      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 운영권 인수 (${ev.price}${map.currencyUnit})`;
+      return translate(locale, 'event.stationBought', {
+        player: pName(ev.playerIndex),
+        station: stName(ev.stationId),
+        price: ev.price,
+        unit,
+      });
     case 'STATION_TAKEN_OVER':
-      return translate('ko', 'event.stationTakenOver', {
+      return translate(locale, 'event.stationTakenOver', {
         buyer: pName(ev.buyerIndex),
         prevOwner: pName(ev.prevOwnerIndex),
         station: stName(ev.stationId),
         price: ev.price,
-        unit: map.currencyUnit,
+        unit,
       });
     case 'AUCTION_STARTED':
-      return `[입찰 개시] ${stName(ev.stationId)} 운영권 경매 시작`;
+      return translate(locale, 'event.auctionStarted', {
+        station: stName(ev.stationId),
+        player: pName(ev.initiatorIndex),
+      });
     case 'AUCTION_BID':
-      return `[입찰] ${pName(ev.playerIndex)} → ${ev.amount}${map.currencyUnit}`;
+      return translate(locale, 'event.auctionBid', {
+        player: pName(ev.playerIndex),
+        amount: ev.amount,
+        unit,
+      });
     case 'AUCTION_ENDED':
       return ev.winnerIndex !== null
-        ? `[낙찰] ${pName(ev.winnerIndex)} → ${stName(ev.stationId)} (${ev.price}${map.currencyUnit})`
-        : `[유찰] ${stName(ev.stationId)} 은행 잔류`;
+        ? translate(locale, 'event.auctionWon', {
+            player: pName(ev.winnerIndex),
+            station: stName(ev.stationId),
+            price: ev.price,
+            unit,
+          })
+        : translate(locale, 'event.auctionNoSale', { station: stName(ev.stationId) });
     case 'RENT_PAID':
-      return `${pName(ev.payerIndex)} → ${pName(ev.ownerIndex)} 사용료 ${ev.amount}${map.currencyUnit} (${stName(ev.stationId)})`;
+      return translate(locale, 'event.rentPaid', {
+        payer: pName(ev.payerIndex),
+        owner: pName(ev.ownerIndex),
+        amount: ev.amount,
+        unit,
+        station: stName(ev.stationId),
+      });
     case 'FACILITY_BUILT':
-      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} ${
-        ev.newLevel === 5 ? '복합역사 완공 ★' : `시설 ${ev.newLevel}단계`
-      } (-${ev.cost}${map.currencyUnit})`;
+      return translate(locale, 'event.facilityBuilt', {
+        player: pName(ev.playerIndex),
+        station: stName(ev.stationId),
+        level:
+          ev.newLevel === 5
+            ? translate(locale, 'level.complex')
+            : translate(locale, 'level.facility', { level: ev.newLevel }),
+        cost: ev.cost,
+        unit,
+      });
     case 'STATION_MORTGAGED':
-      return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 담보 대출 (+${ev.amount}${map.currencyUnit})`;
+      return translate(locale, 'event.mortgaged', {
+        player: pName(ev.playerIndex),
+        station: stName(ev.stationId),
+        amount: ev.amount,
+        unit,
+      });
     case 'TRADE_PROPOSED':
-      return translate('ko', 'event.tradeProposed', {
+      return translate(locale, 'event.tradeProposed', {
         proposer: pName(ev.proposerIndex),
         target: pName(ev.targetIndex),
       });
     case 'TRADE_ACCEPTED': {
       const giveParts = [
         ...ev.offerStations.map((id) => stName(id)),
-        ...(ev.offerCash > 0 ? [`${ev.offerCash}${map.currencyUnit}`] : []),
+        ...(ev.offerCash > 0 ? [`${ev.offerCash}${unit}`] : []),
       ];
       const getParts = [
         ...ev.requestStations.map((id) => stName(id)),
-        ...(ev.requestCash > 0 ? [`${ev.requestCash}${map.currencyUnit}`] : []),
+        ...(ev.requestCash > 0 ? [`${ev.requestCash}${unit}`] : []),
       ];
-      return translate('ko', 'event.tradeAccepted', {
+      return translate(locale, 'event.tradeAccepted', {
         proposer: pName(ev.proposerIndex),
         target: pName(ev.targetIndex),
         summary: `${giveParts.join('+') || '-'} ⇄ ${getParts.join('+') || '-'}`,
       });
     }
     case 'TRADE_REJECTED':
-      return translate('ko', 'event.tradeRejected', {
+      return translate(locale, 'event.tradeRejected', {
         proposer: pName(ev.proposerIndex),
         target: pName(ev.targetIndex),
       });
     case 'SUSPENDED':
-      return translate('ko', 'event.suspended', {
+      return translate(locale, 'event.suspended', {
         player: pName(ev.playerIndex),
-        reason: formatSuspendReason(ev.reason, map, 'ko'),
+        reason: formatSuspendReason(ev.reason, map, locale),
       });
     case 'PLAYER_BANKRUPT':
-      return `[파산] ${pName(ev.playerIndex)} 탈락!`;
+      return translate(locale, 'event.bankrupt', { player: pName(ev.playerIndex) });
     case 'GAME_ENDED':
-      return `[게임 종료] 1위: ${pName(ev.ranking[0])}`;
+      return translate(locale, 'event.gameEnded', { winner: pName(ev.ranking[0]) });
     default:
       return null;
   }
@@ -151,10 +228,12 @@ function buildFeedbackForEvent(
   ev: DomainEvent,
   state: GameState,
   map: CityMapSpec,
-  id: number
+  id: number,
+  locale: LocaleCode
 ): CenterFeedbackItem | null {
   const player = (idx: number) => state.players[idx];
-  const stName = (stId: string) => map.stations[stId]?.name ?? stId;
+  const stName = (stId: string) => getLocalizedStationName(map.stations[stId], locale) || stId;
+  const unit = getLocalizedCurrencyUnit(map, locale);
 
   switch (ev.type) {
     case 'DICE_ROLLED': {
@@ -164,22 +243,27 @@ function buildFeedbackForEvent(
         kind: 'dice',
         actorName: p.name,
         actorColor: p.color,
-        title: ev.isDouble ? '더블! 한 번 더 굴립니다' : `${ev.dice[0] + ev.dice[1]}칸 전진`,
+        title: ev.isDouble
+          ? translate(locale, 'event.doubleTag').trim()
+          : `${ev.dice[0]} + ${ev.dice[1]} = ${ev.dice[0] + ev.dice[1]}`,
         dice: ev.dice,
         isDouble: ev.isDouble,
       };
     }
     case 'CARD_DRAWN': {
       const p = player(ev.playerIndex);
+      const cardSpec = map.cards.find((c) => c.id === ev.cardId);
+      const locCard = getLocalizedCard(cardSpec, locale);
+      const deckLabel = translate(locale, ev.deck === 'news' ? 'event.deck.news' : 'event.deck.notice');
       return {
         id,
         kind: 'card',
-        actorName: `${p.name} · ${ev.deck === 'news' ? '뉴스' : '공문'}`,
+        actorName: `${p.name} · ${deckLabel}`,
         actorColor: p.color,
-        title: `「${ev.title}」`,
-        subtitle: ev.text,
+        title: `「${locCard.title || ev.title}」`,
+        subtitle: locCard.text || ev.text,
         amountText: ev.cashDelta
-          ? `${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${map.currencyUnit}`
+          ? `${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${unit}`
           : undefined,
         positive: (ev.cashDelta ?? 0) > 0,
       };
@@ -191,8 +275,8 @@ function buildFeedbackForEvent(
         kind: 'money',
         actorName: p.name,
         actorColor: p.color,
-        title: '운임 정산일',
-        amountText: `+${ev.amount}${map.currencyUnit}`,
+        title: translate(locale, 'feedback.settlement'),
+        amountText: `+${ev.amount}${unit}`,
         positive: true,
       };
     }
@@ -204,8 +288,11 @@ function buildFeedbackForEvent(
         kind: 'money',
         actorName: p.name,
         actorColor: p.color,
-        title: `${stName(ev.stationId)} ${ev.type === 'PUBLIC_OFFERING_BOUGHT' ? '공모 인수' : '운영권 인수'}`,
-        amountText: `-${ev.price}${map.currencyUnit}`,
+        title: `${stName(ev.stationId)} · ${translate(
+          locale,
+          ev.type === 'PUBLIC_OFFERING_BOUGHT' ? 'feedback.publicOffering' : 'feedback.stationBought'
+        )}`,
+        amountText: `-${ev.price}${unit}`,
         positive: false,
       };
     }
@@ -217,8 +304,8 @@ function buildFeedbackForEvent(
         kind: 'auction',
         actorName: `${buyer.name} ⚡ ${prevOwner.name}`,
         actorColor: buyer.color,
-        title: `${translate('ko', 'feedback.stationTakenOver')} ${stName(ev.stationId)}`,
-        amountText: `-${ev.price}${map.currencyUnit}`,
+        title: `${translate(locale, 'feedback.stationTakenOver')} ${stName(ev.stationId)}`,
+        amountText: `-${ev.price}${unit}`,
         positive: true,
       };
     }
@@ -230,8 +317,8 @@ function buildFeedbackForEvent(
         kind: 'money',
         actorName: `${payer.name} → ${owner.name}`,
         actorColor: owner.color,
-        title: `${stName(ev.stationId)} 역 사용료`,
-        amountText: `-${ev.amount}${map.currencyUnit}`,
+        title: `${stName(ev.stationId)} · ${translate(locale, 'feedback.rentPaid')}`,
+        amountText: `-${ev.amount}${unit}`,
         positive: false,
       };
     }
@@ -240,9 +327,12 @@ function buildFeedbackForEvent(
       return {
         id,
         kind: 'auction',
-        actorName: `경매 개시 · ${init.name}`,
+        actorName: init.name,
         actorColor: '#f59e0b',
-        title: `🔨 ${stName(ev.stationId)} 공개 입찰 시작!`,
+        title: translate(locale, 'event.auctionStarted', {
+          station: stName(ev.stationId),
+          player: init.name,
+        }),
         auctionVisual: {
           stage: 'start',
           stationName: stName(ev.stationId),
@@ -254,14 +344,18 @@ function buildFeedbackForEvent(
       return {
         id,
         kind: 'auction',
-        actorName: `${b.name} 응찰`,
+        actorName: b.name,
         actorColor: b.color,
-        title: `${stName(ev.stationId)} 입찰가 갱신!`,
+        title: translate(locale, 'event.auctionBid', {
+          player: b.name,
+          amount: ev.amount,
+          unit,
+        }),
         auctionVisual: {
           stage: 'bid',
           stationName: stName(ev.stationId),
           bidAmount: ev.amount,
-          currencyUnit: map.currencyUnit,
+          currencyUnit: unit,
         },
       };
     }
@@ -270,10 +364,9 @@ function buildFeedbackForEvent(
         return {
           id,
           kind: 'auction',
-          actorName: '경매 종료',
+          actorName: stName(ev.stationId),
           actorColor: '#64748b',
-          title: `${stName(ev.stationId)} 유찰`,
-          subtitle: '응찰자가 없어 은행에 잔류합니다',
+          title: translate(locale, 'event.auctionNoSale', { station: stName(ev.stationId) }),
           auctionVisual: {
             stage: 'nosale',
             stationName: stName(ev.stationId),
@@ -286,27 +379,28 @@ function buildFeedbackForEvent(
         kind: 'auction',
         actorName: w.name,
         actorColor: w.color,
-        title: `🔨 ${stName(ev.stationId)} 낙찰!`,
+        title: `🔨 ${stName(ev.stationId)} · ${translate(locale, 'feedback.auctionWon')}`,
         auctionVisual: {
           stage: 'won',
           stationName: stName(ev.stationId),
           bidAmount: ev.price,
-          currencyUnit: map.currencyUnit,
+          currencyUnit: unit,
         },
       };
     }
     case 'FACILITY_BUILT': {
       const p = player(ev.playerIndex);
+      const lvLabel =
+        ev.newLevel === 5
+          ? translate(locale, 'level.complex')
+          : translate(locale, 'level.facility', { level: ev.newLevel });
       return {
         id,
         kind: 'build',
         actorName: p.name,
         actorColor: p.color,
-        title:
-          ev.newLevel === 5
-            ? `★ ${stName(ev.stationId)} 복합역사 완공!`
-            : `${stName(ev.stationId)} 시설 ${ev.newLevel}단계 개발`,
-        amountText: `-${ev.cost}${map.currencyUnit}`,
+        title: `${stName(ev.stationId)} · ${lvLabel}`,
+        amountText: `-${ev.cost}${unit}`,
         positive: false,
       };
     }
@@ -317,29 +411,30 @@ function buildFeedbackForEvent(
         kind: 'alert',
         actorName: p.name,
         actorColor: '#ef4444',
-        title: `🚫 ${translate('ko', 'feedback.suspended')}`,
-        subtitle: formatSuspendReason(ev.reason, map, 'ko'),
+        title: `🚫 ${translate(locale, 'feedback.suspended')}`,
+        subtitle: formatSuspendReason(ev.reason, map, locale),
       };
     }
     case 'TRADE_PROPOSED': {
       const p = player(ev.proposerIndex);
       const tgt = player(ev.targetIndex);
+      const noneTxt = translate(locale, 'trade.none');
       const leftSummary =
         [
           ...ev.offerStations.map((s) => stName(s)),
-          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${map.currencyUnit}`] : []),
-        ].join(' + ') || '없음';
+          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${unit}`] : []),
+        ].join(' + ') || noneTxt;
       const rightSummary =
         [
           ...ev.requestStations.map((s) => stName(s)),
-          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${map.currencyUnit}`] : []),
-        ].join(' + ') || '없음';
+          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${unit}`] : []),
+        ].join(' + ') || noneTxt;
       return {
         id,
         kind: 'trade',
         actorName: `${p.name} → ${tgt.name}`,
         actorColor: '#38bdf8',
-        title: '🤝 역 거래 협상 제안',
+        title: translate(locale, 'trade.title'),
         tradeVisual: {
           stage: 'proposed',
           leftName: p.name,
@@ -354,22 +449,23 @@ function buildFeedbackForEvent(
     case 'TRADE_ACCEPTED': {
       const p = player(ev.proposerIndex);
       const tgt = player(ev.targetIndex);
+      const noneTxt = translate(locale, 'trade.none');
       const leftSummary =
         [
           ...ev.offerStations.map((s) => stName(s)),
-          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${map.currencyUnit}`] : []),
-        ].join(' + ') || '없음';
+          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${unit}`] : []),
+        ].join(' + ') || noneTxt;
       const rightSummary =
         [
           ...ev.requestStations.map((s) => stName(s)),
-          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${map.currencyUnit}`] : []),
-        ].join(' + ') || '없음';
+          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${unit}`] : []),
+        ].join(' + ') || noneTxt;
       return {
         id,
         kind: 'trade',
         actorName: `${p.name} ⇄ ${tgt.name}`,
         actorColor: '#22c55e',
-        title: translate('ko', 'feedback.tradeAccepted'),
+        title: translate(locale, 'feedback.tradeAccepted'),
         tradeVisual: {
           stage: 'accepted',
           leftName: p.name,
@@ -389,15 +485,15 @@ function buildFeedbackForEvent(
         kind: 'trade',
         actorName: `${tgt.name} ✕ ${p.name}`,
         actorColor: '#ef4444',
-        title: translate('ko', 'feedback.tradeRejected'),
+        title: translate(locale, 'feedback.tradeRejected'),
         tradeVisual: {
           stage: 'rejected',
           leftName: p.name,
           leftColor: p.color,
-          leftSummary: '제안 취소',
+          leftSummary: translate(locale, 'common.cancel'),
           rightName: tgt.name,
           rightColor: tgt.color,
-          rightSummary: '거절함',
+          rightSummary: translate(locale, 'dock.tradeReject'),
         },
       };
     }
@@ -407,7 +503,11 @@ function buildFeedbackForEvent(
 }
 
 export function App() {
-  const { t, debtReason } = useI18n();
+  const { t, locale, debtReason, stationName, lineName, mapName, currencyUnit } = useI18n();
+  const localeRef = useRef<LocaleCode>(locale);
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
   const initialUrlRoom = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room')?.trim().toUpperCase() || '';
@@ -505,21 +605,22 @@ export function App() {
     async (events: DomainEvent[], nextState: GameState, map: CityMapSpec) => {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (const ev of events) {
-        const line = formatEventLine(ev, nextState, map);
+        const curLoc = localeRef.current;
+        const line = formatEventLine(ev, nextState, map, curLoc);
         if (line) {
           setBanner(line);
           setLogs((prev) => [line, ...prev].slice(0, 80));
         }
 
         if (ev.type === 'DICE_ROLLED') {
-          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
           if (fb) showFeedback(fb, 950);
           await delay(650);
           continue;
         }
 
         if (ev.type === 'SETTLEMENT_PAID' || ev.type === 'CARD_DRAWN') {
-          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+          const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
           if (fb) showFeedback(fb, ev.type === 'CARD_DRAWN' ? 1500 : 1000);
           await delay(ev.type === 'CARD_DRAWN' ? 1050 : 620);
           continue;
@@ -540,7 +641,7 @@ export function App() {
           continue;
         }
 
-        const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
+        const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
         if (fb) {
           setGameState(nextState);
           const isFast =
@@ -1277,7 +1378,7 @@ export function App() {
           <img src="/favicon.svg" alt="Metro Marble" className="brand-badge-img" />
           <div>
             <div className="brand-title">
-              {isSmallMobile ? map.name : `METRO MARBLE · ${map.name}`}
+              {isSmallMobile ? mapName(map) : `METRO MARBLE · ${mapName(map)}`}
               {!isSmallMobile && activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
             </div>
             <div className="brand-sub">
@@ -1306,7 +1407,15 @@ export function App() {
               setFocusTrigger((n) => n + 1);
             }}
           >
-            {isSmallMobile ? (cameraMode === 'focus' ? '🎯' : '🌐') : isMobile ? (cameraMode === 'focus' ? '🎯 포커스' : '🌐 전체') : '턴 포커스'}
+            {isSmallMobile
+              ? cameraMode === 'focus'
+                ? '🎯'
+                : '🌐'
+              : isMobile
+              ? cameraMode === 'focus'
+                ? t('hud.focusShort')
+                : t('hud.overviewShort')
+              : t('topbar.turnFocus')}
           </button>
           {!isMobile && (
             <button
@@ -1316,35 +1425,35 @@ export function App() {
                 setFocusTrigger((n) => n + 1);
               }}
             >
-              전체 조망 3D
+              {t('topbar.overview3d')}
             </button>
           )}
-          <button className="btn" onClick={() => setShowFullMap(true)} aria-label="전체 맵">
+          <button className="btn" onClick={() => setShowFullMap(true)} aria-label={t('topbar.fullMap')}>
             {isSmallMobile ? (
               '🗺️'
             ) : isMobile ? (
-              '🗺️ 전체 맵'
+              `🗺️ ${t('topbar.fullMap')}`
             ) : (
               <>
-                전체 맵
+                {t('topbar.fullMap')}
                 <kbd className="kbd-hint">M</kbd>
               </>
             )}
           </button>
-          <button className="btn" onClick={() => setShowChart(true)} aria-label="주가 차트">
-            {isSmallMobile ? '📈' : isMobile ? '📈 차트' : '주가 차트'}
+          <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
+            {isSmallMobile ? '📈' : isMobile ? t('hud.chartShort') : t('topbar.valueChart')}
           </button>
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
               onClick={() => setHideDesktopSidebars((v) => !v)}
             >
-              {hideDesktopSidebars ? '패널 보기' : '패널 숨김'}
+              {hideDesktopSidebars ? t('topbar.showPanels') : t('topbar.hidePanels')}
             </button>
           )}
           {!isMobile && sessionMode === 'single' && launchConfig && (
             <button className="btn" onClick={() => startSingleSession(launchConfig)}>
-              재시작
+              {t('common.restart')}
             </button>
           )}
           <button
@@ -1358,7 +1467,7 @@ export function App() {
               }
             }}
           >
-            {isSmallMobile ? '나가기' : '나가기'}
+            {t('common.exit')}
           </button>
         </div>
       </header>
@@ -1425,28 +1534,32 @@ export function App() {
                   P{p.index + 1}. {p.name}
                 </span>
                 <span className="turn-badge">
-                  {p.bankrupt ? '파산' : p.suspended ? '운행정지' : `정산 ${p.turnsUntilSettlement}턴`}
+                  {p.bankrupt
+                    ? t('hud.bankrupt')
+                    : p.suspended
+                    ? t('hud.suspended')
+                    : t('hud.settleIn', { turns: p.turnsUntilSettlement })}
                 </span>
               </div>
               <div className="player-stats">
                 <div>
-                  <span className="muted">현금</span>
+                  <span className="muted">{t('hud.cash')}</span>
                   <b>
                     {p.cash.toLocaleString()}
-                    {map.currencyUnit}
+                    {currencyUnit(map)}
                   </b>
                 </div>
                 <div>
-                  <span className="muted">기업가치</span>
+                  <span className="muted">{t('hud.netWorth')}</span>
                   <b>
                     {worth.toLocaleString()}
-                    {map.currencyUnit}
+                    {currencyUnit(map)}
                   </b>
                 </div>
               </div>
               <div className="player-foot muted">
-                본사: {p.hqStationId ? map.stations[p.hqStationId].name : '미정'}
-                {p.releaseCards > 0 ? ` · 재개권 ${p.releaseCards}` : ''}
+                {t('hud.hq')}: {p.hqStationId ? stationName(map, p.hqStationId) : t('hud.unassigned')}
+                {p.releaseCards > 0 ? ` · ${t('hud.releasePass', { count: p.releaseCards })}` : ''}
               </div>
             </div>
           );
@@ -1485,21 +1598,23 @@ export function App() {
         />
         <div className={`panel-card log-panel ${logCollapsed ? 'collapsed' : ''}`}>
           <div className="panel-title-row">
-            <span className="panel-title">실시간 운행 기록 {logs.length > 0 ? `(${logs.length})` : ''}</span>
+            <span className="panel-title">
+              {t('hud.liveLog')} {logs.length > 0 ? `(${logs.length})` : ''}
+            </span>
             <button
               type="button"
               className="btn-xs"
               onClick={() => setLogCollapsed((v) => !v)}
               aria-expanded={!logCollapsed}
             >
-              {logCollapsed ? '펼치기 ▾' : '접기 ▴'}
+              {logCollapsed ? t('hud.expand') : t('hud.collapse')}
             </button>
           </div>
           {!logCollapsed && (
             <div className="log-list">
               {logs.length === 0 ? (
                 <div className="muted" style={{ fontSize: 13 }}>
-                  게임 시작 대기 중...
+                  {t('hud.waitingStart')}
                 </div>
               ) : (
                 logs.map((line, i) => (
@@ -1590,7 +1705,7 @@ export function App() {
                 className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
                 onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
               >
-                🚉 내 역
+                {t('hud.mobileMyStations')}
               </button>
             )}
             <button
@@ -1598,14 +1713,14 @@ export function App() {
               className={`m-tab ${mobileSheet === 'inspector' ? 'active' : ''}`}
               onClick={() => setMobileSheet((s) => (s === 'inspector' ? 'none' : 'inspector'))}
             >
-              ℹ️ 역 상세
+              {t('hud.mobileDetail')}
             </button>
             <button
               type="button"
               className={`m-tab ${mobileSheet === 'logs' ? 'active' : ''}`}
               onClick={() => setMobileSheet((s) => (s === 'logs' ? 'none' : 'logs'))}
             >
-              📋 기록
+              {t('hud.mobileLog')}
             </button>
           </div>
         )}
@@ -1614,13 +1729,15 @@ export function App() {
         {gameState.phase === 'GAME_OVER' ? (
           <div className="dock-content">
             <strong>
-              🏆 게임 종료! 우승: {gameState.players[gameState.winnerOrder[0]]?.name} (
-              {getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]).toLocaleString()}
-              {map.currencyUnit})
+              {t('dock.gameOver', {
+                winner: gameState.players[gameState.winnerOrder[0]]?.name ?? '',
+                worth: getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]).toLocaleString(),
+                unit: currencyUnit(map),
+              })}
             </strong>
             {completedReplay && (
               <button className="btn btn-primary btn-lg" onClick={() => setShowResultModal(true)}>
-                🏆 결과 / 리플레이 보기
+                {t('dock.viewResult')}
               </button>
             )}
             <button
@@ -1630,26 +1747,30 @@ export function App() {
                 setScreen('lobby');
               }}
             >
-              로비로 돌아가기
+              {t('common.backToLobby')}
             </button>
           </div>
         ) : !isHumanTurn ? (
           <div className="dock-content muted">
-            {isSpectatingSingle ? '👁️ AI 관전 중 · ' : '⏳ '}
-            {gameState.players[gameState.activePlayerIndex]?.name} 차례 진행 중...
+            {isSpectatingSingle
+              ? t('dock.spectatingTurn', {
+                  player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
+                })
+              : t('dock.waitingTurn', {
+                  player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
+                })}
           </div>
         ) : gameState.phase === 'CHOOSE_HQ' ? (
           <div className="dock-content">
             <span>
-              🏢 본사 후보 역을 선택하세요 (균일 {gameState.rules.hqPrice}
-              {map.currencyUnit}):
+              {t('dock.chooseHq', { price: gameState.rules.hqPrice, unit: currencyUnit(map) })}
             </span>
             <div className="dock-buttons">
               {legalActions
                 .filter((a): a is Extract<PlayerAction, { type: 'CHOOSE_HQ' }> => a.type === 'CHOOSE_HQ')
                 .map((a) => (
                   <button key={a.stationId} className="btn btn-primary" onClick={() => handleAction(a)}>
-                    {map.stations[a.stationId].name}
+                    {stationName(map, a.stationId)}
                   </button>
                 ))}
             </div>
@@ -1665,16 +1786,19 @@ export function App() {
             const selectedPrice = selectedPubBuy
               ? getCurrentPrice(gameState, map, selectedPubBuy.stationId)
               : 0;
+            const unit = currencyUnit(map);
             return (
               <div className="dock-content">
                 {selectedPubBuy ? (
                   <span>
-                    📢 정산일 공모 · <b>{map.stations[selectedPubBuy.stationId].name}</b> (
-                    {selectedPrice}
-                    {map.currencyUnit})
+                    {t('dock.publicOfferingSelected', {
+                      station: stationName(map, selectedPubBuy.stationId),
+                      price: selectedPrice,
+                      unit,
+                    })}
                   </span>
                 ) : (
-                  <span>📢 정산일 공모! 지도에서 주황색 미분양 역을 클릭하세요.</span>
+                  <span>{t('dock.publicOfferingSelect')}</span>
                 )}
                 <div className="dock-buttons">
                   {selectedPubBuy && (
@@ -1682,13 +1806,16 @@ export function App() {
                       className="btn btn-success btn-lg"
                       onClick={() => handleAction(selectedPubBuy)}
                     >
-                      {map.stations[selectedPubBuy.stationId].name} 공모 인수 ({selectedPrice}
-                      {map.currencyUnit})
+                      {t('dock.publicOfferingBuy', {
+                        station: stationName(map, selectedPubBuy.stationId),
+                        price: selectedPrice,
+                        unit,
+                      })}
                     </button>
                   )}
                   {skipPubAct && (
                     <button className="btn btn-lg" onClick={() => handleAction(skipPubAct)}>
-                      공모 건너뛰기
+                      {t('dock.publicOfferingSkip')}
                     </button>
                   )}
                 </div>
@@ -1698,20 +1825,22 @@ export function App() {
         ) : gameState.phase === 'BUY_OR_AUCTION' && gameState.pendingBuyStationId ? (
           <div className="dock-content">
             <span>
-              🚉 <b>{map.stations[gameState.pendingBuyStationId].name}</b> (
+              🚉 <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
               {getCurrentPrice(gameState, map, gameState.pendingBuyStationId)}
-              {map.currencyUnit})
+              {currencyUnit(map)})
             </span>
             <div className="dock-buttons">
               {buyAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(buyAct)}>
-                  운영권 인수 ({getCurrentPrice(gameState, map, gameState.pendingBuyStationId)}
-                  {map.currencyUnit})
+                  {t('dock.buyStation', {
+                    price: getCurrentPrice(gameState, map, gameState.pendingBuyStationId),
+                    unit: currencyUnit(map),
+                  })}
                 </button>
               )}
               {aucAct && (
                 <button className="btn btn-warn btn-lg" onClick={() => handleAction(aucAct)}>
-                  입찰로 넘기기
+                  {t('dock.startAuction')}
                 </button>
               )}
             </div>
@@ -1719,23 +1848,22 @@ export function App() {
         ) : gameState.phase === 'AUCTION' && gameState.auction ? (
           <div className="dock-content">
             <span>
-              🔨 <b>{map.stations[gameState.auction.stationId].name}</b> 입찰 · 현재가:{' '}
+              {t('dock.auctionLabel', { station: stationName(map, gameState.auction.stationId) })}{' '}
               <b>
                 {gameState.auction.highestBidder !== null
-                  ? `${gameState.auction.currentBid}${map.currencyUnit} (${gameState.players[gameState.auction.highestBidder].name})`
-                  : `없음 (최소 10${map.currencyUnit})`}
+                  ? `${gameState.auction.currentBid}${currencyUnit(map)} (${gameState.players[gameState.auction.highestBidder].name})`
+                  : t('dock.auctionNone', { unit: currencyUnit(map) })}
               </b>
             </span>
             <div className="dock-buttons">
               {bidActs.map((b) => (
                 <button key={b.amount} className="btn btn-primary" onClick={() => handleAction(b)}>
-                  {b.amount}
-                  {map.currencyUnit} 입찰
+                  {t('dock.auctionBid', { amount: b.amount, unit: currencyUnit(map) })}
                 </button>
               ))}
               {foldAct && (
                 <button className="btn btn-danger" onClick={() => handleAction(foldAct)}>
-                  포기
+                  {t('dock.auctionFold')}
                 </button>
               )}
             </div>
@@ -1861,7 +1989,7 @@ export function App() {
                   ? (i + dir + ln.stations.length) % ln.stations.length
                   : i + dir;
                 const stId = ln.stations[ni];
-                return stId ? map.stations[stId]?.name ?? stId : '';
+                return stId ? stationName(map, stId) : '';
               };
               return (
                 <div className="route-picker-bar">
@@ -1871,7 +1999,7 @@ export function App() {
                     style={{ borderColor: curLine?.color ?? '#38bdf8' }}
                   >
                     <span className="dot" style={{ background: curLine?.color ?? '#38bdf8' }} />
-                    {curLine?.name ?? activeP.lineId} → {nextStop(activeP.lineId, activeP.dir)}
+                    {lineName(curLine) || activeP.lineId} → {nextStop(activeP.lineId, activeP.dir)}
                   </span>
                   {setRouteActs.map((act) => {
                     const ln = map.lines.find((l) => l.id === act.lineId);
@@ -1884,7 +2012,7 @@ export function App() {
                         onClick={() => handleAction(act)}
                       >
                         <span className="dot" style={{ background: ln?.color ?? '#64748b' }} />
-                        {ln?.name ?? act.lineId} → {nextStop(act.lineId, act.dir)}
+                        {lineName(ln) || act.lineId} → {nextStop(act.lineId, act.dir)}
                       </button>
                     );
                   })}
@@ -1894,13 +2022,12 @@ export function App() {
             <div className="dock-buttons">
               {releaseAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(releaseAct)}>
-                  운행 재개권 사용
+                  {t('dock.useReleaseCard')}
                 </button>
               )}
               {bailAct && (
                 <button className="btn btn-warn btn-lg" onClick={() => handleAction(bailAct)}>
-                  정지 해제 ({gameState.rules.bailAmount}
-                  {map.currencyUnit})
+                  {t('dock.payBail', { amount: gameState.rules.bailAmount, unit: currencyUnit(map) })}
                 </button>
               )}
               {canOpenTrade && (
@@ -1982,15 +2109,18 @@ export function App() {
           <div className="modal-card confirm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
-                <h3>경기를 나가시겠어요?</h3>
+                <h3>{t('exitConfirm.title')}</h3>
                 <p className="muted" style={{ wordBreak: 'keep-all' }}>
-                  진행 중인 경기(R{gameState.round}/{gameState.rules.maxRounds})는 저장되지 않고 종료됩니다.
+                  {t('exitConfirm.desc', {
+                    round: gameState.round,
+                    maxRounds: gameState.rules.maxRounds,
+                  })}
                 </p>
               </div>
             </div>
             <div className="result-actions">
               <button className="btn btn-primary" onClick={() => setShowExitConfirm(false)}>
-                계속 플레이
+                {t('exitConfirm.continue')}
               </button>
               <button
                 className="btn btn-danger"
@@ -2000,7 +2130,7 @@ export function App() {
                   setScreen('lobby');
                 }}
               >
-                로비로 나가기
+                {t('exitConfirm.leave')}
               </button>
             </div>
           </div>

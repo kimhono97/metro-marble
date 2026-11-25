@@ -4,6 +4,7 @@ import { Html, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../core';
+import { useI18n } from '../../i18n';
 
 export type CameraMode = 'focus' | 'overview';
 
@@ -397,6 +398,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     return m;
   }, [map.zones]);
 
+  const { t, stationName, currencyUnit } = useI18n();
+  const unit = currencyUnit(map);
   const cellStations = useMemo(
     () => Object.values(map.stations).filter((s) => s.isCell),
     [map.stations]
@@ -614,9 +617,9 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                   boxShadow: '0 2px 8px rgba(0,0,0,0.55)',
                 }}
               >
-                <div style={{ fontWeight: 700 }}>{st.name}</div>
+                <div style={{ fontWeight: 700 }}>{stationName(map, st.id)}</div>
                 <div style={{ fontSize: '10px', color: '#cbd5e1' }}>
-                  {cell?.mortgaged ? '담보' : `${price}${map.currencyUnit}`}
+                  {cell?.mortgaged ? t('trade.mortTag') : `${price}${unit}`}
                   {trend && (
                     <span
                       style={{

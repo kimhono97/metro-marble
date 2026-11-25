@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { CityMapSpec, GameState, PlayerAction } from '../../core';
+import { useI18n } from '../../i18n';
 
 interface MyStationsPanelProps {
   map: CityMapSpec;
@@ -20,6 +21,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
   onSelectStation,
   hideHeader = false,
 }) => {
+  const { t, stationName } = useI18n();
   const zoneColorById = useMemo(() => {
     const m: Record<string, string> = {};
     for (const z of map.zones) m[z.id] = z.color;
@@ -69,20 +71,25 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
     <div className="panel-card my-stations-card">
       {!hideHeader && (
         <div className="my-stations-head">
-          <span className="panel-title">내 보유 역 ({owned.length})</span>
+          <span className="panel-title">{t('hud.myStations', { count: owned.length })}</span>
           <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
             {state.rules.maxBuildsPerTurn > 0 && state.activePlayerIndex === myPlayerIndex && (
               <span className="mini-tag" style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}>
-                건설 {Math.max(0, state.rules.maxBuildsPerTurn - state.buildsUsedThisTurn)}/{state.rules.maxBuildsPerTurn}
+                {t('hud.buildsLeft', {
+                  left: Math.max(0, state.rules.maxBuildsPerTurn - state.buildsUsedThisTurn),
+                  max: state.rules.maxBuildsPerTurn,
+                })}
               </span>
             )}
-            {buildableSet.size > 0 && <span className="mini-tag build">개발 가능 {buildableSet.size}</span>}
+            {buildableSet.size > 0 && (
+              <span className="mini-tag build">{t('hud.buildable', { count: buildableSet.size })}</span>
+            )}
           </div>
         </div>
       )}
       {owned.length === 0 ? (
         <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-          아직 보유한 역이 없습니다.
+          {t('hud.noStations')}
         </div>
       ) : (
         <div className="my-stations-list">
@@ -107,9 +114,9 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
                 onClick={() => onSelectStation(station.id)}
               >
                 <span className="dot" style={{ background: dotColor }} />
-                <span className="chip-name">{station.name}</span>
+                <span className="chip-name">{stationName(map, station.id)}</span>
                 {cell.mortgaged ? (
-                  <span className="chip-badge mort">담보</span>
+                  <span className="chip-badge mort">{t('trade.mortTag')}</span>
                 ) : cell.level > 0 ? (
                   <span className="chip-badge lv">{cell.level === 5 ? '★' : `L${cell.level}`}</span>
                 ) : null}

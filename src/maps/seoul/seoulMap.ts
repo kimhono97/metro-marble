@@ -1,4 +1,11 @@
 import { CardSpec, CityMapSpec, DeedSpec, StationSpec, SubwayLineSpec, ZoneSpec } from '../../core/types';
+import {
+  SEOUL_CARD_I18N,
+  SEOUL_LINE_I18N,
+  SEOUL_MAP_I18N,
+  SEOUL_STATION_I18N,
+  SEOUL_ZONE_I18N,
+} from './seoulI18n';
 
 /**
  * Real-world latitude/longitude coordinates for the 46 playable transfer stations
@@ -443,6 +450,7 @@ function buildSeoulStations(): Record<string, StationSpec> {
       id,
       name: info.name,
       fullName: info.fullName,
+      i18n: SEOUL_STATION_I18N[id],
       lat: info.lat,
       lng: info.lng,
       x: Number(rx.toFixed(3)),
@@ -502,10 +510,11 @@ export const SEOUL_MAP: CityMapSpec = {
   subtitle: '2호선 순환선 + 내부 12개 노선 · 46개 환승역',
   currencyUnit: '억',
   nativeLocale: 'ko',
+  i18n: SEOUL_MAP_I18N,
   loopLineId: '2',
-  lines: LINES_RAW,
+  lines: LINES_RAW.map((l) => ({ ...l, i18n: SEOUL_LINE_I18N[l.id] })),
   stations: buildSeoulStations(),
-  zones: ZONES,
+  zones: ZONES.map((z) => ({ ...z, i18n: SEOUL_ZONE_I18N[z.id] })),
   hqCandidates: ['을4', '성수', '잠실', '강남', '신림', '홍대'],
   waterways: [
     {
@@ -521,5 +530,5 @@ export const SEOUL_MAP: CityMapSpec = {
       width: SAETGANG_WIDTH,
     },
   ],
-  cards: CARDS,
+  cards: CARDS.map((c) => ({ ...c, i18n: SEOUL_CARD_I18N[c.id] })),
 };
