@@ -20,6 +20,7 @@ import {
 } from '../../storage/replayStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 import { AudioControlButton } from '../hud/AudioControlButton';
+import { soundEngine } from '../../audio/soundEngine';
 
 export interface PlayerSlotConfig {
   id: string;
@@ -386,6 +387,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   }, [globeCities, initialConfig?.map.id]);
 
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
+    soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
     setFocusedGlobeCityId(city.id);
     if (city.available) {
       setSelectedMapId(city.id);
@@ -537,6 +539,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const handleSingleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    soundEngine.playSfx('gameStart');
     const cleaned = slots.map((s, i) => ({
       ...s,
       name: s.name.trim() || (i === 0 ? '플레이어 1' : `AI 운영사 ${i}`),
@@ -591,8 +594,20 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     </div>
   );
 
+  const handleLobbyClickSound = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('.audio-ctrl-wrap') || target.closest('.map-tile') || target.closest('.globe-pin-label')) {
+      return;
+    }
+    const btn = target.closest('button');
+    if (btn && !btn.disabled && btn.type !== 'submit') {
+      soundEngine.playSfx('click');
+    }
+  };
+
   return (
-    <div className="lobby-root">
+    <div className="lobby-root" onClick={handleLobbyClickSound}>
       <div className={`lobby-card ${view === 'hub' ? 'hub-mode' : ''}`}>
         {/* ================= HEADER ================= */}
         {view === 'hub' ? (

@@ -7,7 +7,7 @@
  *   cash flow, building upgrades, auction gavel, trade deals, and alerts.
  */
 
-export type BgmTheme = 'seoul' | 'tokyo' | 'moscow' | 'london' | 'default';
+export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'moscow' | 'london' | 'default';
 
 export interface BgmConfig {
   url?: string;
@@ -16,6 +16,8 @@ export interface BgmConfig {
 
 export type SfxKind =
   | 'click'
+  | 'pinSelect'
+  | 'gameStart'
   | 'dice'
   | 'double'
   | 'trainStep'
@@ -98,6 +100,30 @@ const THEME_PHRASES: Record<
     bass: (number | null)[];
   }
 > = {
+  // Lobby: Calm global transit lounge (Fmaj7 - Dm7 - Bbmaj7 - C9 gentle electric-bell phrasing)
+  lobby: {
+    tempoMs: 470,
+    melody: [
+      65, null, 69, null, 72, null, 76, null,
+      74, null, 72, null, 69, null, null, null,
+      62, null, 65, null, 69, null, 72, null,
+      69, null, 65, null, 64, null, null, null,
+      70, null, 69, null, 65, null, 62, null,
+      65, null, 69, null, 72, null, null, null,
+      67, null, 72, null, 74, null, 72, null,
+      69, null, null, null, null, null, null, null,
+    ],
+    bass: [
+      53, null, null, null, 48, null, null, null,
+      50, null, null, null, 57, null, null, null,
+      46, null, null, null, 53, null, null, null,
+      48, null, null, null, 55, null, null, null,
+      46, null, null, null, 53, null, null, null,
+      50, null, null, null, 57, null, null, null,
+      48, null, null, null, 55, null, null, null,
+      53, null, null, null, null, null, null, null,
+    ],
+  },
   // Seoul: Korean Pyeongjo pentatonic (C-D-E-G-A) inspired by Arirang / Gayageum phrasing
   seoul: {
     tempoMs: 440,
@@ -465,6 +491,19 @@ class SoundEngine {
     switch (kind) {
       case 'click':
         this.tone(ctx, out, 'triangle', 680 * pMult, 520 * pMult, now, 0.055, 0.14);
+        break;
+
+      case 'pinSelect':
+        // Crisp radar / city pin chime
+        this.tone(ctx, out, 'sine', 740 * pMult, 740 * pMult, now, 0.09, 0.16);
+        this.tone(ctx, out, 'sine', 987.77 * pMult, 987.77 * pMult, now + 0.055, 0.16, 0.15);
+        break;
+
+      case 'gameStart':
+        // Uplifting metro departure 3-note chime
+        this.tone(ctx, out, 'sine', 523.25, 523.25, now, 0.12, 0.2);
+        this.tone(ctx, out, 'sine', 659.25, 659.25, now + 0.09, 0.14, 0.2);
+        this.tone(ctx, out, 'sine', 783.99, 783.99, now + 0.18, 0.28, 0.24);
         break;
 
       case 'dice': {

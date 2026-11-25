@@ -521,9 +521,11 @@ export function App() {
   const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
   const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
 
-  // Manage city-themed BGM lifecycle cleanly across lobby / game screens
+  // Manage lobby & city-themed BGM lifecycle cleanly across screens
   useEffect(() => {
-    if (screen === 'game' && activeMap) {
+    if (screen === 'lobby') {
+      soundEngine.startBgm({ theme: 'lobby' });
+    } else if ((screen === 'game' || screen === 'replay') && activeMap) {
       soundEngine.startBgm(activeMap.bgm ?? { theme: 'default' });
     } else {
       soundEngine.stopBgm();
