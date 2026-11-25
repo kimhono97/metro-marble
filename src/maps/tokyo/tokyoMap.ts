@@ -665,6 +665,7 @@ export const TOKYO_MAP: CityMapSpec = {
   name: '도쿄',
   subtitle: '야마노테선 + 도쿄 메트로·도에이·유리카모메 16개 노선 · 56개 환승역',
   currencyUnit: '억',
+  currency: { code: 'JPY', symbol: '¥', unitValue: 10_000_000 },
   nativeLocale: 'ja',
   i18n: TOKYO_MAP_I18N,
   operatorNames: TOKYO_OPERATOR_NAMES,

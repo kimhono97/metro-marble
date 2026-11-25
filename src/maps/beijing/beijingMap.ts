@@ -537,6 +537,7 @@ export const BEIJING_MAP: CityMapSpec = {
   name: '베이징',
   subtitle: '10호선·2호선 이중 순환선 + 11개 간선 · 50개 환승역',
   currencyUnit: '억',
+  currency: { code: 'CNY', symbol: '¥', unitValue: 1_000_000 },
   nativeLocale: 'zh-CN',
   i18n: BEIJING_MAP_I18N,
   operatorNames: BEIJING_OPERATOR_NAMES,

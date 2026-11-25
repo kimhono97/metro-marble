@@ -27,8 +27,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
   onSubmit,
   onClose,
 }) => {
-  const { t, stationName, currencyUnit } = useI18n();
-  const unit = currencyUnit(map);
+  const { t, stationName, money } = useI18n();
 
   const targets = useMemo(
     () => getTradeTargets(state, map, proposerIndex),
@@ -121,8 +120,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                 <span className="dot" style={{ background: p.color }} />
                 <strong>{p.name}</strong>
                 <span className="muted" style={{ fontSize: 11 }}>
-                  {p.cash.toLocaleString()}
-                  {unit} · {t('trade.stationsCount', { count: stCount })}
+                  {money(p.cash, map)} · {t('trade.stationsCount', { count: stCount })}
                 </span>
               </button>
             );
@@ -135,7 +133,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               <div className="trade-col-head" style={{ borderLeftColor: proposer.color }}>
                 <strong>{t('trade.myGive', { name: proposer.name })}</strong>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  {t('trade.holding', { amount: proposer.cash.toLocaleString(), unit })}
+                  {t('trade.holding', { amount: money(proposer.cash, map), unit: '' })}
                 </span>
               </div>
               <div className="trade-station-list">
@@ -161,8 +159,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                           {cell.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                         </span>
                         <span className="muted" style={{ fontSize: 12 }}>
-                          {val.toLocaleString()}
-                          {unit}
+                          {money(val, map)}
                         </span>
                       </button>
                     );
@@ -172,10 +169,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               <div className="trade-cash-box">
                 <label className="trade-cash-label">
                   <span>{t('trade.offerCash')}</span>
-                  <strong>
-                    {offerCash.toLocaleString()}
-                    {unit}
-                  </strong>
+                  <strong>{money(offerCash, map)}</strong>
                 </label>
                 <input
                   type="range"
@@ -193,7 +187,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                       className="btn-xs"
                       onClick={() => setOfferCash((c) => Math.min(proposer.cash, c + amt))}
                     >
-                      +{amt}
+                      +{money(amt, map)}
                     </button>
                   ))}
                   <button type="button" className="btn-xs" onClick={() => setOfferCash(0)}>
@@ -207,7 +201,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               <div className="trade-col-head" style={{ borderLeftColor: target.color }}>
                 <strong>{t('trade.targetGive', { name: target.name })}</strong>
                 <span className="muted" style={{ fontSize: 12 }}>
-                  {t('trade.holding', { amount: target.cash.toLocaleString(), unit })}
+                  {t('trade.holding', { amount: money(target.cash, map), unit: '' })}
                 </span>
               </div>
               <div className="trade-station-list">
@@ -233,8 +227,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                           {cell.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                         </span>
                         <span className="muted" style={{ fontSize: 12 }}>
-                          {val.toLocaleString()}
-                          {unit}
+                          {money(val, map)}
                         </span>
                       </button>
                     );
@@ -244,10 +237,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
               <div className="trade-cash-box">
                 <label className="trade-cash-label">
                   <span>{t('trade.requestCash')}</span>
-                  <strong>
-                    {requestCash.toLocaleString()}
-                    {unit}
-                  </strong>
+                  <strong>{money(requestCash, map)}</strong>
                 </label>
                 <input
                   type="range"
@@ -265,7 +255,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                       className="btn-xs"
                       onClick={() => setRequestCash((c) => Math.min(target.cash, c + amt))}
                     >
-                      +{amt}
+                      +{money(amt, map)}
                     </button>
                   ))}
                   <button type="button" className="btn-xs" onClick={() => setRequestCash(0)}>
@@ -280,13 +270,11 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
         <div className="trade-summary-footer">
           <div className="trade-val-compare">
             <span>
-              {t('trade.myVal')} <b>{offerTotal.toLocaleString()}</b>
-              {unit}
+              {t('trade.myVal')} <b>{money(offerTotal, map)}</b>
             </span>
             <span className="muted">⇄</span>
             <span>
-              {t('trade.targetVal')} <b>{requestTotal.toLocaleString()}</b>
-              {unit}
+              {t('trade.targetVal')} <b>{money(requestTotal, map)}</b>
             </span>
           </div>
           <div className="trade-footer-btns">
@@ -327,8 +315,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
   onAccept,
   onReject,
 }) => {
-  const { t, stationName, currencyUnit } = useI18n();
-  const unit = currencyUnit(map);
+  const { t, stationName, money } = useI18n();
   const proposer = state.players[offer.proposerIndex];
   const target = state.players[offer.targetIndex];
 
@@ -366,7 +353,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
             <div className="trade-col-head" style={{ borderLeftColor: proposer.color }}>
               <strong>{t('trade.iReceive', { name: proposer.name })}</strong>
               <span className="muted" style={{ fontSize: 12 }}>
-                {t('trade.approxVal', { amount: receiveVal.toLocaleString(), unit })}
+                {t('trade.approxVal', { amount: money(receiveVal, map), unit: '' })}
               </span>
             </div>
             <div className="trade-offer-items">
@@ -378,14 +365,13 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
                     {state.cells[id]?.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                   </span>
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {stationValue(id).toLocaleString()}
-                    {unit}
+                    {money(stationValue(id), map)}
                   </span>
                 </div>
               ))}
               {offer.offerCash > 0 && (
                 <div className="trade-cash-pill positive">
-                  {t('trade.cashPlus', { amount: offer.offerCash.toLocaleString(), unit })}
+                  {t('trade.cashPlus', { amount: money(offer.offerCash, map), unit: '' })}
                 </div>
               )}
               {offer.offerStations.length === 0 && offer.offerCash === 0 && (
@@ -400,7 +386,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
             <div className="trade-col-head" style={{ borderLeftColor: target.color }}>
               <strong>{t('trade.iGive', { name: proposer.name })}</strong>
               <span className="muted" style={{ fontSize: 12 }}>
-                {t('trade.approxVal', { amount: giveVal.toLocaleString(), unit })}
+                {t('trade.approxVal', { amount: money(giveVal, map), unit: '' })}
               </span>
             </div>
             <div className="trade-offer-items">
@@ -412,14 +398,13 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
                     {state.cells[id]?.mortgaged && <em className="mort-tag">{t('trade.mortTag')}</em>}
                   </span>
                   <span className="muted" style={{ fontSize: 12 }}>
-                    {stationValue(id).toLocaleString()}
-                    {unit}
+                    {money(stationValue(id), map)}
                   </span>
                 </div>
               ))}
               {offer.requestCash > 0 && (
                 <div className="trade-cash-pill negative">
-                  {t('trade.cashMinus', { amount: offer.requestCash.toLocaleString(), unit })}
+                  {t('trade.cashMinus', { amount: money(offer.requestCash, map), unit: '' })}
                 </div>
               )}
               {offer.requestStations.length === 0 && offer.requestCash === 0 && (
@@ -436,9 +421,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
             <span>
               {t('trade.estNet')}{' '}
               <b style={{ color: receiveVal - giveVal >= 0 ? '#4ade80' : '#f87171' }}>
-                {receiveVal - giveVal >= 0 ? '+' : ''}
-                {(receiveVal - giveVal).toLocaleString()}
-                {unit}
+                {money(receiveVal - giveVal, map, { showSign: true })}
               </b>
             </span>
           </div>

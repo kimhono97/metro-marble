@@ -4,6 +4,7 @@ export interface AuctionVisualData {
   stage: 'start' | 'bid' | 'won' | 'nosale';
   stationName: string;
   bidAmount?: number;
+  bidText?: string;
   currencyUnit?: string;
 }
 
@@ -127,10 +128,9 @@ const AuctionGavelGraphic: React.FC<{ data: AuctionVisualData; accentColor: stri
       </div>
       <div className="cf-auction-meta">
         <span className="cf-station-pill">{data.stationName}</span>
-        {data.bidAmount !== undefined && data.bidAmount > 0 && (
+        {((data.bidAmount !== undefined && data.bidAmount > 0) || data.bidText) && (
           <span className="cf-bid-amount" style={{ color: isWon ? '#fde047' : '#38bdf8' }}>
-            {data.bidAmount.toLocaleString()}
-            {data.currencyUnit ?? ''}
+            {data.bidText ?? `${(data.bidAmount ?? 0).toLocaleString()}${data.currencyUnit ?? ''}`}
           </span>
         )}
       </div>

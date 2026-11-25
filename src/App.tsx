@@ -45,6 +45,7 @@ import {
 import { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
 import {
   LocaleCode,
+  formatCurrency,
   formatSuspendReason,
   getLocalizedCard,
   getLocalizedCurrencyUnit,
@@ -72,29 +73,27 @@ function formatEventLine(
   const stName = (id: string) => getLocalizedStationName(map.stations[id], locale) || id;
   const lnName = (id: string) =>
     getLocalizedLineName(map.lines.find((l) => l.id === id), locale) || id;
-  const unit = getLocalizedCurrencyUnit(map, locale);
+  const fmt = (n: number, showSign = false) => formatCurrency(n, map, locale, { showSign });
 
   switch (ev.type) {
     case 'HQ_CHOSEN':
       return translate(locale, 'event.hqChosen', {
         player: pName(ev.playerIndex),
         station: stName(ev.stationId),
-        price: ev.price,
-        unit,
+        price: fmt(ev.price),
+        unit: '',
       });
     case 'SETTLEMENT_PAID':
       return translate(locale, 'event.settlementPaid', {
         player: pName(ev.playerIndex),
-        amount: ev.amount,
-        unit,
+        amount: fmt(ev.amount),
+        unit: '',
       });
     case 'CARD_DRAWN': {
       const cardSpec = map.cards.find((c) => c.id === ev.cardId);
       const locCard = getLocalizedCard(cardSpec, locale);
       const deckLabel = translate(locale, ev.deck === 'news' ? 'event.deck.news' : 'event.deck.notice');
-      const delta = ev.cashDelta
-        ? ` ${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${unit}`
-        : '';
+      const delta = ev.cashDelta ? ` ${fmt(ev.cashDelta, true)}` : '';
       return translate(locale, 'event.cardDrawn', {
         player: pName(ev.playerIndex),
         deck: deckLabel,
@@ -106,8 +105,8 @@ function formatEventLine(
       return translate(locale, 'event.publicOfferingBought', {
         player: pName(ev.playerIndex),
         station: stName(ev.stationId),
-        price: ev.price,
-        unit,
+        price: fmt(ev.price),
+        unit: '',
       });
     case 'DICE_ROLLED':
       return translate(locale, 'event.diceRolled', {
@@ -131,16 +130,16 @@ function formatEventLine(
       return translate(locale, 'event.stationBought', {
         player: pName(ev.playerIndex),
         station: stName(ev.stationId),
-        price: ev.price,
-        unit,
+        price: fmt(ev.price),
+        unit: '',
       });
     case 'STATION_TAKEN_OVER':
       return translate(locale, 'event.stationTakenOver', {
         buyer: pName(ev.buyerIndex),
         prevOwner: pName(ev.prevOwnerIndex),
         station: stName(ev.stationId),
-        price: ev.price,
-        unit,
+        price: fmt(ev.price),
+        unit: '',
       });
     case 'AUCTION_STARTED':
       return translate(locale, 'event.auctionStarted', {
@@ -150,24 +149,24 @@ function formatEventLine(
     case 'AUCTION_BID':
       return translate(locale, 'event.auctionBid', {
         player: pName(ev.playerIndex),
-        amount: ev.amount,
-        unit,
+        amount: fmt(ev.amount),
+        unit: '',
       });
     case 'AUCTION_ENDED':
       return ev.winnerIndex !== null
         ? translate(locale, 'event.auctionWon', {
             player: pName(ev.winnerIndex),
             station: stName(ev.stationId),
-            price: ev.price,
-            unit,
+            price: fmt(ev.price),
+            unit: '',
           })
         : translate(locale, 'event.auctionNoSale', { station: stName(ev.stationId) });
     case 'RENT_PAID':
       return translate(locale, 'event.rentPaid', {
         payer: pName(ev.payerIndex),
         owner: pName(ev.ownerIndex),
-        amount: ev.amount,
-        unit,
+        amount: fmt(ev.amount),
+        unit: '',
         station: stName(ev.stationId),
       });
     case 'FACILITY_BUILT':
@@ -178,15 +177,15 @@ function formatEventLine(
           ev.newLevel === 5
             ? translate(locale, 'level.complex')
             : translate(locale, 'level.facility', { level: ev.newLevel }),
-        cost: ev.cost,
-        unit,
+        cost: fmt(ev.cost),
+        unit: '',
       });
     case 'STATION_MORTGAGED':
       return translate(locale, 'event.mortgaged', {
         player: pName(ev.playerIndex),
         station: stName(ev.stationId),
-        amount: ev.amount,
-        unit,
+        amount: fmt(ev.amount),
+        unit: '',
       });
     case 'TRADE_PROPOSED':
       return translate(locale, 'event.tradeProposed', {
@@ -196,11 +195,11 @@ function formatEventLine(
     case 'TRADE_ACCEPTED': {
       const giveParts = [
         ...ev.offerStations.map((id) => stName(id)),
-        ...(ev.offerCash > 0 ? [`${ev.offerCash}${unit}`] : []),
+        ...(ev.offerCash > 0 ? [fmt(ev.offerCash)] : []),
       ];
       const getParts = [
         ...ev.requestStations.map((id) => stName(id)),
-        ...(ev.requestCash > 0 ? [`${ev.requestCash}${unit}`] : []),
+        ...(ev.requestCash > 0 ? [fmt(ev.requestCash)] : []),
       ];
       return translate(locale, 'event.tradeAccepted', {
         proposer: pName(ev.proposerIndex),
@@ -236,6 +235,7 @@ function buildFeedbackForEvent(
 ): CenterFeedbackItem | null {
   const player = (idx: number) => state.players[idx];
   const stName = (stId: string) => getLocalizedStationName(map.stations[stId], locale) || stId;
+  const fmt = (n: number, showSign = false) => formatCurrency(n, map, locale, { showSign });
   const unit = getLocalizedCurrencyUnit(map, locale);
 
   switch (ev.type) {
@@ -265,9 +265,7 @@ function buildFeedbackForEvent(
         actorColor: p.color,
         title: `「${locCard.title || ev.title}」`,
         subtitle: locCard.text || ev.text,
-        amountText: ev.cashDelta
-          ? `${ev.cashDelta > 0 ? '+' : ''}${ev.cashDelta}${unit}`
-          : undefined,
+        amountText: ev.cashDelta ? fmt(ev.cashDelta, true) : undefined,
         positive: (ev.cashDelta ?? 0) > 0,
       };
     }
@@ -279,7 +277,7 @@ function buildFeedbackForEvent(
         actorName: p.name,
         actorColor: p.color,
         title: translate(locale, 'feedback.settlement'),
-        amountText: `+${ev.amount}${unit}`,
+        amountText: fmt(ev.amount, true),
         positive: true,
       };
     }
@@ -295,7 +293,7 @@ function buildFeedbackForEvent(
           locale,
           ev.type === 'PUBLIC_OFFERING_BOUGHT' ? 'feedback.publicOffering' : 'feedback.stationBought'
         )}`,
-        amountText: `-${ev.price}${unit}`,
+        amountText: fmt(-ev.price),
         positive: false,
       };
     }
@@ -308,7 +306,7 @@ function buildFeedbackForEvent(
         actorName: `${buyer.name} ⚡ ${prevOwner.name}`,
         actorColor: buyer.color,
         title: `${translate(locale, 'feedback.stationTakenOver')} ${stName(ev.stationId)}`,
-        amountText: `-${ev.price}${unit}`,
+        amountText: fmt(-ev.price),
         positive: true,
       };
     }
@@ -321,7 +319,7 @@ function buildFeedbackForEvent(
         actorName: `${payer.name} → ${owner.name}`,
         actorColor: owner.color,
         title: `${stName(ev.stationId)} · ${translate(locale, 'feedback.rentPaid')}`,
-        amountText: `-${ev.amount}${unit}`,
+        amountText: fmt(-ev.amount),
         positive: false,
       };
     }
@@ -351,13 +349,14 @@ function buildFeedbackForEvent(
         actorColor: b.color,
         title: translate(locale, 'event.auctionBid', {
           player: b.name,
-          amount: ev.amount,
-          unit,
+          amount: fmt(ev.amount),
+          unit: '',
         }),
         auctionVisual: {
           stage: 'bid',
           stationName: stName(ev.stationId),
           bidAmount: ev.amount,
+          bidText: fmt(ev.amount),
           currencyUnit: unit,
         },
       };
@@ -387,6 +386,7 @@ function buildFeedbackForEvent(
           stage: 'won',
           stationName: stName(ev.stationId),
           bidAmount: ev.price,
+          bidText: fmt(ev.price),
           currencyUnit: unit,
         },
       };
@@ -403,7 +403,7 @@ function buildFeedbackForEvent(
         actorName: p.name,
         actorColor: p.color,
         title: `${stName(ev.stationId)} · ${lvLabel}`,
-        amountText: `-${ev.cost}${unit}`,
+        amountText: fmt(-ev.cost),
         positive: false,
       };
     }
@@ -425,12 +425,12 @@ function buildFeedbackForEvent(
       const leftSummary =
         [
           ...ev.offerStations.map((s) => stName(s)),
-          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${unit}`] : []),
+          ...(ev.offerCash > 0 ? [fmt(ev.offerCash)] : []),
         ].join(' + ') || noneTxt;
       const rightSummary =
         [
           ...ev.requestStations.map((s) => stName(s)),
-          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${unit}`] : []),
+          ...(ev.requestCash > 0 ? [fmt(ev.requestCash)] : []),
         ].join(' + ') || noneTxt;
       return {
         id,
@@ -456,12 +456,12 @@ function buildFeedbackForEvent(
       const leftSummary =
         [
           ...ev.offerStations.map((s) => stName(s)),
-          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${unit}`] : []),
+          ...(ev.offerCash > 0 ? [fmt(ev.offerCash)] : []),
         ].join(' + ') || noneTxt;
       const rightSummary =
         [
           ...ev.requestStations.map((s) => stName(s)),
-          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${unit}`] : []),
+          ...(ev.requestCash > 0 ? [fmt(ev.requestCash)] : []),
         ].join(' + ') || noneTxt;
       return {
         id,
@@ -506,7 +506,7 @@ function buildFeedbackForEvent(
 }
 
 export function App() {
-  const { t, locale, debtReason, stationName, lineName, mapName, currencyUnit } = useI18n();
+  const { t, locale, debtReason, stationName, lineName, mapName, money } = useI18n();
   const localeRef = useRef<LocaleCode>(locale);
   useEffect(() => {
     localeRef.current = locale;
@@ -1326,7 +1326,6 @@ export function App() {
             <div className="mobile-scorebar">
               {replayState.players.map((p) => {
                 const worth = getPlayerNetWorth(replayState, activeMap, p.index);
-                const rUnit = currencyUnit(activeMap);
                 return (
                   <div
                     key={p.id}
@@ -1336,14 +1335,8 @@ export function App() {
                     <div className="ms-name" style={{ color: p.color }}>
                       {p.name}
                     </div>
-                    <div className="ms-cash">
-                      {p.cash.toLocaleString()}
-                      {rUnit}
-                    </div>
-                    <div className="ms-worth">
-                      {worth.toLocaleString()}
-                      {rUnit}
-                    </div>
+                    <div className="ms-cash">{money(p.cash, activeMap)}</div>
+                    <div className="ms-worth">{money(worth, activeMap)}</div>
                   </div>
                 );
               })}
@@ -1354,7 +1347,6 @@ export function App() {
         <aside className="left-hud">
           {replayState.players.map((p) => {
             const worth = getPlayerNetWorth(replayState, activeMap, p.index);
-            const rUnit = currencyUnit(activeMap);
             return (
               <div key={p.id} className="player-card" style={{ borderLeftColor: p.color }}>
                 <div className="player-head">
@@ -1368,17 +1360,11 @@ export function App() {
                 <div className="player-stats">
                   <div>
                     <span className="muted">{t('hud.cash')}</span>
-                    <b>
-                      {p.cash.toLocaleString()}
-                      {rUnit}
-                    </b>
+                    <b>{money(p.cash, activeMap)}</b>
                   </div>
                   <div>
                     <span className="muted">{t('hud.netWorth')}</span>
-                    <b>
-                      {worth.toLocaleString()}
-                      {rUnit}
-                    </b>
+                    <b>{money(worth, activeMap)}</b>
                   </div>
                 </div>
               </div>
@@ -1676,13 +1662,9 @@ export function App() {
                 <div className="ms-name" style={{ color: p.color }}>
                   {p.name}
                 </div>
-                <div className="ms-cash">
-                  {p.cash.toLocaleString()}
-                  {currencyUnit(map)}
-                </div>
+                <div className="ms-cash">{money(p.cash, map)}</div>
                 <div className="ms-worth">
-                  {t('hud.totalShort')} {worth.toLocaleString()}
-                  {currencyUnit(map)}
+                  {t('hud.totalShort')} {money(worth, map)}
                 </div>
               </button>
             );
@@ -1729,17 +1711,11 @@ export function App() {
               <div className="player-stats">
                 <div>
                   <span className="muted">{t('hud.cash')}</span>
-                  <b>
-                    {p.cash.toLocaleString()}
-                    {currencyUnit(map)}
-                  </b>
+                  <b>{money(p.cash, map)}</b>
                 </div>
                 <div>
                   <span className="muted">{t('hud.netWorth')}</span>
-                  <b>
-                    {worth.toLocaleString()}
-                    {currencyUnit(map)}
-                  </b>
+                  <b>{money(worth, map)}</b>
                 </div>
               </div>
               <div className="player-foot muted">
@@ -1945,8 +1921,8 @@ export function App() {
             <strong>
               {t('dock.gameOver', {
                 winner: gameState.players[gameState.winnerOrder[0]]?.name ?? '',
-                worth: getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]).toLocaleString(),
-                unit: currencyUnit(map),
+                worth: money(getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]), map),
+                unit: '',
               })}
             </strong>
             {completedReplay && (
@@ -1977,7 +1953,7 @@ export function App() {
         ) : gameState.phase === 'CHOOSE_HQ' ? (
           <div className="dock-content">
             <span>
-              {t('dock.chooseHq', { price: gameState.rules.hqPrice, unit: currencyUnit(map) })}
+              {t('dock.chooseHq', { price: money(gameState.rules.hqPrice, map), unit: '' })}
             </span>
             <div className="dock-buttons">
               {legalActions
@@ -2000,15 +1976,14 @@ export function App() {
             const selectedPrice = selectedPubBuy
               ? getCurrentPrice(gameState, map, selectedPubBuy.stationId)
               : 0;
-            const unit = currencyUnit(map);
             return (
               <div className="dock-content">
                 {selectedPubBuy ? (
                   <span>
                     {t('dock.publicOfferingSelected', {
                       station: stationName(map, selectedPubBuy.stationId),
-                      price: selectedPrice,
-                      unit,
+                      price: money(selectedPrice, map),
+                      unit: '',
                     })}
                   </span>
                 ) : (
@@ -2022,8 +1997,8 @@ export function App() {
                     >
                       {t('dock.publicOfferingBuy', {
                         station: stationName(map, selectedPubBuy.stationId),
-                        price: selectedPrice,
-                        unit,
+                        price: money(selectedPrice, map),
+                        unit: '',
                       })}
                     </button>
                   )}
@@ -2040,15 +2015,14 @@ export function App() {
           <div className="dock-content">
             <span>
               🚉 <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
-              {getCurrentPrice(gameState, map, gameState.pendingBuyStationId)}
-              {currencyUnit(map)})
+              {money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map)})
             </span>
             <div className="dock-buttons">
               {buyAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(buyAct)}>
                   {t('dock.buyStation', {
-                    price: getCurrentPrice(gameState, map, gameState.pendingBuyStationId),
-                    unit: currencyUnit(map),
+                    price: money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map),
+                    unit: '',
                   })}
                 </button>
               )}
@@ -2065,14 +2039,14 @@ export function App() {
               {t('dock.auctionLabel', { station: stationName(map, gameState.auction.stationId) })}{' '}
               <b>
                 {gameState.auction.highestBidder !== null
-                  ? `${gameState.auction.currentBid}${currencyUnit(map)} (${gameState.players[gameState.auction.highestBidder].name})`
-                  : t('dock.auctionNone', { unit: currencyUnit(map) })}
+                  ? `${money(gameState.auction.currentBid, map)} (${gameState.players[gameState.auction.highestBidder].name})`
+                  : t('dock.auctionNone', { unit: '' })}
               </b>
             </span>
             <div className="dock-buttons">
               {bidActs.map((b) => (
                 <button key={b.amount} className="btn btn-primary" onClick={() => handleAction(b)}>
-                  {t('dock.auctionBid', { amount: b.amount, unit: currencyUnit(map) })}
+                  {t('dock.auctionBid', { amount: money(b.amount, map), unit: '' })}
                 </button>
               ))}
               {foldAct && (
@@ -2097,7 +2071,7 @@ export function App() {
                 <div className="dock-buttons">
                   {takeoverAct && (
                     <button className="btn btn-warn btn-lg" onClick={() => handleAction(takeoverAct)}>
-                      {t('dock.takeoverBuy', { cost: cost.toLocaleString(), unit: currencyUnit(map) })}
+                      {t('dock.takeoverBuy', { cost: money(cost, map), unit: '' })}
                     </button>
                   )}
                   {skipTakeoverAct && (
@@ -2150,10 +2124,7 @@ export function App() {
                 )}
                 <span style={{ color: '#fcd34d' }}>
                   ⚠️ 빚 청산 ({debtReason(gameState.debt.reason, map)}) · 부족액{' '}
-                  <b>
-                    {shortage}
-                    {currencyUnit(map)}
-                  </b>
+                  <b>{money(shortage, map)}</b>
                 </span>
                 <div className="dock-buttons">
                   {sellActs.slice(0, 4).map((a) => {
@@ -2161,8 +2132,7 @@ export function App() {
                     const refund = Math.floor((st.deed?.houseCost ?? 0) / 2);
                     return (
                       <button key={`sell-${a.stationId}`} className="btn btn-warn" onClick={() => handleAction(a)}>
-                        📉 {stationName(map, a.stationId)} 시설 매각 (+{refund}
-                        {currencyUnit(map)})
+                        📉 {stationName(map, a.stationId)} 시설 매각 (+{money(refund, map)})
                       </button>
                     );
                   })}
@@ -2170,8 +2140,7 @@ export function App() {
                     const mv = getMortgageValue(map, a.stationId);
                     return (
                       <button key={`mort-${a.stationId}`} className="btn btn-primary" onClick={() => handleAction(a)}>
-                        🏦 {stationName(map, a.stationId)} 담보 대출 (+{mv}
-                        {currencyUnit(map)})
+                        🏦 {stationName(map, a.stationId)} 담보 대출 (+{money(mv, map)})
                       </button>
                     );
                   })}
@@ -2246,7 +2215,7 @@ export function App() {
               )}
               {bailAct && (
                 <button className="btn btn-warn btn-lg" onClick={() => handleAction(bailAct)}>
-                  {t('dock.payBail', { amount: gameState.rules.bailAmount, unit: currencyUnit(map) })}
+                  {t('dock.payBail', { amount: money(gameState.rules.bailAmount, map), unit: '' })}
                 </button>
               )}
               {canOpenTrade && (

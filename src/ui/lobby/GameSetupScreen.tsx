@@ -195,7 +195,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onLeaveGuestRoom,
   onPlayReplay,
 }) => {
-  const { t, locale, setLocale, mapName, mapSubtitle, currencyUnit } = useI18n();
+  const { t, locale, setLocale, mapName, mapSubtitle, money } = useI18n();
   const [view, setView] = useState<LobbyView>(() =>
     initialRoomCode ? 'join' : hostSnapshot ? 'setup' : 'hub'
   );
@@ -927,8 +927,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   {t('lobby.setting.marketVolatility')} {t(`lobby.setting.marketVolatility.${marketVolatility}`)}
                 </span>
                 <span className="rule-chip">
-                  {startingCash.toLocaleString()}
-                  {currencyUnit(selectedMap)}
+                  {money(startingCash, selectedMap)}
                 </span>
                 <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
                 <span className="rule-chip">
@@ -1358,14 +1357,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   {history.map((rec) => {
                     const m = getCityMapById(rec.mapId);
                     const mName = mapName(m);
-                    const mUnit = currencyUnit(m);
                     const winner = rec.ranking[0];
                     return (
                       <div key={rec.id} className="history-row">
                         <div>
                           <div style={{ fontWeight: 800, fontSize: 15 }}>
-                            🥇 {winner?.name ?? '-'} ({winner?.worth.toLocaleString()}
-                            {mUnit})
+                            🥇 {winner?.name ?? '-'} ({winner ? money(winner.worth, m) : '-'})
                             <span className="muted" style={{ fontWeight: 500, fontSize: 12, marginLeft: 8 }}>
                               {mName} · {t('common.roundsShort', { rounds: rec.rules.maxRounds })} ·{' '}
                               {t('history.moves', { count: rec.actions.length })} ·{' '}
@@ -1378,8 +1375,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                                 t('history.rankItem', {
                                   rank: r.rank,
                                   name: r.name,
-                                  worth: r.worth,
-                                  unit: mUnit,
+                                  worth: money(r.worth, m),
+                                  unit: '',
                                 })
                               )
                               .join(' · ')}
@@ -1394,7 +1391,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                             className="btn"
                             onClick={() => {
                               void navigator.clipboard?.writeText(
-                                formatShareableSummary(rec, mName, mUnit)
+                                formatShareableSummary(rec, mName, m.currency?.symbol ?? m.currencyUnit)
                               );
                               setCopiedReplayId(rec.id);
                               setTimeout(() => setCopiedReplayId(null), 1500);
@@ -1532,8 +1529,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       className={`btn ${startingCash === cash ? 'btn-primary' : ''}`}
                       onClick={() => setStartingCash(cash)}
                     >
-                      {cash.toLocaleString()}
-                      {currencyUnit(selectedMap)}
+                      {money(cash, selectedMap)}
                     </button>
                   ))}
                 </div>

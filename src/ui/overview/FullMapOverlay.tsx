@@ -132,7 +132,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   pan = [0, 0],
   isSmallScreen = false,
 }) => {
-  const { stationName } = useI18n();
+  const { stationName, money } = useI18n();
   const bounds = useMemo(() => {
     const sts = Object.values(map.stations);
     const xs = sts.map((s) => s.x);
@@ -167,10 +167,10 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
       // Avoid clipping station names on desktop or when zoomed in
       const displayName =
         isSmallScreen && zoom < 1.5 && localName.length > 8 ? `${localName.slice(0, 7)}…` : localName;
-      m[st.id] = `${displayName} ${price}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
+      m[st.id] = `${displayName} ${money(price, map)}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
     }
     return m;
-  }, [cellStations, state, map, isSmallScreen, zoom, stationName]);
+  }, [cellStations, state, map, isSmallScreen, zoom, stationName, money]);
 
   const playerMarkerBoxes = useMemo<Box[]>(() => {
     const boxes: Box[] = [];

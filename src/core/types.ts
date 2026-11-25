@@ -101,11 +101,22 @@ export interface CityOperatorNames {
   aiPool: string[];
 }
 
+export interface CityCurrencySpec {
+  /** ISO currency code (e.g. 'KRW', 'JPY', 'CNY') */
+  code: string;
+  /** Short currency symbol (e.g. '₩', '¥', '$') */
+  symbol: string;
+  /** Real-world currency value represented by 1 internal core unit (display-only) */
+  unitValue: number;
+}
+
 export interface CityMapSpec {
   id: string;
   name: string;
   subtitle: string;
   currencyUnit: string;
+  /** Display-only local currency scaling (never alters core game math or AI) */
+  currency?: CityCurrencySpec;
   /** Native/local language of this city (e.g. 'ko' for Seoul, 'ja' for Tokyo) */
   nativeLocale?: LocaleCode;
   i18n?: LocalizedText<{ name: string; subtitle: string; currencyUnit?: string }>;

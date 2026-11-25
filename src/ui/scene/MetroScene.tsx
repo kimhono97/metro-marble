@@ -460,8 +460,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     return m;
   }, [map.zones]);
 
-  const { t, stationName, currencyUnit } = useI18n();
-  const unit = currencyUnit(map);
+  const { t, stationName, money } = useI18n();
   const cellStations = useMemo(
     () => Object.values(map.stations).filter((s) => s.isCell),
     [map.stations]
@@ -689,7 +688,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               >
                 <div style={{ fontWeight: 700 }}>{stationName(map, st.id)}</div>
                 <div style={{ fontSize: '10px', color: '#cbd5e1' }}>
-                  {cell?.mortgaged ? t('trade.mortTag') : `${price}${unit}`}
+                  {cell?.mortgaged ? t('trade.mortTag') : money(price, map)}
                   {trend && (
                     <span
                       style={{

@@ -9,8 +9,7 @@ export const ValueChartModal: React.FC<{
   state: GameState;
   onClose: () => void;
 }> = ({ map, state, onClose }) => {
-  const { t, currencyUnit } = useI18n();
-  const unit = currencyUnit(map);
+  const { t, money } = useI18n();
   const [viewMode, setViewMode] = useState<ChartViewMode>('compare');
   const [selectedIdx, setSelectedIdx] = useState(0);
 
@@ -108,8 +107,7 @@ export const ValueChartModal: React.FC<{
                     onClick={() => setSelectedIdx(p.index)}
                   >
                     <span className="dot" style={{ background: p.color }} />
-                    {p.name} ({worth.toLocaleString()}
-                    {unit})
+                    {p.name} ({money(worth, map)})
                   </button>
                 );
               })}
@@ -131,8 +129,7 @@ export const ValueChartModal: React.FC<{
                         strokeDasharray="3 3"
                       />
                       <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={12} fill="#cbd5e1">
-                        {v.toLocaleString()}
-                        {unit}
+                        {money(v, map)}
                       </text>
                     </g>
                   );
@@ -203,8 +200,7 @@ export const ValueChartModal: React.FC<{
                     onClick={() => setSelectedIdx(p.index)}
                   >
                     <span className="dot" style={{ background: p.color }} />
-                    {p.name} ({worth.toLocaleString()}
-                    {unit})
+                    {p.name} ({money(worth, map)})
                   </button>
                 );
               })}
@@ -214,17 +210,16 @@ export const ValueChartModal: React.FC<{
               <div className="ohlc-summary-bar">
                 <span>R{latestBar.round}</span>
                 <span>
-                  {t('chart.open')} <b>{latestBar.open.toLocaleString()}</b>
+                  {t('chart.open')} <b>{money(latestBar.open, map)}</b>
                 </span>
                 <span style={{ color: '#f87171' }}>
-                  {t('chart.high')} <b>{latestBar.high.toLocaleString()}</b>
+                  {t('chart.high')} <b>{money(latestBar.high, map)}</b>
                 </span>
                 <span style={{ color: '#60a5fa' }}>
-                  {t('chart.low')} <b>{latestBar.low.toLocaleString()}</b>
+                  {t('chart.low')} <b>{money(latestBar.low, map)}</b>
                 </span>
                 <span>
-                  {t('chart.close')} <b>{latestBar.close.toLocaleString()}</b>
-                  {unit}
+                  {t('chart.close')} <b>{money(latestBar.close, map)}</b>
                 </span>
               </div>
             )}
@@ -245,8 +240,7 @@ export const ValueChartModal: React.FC<{
                         strokeDasharray="3 3"
                       />
                       <text x={padL - 8} y={y + 4} textAnchor="end" fontSize={12} fill="#cbd5e1">
-                        {v.toLocaleString()}
-                        {unit}
+                        {money(v, map)}
                       </text>
                     </g>
                   );

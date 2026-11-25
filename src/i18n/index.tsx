@@ -61,6 +61,62 @@ export function getLocalizedCurrencyUnit(map: CityMapSpec, locale: LocaleCode): 
   return map.i18n?.[locale]?.currencyUnit ?? map.currencyUnit;
 }
 
+/**
+ * Display-only city currency formatter.
+ * Keeps internal core units (1500 starting cash, 60-400 deeds) untouched while rendering
+ * realistic local currency magnitudes (e.g. Seoul ₩1,500억 / ₩150B, Tokyo ¥150億 / ¥15B, Beijing ¥15亿 / ¥1.5B).
+ */
+export function formatCurrency(
+  coreAmount: number,
+  map: CityMapSpec,
+  locale: LocaleCode,
+  opts?: { showSign?: boolean }
+): string {
+  const showSign = opts?.showSign ?? false;
+  const sign = coreAmount < 0 ? '-' : showSign && coreAmount > 0 ? '+' : '';
+  const absCore = Math.abs(coreAmount);
+
+  if (!map.currency) {
+    const unit = getLocalizedCurrencyUnit(map, locale);
+    return `${sign}${absCore.toLocaleString()}${unit}`;
+  }
+
+  const { symbol, unitValue } = map.currency;
+  const absVal = absCore * unitValue;
+  if (absVal === 0) return `${sign}${symbol}0`;
+
+  if (locale === 'en') {
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${sign}${symbol}${b.toLocaleString()}B`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${symbol}${m.toLocaleString()}M`;
+    }
+    if (absVal >= 1_000) {
+      const k = Math.round(absVal / 1_000);
+      return `${sign}${symbol}${k.toLocaleString()}K`;
+    }
+    return `${sign}${symbol}${Math.round(absVal).toLocaleString()}`;
+  }
+
+  const eokUnit =
+    locale === 'ja' ? '億' : locale === 'zh-CN' ? '亿' : locale === 'zh-TW' ? '億' : '억';
+  const manUnit =
+    locale === 'ja' ? '万' : locale === 'zh-CN' ? '万' : locale === 'zh-TW' ? '萬' : '만';
+
+  if (absVal >= 100_000_000) {
+    const eok = Number((absVal / 100_000_000).toFixed(2));
+    return `${sign}${symbol}${eok.toLocaleString()}${eokUnit}`;
+  }
+  if (absVal >= 10_000) {
+    const man = Math.round(absVal / 10_000);
+    return `${sign}${symbol}${man.toLocaleString()}${manUnit}`;
+  }
+  return `${sign}${symbol}${Math.round(absVal).toLocaleString()}`;
+}
+
 export function getLocalizedStationName(
   station: StationSpec | undefined,
   locale: LocaleCode,
@@ -150,6 +206,7 @@ export interface I18nContextValue {
   mapName: (map: CityMapSpec) => string;
   mapSubtitle: (map: CityMapSpec) => string;
   currencyUnit: (map: CityMapSpec) => string;
+  money: (amount: number, map: CityMapSpec, opts?: { showSign?: boolean }) => string;
   debtReason: (reason: DebtReason, map: CityMapSpec) => string;
   suspendReason: (reason: SuspendReason, map: CityMapSpec) => string;
 }
@@ -244,6 +301,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
       mapName: (map) => getLocalizedMapName(map, locale),
       mapSubtitle: (map) => getLocalizedMapSubtitle(map, locale),
       currencyUnit: (map) => getLocalizedCurrencyUnit(map, locale),
+      money: (amount, map, opts) => formatCurrency(amount, map, locale, opts),
       debtReason: (reason, map) => formatDebtReason(reason, map, locale),
       suspendReason: (reason, map) => formatSuspendReason(reason, map, locale),
     }),
@@ -270,6 +328,7 @@ export function useI18n(): I18nContextValue {
       mapName: (map) => getLocalizedMapName(map, 'ko'),
       mapSubtitle: (map) => getLocalizedMapSubtitle(map, 'ko'),
       currencyUnit: (map) => getLocalizedCurrencyUnit(map, 'ko'),
+      money: (amount, map, opts) => formatCurrency(amount, map, 'ko', opts),
       debtReason: (reason, map) => formatDebtReason(reason, map, 'ko'),
       suspendReason: (reason, map) => formatSuspendReason(reason, map, 'ko'),
     };

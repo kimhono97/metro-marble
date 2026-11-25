@@ -510,6 +510,7 @@ export const SEOUL_MAP: CityMapSpec = {
   name: '서울',
   subtitle: '2호선 순환선 + 내부 12개 노선 · 46개 환승역',
   currencyUnit: '억',
+  currency: { code: 'KRW', symbol: '₩', unitValue: 100_000_000 },
   nativeLocale: 'ko',
   i18n: SEOUL_MAP_I18N,
   operatorNames: SEOUL_OPERATOR_NAMES,

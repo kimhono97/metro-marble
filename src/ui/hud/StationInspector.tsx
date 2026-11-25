@@ -27,8 +27,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   onAction,
   onFocusStation,
 }) => {
-  const { t, stationNameWithNative, zoneName, lineName, currencyUnit } = useI18n();
-  const unit = currencyUnit(map);
+  const { t, stationNameWithNative, zoneName, lineName, money } = useI18n();
 
   if (!stationId) {
     return (
@@ -102,10 +101,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
       <div className="kv-grid">
         <div>
           <span className="muted">{t('inspector.price')}</span>
-          <strong>
-            {price}
-            {unit}
-          </strong>
+          <strong>{money(price, map)}</strong>
         </div>
         <div>
           <span className="muted">{t('inspector.owner')}</span>
@@ -134,7 +130,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
           {streetLabels.map((label, i) => (
             <div key={i} className={`rent-cell ${cell.level === i ? 'active' : ''}`}>
               <span>{label}</span>
-              <b>{Math.max(1, Math.round(deed.rent[i] * factor))}</b>
+              <b>{money(Math.max(1, Math.round(deed.rent[i] * factor)), map)}</b>
             </div>
           ))}
         </div>
@@ -145,7 +141,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
           {[1, 2, 3, 4].map((cnt, i) => (
             <div key={cnt} className="rent-cell">
               <span>{t('inspector.hubCount', { count: cnt })}</span>
-              <b>{Math.round(deed.rent[i] * factor)}</b>
+              <b>{money(Math.round(deed.rent[i] * factor), map)}</b>
             </div>
           ))}
         </div>
@@ -153,41 +149,41 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
 
       {deed.kind === 'landmark' && (
         <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
-          {t('inspector.landmarkRent', { unit })}
+          {t('inspector.landmarkRent', { unit: ` × ${money(1, map)}` })}
         </div>
       )}
 
       <div className="inspector-actions">
         {chooseHq && (
           <button className="btn btn-primary" onClick={() => onAction(chooseHq)}>
-            {t('inspector.btnChooseHq', { price: state.rules.hqPrice, unit })}
+            {t('inspector.btnChooseHq', { price: money(state.rules.hqPrice, map), unit: '' })}
           </button>
         )}
         {pubBuy && (
           <button className="btn btn-primary" onClick={() => onAction(pubBuy)}>
-            {t('inspector.btnPubBuy', { price, unit })}
+            {t('inspector.btnPubBuy', { price: money(price, map), unit: '' })}
           </button>
         )}
         {buildAct && deed.houseCost && (
           <button className="btn btn-success" onClick={() => onAction(buildAct)}>
             {cell.level === 4
-              ? t('inspector.btnBuildComplex', { cost: deed.houseCost, unit })
-              : t('inspector.btnBuild', { cost: deed.houseCost, unit })}
+              ? t('inspector.btnBuildComplex', { cost: money(deed.houseCost, map), unit: '' })
+              : t('inspector.btnBuild', { cost: money(deed.houseCost, map), unit: '' })}
           </button>
         )}
         {sellAct && deed.houseCost && (
           <button className="btn btn-warn" onClick={() => onAction(sellAct)}>
-            {t('inspector.btnSell', { refund: Math.floor(deed.houseCost / 2), unit })}
+            {t('inspector.btnSell', { refund: money(Math.floor(deed.houseCost / 2), map), unit: '' })}
           </button>
         )}
         {mortAct && (
           <button className="btn btn-warn" onClick={() => onAction(mortAct)}>
-            {t('inspector.btnMortgage', { amount: getMortgageValue(map, stationId), unit })}
+            {t('inspector.btnMortgage', { amount: money(getMortgageValue(map, stationId), map), unit: '' })}
           </button>
         )}
         {redeemAct && (
           <button className="btn btn-primary" onClick={() => onAction(redeemAct)}>
-            {t('inspector.btnRedeem', { cost: getRedeemCost(map, stationId), unit })}
+            {t('inspector.btnRedeem', { cost: money(getRedeemCost(map, stationId), map), unit: '' })}
           </button>
         )}
       </div>

@@ -22,7 +22,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToLobby,
   onClose,
 }) => {
-  const { t, mapName, currencyUnit } = useI18n();
+  const { t, mapName, money, currencyUnit } = useI18n();
   const [copied, setCopied] = useState(false);
   const mName = mapName(map);
   const unit = currencyUnit(map);
@@ -74,8 +74,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                   {t('gameover.hqRow', {
                     hq: entry.hq ?? t('trade.none'),
                     count: entry.ownedCount,
-                    cash: entry.cash.toLocaleString(),
-                    unit,
+                    cash: money(entry.cash, map),
+                    unit: '',
                   })}
                 </div>
               </div>
@@ -83,10 +83,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 <span className="muted" style={{ fontSize: 11, display: 'block' }}>
                   {t('gameover.finalWorth')}
                 </span>
-                <strong>
-                  {entry.worth.toLocaleString()}
-                  {unit}
-                </strong>
+                <strong>{money(entry.worth, map)}</strong>
               </div>
             </div>
           ))}
