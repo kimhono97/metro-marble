@@ -85,16 +85,19 @@ export class LocalAiAdapter implements PlayerPort {
       if (buys.length === 0) return { type: 'PUBLIC_OFFERING_SKIP' };
 
       const safeReserve = this.getSafeReserve(view, me.index);
+      const tightCash = view.rules.startingCash <= 1100;
+      const pubReserve = tightCash ? safeReserve + 220 : safeReserve;
+      const minPubScore = tightCash ? 1.5 : 0.85;
       const scored = buys
         .map((a) => ({
           action: a,
           score: this.scoreStationValue(view, me.index, a.stationId),
           price: this.estimatePrice(view, a.stationId),
         }))
-        .filter((x) => me.cash - x.price >= safeReserve || this.completesZone(view, me.index, x.action.stationId))
+        .filter((x) => me.cash - x.price >= pubReserve || this.completesZone(view, me.index, x.action.stationId))
         .sort((a, b) => b.score - a.score);
 
-      if (scored.length > 0 && scored[0].score > 0.85) {
+      if (scored.length > 0 && scored[0].score >= minPubScore) {
         return scored[0].action;
       }
       return { type: 'PUBLIC_OFFERING_SKIP' };
@@ -106,12 +109,16 @@ export class LocalAiAdapter implements PlayerPort {
       if (!buyAction) return { type: 'START_AUCTION' };
       const stId = view.pendingBuyStationId!;
       const price = this.estimatePrice(view, stId);
+      const tightCash = view.rules.startingCash <= 1100;
+      const cashScale = Math.max(0.65, Math.min(1.4, view.rules.startingCash / 1500));
       const reserve =
         this.difficulty === 'beginner'
-          ? 260
+          ? Math.round(260 * cashScale)
           : this.difficulty === 'weak'
-          ? 200
-          : Math.min(260, this.getSafeReserve(view, me.index));
+          ? Math.round(210 * cashScale)
+          : tightCash
+          ? this.getSafeReserve(view, me.index) + 140
+          : Math.min(Math.round(260 * cashScale), this.getSafeReserve(view, me.index));
       if (me.cash - price >= reserve || this.completesZone(view, me.index, stId)) {
         return buyAction;
       }
@@ -151,19 +158,34 @@ export class LocalAiAdapter implements PlayerPort {
       return { type: 'SKIP_TAKEOVER' };
     }
 
-    // 4. Auction Bidding (jump by largest increment within valuation ceiling)
+    // 4. Auction Bidding (option-aware cash buffer prevents tight-cash overbidding)
     if (view.phase === 'AUCTION' && view.auction) {
       const stId = view.auction.stationId;
       const basePrice = this.estimatePrice(view, stId);
+      const completes = this.completesZone(view, me.index, stId);
+      const tightCash = view.rules.startingCash <= 1100;
       const mult =
         this.difficulty === 'beginner'
           ? 0.6
           : this.difficulty === 'weak'
-          ? 0.92
-          : this.completesZone(view, me.index, stId)
+          ? tightCash
+            ? 0.8
+            : 0.9
+          : completes
           ? 1.35
+          : tightCash
+          ? 0.92
           : 1.05;
-      const ceiling = Math.min(me.cash - 50, Math.round(basePrice * mult));
+      const cashScale = Math.max(0.65, Math.min(1.4, view.rules.startingCash / 1500));
+      const minKeep =
+        this.difficulty === 'beginner'
+          ? 50
+          : this.difficulty === 'weak'
+          ? Math.round(110 * cashScale)
+          : completes
+          ? 80
+          : Math.round(170 * cashScale);
+      const ceiling = Math.min(me.cash - minKeep, Math.round(basePrice * mult));
       const bids = legalActions
         .filter((a): a is Extract<PlayerAction, { type: 'BID' }> => a.type === 'BID' && a.amount <= ceiling)
         .sort((a, b) => b.amount - a.amount);
@@ -200,7 +222,8 @@ export class LocalAiAdapter implements PlayerPort {
       if (useCard) return useCard;
       const payBail = legalActions.find((a) => a.type === 'PAY_BAIL');
       // Early/mid game: pay bail to keep acquiring; late game: stay suspended to avoid rent
-      if (payBail && view.round < 18 && me.cash > 300) {
+      const lateGameRound = Math.round(view.rules.maxRounds * 0.65);
+      if (payBail && view.round < lateGameRound && me.cash > Math.round(300 * (view.rules.startingCash / 1500))) {
         return payBail;
       }
     }
@@ -212,22 +235,27 @@ export class LocalAiAdapter implements PlayerPort {
         (a): a is Extract<PlayerAction, { type: 'BUILD_FACILITY' }> => a.type === 'BUILD_FACILITY'
       );
 
-      // Filter builds by difficulty & cash safety
+      // Filter builds by difficulty, buildRule, and cash safety
       const eligibleBuilds = builds.filter((b) => {
         const cell = view.cells[b.stationId];
         const deed = this.map.stations[b.stationId]?.deed;
         if (!cell || !deed?.houseCost) return false;
-        // In Free Build mode, weak AI stops at level 2 and keeps a simple reserve
-        if (view.rules.buildRule === 'free' && this.difficulty === 'weak' && cell.level >= 2) {
-          return false;
+        // Differentiate free-build depth cleanly by difficulty tier
+        if (view.rules.buildRule === 'free') {
+          if (this.difficulty === 'weak' && cell.level >= 1) return false;
+          if (this.difficulty === 'medium' && cell.level >= 3) return false;
         }
         const minCashAfter =
           this.difficulty === 'strong'
             ? view.rules.buildRule === 'free'
-              ? safeReserve
+              ? Math.min(safeReserve, 240)
               : Math.min(safeReserve, 140)
             : this.difficulty === 'medium'
-            ? safeReserve
+            ? view.rules.buildRule === 'free'
+              ? Math.min(safeReserve, 290)
+              : safeReserve
+            : view.rules.buildRule === 'free'
+            ? 300
             : 220;
         return me.cash - deed.houseCost >= minCashAfter;
       });
@@ -371,15 +399,21 @@ export class LocalAiAdapter implements PlayerPort {
       const r = getCurrentRent(view as never, this.map, cell.stationId, 7);
       if (r > maxOppRent) maxOppRent = r;
     }
+    const cashScale = Math.max(0.7, Math.min(1.3, view.rules.startingCash / 1500));
+    const settleScale = view.rules.settlementInterval <= 3 ? 0.85 : 1.0;
+    const tightFloorBonus = view.rules.startingCash <= 1100 ? 60 : 0;
+
     if (this.difficulty === 'strong') {
-      const factor = view.rules.buildRule === 'free' ? 0.35 : 0.3;
-      return Math.max(140, Math.min(420, Math.round(maxOppRent * factor)));
+      const factor = view.rules.buildRule === 'free' ? 0.3 : 0.3;
+      const base = Math.round(maxOppRent * factor * settleScale);
+      return Math.max(Math.round(140 * cashScale) + tightFloorBonus, Math.min(Math.round(380 * cashScale), base));
     }
     if (this.difficulty === 'medium') {
-      const factor = view.rules.buildRule === 'free' ? 0.48 : 0.28;
-      return Math.max(180, Math.min(520, Math.round(maxOppRent * factor)));
+      const factor = view.rules.buildRule === 'free' ? 0.38 : 0.28;
+      const base = Math.round(maxOppRent * factor * settleScale);
+      return Math.max(Math.round(180 * cashScale) + tightFloorBonus, Math.min(Math.round(440 * cashScale), base));
     }
-    return 220;
+    return Math.round(220 * cashScale);
   }
 
   private hasUnfinishedMonopoly(view: PlayerView, playerIndex: number): boolean {
@@ -400,9 +434,13 @@ export class LocalAiAdapter implements PlayerPort {
     const curRent = deed.rent[cell.level] ?? 0;
     const deltaRent = nextRent - curRent;
     const cost = deed.houseCost || 100;
-    // Strong AI prioritizes rent ROI + high traffic stops
+    // Strong AI concentrates upgrades on high-ROI & high-traffic stations (especially valuable under build limits)
     if (this.difficulty === 'strong') {
-      return (deltaRent / cost) * (1 + cell.stops * 0.08);
+      const focusBonus = view.rules.buildRule === 'free' && cell.level >= 1 ? 1 + cell.level * 0.18 : 1;
+      return (deltaRent / cost) * (1 + cell.stops * 0.1) * focusBonus;
+    }
+    if (this.difficulty === 'medium') {
+      return (deltaRent / cost) * (1 + cell.stops * 0.04);
     }
     return deed.price;
   }
