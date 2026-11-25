@@ -302,19 +302,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     }));
     const upcoming: GlobeCityPin[] = [
       {
-        id: 'tokyo',
-        name: t('city.tokyo'),
-        subtitle: t('city.tokyoSub'),
-        lat: 35.6762,
-        lng: 139.6503,
-        available: false,
-      },
-      {
-        id: 'moscow',
-        name: t('city.moscow'),
-        subtitle: t('city.moscowSub'),
-        lat: 55.7558,
-        lng: 37.6173,
+        id: 'beijing',
+        name: t('city.beijing'),
+        subtitle: t('city.beijingSub'),
+        lat: 39.9042,
+        lng: 116.4074,
         available: false,
       },
       {
@@ -323,6 +315,30 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.londonSub'),
         lat: 51.5074,
         lng: -0.1278,
+        available: false,
+      },
+      {
+        id: 'paris',
+        name: t('city.paris'),
+        subtitle: t('city.parisSub'),
+        lat: 48.8566,
+        lng: 2.3522,
+        available: false,
+      },
+      {
+        id: 'berlin',
+        name: t('city.berlin'),
+        subtitle: t('city.berlinSub'),
+        lat: 52.52,
+        lng: 13.405,
+        available: false,
+      },
+      {
+        id: 'moscow',
+        name: t('city.moscow'),
+        subtitle: t('city.moscowSub'),
+        lat: 55.7558,
+        lng: 37.6173,
         available: false,
       },
     ].filter((c) => !playableIds.has(c.id));

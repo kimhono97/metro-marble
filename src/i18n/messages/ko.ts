@@ -224,10 +224,16 @@ export const KO_MESSAGES = {
   // Coming soon globe cities
   'city.tokyo': '도쿄',
   'city.tokyoSub': '야마노테선 + 도쿄 메트로',
+  'city.beijing': '베이징',
+  'city.beijingSub': '10호선·2호선 이중 순환선',
   'city.moscow': '모스크바',
   'city.moscowSub': '5호선 콜체바야 순환선',
   'city.london': '런던',
   'city.londonSub': '서클 라인 + 언더그라운드',
+  'city.paris': '파리',
+  'city.parisSub': '2·6호선 순환 고리 + 메트로',
+  'city.berlin': '베를린',
+  'city.berlinSub': 'S-Bahn 링반 순환선 + U-Bahn',
 
   // In-game HUD & panels
   'hud.cash': '현금',

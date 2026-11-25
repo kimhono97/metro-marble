@@ -223,10 +223,16 @@ export const ZH_TW_MESSAGES: MessageDict = {
   // Coming soon globe cities
   'city.tokyo': '東京',
   'city.tokyoSub': '山手線 + 東京地鐵',
+  'city.beijing': '北京',
+  'city.beijingSub': '10號線·2號線 雙環線',
   'city.moscow': '莫斯科',
   'city.moscowSub': '5號線環線 (科爾采瓦亞)',
   'city.london': '倫敦',
   'city.londonSub': '環線 + 倫敦地鐵',
+  'city.paris': '巴黎',
+  'city.parisSub': '2·6號線環狀線 + 巴黎地鐵',
+  'city.berlin': '柏林',
+  'city.berlinSub': 'S-Bahn 環線 + U-Bahn',
 
   // In-game HUD & panels
   'hud.cash': '現金',

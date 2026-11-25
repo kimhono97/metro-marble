@@ -223,10 +223,16 @@ export const EN_MESSAGES: MessageDict = {
   // Coming soon globe cities
   'city.tokyo': 'Tokyo',
   'city.tokyoSub': 'Yamanote Loop + Tokyo Metro',
+  'city.beijing': 'Beijing',
+  'city.beijingSub': 'Line 10 & Line 2 Double Loop',
   'city.moscow': 'Moscow',
   'city.moscowSub': 'Line 5 Koltsevaya Loop',
   'city.london': 'London',
   'city.londonSub': 'Circle Line + Underground',
+  'city.paris': 'Paris',
+  'city.parisSub': 'Line 2 & 6 Ring + Métro',
+  'city.berlin': 'Berlin',
+  'city.berlinSub': 'S-Bahn Ringbahn + U-Bahn',
 
   // In-game HUD & panels
   'hud.cash': 'Cash',

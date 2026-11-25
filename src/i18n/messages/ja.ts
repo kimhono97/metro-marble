@@ -223,10 +223,16 @@ export const JA_MESSAGES: MessageDict = {
   // Coming soon globe cities
   'city.tokyo': '東京',
   'city.tokyoSub': '山手線 + 東京メトロ',
+  'city.beijing': '北京',
+  'city.beijingSub': '10号線・2号線 二重環状線',
   'city.moscow': 'モスクワ',
   'city.moscowSub': '5号線環状線 (コリツェヴァヤ)',
   'city.london': 'ロンドン',
   'city.londonSub': 'サークル線 + アンダーグラウンド',
+  'city.paris': 'パリ',
+  'city.parisSub': '2・6号線環状リング + メトロ',
+  'city.berlin': 'ベルリン',
+  'city.berlinSub': 'Sバーン環状線 (リングバーン) + Uバーン',
 
   // In-game HUD & panels
   'hud.cash': '現金',
