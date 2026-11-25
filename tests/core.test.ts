@@ -12,6 +12,7 @@ import {
 } from '../src/core';
 import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
+import { TOKYO_MAP } from '../src/maps/tokyo/tokyoMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -418,5 +419,92 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     expect(() =>
       applyAction(st, { type: 'BUILD_FACILITY', stationId: myStation }, SEOUL_MAP)
     ).toThrow();
+  });
+});
+
+describe('Tokyo Map (Yamanote + 11 Interior Lines) Invariants & Simulation', () => {
+  it('has 44 playable cells, 12 zones, 32 cards, and zero stations inside Sumida River', () => {
+    const graph = new MapGraph(TOKYO_MAP);
+    expect(graph.cellIds).toHaveLength(44);
+    expect(TOKYO_MAP.zones).toHaveLength(12);
+    expect(TOKYO_MAP.cards).toHaveLength(32);
+    expect(TOKYO_MAP.hqCandidates).toHaveLength(6);
+
+    for (const zone of TOKYO_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = TOKYO_MAP.stations[stId];
+        expect(st?.isCell, `Tokyo zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    for (const river of TOKYO_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(TOKYO_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          const dx = bx - ax;
+          const dz = bz - az;
+          const lenSq = dx * dx + dz * dz || 1e-6;
+          const t = Math.max(0, Math.min(1, ((st.x - ax) * dx + (st.z - az) * dz) / lenSq));
+          const d = Math.hypot(st.x - (ax + t * dx), st.z - (az + t * dz));
+          if (d < minDist) minDist = d;
+        }
+        expect(
+          minDist,
+          `Tokyo station ${st.id} sits on ${river.name} (dist=${minDist.toFixed(2)})`
+        ).toBeGreaterThan(halfWidth);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 44 Tokyo cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(TOKYO_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Tokyo ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(TOKYO_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(TOKYO_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Tokyo match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: TOKYO_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: TOKYO_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: TOKYO_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: TOKYO_MAP }),
+    ];
+    const session = new GameSession({
+      map: TOKYO_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261201,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: TOKYO_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, TOKYO_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
 });

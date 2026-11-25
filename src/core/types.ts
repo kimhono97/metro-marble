@@ -96,6 +96,8 @@ export interface CityMapSpec {
   i18n?: LocalizedText<{ name: string; subtitle: string; currencyUnit?: string }>;
   /** City-themed operator names per locale for default player, guest, and AI roster */
   operatorNames?: LocalizedText<CityOperatorNames>;
+  /** Real-world lat/lng center for 3D Globe pin placement & GPS nearest-city selection */
+  geoCenter?: { lat: number; lng: number };
   /** Optional city-themed BGM spec (real-instrument audio URL with procedural theme fallback) */
   bgm?: {
     url?: string;

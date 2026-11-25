@@ -291,12 +291,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   }, [initialRoomCode]);
 
   const globeCities = useMemo<GlobeCityPin[]>(() => {
+    const playableIds = new Set(CITY_MAPS.map((m) => m.id));
     const playable: GlobeCityPin[] = CITY_MAPS.map((m) => ({
       id: m.id,
       name: mapName(m),
       subtitle: mapSubtitle(m),
-      lat: 37.5665,
-      lng: 126.978,
+      lat: m.geoCenter?.lat ?? 37.5665,
+      lng: m.geoCenter?.lng ?? 126.978,
       available: true,
     }));
     const upcoming: GlobeCityPin[] = [
@@ -324,7 +325,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: -0.1278,
         available: false,
       },
-    ];
+    ].filter((c) => !playableIds.has(c.id));
     return [...playable, ...upcoming];
   }, [mapName, mapSubtitle, t]);
 

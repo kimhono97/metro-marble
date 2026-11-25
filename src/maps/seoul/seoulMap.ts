@@ -513,6 +513,7 @@ export const SEOUL_MAP: CityMapSpec = {
   nativeLocale: 'ko',
   i18n: SEOUL_MAP_I18N,
   operatorNames: SEOUL_OPERATOR_NAMES,
+  geoCenter: { lat: 37.5665, lng: 126.978 },
   // Set url: '/audio/bgm-seoul.mp3' once a real-instrument loop file is placed in public/audio/
   bgm: { theme: 'seoul' },
   loopLineId: '2',

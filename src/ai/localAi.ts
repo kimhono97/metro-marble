@@ -63,14 +63,21 @@ export class LocalAiAdapter implements PlayerPort {
     if (legalActions.length === 1) return legalActions[0];
     const me = view.players[view.deciderIndex];
 
-    // 1. HQ Selection: prefer high-traffic / value candidates
+    // 1. HQ Selection: map-agnostic preference (higher deed value + transfer connectivity)
     if (view.phase === 'CHOOSE_HQ') {
-      const pref = ['신림', '성수', '잠실', '강남', '홍대', '을4'];
-      for (const stId of pref) {
-        const match = legalActions.find((a) => a.type === 'CHOOSE_HQ' && a.stationId === stId);
-        if (match) return match;
-      }
-      return legalActions[0];
+      const hqActs = legalActions.filter(
+        (a): a is Extract<PlayerAction, { type: 'CHOOSE_HQ' }> => a.type === 'CHOOSE_HQ'
+      );
+      if (hqActs.length === 0) return legalActions[0];
+      hqActs.sort((a, b) => {
+        const score = (stId: string) => {
+          const price = this.map.stations[stId]?.deed?.price ?? 0;
+          const lineCount = this.map.lines.filter((l) => l.stations.includes(stId)).length;
+          return price + lineCount * 45;
+        };
+        return score(b.stationId) - score(a.stationId);
+      });
+      return hqActs[0];
     }
 
     // 2. Public Offering (Settlement Day)
