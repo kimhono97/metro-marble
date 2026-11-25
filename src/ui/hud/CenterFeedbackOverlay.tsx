@@ -1,14 +1,33 @@
 import React from 'react';
 
+export interface AuctionVisualData {
+  stage: 'start' | 'bid' | 'won' | 'nosale';
+  stationName: string;
+  bidAmount?: number;
+  currencyUnit?: string;
+}
+
+export interface TradeVisualData {
+  stage: 'proposed' | 'accepted' | 'rejected';
+  leftName: string;
+  leftColor: string;
+  leftSummary: string;
+  rightName: string;
+  rightColor: string;
+  rightSummary: string;
+}
+
 export interface CenterFeedbackItem {
   id: number;
-  kind: 'dice' | 'card' | 'money' | 'build' | 'auction' | 'alert';
+  kind: 'dice' | 'card' | 'money' | 'build' | 'auction' | 'trade' | 'alert';
   actorName: string;
   actorColor: string;
   title: string;
   subtitle?: string;
   dice?: [number, number];
   isDouble?: boolean;
+  auctionVisual?: AuctionVisualData;
+  tradeVisual?: TradeVisualData;
   amountText?: string;
   positive?: boolean;
 }
@@ -56,6 +75,127 @@ const DieFace: React.FC<{ value: number }> = ({ value }) => (
   </svg>
 );
 
+const AuctionGavelGraphic: React.FC<{ data: AuctionVisualData; accentColor: string }> = ({
+  data,
+  accentColor,
+}) => {
+  const isWon = data.stage === 'won';
+  const isNoSale = data.stage === 'nosale';
+  return (
+    <div className={`cf-auction-stage stage-${data.stage}`}>
+      <div className="cf-gavel-wrap">
+        <svg viewBox="0 0 120 90" className={`gavel-svg stage-${data.stage}`}>
+          {/* Impact shockwave rings */}
+          {!isNoSale && (
+            <>
+              <circle
+                cx="42"
+                cy="68"
+                r="14"
+                fill="none"
+                stroke={isWon ? '#facc15' : accentColor}
+                strokeWidth="3"
+                className="gavel-ring"
+              />
+              <circle
+                cx="42"
+                cy="68"
+                r="24"
+                fill="none"
+                stroke={isWon ? '#fde047' : '#38bdf8'}
+                strokeWidth="2"
+                className="gavel-ring delayed"
+              />
+            </>
+          )}
+          {/* Sound block */}
+          <rect x="18" y="66" width="48" height="10" rx="4" fill="#78350f" stroke="#f59e0b" strokeWidth="2" />
+          <rect x="24" y="61" width="36" height="6" rx="2" fill="#b45309" />
+          {/* Gavel head + handle */}
+          <g className="gavel-arm">
+            <line x1="56" y1="42" x2="102" y2="66" stroke="#d97706" strokeWidth="8" strokeLinecap="round" />
+            <g transform="translate(52, 40) rotate(-32)">
+              <rect x="-18" y="-11" width="36" height="22" rx="5" fill="#f59e0b" stroke="#fef08a" strokeWidth="2.5" />
+              <rect x="-22" y="-13" width="7" height="26" rx="3" fill="#fde047" />
+              <rect x="15" y="-13" width="7" height="26" rx="3" fill="#fde047" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div className="cf-auction-meta">
+        <span className="cf-station-pill">{data.stationName}</span>
+        {data.bidAmount !== undefined && data.bidAmount > 0 && (
+          <span className="cf-bid-amount" style={{ color: isWon ? '#fde047' : '#38bdf8' }}>
+            {data.bidAmount.toLocaleString()}
+            {data.currencyUnit ?? ''}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const TradeExchangeGraphic: React.FC<{ data: TradeVisualData }> = ({ data }) => {
+  const isAccepted = data.stage === 'accepted';
+  const isRejected = data.stage === 'rejected';
+  return (
+    <div className={`cf-trade-stage stage-${data.stage}`}>
+      <div className="cf-trade-side left" style={{ borderColor: data.leftColor }}>
+        <div className="cf-trade-name" style={{ color: data.leftColor }}>
+          {data.leftName}
+        </div>
+        <div className="cf-trade-items">{data.leftSummary}</div>
+      </div>
+
+      <div className={`cf-trade-center stage-${data.stage}`}>
+        {isRejected ? (
+          <svg viewBox="0 0 60 60" className="trade-icon-svg">
+            <circle cx="30" cy="30" r="24" fill="rgba(239,68,68,0.2)" stroke="#ef4444" strokeWidth="3" />
+            <line x1="20" y1="20" x2="40" y2="40" stroke="#f87171" strokeWidth="4.5" strokeLinecap="round" />
+            <line x1="40" y1="20" x2="20" y2="40" stroke="#f87171" strokeWidth="4.5" strokeLinecap="round" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 60 60" className="trade-icon-svg">
+            <circle
+              cx="30"
+              cy="30"
+              r="24"
+              fill={isAccepted ? 'rgba(34,197,94,0.22)' : 'rgba(56,189,248,0.18)'}
+              stroke={isAccepted ? '#4ade80' : '#38bdf8'}
+              strokeWidth="3"
+            />
+            {/* Top arrow right */}
+            <path
+              d="M17 24 H41 M35 18 L42 24 L35 30"
+              fill="none"
+              stroke={isAccepted ? '#86efac' : '#7dd3fc'}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Bottom arrow left */}
+            <path
+              d="M43 36 H19 M25 30 L18 36 L25 42"
+              fill="none"
+              stroke={isAccepted ? '#fde047' : '#bae6fd'}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+      </div>
+
+      <div className="cf-trade-side right" style={{ borderColor: data.rightColor }}>
+        <div className="cf-trade-name" style={{ color: data.rightColor }}>
+          {data.rightName}
+        </div>
+        <div className="cf-trade-items">{data.rightSummary}</div>
+      </div>
+    </div>
+  );
+};
+
 export const CenterFeedbackOverlay: React.FC<{ item: CenterFeedbackItem | null }> = ({ item }) => {
   if (!item) return null;
 
@@ -76,6 +216,12 @@ export const CenterFeedbackOverlay: React.FC<{ item: CenterFeedbackItem | null }
             </div>
           </div>
         )}
+
+        {item.kind === 'auction' && item.auctionVisual && (
+          <AuctionGavelGraphic data={item.auctionVisual} accentColor={item.actorColor} />
+        )}
+
+        {item.kind === 'trade' && item.tradeVisual && <TradeExchangeGraphic data={item.tradeVisual} />}
 
         <div className="cf-title">{item.title}</div>
         {item.subtitle && <div className="cf-sub">{item.subtitle}</div>}

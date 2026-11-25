@@ -235,8 +235,51 @@ function buildFeedbackForEvent(
         positive: false,
       };
     }
+    case 'AUCTION_STARTED': {
+      const init = player(ev.initiatorIndex);
+      return {
+        id,
+        kind: 'auction',
+        actorName: `경매 개시 · ${init.name}`,
+        actorColor: '#f59e0b',
+        title: `🔨 ${stName(ev.stationId)} 공개 입찰 시작!`,
+        auctionVisual: {
+          stage: 'start',
+          stationName: stName(ev.stationId),
+        },
+      };
+    }
+    case 'AUCTION_BID': {
+      const b = player(ev.playerIndex);
+      return {
+        id,
+        kind: 'auction',
+        actorName: `${b.name} 응찰`,
+        actorColor: b.color,
+        title: `${stName(ev.stationId)} 입찰가 갱신!`,
+        auctionVisual: {
+          stage: 'bid',
+          stationName: stName(ev.stationId),
+          bidAmount: ev.amount,
+          currencyUnit: map.currencyUnit,
+        },
+      };
+    }
     case 'AUCTION_ENDED': {
-      if (ev.winnerIndex === null) return null;
+      if (ev.winnerIndex === null) {
+        return {
+          id,
+          kind: 'auction',
+          actorName: '경매 종료',
+          actorColor: '#64748b',
+          title: `${stName(ev.stationId)} 유찰`,
+          subtitle: '응찰자가 없어 은행에 잔류합니다',
+          auctionVisual: {
+            stage: 'nosale',
+            stationName: stName(ev.stationId),
+          },
+        };
+      }
       const w = player(ev.winnerIndex);
       return {
         id,
@@ -244,8 +287,12 @@ function buildFeedbackForEvent(
         actorName: w.name,
         actorColor: w.color,
         title: `🔨 ${stName(ev.stationId)} 낙찰!`,
-        amountText: `${ev.price}${map.currencyUnit}`,
-        positive: true,
+        auctionVisual: {
+          stage: 'won',
+          stationName: stName(ev.stationId),
+          bidAmount: ev.price,
+          currencyUnit: map.currencyUnit,
+        },
       };
     }
     case 'FACILITY_BUILT': {
@@ -274,15 +321,84 @@ function buildFeedbackForEvent(
         subtitle: formatSuspendReason(ev.reason, map, 'ko'),
       };
     }
+    case 'TRADE_PROPOSED': {
+      const p = player(ev.proposerIndex);
+      const tgt = player(ev.targetIndex);
+      const leftSummary =
+        [
+          ...ev.offerStations.map((s) => stName(s)),
+          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${map.currencyUnit}`] : []),
+        ].join(' + ') || '없음';
+      const rightSummary =
+        [
+          ...ev.requestStations.map((s) => stName(s)),
+          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${map.currencyUnit}`] : []),
+        ].join(' + ') || '없음';
+      return {
+        id,
+        kind: 'trade',
+        actorName: `${p.name} → ${tgt.name}`,
+        actorColor: '#38bdf8',
+        title: '🤝 역 거래 협상 제안',
+        tradeVisual: {
+          stage: 'proposed',
+          leftName: p.name,
+          leftColor: p.color,
+          leftSummary,
+          rightName: tgt.name,
+          rightColor: tgt.color,
+          rightSummary,
+        },
+      };
+    }
     case 'TRADE_ACCEPTED': {
+      const p = player(ev.proposerIndex);
+      const tgt = player(ev.targetIndex);
+      const leftSummary =
+        [
+          ...ev.offerStations.map((s) => stName(s)),
+          ...(ev.offerCash > 0 ? [`${ev.offerCash.toLocaleString()}${map.currencyUnit}`] : []),
+        ].join(' + ') || '없음';
+      const rightSummary =
+        [
+          ...ev.requestStations.map((s) => stName(s)),
+          ...(ev.requestCash > 0 ? [`${ev.requestCash.toLocaleString()}${map.currencyUnit}`] : []),
+        ].join(' + ') || '없음';
+      return {
+        id,
+        kind: 'trade',
+        actorName: `${p.name} ⇄ ${tgt.name}`,
+        actorColor: '#22c55e',
+        title: translate('ko', 'feedback.tradeAccepted'),
+        tradeVisual: {
+          stage: 'accepted',
+          leftName: p.name,
+          leftColor: p.color,
+          leftSummary,
+          rightName: tgt.name,
+          rightColor: tgt.color,
+          rightSummary,
+        },
+      };
+    }
+    case 'TRADE_REJECTED': {
       const p = player(ev.proposerIndex);
       const tgt = player(ev.targetIndex);
       return {
         id,
-        kind: 'auction',
-        actorName: `${p.name} ⇄ ${tgt.name}`,
-        actorColor: p.color,
-        title: translate('ko', 'feedback.tradeAccepted'),
+        kind: 'trade',
+        actorName: `${tgt.name} ✕ ${p.name}`,
+        actorColor: '#ef4444',
+        title: translate('ko', 'feedback.tradeRejected'),
+        tradeVisual: {
+          stage: 'rejected',
+          leftName: p.name,
+          leftColor: p.color,
+          leftSummary: '제안 취소',
+          rightName: tgt.name,
+          rightColor: tgt.color,
+          rightSummary: '거절함',
+        },
       };
     }
     default:
@@ -427,8 +543,11 @@ export function App() {
         const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current);
         if (fb) {
           setGameState(nextState);
-          showFeedback(fb, 1250);
-          await delay(820);
+          const isFast =
+            ev.type === 'AUCTION_BID' || ev.type === 'TRADE_PROPOSED' || ev.type === 'TRADE_REJECTED';
+          const isHighlight = ev.type === 'AUCTION_ENDED' || ev.type === 'TRADE_ACCEPTED';
+          showFeedback(fb, isFast ? 750 : isHighlight ? 1550 : 1250);
+          await delay(isFast ? 460 : isHighlight ? 1050 : 820);
         }
       }
       setGameState(nextState);

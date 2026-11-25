@@ -2594,3 +2594,229 @@ body,
   font-size: 12.5px;
   color: #cbd5e1;
 }
+
+/* ================= AUCTION & TRADE CENTER EFFECTS ================= */
+@keyframes gavelStrike {
+  0% {
+    transform: rotate(28deg);
+  }
+  42% {
+    transform: rotate(-14deg);
+  }
+  65% {
+    transform: rotate(8deg);
+  }
+  85% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gavelTap {
+  0% {
+    transform: rotate(16deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes shockRing {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes tradeSpinPop {
+  0% {
+    transform: scale(0.6) rotate(-90deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.12) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes tradeShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.center-feedback-card.kind-trade {
+  min-width: 320px;
+  max-width: min(500px, 92vw);
+}
+
+.cf-auction-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 6px 0 8px;
+}
+
+.cf-gavel-wrap {
+  width: 92px;
+  height: 70px;
+  flex-shrink: 0;
+}
+
+.gavel-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gavel-svg .gavel-arm {
+  transform-origin: 96px 62px;
+}
+
+.gavel-svg.stage-won .gavel-arm,
+.gavel-svg.stage-start .gavel-arm {
+  animation: gavelStrike 0.55s ease-out forwards;
+}
+
+.gavel-svg.stage-bid .gavel-arm {
+  animation: gavelTap 0.35s ease-out forwards;
+}
+
+.gavel-ring {
+  transform-origin: 42px 68px;
+  animation: shockRing 0.65s ease-out infinite;
+}
+
+.gavel-ring.delayed {
+  animation-delay: 0.2s;
+}
+
+.cf-auction-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.cf-station-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cf-bid-amount {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.cf-trade-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+
+.cf-trade-side {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  text-align: center;
+}
+
+.cf-trade-side.left {
+  animation: slideInLeft 0.32s ease-out forwards;
+}
+
+.cf-trade-side.right {
+  animation: slideInRight 0.32s ease-out forwards;
+}
+
+.cf-trade-name {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cf-trade-items {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f1f5f9;
+  word-break: keep-all;
+}
+
+.cf-trade-center {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cf-trade-center.stage-accepted,
+.cf-trade-center.stage-proposed {
+  animation: tradeSpinPop 0.42s ease-out forwards;
+}
+
+.cf-trade-center.stage-rejected {
+  animation: tradeShake 0.4s ease-in-out forwards;
+}
+
+.trade-icon-svg {
+  width: 44px;
+  height: 44px;
+}
