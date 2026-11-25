@@ -223,6 +223,8 @@ body,
   isolation: isolate;
   z-index: 1;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .globe-canvas-wrap.compact {
@@ -238,6 +240,8 @@ body,
   border: 1px solid rgba(148, 163, 184, 0.4);
   background: rgba(15, 23, 42, 0.88);
   color: #e2e8f0;
+  user-select: none;
+  -webkit-user-select: none;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
