@@ -95,11 +95,15 @@ export class MapGraph {
     return this.loopDirection === 'cw' ? -1 : 1;
   }
 
-  /** All valid outgoing arms from a cell (excludes the loop's reverse arm) */
+  private isLoopLine(lineId: string): boolean {
+    return Boolean(this.lineById.get(lineId)?.isLoop);
+  }
+
+  /** All valid outgoing arms from a cell (excludes any loop line's reverse arm) */
   getValidOutgoingArms(cellId: string): LineArm[] {
     const arms = this.armsByCell.get(cellId) ?? [];
     return arms.filter(
-      (a) => !(a.lineId === this.map.loopLineId && a.dir === this.loopBackwardDir)
+      (a) => !(this.isLoopLine(a.lineId) && a.dir === this.loopBackwardDir)
     );
   }
 
@@ -133,15 +137,18 @@ export class MapGraph {
         const cand = arms[(arrivalArmIdx + sweepSign * q + n) % n];
         if (
           cand.lineId !== arrivedLineId &&
-          !(cand.lineId === this.map.loopLineId && cand.dir === this.loopBackwardDir)
+          !(this.isLoopLine(cand.lineId) && cand.dir === this.loopBackwardDir)
         ) {
           return { lineId: cand.lineId, dir: cand.dir };
         }
       }
     }
 
-    if (arrivedLineId !== this.map.loopLineId && this.isFarEnd(cellId, arrivedLineId, arrivedDir)) {
-      return { lineId: this.map.loopLineId, dir: this.loopForwardDir };
+    if (!this.isLoopLine(arrivedLineId) && this.isFarEnd(cellId, arrivedLineId, arrivedDir)) {
+      const servingLoop = this.map.lines.find(
+        (l) => l.isLoop && l.stations.includes(cellId)
+      );
+      return { lineId: servingLoop?.id ?? this.map.loopLineId, dir: this.loopForwardDir };
     }
     return { lineId: arrivedLineId, dir: arrivedDir };
   }
@@ -169,12 +176,13 @@ export class MapGraph {
     const nextIdx = idx + dir;
     const nextStationId = line.stations[nextIdx];
     if (nextIdx <= 0 || nextIdx >= line.stations.length - 1) {
-      const loopLine = this.lineById.get(this.map.loopLineId);
-      const isOnLoop = loopLine ? loopLine.stations.includes(nextStationId) : false;
-      if (isOnLoop) {
+      const servingLoop = this.map.lines.find(
+        (l) => l.isLoop && l.stations.includes(nextStationId)
+      );
+      if (servingLoop) {
         return {
           stationId: nextStationId,
-          lineId: this.map.loopLineId,
+          lineId: servingLoop.id,
           dir: this.loopForwardDir,
           endedBranch: true,
           oldLineId: lineId,
@@ -242,8 +250,9 @@ export class MapGraph {
   /** Teleport arrival direction per Rule I11 */
   getTeleportExit(stationId: string): { lineId: string; dir: 1 | -1 } {
     const serving = this.linesServingStation.get(stationId) ?? [this.map.loopLineId];
-    if (serving.includes(this.map.loopLineId)) {
-      return this.getExit(stationId, this.map.loopLineId, this.loopForwardDir);
+    const servingLoop = this.map.lines.find((l) => l.isLoop && serving.includes(l.id));
+    if (servingLoop) {
+      return this.getExit(stationId, servingLoop.id, this.loopForwardDir);
     }
     // First line in map.lines order entering forward (+1)
     for (const line of this.map.lines) {

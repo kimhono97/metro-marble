@@ -13,6 +13,7 @@ import {
 import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
 import { TOKYO_MAP } from '../src/maps/tokyo/tokyoMap';
+import { BEIJING_MAP } from '../src/maps/beijing/beijingMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -524,6 +525,113 @@ describe('Tokyo Map (Yamanote + 16 Lines incl. East & Bay Loop) Invariants & Sim
       actions: session.getActionLog(),
     });
     const rebuilt = reconstructReplayState(replay, TOKYO_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Beijing Map (Line 10 & Line 2 Double Loop + 11 Lines) Invariants & Simulation', () => {
+  it('has 48 playable cells, 14 zones, 32 cards, 2 loop lines, and zero stations inside water', () => {
+    const graph = new MapGraph(BEIJING_MAP);
+    expect(graph.cellIds).toHaveLength(48);
+    expect(BEIJING_MAP.zones).toHaveLength(14);
+    expect(BEIJING_MAP.cards).toHaveLength(32);
+    expect(BEIJING_MAP.hqCandidates).toHaveLength(6);
+    expect(BEIJING_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['10', '2']);
+
+    for (const zone of BEIJING_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = BEIJING_MAP.stations[stId];
+        expect(st?.isCell, `Beijing zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    for (const river of BEIJING_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(BEIJING_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          const dx = bx - ax;
+          const dz = bz - az;
+          const lenSq = dx * dx + dz * dz || 1e-6;
+          const t = Math.max(0, Math.min(1, ((st.x - ax) * dx + (st.z - az) * dz) / lenSq));
+          const d = Math.hypot(st.x - (ax + t * dx), st.z - (az + t * dz));
+          if (d < minDist) minDist = d;
+        }
+        expect(
+          minDist,
+          `Beijing station ${st.id} sits on ${river.name} (dist=${minDist.toFixed(2)})`
+        ).toBeGreaterThan(halfWidth);
+      }
+    }
+
+    const pointInPoly = (x: number, z: number, poly: [number, number][]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, zi] = poly[i];
+        const [xj, zj] = poly[j];
+        if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+    for (const st of Object.values(BEIJING_MAP.stations)) {
+      const inWaterBody = (BEIJING_MAP.waterBodies ?? []).some((wb) => pointInPoly(st.x, st.z, wb.polygon));
+      if (inWaterBody) {
+        const onIsland = (BEIJING_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
+        expect(onIsland, `Beijing station ${st.id} sits inside a waterBody`).toBe(true);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 48 Beijing cells (CW & CCW double-loop) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(BEIJING_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Beijing ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(BEIJING_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(BEIJING_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Beijing match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: BEIJING_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: BEIJING_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: BEIJING_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: BEIJING_MAP }),
+    ];
+    const session = new GameSession({
+      map: BEIJING_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261210,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: BEIJING_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, BEIJING_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

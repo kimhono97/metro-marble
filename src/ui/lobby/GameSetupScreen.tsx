@@ -302,14 +302,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     }));
     const upcoming: GlobeCityPin[] = [
       {
-        id: 'beijing',
-        name: t('city.beijing'),
-        subtitle: t('city.beijingSub'),
-        lat: 39.9042,
-        lng: 116.4074,
-        available: false,
-      },
-      {
         id: 'taipei',
         name: t('city.taipei'),
         subtitle: t('city.taipeiSub'),

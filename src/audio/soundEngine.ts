@@ -7,7 +7,7 @@
  *   cash flow, building upgrades, auction gavel, trade deals, and alerts.
  */
 
-export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'moscow' | 'london' | 'default';
+export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'london' | 'default';
 
 export interface BgmConfig {
   url?: string;
@@ -162,6 +162,30 @@ const THEME_PHRASES: Record<
       47, null, null, null, 52, null, null, null,
       50, null, null, null, 57, null, null, null,
       52, null, null, null, 50, null, null, null,
+    ],
+  },
+  // Beijing: Chinese Gong-mode pentatonic (G-A-B-D-E) inspired by Jasmine / Guzheng phrasing
+  beijing: {
+    tempoMs: 440,
+    melody: [
+      67, null, 69, 71, 74, null, 71, 69,
+      67, null, 64, null, 62, null, null, null,
+      64, null, 67, 69, 71, null, 74, 76,
+      74, null, 71, 69, 67, null, null, null,
+      71, null, 74, 76, 74, null, 71, 69,
+      67, null, 64, null, 67, null, null, null,
+      69, null, 71, 69, 67, null, 64, 62,
+      67, null, null, null, null, null, null, null,
+    ],
+    bass: [
+      55, null, null, null, 50, null, null, null,
+      52, null, null, null, 50, null, null, null,
+      48, null, null, null, 55, null, null, null,
+      50, null, null, null, 55, null, null, null,
+      52, null, null, null, 50, null, null, null,
+      48, null, null, null, 55, null, null, null,
+      50, null, null, null, 52, null, null, null,
+      55, null, null, null, null, null, null, null,
     ],
   },
   // Moscow: Warm Slavic natural minor
