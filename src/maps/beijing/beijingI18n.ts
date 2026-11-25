@@ -7,27 +7,27 @@ export const BEIJING_MAP_I18N: LocalizedText<{
 }> = {
   ko: {
     name: '베이징',
-    subtitle: '10호선·2호선 이중 순환선 + 11개 간선 · 48개 환승역',
+    subtitle: '10호선·2호선 이중 순환선 + 11개 간선 · 50개 환승역',
     currencyUnit: '억',
   },
   en: {
     name: 'Beijing',
-    subtitle: 'Line 10 & Line 2 Double Loop + 11 Radial Lines · 48 Transfer Stations',
+    subtitle: 'Line 10 & Line 2 Double Loop + 11 Radial Lines · 50 Transfer Stations',
     currencyUnit: 'B',
   },
   ja: {
     name: '北京',
-    subtitle: '10号線・2号線二重環状線 + 11路線 · 48乗換駅',
+    subtitle: '10号線・2号線二重環状線 + 11路線 · 50乗換駅',
     currencyUnit: '億',
   },
   'zh-CN': {
     name: '北京',
-    subtitle: '10号线·2号线双环线 + 11条干线 · 48座换乘站',
+    subtitle: '10号线·2号线双环线 + 11条干线 · 50座换乘站',
     currencyUnit: '亿',
   },
   'zh-TW': {
     name: '北京',
-    subtitle: '10號線·2號線雙環線 + 11條幹線 · 48座轉乘站',
+    subtitle: '10號線·2號線雙環線 + 11條幹線 · 50座轉乘站',
     currencyUnit: '億',
   },
 };

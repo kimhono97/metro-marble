@@ -21,7 +21,8 @@ import {
  * and 11 radial/cross lines (1, 4, 5, 6, 7, 8, 9, 13W, 13E, 14, 19).
  */
 const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; lng: number }> = {
-  // Line 10 Outer Loop (19 playable cells, clockwise from NW)
+  // Line 10 Outer Loop (21 playable cells, clockwise from NW)
+  bagou: { name: '바거우', fullName: '바거우', lat: 39.9742, lng: 116.2943 },
   haidianhuangzhuang: { name: '하이뎬황좡', fullName: '하이뎬황좡', lat: 39.9760, lng: 116.3176 },
   zhichunlu: { name: '즈춘루', fullName: '즈춘루', lat: 39.9765, lng: 116.3399 },
   mudanyuan: { name: '무단위안', fullName: '무단위안', lat: 39.9763, lng: 116.3698 },
@@ -37,6 +38,7 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   dahongmen: { name: '다훙먼', fullName: '다훙먼', lat: 39.8454, lng: 116.3989 },
   jiaomenxi: { name: '자오먼시', fullName: '자오먼시', lat: 39.8458, lng: 116.3712 },
   caoqiao: { name: '차오차오', fullName: '차오차오', lat: 39.8459, lng: 116.3512 },
+  fengtaizhan: { name: '펑타이잔', fullName: '펑타이잔', lat: 39.8501, lng: 116.3052 },
   xiju: { name: '시쥐', fullName: '시쥐', lat: 39.8664, lng: 116.3037 },
   liuliqiao: { name: '류리차오', fullName: '류리차오', lat: 39.8803, lng: 116.3027 },
   gongzhufen: { name: '궁주펀', fullName: '궁주펀', lat: 39.9075, lng: 116.3099 },
@@ -223,10 +225,10 @@ const LINES_RAW: SubwayLineSpec[] = [
 
 const ZONES: ZoneSpec[] = [
   { id: 'A', name: '자오먼·다훙먼', color: '#8B5A2B', stations: ['dahongmen', 'jiaomenxi', 'caoqiao'] },
-  { id: 'B', name: '시쥐·류리차오', color: '#5BA4CF', stations: ['xiju', 'liuliqiao', 'jingfengmen'] },
+  { id: 'B', name: '시쥐·류리차오', color: '#5BA4CF', stations: ['fengtaizhan', 'xiju', 'liuliqiao', 'jingfengmen'] },
   { id: 'C', name: '쑹자좡·스리허', color: '#E06D94', stations: ['songjiazhuang', 'shilihe', 'puhuangyu'] },
   { id: 'D', name: '베이투청·후이신', color: '#F08C2E', stations: ['beitucheng', 'huixinxijienankou', 'shaoyaoju'] },
-  { id: 'E', name: '중관춘·즈춘루', color: '#D94343', stations: ['haidianhuangzhuang', 'zhichunlu', 'mudanyuan'] },
+  { id: 'E', name: '중관춘·즈춘루', color: '#D94343', stations: ['bagou', 'haidianhuangzhuang', 'zhichunlu', 'mudanyuan'] },
   { id: 'F', name: '궁주펀·츠서우스', color: '#E8C53A', stations: ['cishousi', 'gongzhufen', 'junshibowuguan'] },
   { id: 'G', name: '국가도서관·처궁좡', color: '#3FA36C', stations: ['guojiatushuguan', 'baishiqiaonan', 'chegongzhuang'] },
   { id: 'H', name: '융딩먼·츠치커우', color: '#8E5AD1', stations: ['yongdingmenwai', 'ciqikou', 'zhushikou'] },
@@ -243,7 +245,8 @@ const DEEDS: Record<string, DeedSpec> = {
   dahongmen: { kind: 'street', groupId: 'A', price: 60, rent: [1, 5, 20, 65, 110, 175], houseCost: 50 },
   jiaomenxi: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 35, 100, 180, 255], houseCost: 50 },
   caoqiao: { kind: 'street', groupId: 'A', price: 70, rent: [3, 15, 45, 135, 235, 325], houseCost: 50 },
-  // Zone B
+  // Zone B (4-station zone)
+  fengtaizhan: { kind: 'street', groupId: 'B', price: 80, rent: [3, 16, 45, 145, 230, 325], houseCost: 50 },
   xiju: { kind: 'street', groupId: 'B', price: 85, rent: [4, 18, 50, 160, 250, 350], houseCost: 50 },
   liuliqiao: { kind: 'street', groupId: 'B', price: 90, rent: [4, 20, 55, 175, 265, 370], houseCost: 50 },
   jingfengmen: { kind: 'street', groupId: 'B', price: 100, rent: [4, 20, 65, 190, 280, 385], houseCost: 50 },
@@ -255,7 +258,8 @@ const DEEDS: Record<string, DeedSpec> = {
   beitucheng: { kind: 'street', groupId: 'D', price: 130, rent: [12, 60, 180, 540, 760, 920], houseCost: 100 },
   huixinxijienankou: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
   shaoyaoju: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
-  // Zone E
+  // Zone E (4-station zone)
+  bagou: { kind: 'street', groupId: 'E', price: 145, rent: [12, 60, 180, 540, 760, 940], houseCost: 100 },
   haidianhuangzhuang: { kind: 'street', groupId: 'E', price: 150, rent: [13, 65, 190, 565, 785, 970], houseCost: 100 },
   zhichunlu: { kind: 'street', groupId: 'E', price: 160, rent: [14, 70, 215, 600, 840, 1080], houseCost: 100 },
   mudanyuan: { kind: 'street', groupId: 'E', price: 170, rent: [16, 80, 230, 635, 875, 1115], houseCost: 100 },
@@ -531,7 +535,7 @@ function buildBeijingStations(): Record<string, StationSpec> {
 export const BEIJING_MAP: CityMapSpec = {
   id: 'beijing',
   name: '베이징',
-  subtitle: '10호선·2호선 이중 순환선 + 11개 간선 · 48개 환승역',
+  subtitle: '10호선·2호선 이중 순환선 + 11개 간선 · 50개 환승역',
   currencyUnit: '억',
   nativeLocale: 'zh-CN',
   i18n: BEIJING_MAP_I18N,
@@ -543,11 +547,11 @@ export const BEIJING_MAP: CityMapSpec = {
   stations: buildBeijingStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: BEIJING_ZONE_I18N[z.id] })),
   hqCandidates: [
-    'haidianhuangzhuang',
+    'mudanyuan',
     'huixinxijienankou',
     'sanyuanqiao',
     'shuangjing',
-    'jiaomenxi',
+    'songjiazhuang',
     'gongzhufen',
   ],
   waterways: [

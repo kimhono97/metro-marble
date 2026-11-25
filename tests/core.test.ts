@@ -531,9 +531,9 @@ describe('Tokyo Map (Yamanote + 16 Lines incl. East & Bay Loop) Invariants & Sim
 });
 
 describe('Beijing Map (Line 10 & Line 2 Double Loop + 11 Lines) Invariants & Simulation', () => {
-  it('has 48 playable cells, 14 zones, 32 cards, 2 loop lines, and zero stations inside water', () => {
+  it('has 50 playable cells, 14 zones, 32 cards, 2 loop lines, and zero stations inside water', () => {
     const graph = new MapGraph(BEIJING_MAP);
-    expect(graph.cellIds).toHaveLength(48);
+    expect(graph.cellIds).toHaveLength(50);
     expect(BEIJING_MAP.zones).toHaveLength(14);
     expect(BEIJING_MAP.cards).toHaveLength(32);
     expect(BEIJING_MAP.hqCandidates).toHaveLength(6);
