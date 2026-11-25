@@ -1058,14 +1058,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 </div>
                 <footer className="lobby-footer" style={{ marginTop: 14 }}>
                   <div className="lobby-hints">
-                    <span>• 위에서 선택한 도시 맵과 게임 규칙이 온라인 방에 그대로 적용됩니다.</span>
+                    <span>{t('lobby.host.applyNote')}</span>
                   </div>
                   <button
                     type="button"
                     className="btn btn-primary btn-xl"
                     onClick={() =>
                       onCreateHostRoom({
-                        hostName: slots[0].name.trim() || '서울메트로',
+                        hostName: slots[0].name.trim() || getMapOperatorNames(selectedMap, locale).defaultHuman,
                         mapId: selectedMapId,
                         maxRounds,
                         turnTimeoutSec: turnTimeoutSec || 45,
@@ -1109,20 +1109,20 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         </div>
                         <div className="roster-role">
                           {seat.kind === 'host'
-                            ? '방장 (나)'
+                            ? t('lobby.host.hostMe')
                             : seat.kind === 'remote'
                             ? seat.connected
-                              ? '🟢 온라인 참가'
-                              : '⏳ 접속 대기'
-                            : '로컬 AI'}
+                              ? t('lobby.host.onlineJoined')
+                              : t('lobby.host.waitingJoin')
+                            : t('lobby.role.localAi')}
                         </div>
                         <div className="roster-ai-name">
                           {seat.kind === 'remote' && !seat.connected
-                            ? '초대 코드로 참가 대기 중...'
+                            ? t('lobby.host.waitingCode')
                             : seat.name}
                         </div>
                         {seat.kind === 'host' ? (
-                          <div className="roster-human-tag">방장</div>
+                          <div className="roster-human-tag">{t('lobby.host.hostTag')}</div>
                         ) : (
                           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                             <button

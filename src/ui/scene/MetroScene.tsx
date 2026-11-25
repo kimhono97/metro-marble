@@ -283,6 +283,7 @@ const TrainToken: React.FC<{
   slotOffset: [number, number];
   isActive: boolean;
   suspended: boolean;
+  suspendedLabel: string;
   playerNumber: number;
   activeMove: ActiveTrainMove | null;
   playerIndex: number;
@@ -294,6 +295,7 @@ const TrainToken: React.FC<{
   slotOffset,
   isActive,
   suspended,
+  suspendedLabel,
   playerNumber,
   activeMove,
   playerIndex,
@@ -433,7 +435,7 @@ const TrainToken: React.FC<{
             whiteSpace: 'nowrap',
           }}
         >
-          {suspended ? `P${playerNumber} 정지` : `P${playerNumber}`}
+          {suspended ? `P${playerNumber} ${suspendedLabel}` : `P${playerNumber}`}
         </div>
       </Html>
     </group>
@@ -725,6 +727,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
             slotOffset={offset}
             isActive={state.activePlayerIndex === p.index && state.phase !== 'CHOOSE_HQ'}
             suspended={p.suspended}
+            suspendedLabel={t('hud.suspended')}
             playerNumber={p.index + 1}
             activeMove={activeMove}
             playerIndex={p.index}

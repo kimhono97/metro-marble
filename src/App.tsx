@@ -597,7 +597,7 @@ export function App() {
   const [activeMove, setActiveMove] = useState<ActiveTrainMove | null>(null);
   const [centerFeedback, setCenterFeedback] = useState<CenterFeedbackItem | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
-  const [banner, setBanner] = useState<string>('본사 역(주황색 표시)을 선택해 게임을 시작하세요.');
+  const [banner, setBanner] = useState<string>('');
   const [pendingDecision, setPendingDecision] = useState<PendingHumanDecision | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
@@ -783,7 +783,7 @@ export function App() {
     setCompletedReplay(null);
     setShowResultModal(false);
     setCameraMode('focus');
-    setBanner('본사 역(주황색 표시)을 클릭해 본사를 설립하세요. (균일 230억)');
+    setBanner(translate(localeRef.current, 'banner.chooseHqStart'));
   }, []);
 
   // Countdown timer for human decision when turnTimeoutSec > 0
@@ -881,7 +881,9 @@ export function App() {
         rules: { ...config.rules, maxRounds: config.maxRounds },
         turnTimeoutSec: config.turnTimeoutSec,
         onTimeout: (pIdx) => {
-          const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
+          const msg = translate(localeRef.current, 'event.timeoutAuto', {
+            player: playerInits[pIdx]?.name ?? `P${pIdx + 1}`,
+          });
           setBanner(msg);
           setLogs((prev) => [msg, ...prev].slice(0, 80));
         },
@@ -1052,7 +1054,9 @@ export function App() {
       rules: { ...snap.rules, maxRounds: snap.maxRounds },
       turnTimeoutSec: hostTimeoutSecRef.current,
       onTimeout: (pIdx) => {
-        const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
+        const msg = translate(localeRef.current, 'event.timeoutAuto', {
+          player: playerInits[pIdx]?.name ?? `P${pIdx + 1}`,
+        });
         setBanner(msg);
         setLogs((prev) => [msg, ...prev].slice(0, 80));
       },
@@ -1809,12 +1813,14 @@ export function App() {
                 {mobileSheet === 'stations' &&
                   legalActions.filter((a) => a.type === 'BUILD_FACILITY').length > 0 && (
                     <span className="mini-tag build">
-                      개발 가능 {legalActions.filter((a) => a.type === 'BUILD_FACILITY').length}
+                      {t('hud.buildable', {
+                        count: legalActions.filter((a) => a.type === 'BUILD_FACILITY').length,
+                      })}
                     </span>
                   )}
               </div>
               <button className="btn-xs" onClick={() => setMobileSheet('none')}>
-                ✕ 닫기
+                ✕ {t('common.close')}
               </button>
             </div>
             <div className="mobile-sheet-body">
@@ -1846,7 +1852,7 @@ export function App() {
                 <div className="log-list" style={{ maxHeight: '32dvh' }}>
                   {logs.length === 0 ? (
                     <div className="muted" style={{ fontSize: 13 }}>
-                      게임 시작 대기 중...
+                      {t('hud.waitingStart')}
                     </div>
                   ) : (
                     logs.map((line, i) => (
@@ -2123,7 +2129,7 @@ export function App() {
                   </span>
                 )}
                 <span style={{ color: '#fcd34d' }}>
-                  ⚠️ 빚 청산 ({debtReason(gameState.debt.reason, map)}) · 부족액{' '}
+                  {t('debt.title', { reason: debtReason(gameState.debt.reason, map) })}{' '}
                   <b>{money(shortage, map)}</b>
                 </span>
                 <div className="dock-buttons">
@@ -2132,7 +2138,10 @@ export function App() {
                     const refund = Math.floor((st.deed?.houseCost ?? 0) / 2);
                     return (
                       <button key={`sell-${a.stationId}`} className="btn btn-warn" onClick={() => handleAction(a)}>
-                        📉 {stationName(map, a.stationId)} 시설 매각 (+{money(refund, map)})
+                        {t('debt.sellFacility', {
+                          station: stationName(map, a.stationId),
+                          refund: money(refund, map),
+                        })}
                       </button>
                     );
                   })}
@@ -2140,7 +2149,10 @@ export function App() {
                     const mv = getMortgageValue(map, a.stationId);
                     return (
                       <button key={`mort-${a.stationId}`} className="btn btn-primary" onClick={() => handleAction(a)}>
-                        🏦 {stationName(map, a.stationId)} 담보 대출 (+{money(mv, map)})
+                        {t('debt.mortgage', {
+                          station: stationName(map, a.stationId),
+                          amount: money(mv, map),
+                        })}
                       </button>
                     );
                   })}
@@ -2148,9 +2160,9 @@ export function App() {
                     <button
                       className={hasLiquidation ? 'btn btn-xs btn-danger-subtle' : 'btn btn-danger btn-lg'}
                       onClick={() => handleAction(bankruptAct)}
-                      title={hasLiquidation ? '먼저 위 담보 대출이나 시설 매각으로 파산을 막을 수 있습니다' : undefined}
+                      title={hasLiquidation ? t('debt.bankruptHint') : undefined}
                     >
-                      파산 선언
+                      {t('debt.declareBankrupt')}
                     </button>
                   )}
                 </div>
