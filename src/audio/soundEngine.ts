@@ -88,148 +88,207 @@ function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+type PluckTimbre = 'lounge' | 'gayageum' | 'koto' | 'guzheng' | 'balalaika' | 'harp';
 /**
- * Calm, spacious traditional melody phrases (MIDI note or null for rest)
- * played at a relaxed tempo (~68 BPM) so long boardgame sessions stay soothing.
+ * Soft acoustic percussion codes:
+ * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran)
+ * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi)
+ * - 'D': combined low+rim downbeat (Janggu Deong)
+ * - 'W': hollow woodblock (Chinese Muyu / Bangzi)
+ * - 'H': soft brushed shaker/tick (Lounge)
  */
-const THEME_PHRASES: Record<
-  BgmTheme,
-  {
-    tempoMs: number;
-    melody: (number | null)[];
-    bass: (number | null)[];
-  }
-> = {
-  // Lobby: Calm global transit lounge (Fmaj7 - Dm7 - Bbmaj7 - C9 gentle electric-bell phrasing)
+type PercHit = 'K' | 'T' | 'D' | 'W' | 'H' | null;
+
+interface ThemePattern {
+  tempoMs: number;
+  timbre: PluckTimbre;
+  melody: (number | null)[];
+  harmony?: (number | null)[];
+  bass: (number | null)[];
+  perc?: PercHit[];
+}
+
+/**
+ * Subdivided traditional rhythmic BGM patterns (16th-note / compound 9/8 / 6/8 grids)
+ * so each city's native groove and melodic phrasing come alive while staying calm and soothing.
+ */
+const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
+  // Lobby: Relaxed 16th-note global transit lounge (Fmaj7 - Dm7 - Bbmaj7 - C9)
   lobby: {
-    tempoMs: 470,
+    tempoMs: 195,
+    timbre: 'lounge',
     melody: [
-      65, null, 69, null, 72, null, 76, null,
-      74, null, 72, null, 69, null, null, null,
-      62, null, 65, null, 69, null, 72, null,
-      69, null, 65, null, 64, null, null, null,
-      70, null, 69, null, 65, null, 62, null,
-      65, null, 69, null, 72, null, null, null,
-      67, null, 72, null, 74, null, 72, null,
-      69, null, null, null, null, null, null, null,
+      65, null, null, 69, null, null, 72, null, 76, null, 74, null, 72, null, 69, null,
+      62, null, null, 65, null, 69, null, 72, 69, null, null, 65, 64, null, null, null,
+      70, null, null, 69, null, null, 65, null, 62, null, 65, null, 69, null, 72, null,
+      67, null, 72, null, 74, null, 72, 69, 65, null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      null, null, 60, null, null, null, null, null, null, null, 60, null, null, null, null, null,
+      null, null, 57, null, null, null, null, null, null, null, 57, null, null, null, null, null,
+      null, null, 58, null, null, null, null, null, null, null, 58, null, null, null, null, null,
+      null, null, 60, null, null, null, null, null, null, null, null, null, null, null, null, null,
     ],
     bass: [
-      53, null, null, null, 48, null, null, null,
-      50, null, null, null, 57, null, null, null,
-      46, null, null, null, 53, null, null, null,
-      48, null, null, null, 55, null, null, null,
-      46, null, null, null, 53, null, null, null,
-      50, null, null, null, 57, null, null, null,
-      48, null, null, null, 55, null, null, null,
-      53, null, null, null, null, null, null, null,
+      53, null, null, null, null, null, 48, null, null, null, 53, null, null, null, 48, null,
+      50, null, null, null, null, null, 57, null, null, null, 50, null, null, null, 55, null,
+      46, null, null, null, null, null, 53, null, null, null, 46, null, null, null, 53, null,
+      48, null, null, null, null, null, 55, null, 53, null, null, null, null, null, null, null,
+    ],
+    perc: [
+      'K', null, 'H', null, null, null, 'H', null, 'K', null, 'H', null, null, 'H', null, null,
     ],
   },
-  // Seoul: Korean Pyeongjo pentatonic (C-D-E-G-A) inspired by Arirang / Gayageum phrasing
+
+  // Seoul: Korean Semachi-jangdan (세마치장단 9/8 = 3+3+3 compound triple, 36 steps = 4 bars)
+  // Pyeongjo pentatonic (C-D-E-G-A) with Gayageum lilting grace phrasing & soft Janggu groove
   seoul: {
-    tempoMs: 440,
+    tempoMs: 185,
+    timbre: 'gayageum',
     melody: [
-      60, null, 62, 64, 67, null, 64, null,
-      69, null, 67, 64, 62, null, null, null,
-      64, null, 67, 69, 72, null, 69, 67,
-      64, null, 62, null, 60, null, null, null,
-      67, null, 69, 67, 64, null, 62, null,
-      64, null, 67, null, 69, null, null, null,
-      72, null, 69, 67, 64, null, 62, 64,
-      60, null, null, null, null, null, null, null,
+      // Bar 1 (9 steps: 1-2-3 | 4-5-6 | 7-8-9)
+      60, null, 62, 64, null, 67, 69, 67, 64,
+      // Bar 2
+      67, null, 64, 62, null, 60, 62, null, null,
+      // Bar 3
+      64, null, 67, 69, null, 72, 69, 67, 64,
+      // Bar 4
+      67, 64, 62, 60, null, null, null, null, null,
+      // Bar 5
+      69, null, 72, 74, null, 72, 69, 67, 64,
+      // Bar 6
+      67, null, 69, 67, 64, 62, 64, null, null,
+      // Bar 7
+      72, null, 69, 67, null, 64, 62, 64, 67,
+      // Bar 8
+      60, null, 64, 60, null, null, null, null, null,
+    ],
+    harmony: [
+      null, null, null, 55, null, null, null, null, null,
+      null, null, null, 55, null, null, null, null, null,
+      null, null, null, 60, null, null, null, null, null,
+      null, null, null, 55, null, null, null, null, null,
     ],
     bass: [
-      48, null, null, null, 55, null, null, null,
-      45, null, null, null, 50, null, null, null,
-      48, null, null, null, 52, null, null, null,
-      55, null, null, null, 48, null, null, null,
-      50, null, null, null, 55, null, null, null,
-      45, null, null, null, 52, null, null, null,
-      48, null, null, null, 55, null, null, null,
-      48, null, null, null, null, null, null, null,
+      48, null, null, null, null, null, 55, null, null,
+      45, null, null, null, null, null, 50, null, null,
+      48, null, null, null, null, null, 52, null, null,
+      55, null, null, 48, null, null, null, null, null,
+      50, null, null, null, null, null, 55, null, null,
+      45, null, null, null, null, null, 52, null, null,
+      48, null, null, null, null, null, 55, null, null,
+      48, null, null, null, null, null, null, null, null,
     ],
+    // Semachi Janggu: Deong(1) - Deok(4) - Kung(6) - Kung(7) - Deok(9)
+    perc: ['D', null, null, 'T', null, 'K', 'K', null, 'T'],
   },
-  // Tokyo: Japanese Yonanuki / Miyako-bushi gentle koto motif
+
+  // Tokyo: Japanese Koto & Shamisen 16th-note Miyako-bushi / Yo-scale (64 steps = 4 bars of 16)
+  // Crisp syncopated plucks, quick 16th grace turns (69-71-69), and subtle Taiko + Hyoshigi pulse
   tokyo: {
-    tempoMs: 430,
+    tempoMs: 175,
+    timbre: 'koto',
     melody: [
-      62, null, 64, 69, 71, null, 69, null,
-      64, null, 62, null, 59, null, null, null,
-      62, null, 64, 69, 74, null, 71, 69,
-      64, null, null, null, 62, null, null, null,
+      // Bar 1
+      62, null, 64, null, 69, null, 71, 69, 64, null, 62, 64, 69, null, null, null,
+      // Bar 2
+      71, null, 69, 64, 62, null, 59, null, 62, 64, 69, null, 64, null, null, null,
+      // Bar 3
+      62, null, 64, 69, 74, null, 71, 69, 71, null, 74, 76, 74, null, 71, null,
+      // Bar 4
+      69, 64, 62, null, 64, null, 59, 62, 62, null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      null, null, null, 57, null, null, null, null, null, null, null, 57, null, null, 62, null,
+      null, null, null, 55, null, null, null, null, null, null, null, 57, null, null, null, null,
+      null, null, null, 57, null, null, null, null, null, null, null, 62, null, null, 64, null,
+      null, null, null, 57, null, null, null, null, null, null, null, null, null, null, null, null,
     ],
     bass: [
-      50, null, null, null, 57, null, null, null,
-      47, null, null, null, 52, null, null, null,
-      50, null, null, null, 57, null, null, null,
-      52, null, null, null, 50, null, null, null,
+      50, null, null, null, null, null, 57, null, 50, null, null, null, 57, null, null, null,
+      47, null, null, null, null, null, 52, null, 50, null, null, null, 57, null, null, null,
+      50, null, null, null, null, null, 57, null, 52, null, null, null, 57, null, null, null,
+      52, null, null, null, 57, null, null, null, 50, null, null, null, null, null, null, null,
+    ],
+    // Subtle Japanese Taiko & wood clack syncopation
+    perc: [
+      'K', null, null, null, 'T', null, null, 'T', 'K', null, null, 'K', 'T', null, null, null,
     ],
   },
-  // Beijing: Chinese Gong-mode pentatonic (G-A-B-D-E) inspired by Jasmine / Guzheng phrasing
+
+  // Beijing: Chinese Gong-mode pentatonic (G-A-B-D-E) Guzheng 16th-note flowing arpeggios
+  // Inspired by Jiangnan Sizhu & Jasmine phrasing with crisp Muyu (woodblock) pulse
   beijing: {
-    tempoMs: 440,
+    tempoMs: 170,
+    timbre: 'guzheng',
     melody: [
-      67, null, 69, 71, 74, null, 71, 69,
-      67, null, 64, null, 62, null, null, null,
-      64, null, 67, 69, 71, null, 74, 76,
-      74, null, 71, 69, 67, null, null, null,
-      71, null, 74, 76, 74, null, 71, 69,
-      67, null, 64, null, 67, null, null, null,
-      69, null, 71, 69, 67, null, 64, 62,
-      67, null, null, null, null, null, null, null,
+      // Bar 1: flowing ascending arpeggio + graceful turn
+      67, null, 69, 71, 74, null, 71, 69, 67, 69, 71, null, 69, null, 67, null,
+      // Bar 2: gentle pentatonic cascade
+      64, null, 67, 69, 67, null, 64, 62, 64, null, 67, null, 62, null, null, null,
+      // Bar 3: bright high Guzheng flourish
+      67, 69, 71, 74, 76, null, 74, 71, 74, null, 76, 79, 76, null, 74, 71,
+      // Bar 4: serene resolution
+      69, null, 71, 69, 67, 64, 62, 64, 67, null, null, null, null, null, null, null,
+    ],
+    harmony: [
+      null, 62, null, null, null, 62, null, null, null, null, 62, null, null, 62, null, null,
+      null, 59, null, null, null, 62, null, null, null, 59, null, null, null, null, null, null,
+      null, 62, null, null, null, 67, null, null, null, 67, null, null, null, 64, null, null,
+      null, 62, null, null, null, 59, null, null, null, null, null, null, null, null, null, null,
     ],
     bass: [
-      55, null, null, null, 50, null, null, null,
-      52, null, null, null, 50, null, null, null,
-      48, null, null, null, 55, null, null, null,
-      50, null, null, null, 55, null, null, null,
-      52, null, null, null, 50, null, null, null,
-      48, null, null, null, 55, null, null, null,
-      50, null, null, null, 52, null, null, null,
-      55, null, null, null, null, null, null, null,
+      55, null, null, null, null, null, 50, null, 55, null, null, null, 50, null, null, null,
+      52, null, null, null, null, null, 50, null, 48, null, null, null, 50, null, null, null,
+      48, null, null, null, null, null, 55, null, 50, null, null, null, 55, null, null, null,
+      50, null, null, null, 52, null, null, null, 55, null, null, null, null, null, null, null,
+    ],
+    // Chinese Tanggu downbeat + crisp Muyu (woodblock) off-beat subdivision
+    perc: [
+      'K', null, 'W', null, 'W', null, null, 'W', 'K', null, 'W', null, 'W', null, 'W', null,
     ],
   },
-  // Moscow: Warm Slavic natural minor
+
+  // Moscow: Slavic natural minor 16th-note Balalaika rhythmic pulse
   moscow: {
-    tempoMs: 450,
+    tempoMs: 175,
+    timbre: 'balalaika',
     melody: [
-      57, null, 60, 64, 62, null, 60, null,
-      59, null, 57, 56, 57, null, null, null,
-      64, null, 65, 64, 62, null, 60, null,
-      59, null, 60, null, 57, null, null, null,
+      57, null, 60, 64, 62, null, 60, 59, 57, null, 56, 57, 60, null, null, null,
+      64, null, 65, 64, 62, null, 60, 59, 60, 59, 57, null, 57, null, null, null,
     ],
     bass: [
-      45, null, null, null, 52, null, null, null,
-      44, null, null, null, 45, null, null, null,
-      48, null, null, null, 50, null, null, null,
-      52, null, null, null, 45, null, null, null,
+      45, null, null, null, 52, null, null, null, 44, null, null, null, 45, null, null, null,
+      48, null, null, null, 50, null, null, null, 52, null, null, null, 45, null, null, null,
     ],
+    perc: ['K', null, null, 'T', 'K', null, 'T', null],
   },
-  // London: Gentle Celtic Mixolydian
+
+  // London: Celtic Mixolydian 6/8 Jig (12 steps per bar: 3+3+3+3 lilting groove)
   london: {
-    tempoMs: 420,
+    tempoMs: 165,
+    timbre: 'harp',
     melody: [
-      62, null, 66, 69, 67, null, 66, 64,
-      62, null, 60, null, 62, null, null, null,
-      69, null, 71, 69, 67, null, 66, 64,
-      60, null, 62, null, 62, null, null, null,
+      62, null, 66, 69, 67, 66, 64, null, 62, 60, null, 62,
+      69, null, 71, 69, 67, 66, 64, null, 60, 62, null, null,
     ],
     bass: [
-      50, null, null, null, 55, null, null, null,
-      48, null, null, null, 50, null, null, null,
-      50, null, null, null, 55, null, null, null,
-      48, null, null, null, 50, null, null, null,
+      50, null, null, 55, null, null, 48, null, null, 50, null, null,
+      50, null, null, 55, null, null, 48, null, null, 50, null, null,
     ],
+    perc: ['K', null, 'T', 'K', null, 'T'],
   },
+
   default: {
-    tempoMs: 440,
+    tempoMs: 185,
+    timbre: 'lounge',
     melody: [
-      60, null, 64, 67, 69, null, 67, null,
-      64, null, 62, null, 60, null, null, null,
+      60, null, 64, null, 67, null, 69, 67, 64, null, 62, null, 60, null, null, null,
     ],
     bass: [
-      48, null, null, null, 55, null, null, null,
-      45, null, null, null, 48, null, null, null,
+      48, null, null, null, 55, null, null, null, 45, null, null, null, 48, null, null, null,
     ],
+    perc: ['K', null, 'H', null, null, null, 'H', null],
   },
 };
 
@@ -409,13 +468,37 @@ class SoundEngine {
       const now = this.ctx.currentTime;
       const idx = this.bgmStep % pattern.melody.length;
       const mNote = pattern.melody[idx];
+      const hNote = pattern.harmony ? pattern.harmony[idx % pattern.harmony.length] : null;
       const bNote = pattern.bass[idx % pattern.bass.length];
+      const pHit = pattern.perc ? pattern.perc[idx % pattern.perc.length] : null;
 
       if (mNote !== null) {
-        this.playGayageumPluck(this.ctx, this.bgmGain, midiToHz(mNote), now, 0.36, 1.45);
+        this.playTraditionalPluck(
+          this.ctx,
+          this.bgmGain,
+          midiToHz(mNote),
+          now,
+          0.34,
+          pattern.timbre === 'koto' || pattern.timbre === 'guzheng' ? 0.95 : 1.25,
+          pattern.timbre
+        );
+      }
+      if (hNote !== null) {
+        this.playTraditionalPluck(
+          this.ctx,
+          this.bgmGain,
+          midiToHz(hNote),
+          now,
+          0.14,
+          0.72,
+          pattern.timbre
+        );
       }
       if (bNote !== null) {
-        this.playWarmPad(this.ctx, this.bgmGain, midiToHz(bNote), now, 0.22, 1.75);
+        this.playWarmPad(this.ctx, this.bgmGain, midiToHz(bNote), now, 0.21, 1.35);
+      }
+      if (pHit !== null) {
+        this.playSoftPerc(this.ctx, this.bgmGain, pHit, now);
       }
       this.bgmStep += 1;
     };
@@ -424,39 +507,51 @@ class SoundEngine {
     this.bgmTimer = window.setInterval(tick, pattern.tempoMs);
   }
 
-  /** Soft plucked string (Gayageum / Koto inspired) with low-pass warmth and gentle vibrato */
-  private playGayageumPluck(
+  /** Soft plucked string tailored per regional instrument (Gayageum / Koto / Guzheng / Balalaika / Harp) */
+  private playTraditionalPluck(
     ctx: AudioContext,
     dest: AudioNode,
     freq: number,
     startTime: number,
     gainPeak: number,
-    dur: number
+    dur: number,
+    timbre: PluckTimbre
   ): void {
     const osc = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    osc.type = 'triangle';
+    osc.type = timbre === 'koto' || timbre === 'guzheng' ? 'sawtooth' : 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
-    // Subtle pitch-bend (nonghyeon feel) on sustained notes
-    osc.frequency.exponentialRampToValueAtTime(freq * 1.004, startTime + 0.14);
-    osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.35);
+
+    // Regional pitch articulation: Gayageum nonghyeon bend, Guzheng slight silk shimmer
+    if (timbre === 'gayageum') {
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.006, startTime + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.28);
+    } else if (timbre === 'guzheng') {
+      osc.frequency.setValueAtTime(freq * 0.996, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.045);
+    }
 
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    osc2.frequency.setValueAtTime(freq * (timbre === 'guzheng' ? 3 : 2), startTime);
 
+    const brightStart =
+      timbre === 'koto' || timbre === 'guzheng'
+        ? Math.min(2800, freq * 5.2)
+        : Math.min(2100, freq * 4.0);
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(2200, freq * 4.2), startTime);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.4), startTime + dur * 0.75);
+    filter.frequency.setValueAtTime(brightStart, startTime);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.25), startTime + dur * 0.72);
 
+    const attack = timbre === 'koto' || timbre === 'balalaika' ? 0.008 : 0.014;
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.015);
+    gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
     const h2Gain = ctx.createGain();
-    h2Gain.gain.setValueAtTime(0.18, startTime);
+    h2Gain.gain.setValueAtTime(timbre === 'guzheng' ? 0.12 : 0.16, startTime);
 
     osc.connect(filter);
     osc2.connect(h2Gain);
@@ -468,6 +563,62 @@ class SoundEngine {
     osc2.start(startTime);
     osc.stop(startTime + dur + 0.05);
     osc2.stop(startTime + dur + 0.05);
+  }
+
+  /** Subtle acoustic traditional percussion (Janggu / Taiko / Muyu woodblock / Soft brush) */
+  private playSoftPerc(
+    ctx: AudioContext,
+    dest: AudioNode,
+    kind: Exclude<PercHit, null>,
+    startTime: number
+  ): void {
+    const hitLow = (baseHz: number, endHz: number, peak: number, dur: number) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseHz, startTime);
+      osc.frequency.exponentialRampToValueAtTime(endHz, startTime + dur);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.02);
+    };
+
+    const hitWood = (freq: number, peak: number, dur: number) => {
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.84, startTime + dur);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(freq * 1.15, startTime);
+      filter.Q.setValueAtTime(3.2, startTime);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(dest);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.02);
+    };
+
+    if (kind === 'K') {
+      hitLow(122, 62, 0.22, 0.14);
+    } else if (kind === 'D') {
+      hitLow(132, 66, 0.22, 0.16);
+      hitWood(920, 0.08, 0.055);
+    } else if (kind === 'T') {
+      hitWood(1080, 0.09, 0.05);
+    } else if (kind === 'W') {
+      hitWood(760, 0.085, 0.065);
+    } else if (kind === 'H') {
+      hitWood(2600, 0.035, 0.03);
+    }
   }
 
   /** Soft warm drone bass pad */
