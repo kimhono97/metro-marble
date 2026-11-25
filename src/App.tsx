@@ -826,7 +826,7 @@ export function App() {
       hostTimeoutSecRef.current = params.turnTimeoutSec;
       const roomId = generateRoomCode();
       const clientId = generateClientId('host');
-      const aiNames = pickRandomAiNames(2);
+      const aiNames = pickRandomAiNames(2, localeRef.current);
       const seats: RoomSeat[] = [
         {
           index: 0,
