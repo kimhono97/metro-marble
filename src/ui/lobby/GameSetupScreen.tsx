@@ -899,11 +899,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                               <button
                                 type="button"
                                 key={opt.value}
-                                title={opt.desc}
+                                title={t(`ai.diff.${opt.value}`)}
                                 className={`diff-btn ${slot.difficulty === opt.value ? 'active' : ''}`}
                                 onClick={() => updateSlot(idx, { difficulty: opt.value })}
                               >
-                                {opt.label}
+                                {t(`ai.diff.${opt.value}`)}
                               </button>
                             ))}
                           </div>

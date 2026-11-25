@@ -2391,6 +2391,50 @@ body,
 }
 
 @media (max-width: 639px) {
+  .lobby-root {
+    padding: 10px 8px;
+    overflow-x: hidden;
+  }
+
+  .lobby-card,
+  .lobby-card.hub-mode {
+    width: 100%;
+    max-width: 100%;
+    padding: 16px 14px;
+    gap: 16px;
+    overflow-x: hidden;
+  }
+
+  .lobby-sub-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .lobby-sub-header .lobby-sub-title {
+    order: 3;
+    flex: 1 0 100%;
+    text-align: left;
+    font-size: 16px;
+    margin-top: 2px;
+  }
+
+  .section-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .roster-row,
+  .diff-group,
+  .diff-btn {
+    min-width: 0;
+  }
+
+  .diff-btn {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .lobby-top-row {
     flex-direction: column-reverse;
     align-items: stretch;
