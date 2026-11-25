@@ -1,4 +1,97 @@
-import { LocalizedText } from '../../core/types';
+import { CityOperatorNames, LocalizedText } from '../../core/types';
+
+export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
+  ko: {
+    defaultHuman: '서울메트로',
+    defaultGuest: '한강철도',
+    aiPool: [
+      '한강레일',
+      '남산트랜짓',
+      '여의도익스프레스',
+      '광화문철도',
+      '잠실모빌리티',
+      '서초메트로',
+      '마포전철',
+      '동대문운수',
+      '청계라인',
+      '성수트램',
+      '용산코레일',
+      '강남익스프레스',
+    ],
+  },
+  en: {
+    defaultHuman: 'Seoul Metro',
+    defaultGuest: 'Han River Rail',
+    aiPool: [
+      'Han River Line',
+      'Namsan Transit',
+      'Yeouido Express',
+      'Gwanghwamun Rail',
+      'Jamsil Mobility',
+      'Seocho Metro',
+      'Mapo Transit',
+      'Dongdaemun Rail',
+      'Cheonggye Line',
+      'Seongsu Tram',
+      'Yongsan Rail',
+      'Gangnam Express',
+    ],
+  },
+  ja: {
+    defaultHuman: 'ソウルメトロ',
+    defaultGuest: '漢江鉄道',
+    aiPool: [
+      '漢江レール',
+      '南山トランジット',
+      '汝矣島急行',
+      '光化門鉄道',
+      '蚕室モビリティ',
+      '瑞草メトロ',
+      '麻浦電鉄',
+      '東大門運輸',
+      '清渓ライン',
+      '聖水トラム',
+      '龍山レール',
+      '江南エクスプレス',
+    ],
+  },
+  'zh-CN': {
+    defaultHuman: '首尔地铁',
+    defaultGuest: '汉江铁路',
+    aiPool: [
+      '汉江快轨',
+      '南山捷运',
+      '汝矣岛快线',
+      '光化门铁道',
+      '蚕室出行',
+      '瑞草地铁',
+      '麻浦电铁',
+      '东大门运业',
+      '清溪干线',
+      '圣水电车',
+      '龙山铁道',
+      '江南快线',
+    ],
+  },
+  'zh-TW': {
+    defaultHuman: '首爾地鐵',
+    defaultGuest: '漢江鐵路',
+    aiPool: [
+      '漢江快軌',
+      '南山捷運',
+      '汝矣島快線',
+      '光化門鐵道',
+      '蠶室出行',
+      '瑞草地鐵',
+      '麻浦電鐵',
+      '東大門運業',
+      '清溪幹線',
+      '聖水電車',
+      '龍山鐵道',
+      '江南快線',
+    ],
+  },
+};
 
 export const SEOUL_MAP_I18N: LocalizedText<{
   name: string;

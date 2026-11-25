@@ -80,6 +80,12 @@ export interface CardSpec {
   effect: CardEffect;
 }
 
+export interface CityOperatorNames {
+  defaultHuman: string;
+  defaultGuest: string;
+  aiPool: string[];
+}
+
 export interface CityMapSpec {
   id: string;
   name: string;
@@ -88,6 +94,8 @@ export interface CityMapSpec {
   /** Native/local language of this city (e.g. 'ko' for Seoul, 'ja' for Tokyo) */
   nativeLocale?: LocaleCode;
   i18n?: LocalizedText<{ name: string; subtitle: string; currencyUnit?: string }>;
+  /** City-themed operator names per locale for default player, guest, and AI roster */
+  operatorNames?: LocalizedText<CityOperatorNames>;
   loopLineId: string;
   lines: SubwayLineSpec[];
   stations: Record<string, StationSpec>;

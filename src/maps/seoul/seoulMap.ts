@@ -3,6 +3,7 @@ import {
   SEOUL_CARD_I18N,
   SEOUL_LINE_I18N,
   SEOUL_MAP_I18N,
+  SEOUL_OPERATOR_NAMES,
   SEOUL_STATION_I18N,
   SEOUL_ZONE_I18N,
 } from './seoulI18n';
@@ -511,6 +512,7 @@ export const SEOUL_MAP: CityMapSpec = {
   currencyUnit: '억',
   nativeLocale: 'ko',
   i18n: SEOUL_MAP_I18N,
+  operatorNames: SEOUL_OPERATOR_NAMES,
   loopLineId: '2',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: SEOUL_LINE_I18N[l.id] })),
   stations: buildSeoulStations(),

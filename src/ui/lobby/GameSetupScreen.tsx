@@ -42,108 +42,87 @@ export interface GameLaunchConfig {
 export type LobbyView = 'hub' | 'setup' | 'join' | 'history';
 export type SetupPlayMode = 'single' | 'online';
 
-const AI_NAME_POOLS: Record<LocaleCode, string[]> = {
-  ko: [
-    '사자교통',
-    '오즈메트로',
-    '도로시철도',
-    '한강레일',
-    '남산트랜짓',
-    '여의도익스프레스',
-    '광화문철도',
-    '잠실모빌리티',
-    '서초메트로',
-    '마포전철',
-    '동대문운수',
-    '청계라인',
-  ],
-  en: [
-    'Lion Transit',
-    'Oz Metro',
-    'Dorothy Rail',
-    'Han River Line',
-    'Namsan Express',
-    'Yeouido Rail',
-    'Gwanghwamun Co.',
-    'Jamsil Mobility',
-    'Seocho Metro',
-    'Mapo Transit',
-    'Dongdaemun Rail',
-    'Cheonggye Line',
-  ],
-  ja: [
-    'ライオン交通',
-    'オズメトロ',
-    'ドロシー鉄道',
-    '漢江レール',
-    '南山トランジット',
-    '汝矣島急行',
-    '光化門鉄道',
-    '蚕室モビリティ',
-    '瑞草メトロ',
-    '麻浦電鉄',
-    '東大門運輸',
-    '清渓ライン',
-  ],
-  'zh-CN': [
-    '狮子交通',
-    '奥兹地铁',
-    '多萝西铁路',
-    '汉江快轨',
-    '南山捷运',
-    '汝矣岛快线',
-    '光化门铁道',
-    '蚕室出行',
-    '瑞草地铁',
-    '麻浦电铁',
-    '东大门运业',
-    '清溪干线',
-  ],
-  'zh-TW': [
-    '獅子交通',
-    '奧茲地鐵',
-    '桃樂絲鐵路',
-    '漢江快軌',
-    '南山捷運',
-    '汝矣島快線',
-    '光化門鐵道',
-    '蠶室出行',
-    '瑞草地鐵',
-    '麻浦電鐵',
-    '東大門運業',
-    '清溪幹線',
-  ],
+const FALLBACK_OPERATOR_NAMES: Record<
+  LocaleCode,
+  { defaultHuman: string; defaultGuest: string; aiPool: string[] }
+> = {
+  ko: {
+    defaultHuman: '메트로 운영사',
+    defaultGuest: '시티 레일',
+    aiPool: ['센트럴메트로', '메트로익스프레스', '어반트랜짓', '시티레일', '루프라인', '스카이메트로'],
+  },
+  en: {
+    defaultHuman: 'Metro Transit',
+    defaultGuest: 'City Rail',
+    aiPool: ['Central Metro', 'Metro Express', 'Urban Transit', 'City Rail', 'Loop Line', 'Sky Metro'],
+  },
+  ja: {
+    defaultHuman: 'メトロ交通',
+    defaultGuest: 'シティレール',
+    aiPool: ['セントラルメトロ', 'メトロ急行', 'アーバントランジット', 'シティレール', 'ループライン', 'スカイメトロ'],
+  },
+  'zh-CN': {
+    defaultHuman: '城市地铁',
+    defaultGuest: '都市快轨',
+    aiPool: ['中央地铁', '都市快线', '环线捷运', '城市铁道', '星光地铁', '天际快轨'],
+  },
+  'zh-TW': {
+    defaultHuman: '城市地鐵',
+    defaultGuest: '都市快軌',
+    aiPool: ['中央地鐵', '都市快線', '環線捷運', '城市鐵道', '星光地鐵', '天際快軌'],
+  },
 };
 
-const DEFAULT_HUMAN_NAME: Record<LocaleCode, string> = {
-  ko: '서울메트로',
-  en: 'Seoul Metro',
-  ja: 'ソウルメトロ',
-  'zh-CN': '首尔地铁',
-  'zh-TW': '首爾地鐵',
-};
-
-const DEFAULT_GUEST_NAME: Record<LocaleCode, string> = {
-  ko: '한강철도',
-  en: 'Han River Rail',
-  ja: '漢江鉄道',
-  'zh-CN': '汉江铁路',
-  'zh-TW': '漢江鐵路',
-};
-
-const ALL_DEFAULT_HUMAN_NAMES = new Set(Object.values(DEFAULT_HUMAN_NAME));
-const ALL_DEFAULT_GUEST_NAMES = new Set(Object.values(DEFAULT_GUEST_NAME));
-
-function translateAiPoolName(name: string, targetLocale: LocaleCode): string | null {
-  for (const pool of Object.values(AI_NAME_POOLS)) {
-    const idx = pool.indexOf(name);
-    if (idx !== -1) return AI_NAME_POOLS[targetLocale][idx] ?? name;
-  }
-  return null;
+function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
+  return (
+    map.operatorNames?.[locale] ??
+    map.operatorNames?.en ??
+    map.operatorNames?.ko ??
+    FALLBACK_OPERATOR_NAMES[locale] ??
+    FALLBACK_OPERATOR_NAMES.ko
+  );
 }
 
-export function pickRandomAiNames(count: number, locale: LocaleCode = 'ko'): string[] {
-  const pool = [...(AI_NAME_POOLS[locale] ?? AI_NAME_POOLS.ko)];
+function isKnownDefaultHumanName(name: string): boolean {
+  for (const m of CITY_MAPS) {
+    if (m.operatorNames && Object.values(m.operatorNames).some((o) => o?.defaultHuman === name)) {
+      return true;
+    }
+  }
+  return Object.values(FALLBACK_OPERATOR_NAMES).some((o) => o.defaultHuman === name);
+}
+
+function isKnownDefaultGuestName(name: string): boolean {
+  for (const m of CITY_MAPS) {
+    if (m.operatorNames && Object.values(m.operatorNames).some((o) => o?.defaultGuest === name)) {
+      return true;
+    }
+  }
+  return Object.values(FALLBACK_OPERATOR_NAMES).some((o) => o.defaultGuest === name);
+}
+
+function remapAiPoolName(name: string, targetMap: CityMapSpec, targetLocale: LocaleCode): string {
+  const targetPool = getMapOperatorNames(targetMap, targetLocale).aiPool;
+  for (const m of CITY_MAPS) {
+    if (!m.operatorNames) continue;
+    for (const entry of Object.values(m.operatorNames)) {
+      const idx = entry?.aiPool.indexOf(name) ?? -1;
+      if (idx !== -1) return targetPool[idx % targetPool.length] ?? name;
+    }
+  }
+  for (const entry of Object.values(FALLBACK_OPERATOR_NAMES)) {
+    const idx = entry.aiPool.indexOf(name);
+    if (idx !== -1) return targetPool[idx % targetPool.length] ?? name;
+  }
+  return name;
+}
+
+export function pickRandomAiNames(
+  count: number,
+  locale: LocaleCode = 'ko',
+  map: CityMapSpec = CITY_MAPS[0]
+): string[] {
+  const pool = [...getMapOperatorNames(map, locale).aiPool];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -151,10 +130,11 @@ export function pickRandomAiNames(count: number, locale: LocaleCode = 'ko'): str
   return pool.slice(0, count);
 }
 
-function createInitialSlots(locale: LocaleCode): PlayerSlotConfig[] {
-  const aiNames = pickRandomAiNames(3, locale);
+function createInitialSlots(map: CityMapSpec, locale: LocaleCode): PlayerSlotConfig[] {
+  const names = getMapOperatorNames(map, locale);
+  const aiNames = pickRandomAiNames(3, locale, map);
   return [
-    { id: 'human', name: DEFAULT_HUMAN_NAME[locale], color: '#ef4444', kind: 'human', difficulty: 'medium' },
+    { id: 'human', name: names.defaultHuman, color: '#ef4444', kind: 'human', difficulty: 'medium' },
     { id: 'ai-1', name: aiNames[0], color: '#f59e0b', kind: 'ai', difficulty: 'weak' },
     { id: 'ai-2', name: aiNames[1], color: '#22c55e', kind: 'ai', difficulty: 'medium' },
     { id: 'ai-3', name: aiNames[2], color: '#a855f7', kind: 'ai', difficulty: 'strong' },
@@ -261,40 +241,43 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [history, setHistory] = useState<ReplayRecord[]>(() => loadReplayHistory());
   const [importError, setImportError] = useState<string>('');
   const [copiedReplayId, setCopiedReplayId] = useState<string | null>(null);
+  const initialMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
   const [slots, setSlots] = useState<PlayerSlotConfig[]>(
-    initialConfig?.slots ? initialConfig.slots.map((s) => ({ ...s })) : createInitialSlots(locale)
+    initialConfig?.slots
+      ? initialConfig.slots.map((s) => ({ ...s }))
+      : createInitialSlots(initialMap, locale)
   );
   const [savedHumanName, setSavedHumanName] = useState<string>(
-    initialConfig?.slots[0]?.kind === 'human' ? initialConfig.slots[0].name : DEFAULT_HUMAN_NAME[locale]
+    initialConfig?.slots[0]?.kind === 'human'
+      ? initialConfig.slots[0].name
+      : getMapOperatorNames(initialMap, locale).defaultHuman
   );
 
   // Guest join form state
   const [joinCode, setJoinCode] = useState(initialRoomCode ?? '');
-  const [guestName, setGuestName] = useState(DEFAULT_GUEST_NAME[locale]);
+  const [guestName, setGuestName] = useState(getMapOperatorNames(initialMap, locale).defaultGuest);
   const [copied, setCopied] = useState(false);
   const [copiedAgent, setCopiedAgent] = useState(false);
 
-  // Sync AI names & default operator names when the user switches UI language
+  const selectedMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
+
+  // Sync city-themed AI & default operator names when map or UI language changes
   useEffect(() => {
+    const opNames = getMapOperatorNames(selectedMap, locale);
     setSlots((prev) =>
       prev.map((slot) => {
         if (slot.kind === 'ai') {
-          const translated = translateAiPoolName(slot.name, locale);
-          return translated ? { ...slot, name: translated } : slot;
+          return { ...slot, name: remapAiPoolName(slot.name, selectedMap, locale) };
         }
-        if (ALL_DEFAULT_HUMAN_NAMES.has(slot.name)) {
-          return { ...slot, name: DEFAULT_HUMAN_NAME[locale] };
+        if (isKnownDefaultHumanName(slot.name)) {
+          return { ...slot, name: opNames.defaultHuman };
         }
         return slot;
       })
     );
-    setSavedHumanName((prev) =>
-      ALL_DEFAULT_HUMAN_NAMES.has(prev) ? DEFAULT_HUMAN_NAME[locale] : prev
-    );
-    setGuestName((prev) =>
-      ALL_DEFAULT_GUEST_NAMES.has(prev) ? DEFAULT_GUEST_NAME[locale] : prev
-    );
-  }, [locale]);
+    setSavedHumanName((prev) => (isKnownDefaultHumanName(prev) ? opNames.defaultHuman : prev));
+    setGuestName((prev) => (isKnownDefaultGuestName(prev) ? opNames.defaultGuest : prev));
+  }, [locale, selectedMap]);
 
   useEffect(() => {
     if (initialRoomCode) {
@@ -302,8 +285,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setJoinCode(initialRoomCode);
     }
   }, [initialRoomCode]);
-
-  const selectedMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
 
   const globeCities = useMemo<GlobeCityPin[]>(() => {
     const playable: GlobeCityPin[] = CITY_MAPS.map((m) => ({
@@ -514,15 +495,17 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const setPrimarySlotKind = (kind: 'human' | 'ai') => {
     setSlots((prev) => {
       if (prev[0].kind === kind) return prev;
+      const opNames = getMapOperatorNames(selectedMap, locale);
       if (kind === 'ai') {
         const usedNames = new Set(prev.slice(1).map((s) => s.name));
-        const pool = AI_NAME_POOLS[locale] ?? AI_NAME_POOLS.ko;
         const candidate =
-          pool.find((n) => !usedNames.has(n)) ?? pickRandomAiNames(1, locale)[0] ?? DEFAULT_HUMAN_NAME[locale];
+          opNames.aiPool.find((n) => !usedNames.has(n)) ??
+          pickRandomAiNames(1, locale, selectedMap)[0] ??
+          opNames.defaultHuman;
         return prev.map((s, i) => (i === 0 ? { ...s, kind: 'ai', name: candidate } : s));
       }
       return prev.map((s, i) =>
-        i === 0 ? { ...s, kind: 'human', name: savedHumanName || DEFAULT_HUMAN_NAME[locale] } : s
+        i === 0 ? { ...s, kind: 'human', name: savedHumanName || opNames.defaultHuman } : s
       );
     });
   };
