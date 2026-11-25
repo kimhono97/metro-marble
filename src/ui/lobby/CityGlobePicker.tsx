@@ -147,7 +147,7 @@ const GlobeCityMarker: React.FC<{
           onSelect(city);
         }}
       >
-        <sphereGeometry args={[isSelected ? 0.078 : 0.056, 16, 16]} />
+        <sphereGeometry args={[isSelected ? 0.054 : 0.039, 16, 16]} />
         <meshStandardMaterial
           color={pinColor}
           emissive={pinColor}
@@ -156,7 +156,7 @@ const GlobeCityMarker: React.FC<{
       </mesh>
       {isSelected && (
         <mesh ref={pulseRef}>
-          <sphereGeometry args={[0.118, 16, 16]} />
+          <sphereGeometry args={[0.082, 16, 16]} />
           <meshBasicMaterial color="#38bdf8" transparent opacity={0.3} />
         </mesh>
       )}
