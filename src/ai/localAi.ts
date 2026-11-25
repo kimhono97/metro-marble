@@ -93,8 +93,10 @@ export class LocalAiAdapter implements PlayerPort {
 
       const safeReserve = this.getSafeReserve(view, me.index);
       const tightCash = view.rules.startingCash <= 1100;
-      const pubReserve = tightCash ? safeReserve + 220 : safeReserve;
-      const minPubScore = tightCash ? 1.5 : 0.85;
+      const largeMap = this.map.zones.length >= 14;
+      const pubReserve = tightCash ? safeReserve + 220 : largeMap ? safeReserve + 120 : safeReserve;
+      // On larger maps or mid/late game, avoid draining cash on 0-synergy scattered stations
+      const minPubScore = tightCash ? 1.5 : largeMap || view.round >= 7 ? 1.45 : 0.85;
       const scored = buys
         .map((a) => ({
           action: a,
@@ -151,15 +153,23 @@ export class LocalAiAdapter implements PlayerPort {
         }
         return { type: 'SKIP_TAKEOVER' };
       }
+      const completes = this.completesZone(view, me.index, stId);
       if (this.difficulty === 'medium') {
-        if (me.cash - cost >= safeReserve + 80 && valScore >= 1.6) {
+        if (completes && me.cash - cost >= safeReserve + 100) {
+          return takeover;
+        }
+        // Only pay takeover premium to block an opponent when sitting on ample surplus cash
+        if (valScore >= 1.6 && me.cash - cost >= safeReserve + 320) {
           return takeover;
         }
         return { type: 'SKIP_TAKEOVER' };
       }
       // Strong AI: strategic takeover for monopoly completion/blocking or high-level street
-      const highValue = valScore >= 1.4 || (cell && cell.level >= 2 && valScore >= 1.1);
-      if (me.cash - cost >= safeReserve && highValue) {
+      if (completes && me.cash - cost >= safeReserve) {
+        return takeover;
+      }
+      const highValue = valScore >= 1.5 || (cell && cell.level >= 2 && cell.stops >= 1 && valScore >= 1.1);
+      if (me.cash - cost >= safeReserve + 160 && highValue) {
         return takeover;
       }
       return { type: 'SKIP_TAKEOVER' };
@@ -243,6 +253,7 @@ export class LocalAiAdapter implements PlayerPort {
       );
 
       // Filter builds by difficulty, buildRule, and cash safety
+      const cashScale = Math.max(0.7, Math.min(1.4, view.rules.startingCash / 1500));
       const eligibleBuilds = builds.filter((b) => {
         const cell = view.cells[b.stationId];
         const deed = this.map.stations[b.stationId]?.deed;
@@ -251,15 +262,19 @@ export class LocalAiAdapter implements PlayerPort {
         if (view.rules.buildRule === 'free') {
           if (this.difficulty === 'weak' && cell.level >= 1) return false;
           if (this.difficulty === 'medium' && cell.level >= 3) return false;
+          // Strong AI avoids over-investing into level 4-5 in free-build unless cash is comfortable
+          if (this.difficulty === 'strong' && cell.level >= 3 && me.cash - deed.houseCost < safeReserve + 180) {
+            return false;
+          }
         }
         const minCashAfter =
           this.difficulty === 'strong'
             ? view.rules.buildRule === 'free'
-              ? Math.min(safeReserve, 240)
+              ? Math.min(safeReserve, Math.round(300 * cashScale))
               : Math.min(safeReserve, 140)
             : this.difficulty === 'medium'
             ? view.rules.buildRule === 'free'
-              ? Math.min(safeReserve, 290)
+              ? Math.min(safeReserve, Math.round(320 * cashScale))
               : safeReserve
             : view.rules.buildRule === 'free'
             ? 300
@@ -385,18 +400,20 @@ export class LocalAiAdapter implements PlayerPort {
   private scoreStationValue(view: PlayerView, playerIndex: number, stationId: string): number {
     const deed = this.map.stations[stationId]?.deed;
     if (!deed) return 0;
-    if (this.completesZone(view, playerIndex, stationId)) return 3.0;
-    if (deed.kind === 'hub') return 1.5;
+    const lineCount = this.map.lines.filter((l) => l.stations.includes(stationId)).length;
+    const hubBonus = lineCount >= 3 ? 0.12 : 0;
+    if (this.completesZone(view, playerIndex, stationId)) return 3.0 + hubBonus;
+    if (deed.kind === 'hub') return 1.5 + hubBonus;
     if (deed.kind === 'street' && deed.groupId) {
       const zone = this.map.zones.find((z) => z.id === deed.groupId)!;
       const ownedByMe = zone.stations.filter((id) => view.cells[id]?.ownerIndex === playerIndex).length;
       const ownedByOthers = zone.stations.filter(
         (id) => view.cells[id]?.ownerIndex !== null && view.cells[id]?.ownerIndex !== playerIndex
       ).length;
-      if (ownedByOthers === 0 && ownedByMe > 0) return 1.8;
-      if (ownedByOthers === zone.stations.length - 1) return 1.6; // block opponent monopoly
+      if (ownedByOthers === 0 && ownedByMe > 0) return 1.8 + hubBonus;
+      if (ownedByOthers === zone.stations.length - 1) return 1.6 + hubBonus; // block opponent monopoly
     }
-    return 1.0;
+    return 1.0 + hubBonus;
   }
 
   private getSafeReserve(view: PlayerView, playerIndex: number): number {
