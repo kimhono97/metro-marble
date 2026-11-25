@@ -333,13 +333,13 @@ const DEEDS: Record<string, DeedSpec> = {
   kiyosumishirakawa: { kind: 'street', groupId: 'M', price: 160, rent: [14, 70, 215, 600, 840, 1080], houseCost: 100 },
   monzennakacho: { kind: 'street', groupId: 'M', price: 170, rent: [16, 80, 230, 635, 875, 1115], houseCost: 100 },
   tsukishima: { kind: 'street', groupId: 'M', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
-  kinshicho: { kind: 'street', groupId: 'N', price: 240, rent: [28, 140, 390, 1080, 1380, 1680], houseCost: 150 },
-  asakusa: { kind: 'street', groupId: 'N', price: 270, rent: [34, 170, 500, 1250, 1550, 1850], houseCost: 150 },
-  oshiage: { kind: 'street', groupId: 'N', price: 300, rent: [40, 200, 580, 1400, 1720, 2020], houseCost: 200 },
-  shiodome: { kind: 'street', groupId: 'O', price: 260, rent: [34, 170, 510, 1260, 1540, 1820], houseCost: 150 },
-  toyosu: { kind: 'street', groupId: 'O', price: 280, rent: [36, 180, 540, 1320, 1620, 1920], houseCost: 200 },
-  ariake: { kind: 'street', groupId: 'O', price: 290, rent: [38, 190, 560, 1360, 1670, 1970], houseCost: 200 },
-  odaiba: { kind: 'street', groupId: 'O', price: 320, rent: [45, 235, 710, 1590, 1910, 2220], houseCost: 200 },
+  kinshicho: { kind: 'street', groupId: 'N', price: 190, rent: [20, 100, 280, 760, 1040, 1300], houseCost: 100 },
+  asakusa: { kind: 'street', groupId: 'N', price: 210, rent: [24, 120, 340, 920, 1240, 1550], houseCost: 100 },
+  oshiage: { kind: 'street', groupId: 'N', price: 220, rent: [26, 130, 370, 980, 1310, 1630], houseCost: 150 },
+  shiodome: { kind: 'street', groupId: 'O', price: 180, rent: [18, 90, 260, 720, 980, 1240], houseCost: 100 },
+  toyosu: { kind: 'street', groupId: 'O', price: 190, rent: [20, 100, 285, 780, 1060, 1320], houseCost: 100 },
+  ariake: { kind: 'street', groupId: 'O', price: 200, rent: [22, 110, 310, 840, 1120, 1400], houseCost: 100 },
+  odaiba: { kind: 'street', groupId: 'O', price: 220, rent: [26, 130, 360, 960, 1280, 1600], houseCost: 100 },
 
   // 4 Major Transfer Hubs
   tokyo: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
@@ -354,8 +354,8 @@ const DEEDS: Record<string, DeedSpec> = {
 
 const CARDS: CardSpec[] = [
   { id: 't-news-1', deck: 'news', title: '골든위크 특별 수송', text: '운임 정산을 한 번 더 받는다', effect: { do: 'settle' } },
-  { id: 't-news-2', deck: 'news', title: '시부야 스크램블 축제', text: '시부야로 간다. 운영사가 있으면 사용료를 낸다', effect: { do: 'goto', to: 'shibuya' } },
-  { id: 't-news-3', deck: 'news', title: '아키하바라 테크 페스타', text: '아키하바라로 간다. 운영사가 있으면 사용료를 낸다', effect: { do: 'goto', to: 'akihabara' } },
+  { id: 't-news-2', deck: 'news', title: '오다이바 불꽃축제', text: '오다이바로 간다. 운영사가 있으면 사용료를 낸다', effect: { do: 'goto', to: 'odaiba' } },
+  { id: 't-news-3', deck: 'news', title: '아사쿠사 산자마츠리', text: '아사쿠사로 간다. 운영사가 있으면 사용료를 낸다', effect: { do: 'goto', to: 'asakusa' } },
   { id: 't-news-4', deck: 'news', title: '야마노테 출근 대란', text: '가장 가까운 환승 허브로 간다. 운영사가 있으면 사용료 2배', effect: { do: 'nearest', kind: 'hub', rentMult: 2 } },
   { id: 't-news-5', deck: 'news', title: '야마노테 출근 대란', text: '가장 가까운 환승 허브로 간다. 운영사가 있으면 사용료 2배', effect: { do: 'nearest', kind: 'hub', rentMult: 2 } },
   { id: 't-news-6', deck: 'news', title: '우에노 벚꽃 만개', text: '가장 가까운 명소로 간다. 운영사가 있으면 주사위 합 × 10억', effect: { do: 'nearest', kind: 'landmark', diceMult: 10 } },
@@ -582,7 +582,7 @@ export const TOKYO_MAP: CityMapSpec = {
   lines: LINES_RAW.map((l) => ({ ...l, i18n: TOKYO_LINE_I18N[l.id] })),
   stations: buildTokyoStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: TOKYO_ZONE_I18N[z.id] })),
-  hqCandidates: ['shimbashi', 'shinagawa', 'ebisu', 'takadanobaba', 'sugamo', 'akihabara'],
+  hqCandidates: ['yurakucho', 'osaki', 'ebisu', 'takadanobaba', 'sugamo', 'kanda'],
   waterways: [
     {
       id: 'sumida-river',
