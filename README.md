@@ -10,14 +10,16 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 
 ## ✨ Key Features
 
-- **Real-Geography 3D Subway Board (Seoul)**: Built on Seoul Line 2 Loop + 12 interior lines (**13 lines · 46 playable transfer stations · 12 color zones · 32 News & Notice cards**) projected from real lat/lng coordinates with Han River & Saetgang waterways.
-- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Tokyo, Moscow, London coming soon).
+- **Real-Geography 3D Subway Boards (Seoul & Tokyo)**:
+  - **Seoul**: Line 2 Loop + 12 interior lines (**13 lines · 46 playable transfer stations · 12 color zones · 32 cards**) with Han River & Saetgang waterways.
+  - **Tokyo**: JR Yamanote Loop + 15 Metro/Toei/Chuo-Sobu/Yurikamome/Rinkai lines (**16 lines · 56 playable transfer stations · 152 total stops · 15 color zones · 32 cards**) with Sumida River, Tokyo Bay, and 5 reclaimed islands (Odaiba, Ariake, Toyosu, Tsukishima, Tennozu Isle).
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Moscow, London coming soon).
 - **Rich Rule Presets & Custom Options**:
   - Presets: **Classic**, **Speed**, and **Hyper**
   - Customizable rules: Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
-- **Option-Aware Local AI (4 Tiers) & 4-AI Spectate**: `Novice`, `Easy`, `Normal`, and `Hard` local AIs tuned across rule combinations, plus full 4-AI spectate mode.
+- **1–4P Local Hot-Seat, Option-Aware AI (4 Tiers) & 4-AI Spectate**: Toggle Human/AI on all 4 seats for single-device pass-and-play, challenge `Novice` / `Easy` / `Normal` / `Hard` AIs, or spectate 4-AI matches.
 - **Online Multiplayer & External LLM Agent Support**: Create 6-character rooms over Ably Realtime (mixing human players, local AIs, and external LLM agents via [public/agent-help.md](./public/agent-help.md)).
-- **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays let you step through, export, and share any completed match in 3D, complete with tabbed Net Worth & OHLC Candlestick charts.
+- **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays with variable playback speed (`0.5×`–`4×`), scrubber, export/share, and tabbed Net Worth & OHLC Candlestick charts.
 - **5-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
 - **Hybrid Web Audio Engine**: Calm city-themed traditional pentatonic BGM (with drop-in real-instrument audio file support) and zero-latency procedural SFX for lobby and in-game events.
 

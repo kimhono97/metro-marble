@@ -459,6 +459,26 @@ describe('Tokyo Map (Yamanote + 16 Lines incl. East & Bay Loop) Invariants & Sim
         ).toBeGreaterThan(halfWidth);
       }
     }
+
+    // Every Tokyo station falling inside a waterBody (Tokyo Bay) must sit on a reclaimed island
+    const pointInPoly = (x: number, z: number, poly: [number, number][]) => {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, zi] = poly[i];
+        const [xj, zj] = poly[j];
+        if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    };
+    for (const st of Object.values(TOKYO_MAP.stations)) {
+      const inWaterBody = (TOKYO_MAP.waterBodies ?? []).some((wb) => pointInPoly(st.x, st.z, wb.polygon));
+      if (inWaterBody) {
+        const onIsland = (TOKYO_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
+        expect(onIsland, `Tokyo station ${st.id} is submerged in Tokyo Bay outside islands`).toBe(true);
+      }
+    }
   });
 
   it('walks exhaustively across all 44 Tokyo cells (CW & CCW) without dead-ends', () => {
