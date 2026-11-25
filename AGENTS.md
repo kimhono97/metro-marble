@@ -19,13 +19,20 @@ Read the relevant document before making architectural or UI changes:
 2. **Hexagonal `PlayerPort` Boundary**:
    - `GameSession` interacts with every seat exclusively via `PlayerPort.requestAction(view, legalActions)` (`HumanUiAdapter`, `LocalAiAdapter`, `RemotePlayerAdapter`, future `LlmApiAdapter`). Never branch on player implementation type inside `src/core/`.
 3. **Data-Driven Multi-City Maps (`src/maps/`)**:
-   - Never hardcode Seoul station IDs, coordinates, or currency strings inside `src/core/` or `src/ui/`. All city-specific data belongs in `CityMapSpec` modules registered in `src/maps/index.ts`.
-   - Every station (both playable cells and omitted dots) must sit **outside** waterway polygons (enforced by Vitest in `tests/core.test.ts`).
-4. **Deterministic Replayability (`metro-marble-replay/v1`)**:
+   - Never hardcode city station IDs, coordinates, or currency strings inside `src/core/` or `src/ui/`. All city-specific data belongs in `CityMapSpec` modules registered in `src/maps/index.ts` (including `geoCenter`, `operatorNames`, `bgm`, `waterways`, and optional `waterBodies` / `islands`).
+   - Preserve all original intermediate stops (dots) along each line with localized labels, and apply coordinate relaxation (`minDist`) so 3D/2D nodes do not visually overlap.
+   - Every station (both playable cells and omitted dots) must sit **outside** `waterways` ribbons, and any station falling inside a `waterBodies` polygon (e.g. Tokyo Bay) must sit **inside** a reclaimed `islands` polygon (enforced by Vitest in `tests/core.test.ts`).
+   - **Balance & AI Gate**: Before releasing a new city map, run a multi-scenario AI self-play benchmark (Classic / Speed / Hyper / Trade / Takeover) comparing against Seoul to verify traffic distribution, HQ fairness, and `LocalAiAdapter` difficulty ladder separation.
+4. **Internationalization (`src/i18n/`) & City-Native Language Policy**:
+   - Keep English as a single international `en` locale in UI chrome, while naturally reflecting local rail terminology (`Subway`/`Transfer`, `Underground`/`Interchange`, `City Circle`, etc.) inside each city map's own subtitles, cards, and operator names.
+   - Every new UI string, station, line, zone, card, operator name, and globe roadmap entry must be localized across all active locales (`ko`, `en`, `ja`, `zh-CN`, `zh-TW`, plus any added locales).
+   - **New-City Language Rule**: When implementing a new city map whose local official language is not yet supported in `src/i18n/`, add that language as a new supported locale alongside the map.
+5. **Deterministic Replayability (`metro-marble-replay/v1`)**:
    - All randomness must flow through `src/core/rng.ts` (`state.rngState`). Never call `Math.random()` inside `src/core/`.
    - Recording `seed + rules + players + actions[]` must deterministically reconstruct the exact `GameState`.
-5. **Sequential Event Presentation**:
+6. **Sequential Event Presentation & Local Hot-Seat (1–4P)**:
    - `App.tsx` plays `DomainEvent[]` sequentially (`DICE_ROLLED` → `TRAIN_MOVED` waypoint animation → post-arrival `RENT_PAID` / `STATION_BOUGHT`) so financial popups never appear before train movement completes.
+   - Single play supports 0–4 local human seats (pass-and-play hot-seat): `myPlayerIndex` dynamically tracks the active deciding human (`pendingDecision.view.deciderIndex`) with clear owner/decider badges in `MyStationsPanel` and the Action Dock.
 
 ---
 
@@ -53,4 +60,4 @@ node scripts/qa-capture.mjs <output_dir>    # Playwright captures across 390x844
 - **Issue Tracking**:
   - Log newly discovered issues in `docs/ISSUES.md` with viewport/repro details.
   - For visual/layout fixes, capture **before/after** screenshots via `scripts/qa-capture.mjs` and mark resolved items `🟢 Resolved` in `docs/ISSUES.md`.
-- **Git Hygiene**: Keep commits scoped by logical unit (`feat:`, `fix:`, `docs:`). Confirm `.env.local` is untracked before pushing.
+- **Git Hygiene & Push Policy**: Keep commits scoped by logical unit (`feat:`, `fix:`, `balance:`, `docs:`). Confirm `.env.local` is untracked before pushing. **Never run `git push` without explicit user approval.**
