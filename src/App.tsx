@@ -297,6 +297,7 @@ export function App() {
   );
   const [mobileSheet, setMobileSheet] = useState<'none' | 'stations' | 'inspector' | 'logs'>('none');
   const [hideDesktopSidebars, setHideDesktopSidebars] = useState<boolean>(false);
+  const [logCollapsed, setLogCollapsed] = useState<boolean>(false);
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
   useEffect(() => {
@@ -1318,21 +1319,33 @@ export function App() {
           onAction={handleAction}
           onFocusStation={handleSelectStation}
         />
-        <div className="panel-card log-panel">
-          <div className="panel-title">실시간 운행 기록</div>
-          <div className="log-list">
-            {logs.length === 0 ? (
-              <div className="muted" style={{ fontSize: 13 }}>
-                게임 시작 대기 중...
-              </div>
-            ) : (
-              logs.map((line, i) => (
-                <div key={i} className="log-item">
-                  {line}
-                </div>
-              ))
-            )}
+        <div className={`panel-card log-panel ${logCollapsed ? 'collapsed' : ''}`}>
+          <div className="panel-title-row">
+            <span className="panel-title">실시간 운행 기록 {logs.length > 0 ? `(${logs.length})` : ''}</span>
+            <button
+              type="button"
+              className="btn-xs"
+              onClick={() => setLogCollapsed((v) => !v)}
+              aria-expanded={!logCollapsed}
+            >
+              {logCollapsed ? '펼치기 ▾' : '접기 ▴'}
+            </button>
           </div>
+          {!logCollapsed && (
+            <div className="log-list">
+              {logs.length === 0 ? (
+                <div className="muted" style={{ fontSize: 13 }}>
+                  게임 시작 대기 중...
+                </div>
+              ) : (
+                logs.map((line, i) => (
+                  <div key={i} className="log-item">
+                    {line}
+                  </div>
+                ))
+              )}
+            </div>
+          )}
         </div>
       </aside>
       )}

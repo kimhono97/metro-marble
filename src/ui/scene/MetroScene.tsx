@@ -314,24 +314,24 @@ const TrainToken: React.FC<{
           g.rotation.y = Math.atan2(dx, dz);
         }
         const hop = Math.sin(t * Math.PI) * 0.24;
-        g.position.set(currentPos.current.x, 0.52 + hop, currentPos.current.z);
+        g.position.set(currentPos.current.x, 0.62 + hop, currentPos.current.z);
         liveTrainPosRef.current = currentPos.current.clone();
         return;
       }
     }
 
-    // Idle settling at destination station
+    // Idle settling at destination station (upward-only bounce so train never clips into station slab)
     const tx = destSt.x + slotOffset[0];
     const tz = destSt.z + slotOffset[1];
     const speed = Math.min(1, delta * 8);
     currentPos.current.x += (tx - currentPos.current.x) * speed;
     currentPos.current.z += (tz - currentPos.current.z) * speed;
-    const bob = isActive ? Math.sin(clockState.clock.elapsedTime * 5) * 0.08 : 0;
-    g.position.set(currentPos.current.x, 0.52 + bob, currentPos.current.z);
+    const bob = isActive ? Math.abs(Math.sin(clockState.clock.elapsedTime * 3.8)) * 0.14 : 0;
+    g.position.set(currentPos.current.x, 0.62 + bob, currentPos.current.z);
   });
 
   return (
-    <group ref={groupRef} position={[destSt.x + slotOffset[0], 0.52, destSt.z + slotOffset[1]]}>
+    <group ref={groupRef} position={[destSt.x + slotOffset[0], 0.62, destSt.z + slotOffset[1]]}>
       <mesh castShadow>
         <boxGeometry args={[0.44, 0.36, 0.82]} />
         <meshStandardMaterial

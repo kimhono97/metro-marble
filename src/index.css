@@ -193,17 +193,32 @@ body,
   color: #7dd3fc;
 }
 
+.log-panel.collapsed {
+  flex: 0 0 auto;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-title-row .panel-title {
+  margin-bottom: 0;
+}
+
 .globe-canvas-wrap {
   position: relative;
   width: 100%;
-  height: 240px;
+  height: 270px;
   isolation: isolate;
   z-index: 1;
   touch-action: none;
 }
 
 .globe-canvas-wrap.compact {
-  height: 210px;
+  height: 235px;
 }
 
 .globe-pin-label {

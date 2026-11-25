@@ -232,6 +232,64 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const focusedCity = globeCities.find((c) => c.id === focusedGlobeCityId) ?? globeCities[0];
 
+  // Auto-select nearest available city map using browser GPS (non-blocking, once per session)
+  useEffect(() => {
+    if (initialConfig?.map.id) return;
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+    const GPS_KEY = 'metro-marble-gps-city';
+    try {
+      const cached = sessionStorage.getItem(GPS_KEY);
+      if (cached) {
+        const hit = globeCities.find((c) => c.id === cached && c.available);
+        if (hit) {
+          setSelectedMapId(hit.id);
+          setFocusedGlobeCityId(hit.id);
+        }
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const haversineKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const avail = globeCities.filter((c) => c.available);
+        if (avail.length === 0) return;
+        let nearest = avail[0];
+        let bestDist = Infinity;
+        for (const c of avail) {
+          const d = haversineKm(latitude, longitude, c.lat, c.lng);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = c;
+          }
+        }
+        setSelectedMapId(nearest.id);
+        setFocusedGlobeCityId(nearest.id);
+        try {
+          sessionStorage.setItem(GPS_KEY, nearest.id);
+        } catch {
+          // ignore
+        }
+      },
+      () => {
+        // Silently ignore denied/unavailable GPS and keep default city
+      },
+      { timeout: 4000, maximumAge: 600_000 }
+    );
+  }, [globeCities, initialConfig?.map.id]);
+
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     setFocusedGlobeCityId(city.id);
     if (city.available) {
