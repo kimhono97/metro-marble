@@ -1,5 +1,5 @@
 import Ably from 'ably';
-import { DomainEvent, GameState, PlayerAction } from '../core';
+import { DomainEvent, GameState, PlayerAction, RuleOptions } from '../core';
 import {
   ABLY_MSG,
   DecisionRequestMsg,
@@ -43,6 +43,7 @@ export class AblyHostRoom {
     clientId: string;
     mapId: string;
     maxRounds: number;
+    rules?: Partial<RuleOptions>;
     seats: RoomSeat[];
     callbacks: HostRoomCallbacks;
   }) {
@@ -55,6 +56,7 @@ export class AblyHostRoom {
       status: 'lobby',
       mapId: params.mapId,
       maxRounds: params.maxRounds,
+      rules: params.rules,
       seats: params.seats.map((s) => ({ ...s })),
       seq: 0,
       state: null,

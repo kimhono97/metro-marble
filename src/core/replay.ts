@@ -104,6 +104,8 @@ export function getTimeoutDefaultAction(
       return legalActions.find((a) => a.type === 'ROLL') ?? legalActions[0];
     case 'BUY_OR_AUCTION':
       return legalActions.find((a) => a.type === 'START_AUCTION') ?? legalActions[0];
+    case 'TAKEOVER_OFFER':
+      return legalActions.find((a) => a.type === 'SKIP_TAKEOVER') ?? legalActions[0];
     case 'AUCTION':
       return legalActions.find((a) => a.type === 'FOLD_AUCTION') ?? legalActions[0];
     case 'POST_ROLL':

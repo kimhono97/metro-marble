@@ -12,6 +12,7 @@ import {
   getMortgageValue,
   getPlayerNetWorth,
   getRedeemCost,
+  getTakeoverCost,
 } from './rules';
 import {
   CellState,
@@ -123,7 +124,7 @@ export function createGame(
     hqStationId: null,
     stationId: null,
     lineId: map.loopLineId,
-    dir: 1,
+    dir: rules.loopDirection === 'ccw' ? -1 : 1,
     trail: [],
     turnsUntilSettlement: rules.settlementInterval,
     nextDeck: 'news',
@@ -158,6 +159,7 @@ export function createGame(
     lastDice: null,
     lastMovePath: [],
     pendingBuyStationId: null,
+    pendingTakeoverStationId: null,
     auction: null,
     lastAuctionResult: null,
     debt: null,
@@ -189,6 +191,7 @@ export function createPlayerView(state: GameState, viewerIndex: number): PlayerV
     lastDice: state.lastDice,
     lastMovePath: state.lastMovePath,
     pendingBuyStationId: state.pendingBuyStationId,
+    pendingTakeoverStationId: state.pendingTakeoverStationId,
     auction: state.auction,
     lastAuctionResult: state.lastAuctionResult,
     debt: state.debt,
@@ -250,6 +253,14 @@ export function getLegalActions(state: GameState, map: CityMapSpec): PlayerActio
       if (p.releaseCards > 0) {
         actions.push({ type: 'USE_RELEASE_CARD' });
       }
+    } else if (state.rules.transferMode === 'choice' && p.stationId) {
+      const graph = new MapGraph(map, state.rules.loopDirection);
+      const validArms = graph.getValidOutgoingArms(p.stationId);
+      for (const arm of validArms) {
+        if (arm.lineId !== p.lineId || arm.dir !== p.dir) {
+          actions.push({ type: 'SET_ROUTE', lineId: arm.lineId, dir: arm.dir });
+        }
+      }
     }
     actions.push(...getManagementActions(state, map, p.index, true));
     return actions;
@@ -262,6 +273,17 @@ export function getLegalActions(state: GameState, map: CityMapSpec): PlayerActio
     const actions: PlayerAction[] = [{ type: 'START_AUCTION' }];
     if (p.cash >= price) {
       actions.unshift({ type: 'BUY_STATION' });
+    }
+    return actions;
+  }
+
+  if (state.phase === 'TAKEOVER_OFFER') {
+    const p = state.players[state.activePlayerIndex];
+    const stId = state.pendingTakeoverStationId!;
+    const cost = getTakeoverCost(state, map, stId);
+    const actions: PlayerAction[] = [{ type: 'SKIP_TAKEOVER' }];
+    if (p.cash >= cost) {
+      actions.unshift({ type: 'TAKEOVER_STATION' });
     }
     return actions;
   }
@@ -377,6 +399,22 @@ function handleLanding(
         // Count stop AFTER rent/purchase handling (Rule I37)
         cell.stops += 1;
         state.totalStops += 1;
+
+        // Hostile takeover option: street stations below Complex (Lv5), unmortgaged, when buyer can afford
+        if (
+          state.rules.enableTakeover &&
+          st.deed?.kind === 'street' &&
+          cell.level < 5 &&
+          !cell.mortgaged
+        ) {
+          const takeoverCost = getTakeoverCost(state, map, stationId);
+          if (state.players[playerIndex].cash >= takeoverCost) {
+            state.pendingTakeoverStationId = stationId;
+            state.resumeAfterDebt = resumePhaseAfterLanding;
+            state.phase = 'TAKEOVER_OFFER';
+            return;
+          }
+        }
         state.phase = resumePhaseAfterLanding;
       }
       return;
@@ -724,13 +762,28 @@ function finishAuction(state: GameState, map: CityMapSpec, graph: MapGraph, even
   void graph;
 }
 
+function pickNextDeparture(
+  state: GameState,
+  graph: MapGraph,
+  stationId: string,
+  defaultExit: { lineId: string; dir: 1 | -1 }
+): { lineId: string; dir: 1 | -1 } {
+  if (state.rules.transferMode !== 'random') return defaultExit;
+  const arms = graph.getValidOutgoingArms(stationId);
+  if (arms.length <= 1) return defaultExit;
+  const [val, nextState] = nextRand(state.rngState);
+  state.rngState = nextState;
+  const picked = arms[Math.floor(val * arms.length)];
+  return { lineId: picked.lineId, dir: picked.dir };
+}
+
 export function applyAction(
   prevState: GameState,
   action: PlayerAction,
   map: CityMapSpec
 ): { state: GameState; events: DomainEvent[] } {
   const state = cloneState(prevState);
-  const graph = new MapGraph(map);
+  const graph = new MapGraph(map, state.rules.loopDirection);
   const events: DomainEvent[] = [];
 
   if (state.phase === 'GAME_OVER') {
@@ -748,8 +801,12 @@ export function applyAction(
       player.cash -= state.rules.hqPrice;
       player.hqStationId = action.stationId;
       player.stationId = action.stationId;
-      player.lineId = map.loopLineId;
-      player.dir = 1;
+      const startExit = pickNextDeparture(state, graph, action.stationId, {
+        lineId: map.loopLineId,
+        dir: graph.loopForwardDir,
+      });
+      player.lineId = startExit.lineId;
+      player.dir = startExit.dir;
       player.trail = [action.stationId];
       cell.ownerIndex = pickerIdx;
       events.push({
@@ -765,6 +822,33 @@ export function applyAction(
         state.activePlayerIndex = state.hqPickOrder[state.hqPickOrder.length - 1];
         startTurn(state, map, graph, events);
       }
+      break;
+    }
+
+    case 'SET_ROUTE': {
+      const p = state.players[state.activePlayerIndex];
+      if (
+        state.phase !== 'PRE_ROLL' ||
+        state.rules.transferMode !== 'choice' ||
+        p.suspended ||
+        !p.stationId
+      ) {
+        throw new Error('Route selection is not allowed in this state');
+      }
+      const validArms = graph.getValidOutgoingArms(p.stationId);
+      const valid = validArms.some((a) => a.lineId === action.lineId && a.dir === action.dir);
+      if (!valid) {
+        throw new Error(`Illegal route (${action.lineId}, ${action.dir}) from ${p.stationId}`);
+      }
+      p.lineId = action.lineId;
+      p.dir = action.dir;
+      events.push({
+        type: 'ROUTE_CHANGED',
+        playerIndex: p.index,
+        stationId: p.stationId,
+        lineId: action.lineId,
+        dir: action.dir,
+      });
       break;
     }
 
@@ -846,9 +930,13 @@ export function applyAction(
           // Move without bonus double roll (Rule I31)
           const fromId = p.stationId!;
           const walk = graph.walk(fromId, p.lineId, p.dir, sum);
+          const nextDep = pickNextDeparture(state, graph, walk.stopStationId, {
+            lineId: walk.nextLineId,
+            dir: walk.nextDir,
+          });
           p.stationId = walk.stopStationId;
-          p.lineId = walk.nextLineId;
-          p.dir = walk.nextDir;
+          p.lineId = nextDep.lineId;
+          p.dir = nextDep.dir;
           p.trail = [...p.trail, ...walk.path.slice(1)].slice(-16);
           state.lastMovePath = walk.path;
           p.hasRolledThisTurn = true;
@@ -858,8 +946,8 @@ export function applyAction(
             path: walk.path,
             fromStationId: fromId,
             toStationId: walk.stopStationId,
-            nextLineId: walk.nextLineId,
-            nextDir: walk.nextDir,
+            nextLineId: nextDep.lineId,
+            nextDir: nextDep.dir,
           });
           handleLanding(state, map, p.index, walk.stopStationId, sum, events, 'POST_ROLL');
         } else {
@@ -870,9 +958,13 @@ export function applyAction(
             events.push({ type: 'SUSPENSION_RELEASED', playerIndex: p.index, method: 'third_fail' });
             const fromId = p.stationId!;
             const walk = graph.walk(fromId, p.lineId, p.dir, sum);
+            const nextDep = pickNextDeparture(state, graph, walk.stopStationId, {
+              lineId: walk.nextLineId,
+              dir: walk.nextDir,
+            });
             p.stationId = walk.stopStationId;
-            p.lineId = walk.nextLineId;
-            p.dir = walk.nextDir;
+            p.lineId = nextDep.lineId;
+            p.dir = nextDep.dir;
             p.trail = [...p.trail, ...walk.path.slice(1)].slice(-16);
             state.lastMovePath = walk.path;
             p.hasRolledThisTurn = true;
@@ -882,8 +974,8 @@ export function applyAction(
               path: walk.path,
               fromStationId: fromId,
               toStationId: walk.stopStationId,
-              nextLineId: walk.nextLineId,
-              nextDir: walk.nextDir,
+              nextLineId: nextDep.lineId,
+              nextDir: nextDep.dir,
             });
             const paidBail = chargePlayer(
               state,
@@ -923,9 +1015,13 @@ export function applyAction(
 
       const fromId = p.stationId!;
       const walk = graph.walk(fromId, p.lineId, p.dir, sum);
+      const nextDep = pickNextDeparture(state, graph, walk.stopStationId, {
+        lineId: walk.nextLineId,
+        dir: walk.nextDir,
+      });
       p.stationId = walk.stopStationId;
-      p.lineId = walk.nextLineId;
-      p.dir = walk.nextDir;
+      p.lineId = nextDep.lineId;
+      p.dir = nextDep.dir;
       p.trail = [...p.trail, ...walk.path.slice(1)].slice(-16);
       state.lastMovePath = walk.path;
       p.hasRolledThisTurn = true;
@@ -936,12 +1032,52 @@ export function applyAction(
         path: walk.path,
         fromStationId: fromId,
         toStationId: walk.stopStationId,
-        nextLineId: walk.nextLineId,
-        nextDir: walk.nextDir,
+        nextLineId: nextDep.lineId,
+        nextDir: nextDep.dir,
       });
 
       const afterLanding: TurnPhase = isDouble ? 'PRE_ROLL' : 'POST_ROLL';
       handleLanding(state, map, p.index, walk.stopStationId, sum, events, afterLanding);
+      break;
+    }
+
+    case 'TAKEOVER_STATION': {
+      const p = state.players[state.activePlayerIndex];
+      const stId = state.pendingTakeoverStationId!;
+      const cell = state.cells[stId];
+      const cost = getTakeoverCost(state, map, stId);
+      if (
+        state.phase !== 'TAKEOVER_OFFER' ||
+        !cell ||
+        cell.ownerIndex === null ||
+        cell.ownerIndex === p.index ||
+        cell.level >= 5 ||
+        cell.mortgaged ||
+        p.cash < cost
+      ) {
+        throw new Error(`Cannot take over station ${stId}`);
+      }
+      const prevOwnerIndex = cell.ownerIndex;
+      p.cash -= cost;
+      state.players[prevOwnerIndex].cash += cost;
+      cell.ownerIndex = p.index;
+      events.push({
+        type: 'STATION_TAKEN_OVER',
+        buyerIndex: p.index,
+        prevOwnerIndex,
+        stationId: stId,
+        price: cost,
+      });
+      state.pendingTakeoverStationId = null;
+      state.phase = state.resumeAfterDebt ?? 'POST_ROLL';
+      state.resumeAfterDebt = null;
+      break;
+    }
+
+    case 'SKIP_TAKEOVER': {
+      state.pendingTakeoverStationId = null;
+      state.phase = state.resumeAfterDebt ?? 'POST_ROLL';
+      state.resumeAfterDebt = null;
       break;
     }
 

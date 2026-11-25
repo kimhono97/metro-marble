@@ -97,9 +97,15 @@ export interface CityMapSpec {
   cards: CardSpec[];
 }
 
+export type LoopDirection = 'cw' | 'ccw';
+export type TransferMode = 'forced' | 'choice' | 'random';
+export type BuildRule = 'monopoly' | 'free';
+
 export interface RuleOptions {
   preset: 'classic' | 'custom';
-  transferMode: 'forced_right' | 'choice';
+  loopDirection: LoopDirection;
+  transferMode: TransferMode;
+  buildRule: BuildRule;
   enableTrade: boolean;
   enableTakeover: boolean;
   maxRounds: number;
@@ -198,6 +204,7 @@ export type TurnPhase =
   | 'PUBLIC_OFFERING'
   | 'PRE_ROLL'
   | 'BUY_OR_AUCTION'
+  | 'TAKEOVER_OFFER'
   | 'AUCTION'
   | 'POST_ROLL'
   | 'DEBT'
@@ -224,6 +231,7 @@ export interface GameState {
   lastDice: [number, number] | null;
   lastMovePath: string[];
   pendingBuyStationId: string | null;
+  pendingTakeoverStationId: string | null;
   auction: AuctionState | null;
   lastAuctionResult: {
     stationId: string;
@@ -241,11 +249,14 @@ export interface GameState {
 
 export type PlayerAction =
   | { type: 'CHOOSE_HQ'; stationId: string }
+  | { type: 'SET_ROUTE'; lineId: string; dir: 1 | -1 }
   | { type: 'ROLL' }
   | { type: 'PAY_BAIL' }
   | { type: 'USE_RELEASE_CARD' }
   | { type: 'BUY_STATION' }
   | { type: 'START_AUCTION' }
+  | { type: 'TAKEOVER_STATION' }
+  | { type: 'SKIP_TAKEOVER' }
   | { type: 'BID'; amount: number }
   | { type: 'FOLD_AUCTION' }
   | { type: 'PUBLIC_OFFERING_BUY'; stationId: string }
@@ -268,8 +279,10 @@ export type DomainEvent =
   | { type: 'DICE_ROLLED'; playerIndex: number; dice: [number, number]; isDouble: boolean; fromSuspension: boolean }
   | { type: 'SUSPENDED'; playerIndex: number; reason: SuspendReason }
   | { type: 'SUSPENSION_RELEASED'; playerIndex: number; method: 'bail' | 'card' | 'double' | 'third_fail' }
+  | { type: 'ROUTE_CHANGED'; playerIndex: number; stationId: string; lineId: string; dir: 1 | -1 }
   | { type: 'TRAIN_MOVED'; playerIndex: number; path: string[]; fromStationId: string; toStationId: string; nextLineId: string; nextDir: 1 | -1; viaCard?: boolean }
   | { type: 'STATION_BOUGHT'; playerIndex: number; stationId: string; price: number }
+  | { type: 'STATION_TAKEN_OVER'; buyerIndex: number; prevOwnerIndex: number; stationId: string; price: number }
   | { type: 'AUCTION_STARTED'; stationId: string; initiatorIndex: number }
   | { type: 'AUCTION_BID'; playerIndex: number; stationId: string; amount: number }
   | { type: 'AUCTION_FOLD'; playerIndex: number; stationId: string }
@@ -300,6 +313,7 @@ export interface PlayerView {
   lastDice: [number, number] | null;
   lastMovePath: string[];
   pendingBuyStationId: string | null;
+  pendingTakeoverStationId: string | null;
   auction: AuctionState | null;
   lastAuctionResult: GameState['lastAuctionResult'];
   debt: DebtState | null;

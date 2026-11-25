@@ -1,4 +1,4 @@
-import { CityMapSpec, StationKind } from './types';
+import { CityMapSpec, LoopDirection, StationKind } from './types';
 
 export interface LineArm {
   lineId: string;
@@ -17,13 +17,15 @@ export interface WalkResult {
 
 export class MapGraph {
   readonly map: CityMapSpec;
+  readonly loopDirection: LoopDirection;
   readonly cellIds: string[];
   readonly lineById: Map<string, CityMapSpec['lines'][number]>;
   readonly armsByCell: Map<string, LineArm[]>;
   readonly linesServingStation: Map<string, string[]>;
 
-  constructor(map: CityMapSpec) {
+  constructor(map: CityMapSpec, loopDirection: LoopDirection = 'cw') {
     this.map = map;
+    this.loopDirection = loopDirection;
     this.lineById = new Map(map.lines.map((l) => [l.id, l]));
     this.cellIds = Object.values(map.stations)
       .filter((s) => s.isCell)
@@ -85,6 +87,22 @@ export class MapGraph {
     return arms;
   }
 
+  get loopForwardDir(): 1 | -1 {
+    return this.loopDirection === 'cw' ? 1 : -1;
+  }
+
+  get loopBackwardDir(): 1 | -1 {
+    return this.loopDirection === 'cw' ? -1 : 1;
+  }
+
+  /** All valid outgoing arms from a cell (excludes the loop's reverse arm) */
+  getValidOutgoingArms(cellId: string): LineArm[] {
+    const arms = this.armsByCell.get(cellId) ?? [];
+    return arms.filter(
+      (a) => !(a.lineId === this.map.loopLineId && a.dir === this.loopBackwardDir)
+    );
+  }
+
   isFarEnd(cellId: string, lineId: string, dir: 1 | -1): boolean {
     const line = this.lineById.get(lineId);
     if (!line || line.isLoop) return false;
@@ -95,10 +113,11 @@ export class MapGraph {
   }
 
   /**
-   * Classic Rule I10 (Forced Right-Turn Transfer):
+   * Classic Rule I10 (Forced Right-Turn in CW, Forced Left-Turn in CCW):
    * Arrival arm is (arrivedLineId, -arrivedDir).
-   * Sweep toward LOWER indices in ascending-angle arm order (clockwise on screen / right turn)
-   * and pick the first arm of another line (excluding the loop's backward arm).
+   * In CW mode, sweep toward LOWER indices (clockwise on screen / right turn).
+   * In CCW mode, sweep toward HIGHER indices (counter-clockwise on screen / left turn).
+   * Pick the first arm of another line (excluding the loop's backward arm).
    */
   getExit(cellId: string, arrivedLineId: string, arrivedDir: 1 | -1): { lineId: string; dir: 1 | -1 } {
     const arms = this.armsByCell.get(cellId) ?? [];
@@ -107,22 +126,27 @@ export class MapGraph {
       (a) => a.lineId === arrivedLineId && a.dir === (-arrivedDir as 1 | -1)
     );
 
+    const sweepSign = this.loopDirection === 'cw' ? -1 : 1;
+
     if (arrivalArmIdx !== -1 && n > 1) {
       for (let q = 1; q < n; q++) {
-        const cand = arms[(arrivalArmIdx - q + n) % n];
-        if (cand.lineId !== arrivedLineId && !(cand.lineId === this.map.loopLineId && cand.dir === -1)) {
+        const cand = arms[(arrivalArmIdx + sweepSign * q + n) % n];
+        if (
+          cand.lineId !== arrivedLineId &&
+          !(cand.lineId === this.map.loopLineId && cand.dir === this.loopBackwardDir)
+        ) {
           return { lineId: cand.lineId, dir: cand.dir };
         }
       }
     }
 
     if (arrivedLineId !== this.map.loopLineId && this.isFarEnd(cellId, arrivedLineId, arrivedDir)) {
-      return { lineId: this.map.loopLineId, dir: 1 };
+      return { lineId: this.map.loopLineId, dir: this.loopForwardDir };
     }
     return { lineId: arrivedLineId, dir: arrivedDir };
   }
 
-  /** Single station step along current line; entering loop line at branch ends */
+  /** Single station step along current line; entering loop line or interior transfer at branch ends */
   stepOne(
     stationId: string,
     lineId: string,
@@ -131,11 +155,12 @@ export class MapGraph {
     const line = this.lineById.get(lineId)!;
     const idx = line.stations.indexOf(stationId);
     if (line.isLoop) {
-      const nextIdx = (idx + 1) % line.stations.length;
+      const fDir = this.loopForwardDir;
+      const nextIdx = (idx + fDir + line.stations.length) % line.stations.length;
       return {
         stationId: line.stations[nextIdx],
         lineId,
-        dir: 1,
+        dir: fDir,
         endedBranch: false,
         oldLineId: lineId,
         oldDir: dir,
@@ -150,14 +175,14 @@ export class MapGraph {
         return {
           stationId: nextStationId,
           lineId: this.map.loopLineId,
-          dir: 1,
+          dir: this.loopForwardDir,
           endedBranch: true,
           oldLineId: lineId,
           oldDir: dir,
         };
       }
       // Interior terminus (e.g. 샛강 on 신림선, 신사 on 신분당선, 서울역 on 공항철도):
-      // seamlessly right-turn onto an intersecting line at this terminus.
+      // seamlessly turn onto an intersecting line at this terminus.
       const exit = this.getExit(nextStationId, lineId, dir);
       return {
         stationId: nextStationId,
@@ -218,7 +243,7 @@ export class MapGraph {
   getTeleportExit(stationId: string): { lineId: string; dir: 1 | -1 } {
     const serving = this.linesServingStation.get(stationId) ?? [this.map.loopLineId];
     if (serving.includes(this.map.loopLineId)) {
-      return this.getExit(stationId, this.map.loopLineId, 1);
+      return this.getExit(stationId, this.map.loopLineId, this.loopForwardDir);
     }
     // First line in map.lines order entering forward (+1)
     for (const line of this.map.lines) {
@@ -228,7 +253,7 @@ export class MapGraph {
         return this.getExit(stationId, line.id, dir);
       }
     }
-    return { lineId: this.map.loopLineId, dir: 1 };
+    return { lineId: this.map.loopLineId, dir: this.loopForwardDir };
   }
 
   /** Walk forward along current departure line until landing on a cell of target kind */

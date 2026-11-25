@@ -1,11 +1,14 @@
 import {
   CityMapSpec,
+  MapGraph,
   PlayerAction,
   PlayerPort,
   PlayerView,
   getCurrentPrice,
+  getCurrentRent,
   getMortgageValue,
   getRedeemCost,
+  getTakeoverCost,
 } from '../core';
 
 export type AiDifficulty = 'beginner' | 'weak' | 'medium' | 'strong';
@@ -103,6 +106,22 @@ export class LocalAiAdapter implements PlayerPort {
       return { type: 'START_AUCTION' };
     }
 
+    // 3b. Hostile Takeover Offer
+    if (view.phase === 'TAKEOVER_OFFER') {
+      const takeover = legalActions.find((a) => a.type === 'TAKEOVER_STATION');
+      if (!takeover || this.difficulty === 'beginner' || !view.pendingTakeoverStationId) {
+        return { type: 'SKIP_TAKEOVER' };
+      }
+      const stId = view.pendingTakeoverStationId;
+      const cost = getTakeoverCost(view as never, this.map, stId);
+      const valScore = this.scoreStationValue(view, me.index, stId);
+      const reserve = this.difficulty === 'strong' ? 150 : 280;
+      if (me.cash - cost >= reserve && (valScore >= 1.6 || (this.difficulty === 'strong' && valScore >= 1.2))) {
+        return takeover;
+      }
+      return { type: 'SKIP_TAKEOVER' };
+    }
+
     // 4. Auction Bidding (jump by largest increment within valuation ceiling)
     if (view.phase === 'AUCTION' && view.auction) {
       const stId = view.auction.stationId;
@@ -178,6 +197,27 @@ export class LocalAiAdapter implements PlayerPort {
       }
     }
 
+    // 8. Choice Transfer: pick best outgoing line before rolling (strictly better score prevents oscillation)
+    if (view.phase === 'PRE_ROLL' && !me.suspended && me.stationId) {
+      const routeActs = legalActions.filter(
+        (a): a is Extract<PlayerAction, { type: 'SET_ROUTE' }> => a.type === 'SET_ROUTE'
+      );
+      if (routeActs.length > 0 && this.difficulty !== 'beginner') {
+        const graph = new MapGraph(this.map, view.rules.loopDirection);
+        const curScore = this.scoreRoute(view, graph, me.index, me.stationId, me.lineId, me.dir);
+        let bestAct: Extract<PlayerAction, { type: 'SET_ROUTE' }> | null = null;
+        let bestScore = curScore + 2; // hysteresis prevents oscillation
+        for (const act of routeActs) {
+          const sc = this.scoreRoute(view, graph, me.index, me.stationId, act.lineId, act.dir);
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestAct = act;
+          }
+        }
+        if (bestAct) return bestAct;
+      }
+    }
+
     const roll = legalActions.find((a) => a.type === 'ROLL');
     if (roll) return roll;
 
@@ -223,5 +263,32 @@ export class LocalAiAdapter implements PlayerPort {
       if (ownedByOthers === zone.stations.length - 1) return 1.6; // block opponent monopoly
     }
     return 1.0;
+  }
+
+  private scoreRoute(
+    view: PlayerView,
+    graph: MapGraph,
+    playerIndex: number,
+    fromId: string,
+    lineId: string,
+    dir: 1 | -1
+  ): number {
+    let total = 0;
+    // Expected value across common 2d6 rolls (5..9 weighted higher)
+    const sampleSteps = [4, 5, 6, 7, 8, 9, 10];
+    for (const s of sampleSteps) {
+      const w = graph.walk(fromId, lineId, dir, s);
+      const cell = view.cells[w.stopStationId];
+      if (!cell) continue;
+      if (cell.ownerIndex === null) {
+        total += 35 * this.scoreStationValue(view, playerIndex, w.stopStationId);
+      } else if (cell.ownerIndex === playerIndex) {
+        total += 10;
+      } else if (!cell.mortgaged) {
+        const rent = getCurrentRent(view as never, this.map, w.stopStationId, s);
+        total -= rent * 0.8;
+      }
+    }
+    return total;
   }
 }

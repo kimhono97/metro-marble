@@ -2,7 +2,9 @@ import { CityMapSpec, GameState, RuleOptions } from './types';
 
 export const CLASSIC_RULES: RuleOptions = {
   preset: 'classic',
-  transferMode: 'forced_right',
+  loopDirection: 'cw',
+  transferMode: 'forced',
+  buildRule: 'monopoly',
   enableTrade: false,
   enableTakeover: false,
   maxRounds: 30,
@@ -39,6 +41,15 @@ export function getCurrentPrice(state: GameState, map: CityMapSpec, stationId: s
   const deed = map.stations[stationId]?.deed;
   if (!deed) return 0;
   return Math.round(deed.price * getMarketFactor(state, stationId));
+}
+
+export function getTakeoverCost(state: GameState, map: CityMapSpec, stationId: string): number {
+  const cell = state.cells[stationId];
+  const deed = map.stations[stationId]?.deed;
+  if (!cell || !deed) return 0;
+  const landCost = getCurrentPrice(state, map, stationId);
+  const buildCost = cell.level * (deed.houseCost ?? 0);
+  return Math.round((landCost + buildCost) * 2);
 }
 
 export function getMortgageValue(map: CityMapSpec, stationId: string): number {
@@ -131,14 +142,16 @@ export function canBuildOn(
   if (!cell || !deed || deed.kind !== 'street' || !deed.groupId || !deed.houseCost) return false;
   if (cell.ownerIndex !== playerIndex || cell.mortgaged) return false;
   if (cell.level >= 5) return false;
-  if (!ownsFullZone(state, map, playerIndex, deed.groupId)) return false;
-  if (zoneHasMortgaged(state, map, deed.groupId)) return false;
   if (player.cash < deed.houseCost) return false;
 
-  // Even building rule: cannot exceed min level in zone
-  const zone = map.zones.find((z) => z.id === deed.groupId)!;
-  const minLevel = Math.min(...zone.stations.map((id) => state.cells[id].level));
-  if (cell.level > minLevel) return false;
+  if (state.rules.buildRule !== 'free') {
+    if (!ownsFullZone(state, map, playerIndex, deed.groupId)) return false;
+    if (zoneHasMortgaged(state, map, deed.groupId)) return false;
+    // Even building rule: cannot exceed min level in zone
+    const zone = map.zones.find((z) => z.id === deed.groupId)!;
+    const minLevel = Math.min(...zone.stations.map((id) => state.cells[id].level));
+    if (cell.level > minLevel) return false;
+  }
 
   // Stock check
   if (cell.level === 4) {
@@ -160,6 +173,10 @@ export function canSellOn(
   if (!cell || !deed || deed.kind !== 'street' || !deed.groupId) return false;
   if (cell.ownerIndex !== playerIndex || cell.level <= 0) return false;
 
+  if (state.rules.buildRule === 'free') {
+    return true;
+  }
+
   const zone = map.zones.find((z) => z.id === deed.groupId)!;
   const maxLevel = Math.max(...zone.stations.map((id) => state.cells[id].level));
   return cell.level >= maxLevel;
@@ -175,6 +192,9 @@ export function canMortgage(
   const deed = map.stations[stationId]?.deed;
   if (!cell || !deed) return false;
   if (cell.ownerIndex !== playerIndex || cell.mortgaged) return false;
+  if (state.rules.buildRule === 'free') {
+    return cell.level === 0;
+  }
   if (deed.kind === 'street' && deed.groupId && zoneHasBuildings(state, map, deed.groupId)) {
     return false;
   }

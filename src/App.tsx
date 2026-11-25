@@ -8,10 +8,12 @@ import {
   PlayerInit,
   PlayerPort,
   ReplayRecord,
+  RuleOptions,
   buildReplayRecord,
   getCurrentPrice,
   getMortgageValue,
   getPlayerNetWorth,
+  getTakeoverCost,
   reconstructReplayState,
 } from './core';
 import { LocalAiAdapter } from './ai/localAi';
@@ -73,8 +75,21 @@ function formatEventLine(ev: DomainEvent, state: GameState, map: CityMapSpec): s
       return `${pName(ev.playerIndex)} 이동 → ${stName(ev.toStationId)} (다음: ${
         map.lines.find((l) => l.id === ev.nextLineId)?.name ?? ev.nextLineId
       })`;
+    case 'ROUTE_CHANGED':
+      return translate('ko', 'event.routeChanged', {
+        player: pName(ev.playerIndex),
+        line: map.lines.find((l) => l.id === ev.lineId)?.name ?? ev.lineId,
+      });
     case 'STATION_BOUGHT':
       return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 운영권 인수 (${ev.price}${map.currencyUnit})`;
+    case 'STATION_TAKEN_OVER':
+      return translate('ko', 'event.stationTakenOver', {
+        buyer: pName(ev.buyerIndex),
+        prevOwner: pName(ev.prevOwnerIndex),
+        station: stName(ev.stationId),
+        price: ev.price,
+        unit: map.currencyUnit,
+      });
     case 'AUCTION_STARTED':
       return `[입찰 개시] ${stName(ev.stationId)} 운영권 경매 시작`;
     case 'AUCTION_BID':
@@ -165,6 +180,19 @@ function buildFeedbackForEvent(
         title: `${stName(ev.stationId)} ${ev.type === 'PUBLIC_OFFERING_BOUGHT' ? '공모 인수' : '운영권 인수'}`,
         amountText: `-${ev.price}${map.currencyUnit}`,
         positive: false,
+      };
+    }
+    case 'STATION_TAKEN_OVER': {
+      const buyer = player(ev.buyerIndex);
+      const prevOwner = player(ev.prevOwnerIndex);
+      return {
+        id,
+        kind: 'auction',
+        actorName: `${buyer.name} ⚡ ${prevOwner.name}`,
+        actorColor: buyer.color,
+        title: `${translate('ko', 'feedback.stationTakenOver')} ${stName(ev.stationId)}`,
+        amountText: `-${ev.price}${map.currencyUnit}`,
+        positive: true,
       };
     }
     case 'RENT_PAID': {
@@ -494,7 +522,7 @@ export function App() {
         players: playerInits,
         ports,
         seed,
-        rules: { maxRounds: config.maxRounds },
+        rules: { ...config.rules, maxRounds: config.maxRounds },
         turnTimeoutSec: config.turnTimeoutSec,
         onTimeout: (pIdx) => {
           const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
@@ -527,7 +555,13 @@ export function App() {
 
   // ================= MODE 2: ONLINE HOST =================
   const handleCreateHostRoom = useCallback(
-    async (params: { hostName: string; mapId: string; maxRounds: number; turnTimeoutSec: number }) => {
+    async (params: {
+      hostName: string;
+      mapId: string;
+      maxRounds: number;
+      turnTimeoutSec: number;
+      rules: Partial<RuleOptions>;
+    }) => {
       teardownAll();
       hostTimeoutSecRef.current = params.turnTimeoutSec;
       const roomId = generateRoomCode();
@@ -581,6 +615,7 @@ export function App() {
         clientId,
         mapId: params.mapId,
         maxRounds: params.maxRounds,
+        rules: params.rules,
         seats,
         callbacks: {
           onSnapshot: (snap) => setHostSnapshot(snap),
@@ -656,7 +691,7 @@ export function App() {
       players: playerInits,
       ports,
       seed,
-      rules: { maxRounds: snap.maxRounds },
+      rules: { ...snap.rules, maxRounds: snap.maxRounds },
       turnTimeoutSec: hostTimeoutSecRef.current,
       onTimeout: (pIdx) => {
         const msg = `⏱ [시간 초과] ${playerInits[pIdx]?.name ?? `P${pIdx + 1}`} 기본 행동으로 자동 진행`;
@@ -1039,6 +1074,11 @@ export function App() {
   const rollAct = legalActions.find((a) => a.type === 'ROLL');
   const buyAct = legalActions.find((a) => a.type === 'BUY_STATION');
   const aucAct = legalActions.find((a) => a.type === 'START_AUCTION');
+  const takeoverAct = legalActions.find((a) => a.type === 'TAKEOVER_STATION');
+  const skipTakeoverAct = legalActions.find((a) => a.type === 'SKIP_TAKEOVER');
+  const setRouteActs = legalActions.filter(
+    (a): a is Extract<PlayerAction, { type: 'SET_ROUTE' }> => a.type === 'SET_ROUTE'
+  );
   const endAct = legalActions.find((a) => a.type === 'END_TURN');
   const skipPubAct = legalActions.find((a) => a.type === 'PUBLIC_OFFERING_SKIP');
   const bailAct = legalActions.find((a) => a.type === 'PAY_BAIL');
@@ -1523,6 +1563,33 @@ export function App() {
               )}
             </div>
           </div>
+        ) : gameState.phase === 'TAKEOVER_OFFER' && gameState.pendingTakeoverStationId ? (
+          (() => {
+            const stId = gameState.pendingTakeoverStationId;
+            const st = map.stations[stId];
+            const cell = gameState.cells[stId];
+            const ownerName = cell?.ownerIndex !== null ? gameState.players[cell.ownerIndex]?.name ?? '' : '';
+            const cost = getTakeoverCost(gameState, map, stId);
+            return (
+              <div className="dock-content">
+                <span>
+                  {t('dock.takeoverTitle', { station: st.name, owner: ownerName })}
+                </span>
+                <div className="dock-buttons">
+                  {takeoverAct && (
+                    <button className="btn btn-warn btn-lg" onClick={() => handleAction(takeoverAct)}>
+                      {t('dock.takeoverBuy', { cost: cost.toLocaleString(), unit: map.currencyUnit })}
+                    </button>
+                  )}
+                  {skipTakeoverAct && (
+                    <button className="btn btn-lg" onClick={() => handleAction(skipTakeoverAct)}>
+                      {t('dock.takeoverSkip')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()
         ) : gameState.phase === 'DEBT' && gameState.debt ? (
           (() => {
             const debtor = gameState.players[gameState.debt.debtorIndex];
@@ -1585,6 +1652,48 @@ export function App() {
             {timeLeftSec !== null && (
               <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
             )}
+            {rollAct && setRouteActs.length > 0 && (() => {
+              const activeP = gameState.players[gameState.activePlayerIndex];
+              const curLine = map.lines.find((l) => l.id === activeP.lineId);
+              const nextStop = (lineId: string, dir: 1 | -1) => {
+                const ln = map.lines.find((l) => l.id === lineId);
+                if (!ln || !activeP.stationId) return '';
+                const i = ln.stations.indexOf(activeP.stationId);
+                if (i === -1) return '';
+                const ni = ln.isLoop
+                  ? (i + dir + ln.stations.length) % ln.stations.length
+                  : i + dir;
+                const stId = ln.stations[ni];
+                return stId ? map.stations[stId]?.name ?? stId : '';
+              };
+              return (
+                <div className="route-picker-bar">
+                  <span className="muted" style={{ fontSize: 12 }}>{t('dock.routeSelect')}</span>
+                  <span
+                    className="route-pill current"
+                    style={{ borderColor: curLine?.color ?? '#38bdf8' }}
+                  >
+                    <span className="dot" style={{ background: curLine?.color ?? '#38bdf8' }} />
+                    {curLine?.name ?? activeP.lineId} → {nextStop(activeP.lineId, activeP.dir)}
+                  </span>
+                  {setRouteActs.map((act) => {
+                    const ln = map.lines.find((l) => l.id === act.lineId);
+                    return (
+                      <button
+                        key={`${act.lineId}:${act.dir}`}
+                        type="button"
+                        className="route-pill"
+                        style={{ borderColor: ln?.color ?? '#64748b' }}
+                        onClick={() => handleAction(act)}
+                      >
+                        <span className="dot" style={{ background: ln?.color ?? '#64748b' }} />
+                        {ln?.name ?? act.lineId} → {nextStop(act.lineId, act.dir)}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })()}
             <div className="dock-buttons">
               {releaseAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(releaseAct)}>

@@ -1,4 +1,4 @@
-import { DomainEvent, GameState, PlayerAction, PlayerView } from '../core';
+import { DomainEvent, GameState, PlayerAction, PlayerView, RuleOptions } from '../core';
 import { AiDifficulty } from '../ai/localAi';
 
 export type RoomSeatKind = 'host' | 'local_ai' | 'remote';
@@ -21,6 +21,7 @@ export interface RoomSnapshot {
   status: 'lobby' | 'playing';
   mapId: string;
   maxRounds: number;
+  rules?: Partial<RuleOptions>;
   seats: RoomSeat[];
   seq: number;
   state: GameState | null;

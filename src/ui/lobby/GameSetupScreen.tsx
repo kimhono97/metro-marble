@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { CityMapSpec, ReplayRecord } from '../../core';
+import {
+  BuildRule,
+  CityMapSpec,
+  LoopDirection,
+  ReplayRecord,
+  RuleOptions,
+  TransferMode,
+} from '../../core';
 import { AiDifficulty } from '../../ai/localAi';
 import { AVAILABLE_LOCALES, LocaleCode, useI18n } from '../../i18n';
 import { CITY_MAPS, getCityMapById } from '../../maps';
@@ -20,10 +27,13 @@ export interface PlayerSlotConfig {
   difficulty: AiDifficulty;
 }
 
+export type MarketVolatility = 'fixed' | 'standard' | 'dynamic';
+
 export interface GameLaunchConfig {
   map: CityMapSpec;
   maxRounds: number;
   turnTimeoutSec: number;
+  rules: Partial<RuleOptions>;
   slots: PlayerSlotConfig[];
 }
 
@@ -82,6 +92,7 @@ interface GameSetupScreenProps {
     mapId: string;
     maxRounds: number;
     turnTimeoutSec: number;
+    rules: Partial<RuleOptions>;
   }) => void;
   onUpdateHostSeats: (seats: RoomSeat[], mapId: string, maxRounds: number) => void;
   onStartHostGame: () => void;
@@ -118,6 +129,30 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
   const [singleTimeoutSec, setSingleTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
+  const [loopDirection, setLoopDirection] = useState<LoopDirection>(
+    initialConfig?.rules?.loopDirection ?? 'cw'
+  );
+  const [transferMode, setTransferMode] = useState<TransferMode>(
+    initialConfig?.rules?.transferMode ?? 'forced'
+  );
+  const [marketVolatility, setMarketVolatility] = useState<MarketVolatility>(() => {
+    const beta = initialConfig?.rules?.marketBeta;
+    if (beta === 0) return 'fixed';
+    if (beta && beta >= 0.18) return 'dynamic';
+    return 'standard';
+  });
+  const [startingCash, setStartingCash] = useState<number>(
+    initialConfig?.rules?.startingCash ?? 1500
+  );
+  const [buildRule, setBuildRule] = useState<BuildRule>(
+    initialConfig?.rules?.buildRule ?? 'monopoly'
+  );
+  const [settlementInterval, setSettlementInterval] = useState<number>(
+    initialConfig?.rules?.settlementInterval ?? 5
+  );
+  const [enableTakeover, setEnableTakeover] = useState<boolean>(
+    initialConfig?.rules?.enableTakeover ?? false
+  );
   const [hostTimeoutSec, setHostTimeoutSec] = useState(45);
   const [history, setHistory] = useState<ReplayRecord[]>(() => loadReplayHistory());
   const [importError, setImportError] = useState<string>('');
@@ -170,6 +205,34 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const isSpectateMode = slots.every((s) => s.kind === 'ai');
 
+  const buildRuleOptions = (): Partial<RuleOptions> => {
+    const market =
+      marketVolatility === 'fixed'
+        ? { marketBeta: 0, marketMinFactor: 1, marketMaxFactor: 1 }
+        : marketVolatility === 'dynamic'
+        ? { marketBeta: 0.2, marketMinFactor: 0.6, marketMaxFactor: 1.4 }
+        : { marketBeta: 0.1, marketMinFactor: 0.8, marketMaxFactor: 1.2 };
+    const isCustom =
+      loopDirection !== 'cw' ||
+      transferMode !== 'forced' ||
+      marketVolatility !== 'standard' ||
+      startingCash !== 1500 ||
+      buildRule !== 'monopoly' ||
+      settlementInterval !== 5 ||
+      enableTakeover;
+    return {
+      preset: isCustom ? 'custom' : 'classic',
+      loopDirection,
+      transferMode,
+      buildRule,
+      enableTakeover,
+      startingCash,
+      settlementInterval,
+      maxRounds,
+      ...market,
+    };
+  };
+
   const handleSingleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = slots.map((s, i) => ({
@@ -180,6 +243,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       map: selectedMap,
       maxRounds,
       turnTimeoutSec: singleTimeoutSec,
+      rules: buildRuleOptions(),
       slots: cleaned,
     });
   };
@@ -324,6 +388,112 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         onClick={() => setSingleTimeoutSec(sec)}
                       >
                         {sec === 0 ? t('common.unlimited') : t('common.seconds', { sec })}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.loopDirection')}</span>
+                  <div className="picker-group">
+                    {(['cw', 'ccw'] as LoopDirection[]).map((dir) => (
+                      <button
+                        type="button"
+                        key={dir}
+                        className={`btn ${loopDirection === dir ? 'btn-primary' : ''}`}
+                        onClick={() => setLoopDirection(dir)}
+                      >
+                        {t(`lobby.setting.loopDirection.${dir}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.transferMode')}</span>
+                  <div className="picker-group">
+                    {(['forced', 'choice', 'random'] as TransferMode[]).map((mode) => (
+                      <button
+                        type="button"
+                        key={mode}
+                        className={`btn ${transferMode === mode ? 'btn-primary' : ''}`}
+                        onClick={() => setTransferMode(mode)}
+                      >
+                        {t(`lobby.setting.transferMode.${mode}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.marketVolatility')}</span>
+                  <div className="picker-group">
+                    {(['fixed', 'standard', 'dynamic'] as MarketVolatility[]).map((vol) => (
+                      <button
+                        type="button"
+                        key={vol}
+                        className={`btn ${marketVolatility === vol ? 'btn-primary' : ''}`}
+                        onClick={() => setMarketVolatility(vol)}
+                      >
+                        {t(`lobby.setting.marketVolatility.${vol}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.startingCash')}</span>
+                  <div className="picker-group">
+                    {[1000, 1500, 2200].map((cash) => (
+                      <button
+                        type="button"
+                        key={cash}
+                        className={`btn ${startingCash === cash ? 'btn-primary' : ''}`}
+                        onClick={() => setStartingCash(cash)}
+                      >
+                        {cash.toLocaleString()}
+                        {selectedMap.currencyUnit}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.buildRule')}</span>
+                  <div className="picker-group">
+                    {(['monopoly', 'free'] as BuildRule[]).map((br) => (
+                      <button
+                        type="button"
+                        key={br}
+                        className={`btn ${buildRule === br ? 'btn-primary' : ''}`}
+                        onClick={() => setBuildRule(br)}
+                      >
+                        {t(`lobby.setting.buildRule.${br}`)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.settlementInterval')}</span>
+                  <div className="picker-group">
+                    {[5, 3].map((iv) => (
+                      <button
+                        type="button"
+                        key={iv}
+                        className={`btn ${settlementInterval === iv ? 'btn-primary' : ''}`}
+                        onClick={() => setSettlementInterval(iv)}
+                      >
+                        {t(iv === 5 ? 'lobby.setting.settlementInterval.5' : 'lobby.setting.settlementInterval.3')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">{t('lobby.setting.takeover')}</span>
+                  <div className="picker-group">
+                    {[false, true].map((flag) => (
+                      <button
+                        type="button"
+                        key={String(flag)}
+                        className={`btn ${enableTakeover === flag ? 'btn-primary' : ''}`}
+                        onClick={() => setEnableTakeover(flag)}
+                      >
+                        {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
                       </button>
                     ))}
                   </div>
@@ -477,6 +647,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         mapId: selectedMapId,
                         maxRounds,
                         turnTimeoutSec: hostTimeoutSec,
+                        rules: buildRuleOptions(),
                       })
                     }
                   >

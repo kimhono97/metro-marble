@@ -232,4 +232,74 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     );
     expect(debtFallback).toEqual({ type: 'MORTGAGE', stationId: '신림' });
   });
+
+  it('supports Option Rules: CCW loop, choice/random transfers, hostile takeover, free build, and dynamic market', async () => {
+    // 1. Exhaustive CCW walk invariant across all 46 cells
+    const ccwGraph = new MapGraph(SEOUL_MAP, 'ccw');
+    for (const cellId of ccwGraph.cellIds) {
+      for (const arm of ccwGraph.getValidOutgoingArms(cellId)) {
+        const w = ccwGraph.walk(cellId, arm.lineId, arm.dir, 7);
+        expect(w.path.length).toBeLessThan(100);
+        expect(SEOUL_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+      }
+    }
+
+    // 2. Full 4-AI match with CCW + Choice Transfer + Hostile Takeover + Free Build + Dynamic Market + 3-turn Settlement
+    const customRules = {
+      preset: 'custom' as const,
+      loopDirection: 'ccw' as const,
+      transferMode: 'choice' as const,
+      buildRule: 'free' as const,
+      enableTakeover: true,
+      startingCash: 2200,
+      settlementInterval: 3,
+      marketBeta: 0.2,
+      marketMinFactor: 0.6,
+      marketMaxFactor: 1.4,
+      maxRounds: 20,
+    };
+
+    const ports = TEST_PLAYERS.map(
+      (p) => new LocalAiAdapter({ id: p.id, name: p.name, difficulty: 'strong', map: SEOUL_MAP })
+    );
+    const session = new GameSession({
+      map: SEOUL_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261125,
+      rules: customRules,
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+
+    // Deterministic replay reconstruction of custom option rules match
+    const replay = buildReplayRecord({
+      map: SEOUL_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, SEOUL_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+
+    // 3. Random transfer mode determinism check
+    const runRandom = async () => {
+      const p2 = TEST_PLAYERS.map(
+        (p) => new LocalAiAdapter({ id: p.id, name: p.name, difficulty: 'medium', map: SEOUL_MAP })
+      );
+      const s = new GameSession({
+        map: SEOUL_MAP,
+        players: TEST_PLAYERS,
+        ports: p2,
+        seed: 555777,
+        rules: { transferMode: 'random', maxRounds: 15 },
+      });
+      return s.runToEnd(4000);
+    };
+    const r1 = await runRandom();
+    const r2 = await runRandom();
+    expect(r1.phase).toBe('GAME_OVER');
+    expect(r1.winnerOrder).toEqual(r2.winnerOrder);
+    expect(r1.players.map((p) => p.cash)).toEqual(r2.players.map((p) => p.cash));
+  });
 });
