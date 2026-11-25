@@ -109,15 +109,18 @@ const AuctionGavelGraphic: React.FC<{ data: AuctionVisualData; accentColor: stri
             </>
           )}
           {/* Sound block */}
-          <rect x="18" y="66" width="48" height="10" rx="4" fill="#78350f" stroke="#f59e0b" strokeWidth="2" />
-          <rect x="24" y="61" width="36" height="6" rx="2" fill="#b45309" />
-          {/* Gavel head + handle */}
+          <rect x="20" y="68" width="48" height="10" rx="4" fill="#78350f" stroke="#f59e0b" strokeWidth="2" />
+          <rect x="26" y="63" width="36" height="6" rx="2" fill="#b45309" />
+          {/* Gavel head + handle at exact 90-degree right angle */}
           <g className="gavel-arm">
-            <line x1="56" y1="42" x2="102" y2="66" stroke="#d97706" strokeWidth="8" strokeLinecap="round" />
-            <g transform="translate(52, 40) rotate(-32)">
-              <rect x="-18" y="-11" width="36" height="22" rx="5" fill="#f59e0b" stroke="#fef08a" strokeWidth="2.5" />
-              <rect x="-22" y="-13" width="7" height="26" rx="3" fill="#fde047" />
-              <rect x="15" y="-13" width="7" height="26" rx="3" fill="#fde047" />
+            <g transform="translate(44, 42)">
+              {/* Handle extending horizontally to the right (exact 90° to vertical head) */}
+              <line x1="10" y1="0" x2="58" y2="0" stroke="#b45309" strokeWidth="9" strokeLinecap="round" />
+              <line x1="10" y1="-1" x2="56" y2="-1" stroke="#f59e0b" strokeWidth="4" strokeLinecap="round" />
+              {/* Gavel head (vertical cylinder; bottom cap strikes sound block squarely) */}
+              <rect x="-11" y="-18" width="22" height="36" rx="4" fill="#d97706" stroke="#fef08a" strokeWidth="2" />
+              <rect x="-13" y="-21" width="26" height="6" rx="2.5" fill="#fde047" />
+              <rect x="-13" y="15" width="26" height="6" rx="2.5" fill="#fde047" />
             </g>
           </g>
         </svg>

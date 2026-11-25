@@ -2598,31 +2598,31 @@ body,
 /* ================= AUCTION & TRADE CENTER EFFECTS ================= */
 @keyframes gavelStrike {
   0% {
-    transform: rotate(28deg);
+    transform: rotate(34deg);
   }
-  42% {
-    transform: rotate(-14deg);
+  40% {
+    transform: rotate(-4deg);
   }
-  65% {
-    transform: rotate(8deg);
+  62% {
+    transform: rotate(14deg);
   }
-  85% {
-    transform: rotate(-10deg);
+  84% {
+    transform: rotate(-3deg);
   }
   100% {
-    transform: rotate(0deg);
+    transform: rotate(2deg);
   }
 }
 
 @keyframes gavelTap {
   0% {
-    transform: rotate(16deg);
+    transform: rotate(22deg);
   }
   55% {
-    transform: rotate(-8deg);
+    transform: rotate(-3deg);
   }
   100% {
-    transform: rotate(0deg);
+    transform: rotate(2deg);
   }
 }
 
@@ -2715,7 +2715,7 @@ body,
 }
 
 .gavel-svg .gavel-arm {
-  transform-origin: 96px 62px;
+  transform-origin: 100px 42px;
 }
 
 .gavel-svg.stage-won .gavel-arm,
