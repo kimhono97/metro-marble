@@ -143,11 +143,11 @@ const WaterBodyMesh: React.FC<{ polygon: [number, number][] }> = ({ polygon }) =
     <group>
       <mesh geometry={shapeGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]} receiveShadow>
         <meshStandardMaterial
-          color="#0d3b66"
-          emissive="#072544"
-          emissiveIntensity={0.45}
-          roughness={0.22}
-          metalness={0.28}
+          color="#134e85"
+          emissive="#092c4e"
+          emissiveIntensity={0.42}
+          roughness={0.24}
+          metalness={0.25}
         />
       </mesh>
       {borderPts.length >= 2 && (

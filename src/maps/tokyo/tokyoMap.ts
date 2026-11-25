@@ -434,7 +434,7 @@ function relaxCellPositions(
   }
 }
 
-/** Sumida River (隅田川) flowing between West Tokyo (Asakusa/Kayabacho) and East Tokyo (Oshiage/Morishita/Monzen) */
+/** Sumida River (隅田川) flowing south into the mouth of Tokyo Bay (stops cleanly at bay shore) */
 const SUMIDA_RIVER_GEO: [number, number][] = [
   [35.740, 139.808],
   [35.722, 139.804],
@@ -443,97 +443,101 @@ const SUMIDA_RIVER_GEO: [number, number][] = [
   [35.686, 139.791],
   [35.674, 139.789],
   [35.662, 139.776],
-  [35.646, 139.768],
-  [35.622, 139.760],
 ];
 const SUMIDA_WORLD: [number, number][] = SUMIDA_RIVER_GEO.map(([lat, lng]) => projectGeo(lat, lng));
 const SUMIDA_WIDTH = 1.2;
 
-/** Tokyo Bay (東京湾) water body polygon in world (x, z) coordinates */
+/**
+ * Tokyo Bay (東京湾) water body polygon aligned with real Google Maps coastline:
+ * - Western shore follows Shibaura / Takeshiba / Hinode / Shibaurafuto pier,
+ *   then indents west into the Shinagawa-Tennozu basin before heading south past Oi.
+ * - Northern shore opens from the Sumida River mouth east along Koto-ku.
+ */
 const TOKYO_BAY_POLYGON: [number, number][] = [
-  [-1.8, 25.0],
-  [-1.6, 16.5],
-  [-1.2, 13.8],
-  [0.4, 10.6],
-  [2.6, 8.2],
-  [4.5, 6.9],
-  [6.4, 5.1],
-  [8.6, 3.2],
-  [11.2, 3.9],
-  [15.6, 4.4],
-  [25.5, 5.2],
-  [25.5, 25.0],
+  [1.2, 25.0],    // southern bay off Oi / Shinagawa
+  [1.4, 17.0],    // east of Shinagawa Seaside (-0.08, 14.93)
+  [1.6, 14.0],    // Shinagawa-Tennozu canal basin
+  [4.8, 12.9],    // south cove beneath Shibaurafuto pier
+  [6.7, 12.1],    // tip of Shibaura Pier (Rainbow Bridge west approach)
+  [5.8, 9.6],     // east edge of Hinode
+  [4.6, 7.3],     // east edge of Takeshiba
+  [5.4, 6.2],     // Hamarikyu / Tsukiji waterfront
+  [6.4, 5.1],     // Sumida River mouth
+  [7.8, 3.6],     // north canal above Tsukishima
+  [10.8, 4.1],    // Etchujima / south of Monzen-nakacho (12.50, 2.77)
+  [14.2, 4.6],    // Tatsumi / Shiomi coast
+  [25.5, 6.2],    // east Tokyo Bay edge
+  [25.5, 25.0],   // open Tokyo Bay southeast
 ];
 
-/** Reclaimed islands in Tokyo Bay (Tsukishima, Toyosu, Odaiba, Ariake, Tennozu Isle, Shibaura Pier) */
+/**
+ * Reclaimed islands in Tokyo Bay modeled after the real Google Maps diagonal canal grid:
+ * Tsukishima/Kachidoki, Toyosu, Ariake, Odaiba/Aomi (with northern cove), and Tennozu Isle.
+ */
 const TOKYO_BAY_ISLANDS: Array<{ id: string; name: string; polygon: [number, number][] }> = [
   {
+    // Tilted NE-SW parallelogram right at the Sumida River mouth
     id: 'tsukishima-island',
-    name: 'Tsukishima / Kachidoki',
+    name: 'Tsukishima / Kachidoki / Harumi',
     polygon: [
-      [6.2, 5.8],
-      [7.2, 4.4],
-      [9.8, 3.4],
-      [10.4, 4.7],
-      [8.2, 6.4],
-      [6.6, 6.4],
+      [6.4, 5.5],
+      [7.4, 4.2],
+      [9.4, 3.8],
+      [10.1, 4.8],
+      [8.6, 6.3],
+      [6.9, 6.4],
     ],
   },
   {
+    // Diagonal rectangular reclaimed block (Toyosu -> Shin-Toyosu -> Shijomae peninsula)
     id: 'toyosu-island',
     name: 'Toyosu',
     polygon: [
-      [10.6, 6.1],
-      [13.5, 5.9],
-      [13.9, 8.2],
-      [12.9, 11.1],
-      [10.8, 10.9],
-      [10.7, 8.4],
+      [10.7, 6.2],
+      [12.9, 5.7],
+      [13.7, 7.6],
+      [12.7, 10.9],
+      [11.0, 10.8],
+      [10.4, 9.3],
+      [11.1, 7.9],
     ],
   },
   {
-    id: 'odaiba-island',
-    name: 'Odaiba',
-    polygon: [
-      [5.8, 13.6],
-      [7.2, 12.6],
-      [9.95, 11.75],
-      [9.98, 13.45],
-      [8.5, 14.7],
-      [6.4, 15.0],
-    ],
-  },
-  {
+    // Crisp rectangular block south of Toyosu Canal (Ariake & Tokyo Big Sight)
     id: 'ariake-island',
     name: 'Ariake',
     polygon: [
-      [10.22, 11.7],
-      [12.5, 11.3],
-      [12.9, 12.9],
-      [11.6, 13.7],
-      [10.22, 13.2],
+      [10.22, 11.75],
+      [12.2, 11.35],
+      [12.8, 12.85],
+      [11.3, 13.5],
+      [10.22, 13.05],
     ],
   },
   {
+    // Iconic Odaiba-Aomi reclaimed island with northern bay cove facing Rainbow Bridge
+    id: 'odaiba-island',
+    name: 'Odaiba / Aomi',
+    polygon: [
+      [6.1, 13.4],
+      [7.1, 13.1],
+      [8.2, 12.6],
+      [9.92, 11.95],
+      [9.95, 13.55],
+      [8.8, 14.8],
+      [7.2, 15.1],
+      [6.2, 14.4],
+    ],
+  },
+  {
+    // Compact rectangular Tennozu Isle quay in the Shinagawa basin
     id: 'tennozu-island',
-    name: 'Tennozu Isle / Shinagawa Seaside',
+    name: 'Tennozu Isle',
     polygon: [
-      [-1.1, 14.2],
-      [4.4, 13.5],
-      [4.6, 15.3],
-      [-0.9, 16.0],
-    ],
-  },
-  {
-    id: 'shibaura-pier',
-    name: 'Takeshiba / Hinode / Shibaura Pier',
-    polygon: [
-      [2.9, 7.2],
-      [4.6, 7.1],
-      [6.8, 11.6],
-      [6.3, 12.4],
-      [5.2, 12.0],
-      [2.9, 8.2],
+      [2.2, 13.6],
+      [4.3, 13.6],
+      [4.4, 15.2],
+      [2.2, 15.2],
     ],
   },
 ];
