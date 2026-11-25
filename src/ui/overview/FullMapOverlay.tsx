@@ -201,6 +201,29 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
       viewBox={`${vx} ${vy} ${vw} ${vh}`}
       style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
     >
+      {/* Water Bodies (Bays / Oceans) & Reclaimed Islands */}
+      {map.waterBodies?.map((wb) => (
+        <polygon
+          key={wb.id}
+          points={wb.polygon.map(([x, z]) => `${x},${z}`).join(' ')}
+          fill="#0d3b66"
+          stroke="#38bdf8"
+          strokeWidth={0.12}
+          strokeOpacity={0.35}
+          opacity={0.68}
+        />
+      ))}
+      {map.islands?.map((isl) => (
+        <polygon
+          key={isl.id}
+          points={isl.polygon.map(([x, z]) => `${x},${z}`).join(' ')}
+          fill="#162238"
+          stroke="#64748b"
+          strokeWidth={0.12}
+          strokeOpacity={0.65}
+        />
+      ))}
+
       {/* Waterways */}
       {map.waterways.map((w) => (
         <polyline

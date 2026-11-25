@@ -55,6 +55,21 @@ export interface WaterwaySpec {
   width: number;
 }
 
+export interface WaterBodySpec {
+  id: string;
+  name: string;
+  i18n?: LocalizedText<string>;
+  /** Closed polygon outline in world (x, z) coordinates */
+  polygon: [number, number][];
+}
+
+export interface LandIslandSpec {
+  id: string;
+  name?: string;
+  /** Closed polygon outline of reclaimed land / island sitting above water bodies */
+  polygon: [number, number][];
+}
+
 export type CardDeck = 'news' | 'notice';
 
 export type CardEffect =
@@ -109,6 +124,10 @@ export interface CityMapSpec {
   zones: ZoneSpec[];
   hqCandidates: string[];
   waterways: WaterwaySpec[];
+  /** Optional polygonal water bodies (bays, oceans, lakes) rendered beneath rivers/lines */
+  waterBodies?: WaterBodySpec[];
+  /** Optional reclaimed land / islands rendered above waterBodies (e.g. Odaiba, Toyosu) */
+  islands?: LandIslandSpec[];
   cards: CardSpec[];
 }
 

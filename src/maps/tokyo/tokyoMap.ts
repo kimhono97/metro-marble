@@ -449,6 +449,95 @@ const SUMIDA_RIVER_GEO: [number, number][] = [
 const SUMIDA_WORLD: [number, number][] = SUMIDA_RIVER_GEO.map(([lat, lng]) => projectGeo(lat, lng));
 const SUMIDA_WIDTH = 1.2;
 
+/** Tokyo Bay (東京湾) water body polygon in world (x, z) coordinates */
+const TOKYO_BAY_POLYGON: [number, number][] = [
+  [-1.8, 25.0],
+  [-1.6, 16.5],
+  [-1.2, 13.8],
+  [0.4, 10.6],
+  [2.6, 8.2],
+  [4.5, 6.9],
+  [6.4, 5.1],
+  [8.6, 3.2],
+  [11.2, 3.9],
+  [15.6, 4.4],
+  [25.5, 5.2],
+  [25.5, 25.0],
+];
+
+/** Reclaimed islands in Tokyo Bay (Tsukishima, Toyosu, Odaiba, Ariake, Tennozu Isle, Shibaura Pier) */
+const TOKYO_BAY_ISLANDS: Array<{ id: string; name: string; polygon: [number, number][] }> = [
+  {
+    id: 'tsukishima-island',
+    name: 'Tsukishima / Kachidoki',
+    polygon: [
+      [6.2, 5.8],
+      [7.2, 4.4],
+      [9.8, 3.4],
+      [10.4, 4.7],
+      [8.2, 6.4],
+      [6.6, 6.4],
+    ],
+  },
+  {
+    id: 'toyosu-island',
+    name: 'Toyosu',
+    polygon: [
+      [10.6, 6.1],
+      [13.5, 5.9],
+      [13.9, 8.2],
+      [12.9, 11.1],
+      [10.8, 10.9],
+      [10.7, 8.4],
+    ],
+  },
+  {
+    id: 'odaiba-island',
+    name: 'Odaiba',
+    polygon: [
+      [5.8, 13.6],
+      [7.2, 12.6],
+      [9.95, 11.75],
+      [9.98, 13.45],
+      [8.5, 14.7],
+      [6.4, 15.0],
+    ],
+  },
+  {
+    id: 'ariake-island',
+    name: 'Ariake',
+    polygon: [
+      [10.22, 11.7],
+      [12.5, 11.3],
+      [12.9, 12.9],
+      [11.6, 13.7],
+      [10.22, 13.2],
+    ],
+  },
+  {
+    id: 'tennozu-island',
+    name: 'Tennozu Isle / Shinagawa Seaside',
+    polygon: [
+      [-1.1, 14.2],
+      [4.4, 13.5],
+      [4.6, 15.3],
+      [-0.9, 16.0],
+    ],
+  },
+  {
+    id: 'shibaura-pier',
+    name: 'Takeshiba / Hinode / Shibaura Pier',
+    polygon: [
+      [2.9, 7.2],
+      [4.6, 7.1],
+      [6.8, 11.6],
+      [6.3, 12.4],
+      [5.2, 12.0],
+      [2.9, 8.2],
+    ],
+  },
+];
+
 function pointToSegmentDist(
   px: number,
   pz: number,
@@ -597,5 +686,19 @@ export const TOKYO_MAP: CityMapSpec = {
       width: SUMIDA_WIDTH,
     },
   ],
+  waterBodies: [
+    {
+      id: 'tokyo-bay',
+      name: '도쿄만',
+      i18n: {
+        en: 'Tokyo Bay',
+        ja: '東京湾',
+        'zh-CN': '东京湾',
+        'zh-TW': '東京灣',
+      },
+      polygon: TOKYO_BAY_POLYGON,
+    },
+  ],
+  islands: TOKYO_BAY_ISLANDS,
   cards: CARDS.map((c) => ({ ...c, i18n: TOKYO_CARD_I18N[c.id] })),
 };

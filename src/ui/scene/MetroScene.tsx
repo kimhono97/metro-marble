@@ -125,6 +125,68 @@ const CameraRig: React.FC<{
   );
 };
 
+/** Stylized 3D bay/ocean water body polygon */
+const WaterBodyMesh: React.FC<{ polygon: [number, number][] }> = ({ polygon }) => {
+  const { shapeGeo, borderPts } = useMemo(() => {
+    const shape = new THREE.Shape();
+    polygon.forEach(([x, z], idx) => {
+      if (idx === 0) shape.moveTo(x, -z);
+      else shape.lineTo(x, -z);
+    });
+    shape.closePath();
+    const pts: [number, number, number][] = polygon.map(([x, z]) => [x, 0.014, z]);
+    if (pts.length > 0) pts.push(pts[0]);
+    return { shapeGeo: new THREE.ShapeGeometry(shape), borderPts: pts };
+  }, [polygon]);
+
+  return (
+    <group>
+      <mesh geometry={shapeGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]} receiveShadow>
+        <meshStandardMaterial
+          color="#0d3b66"
+          emissive="#072544"
+          emissiveIntensity={0.45}
+          roughness={0.22}
+          metalness={0.28}
+        />
+      </mesh>
+      {borderPts.length >= 2 && (
+        <Line points={borderPts} color="#38bdf8" lineWidth={1.2} transparent opacity={0.32} />
+      )}
+    </group>
+  );
+};
+
+/** Raised reclaimed-land island sitting above a water body (e.g., Odaiba, Toyosu, Tsukishima) */
+const ReclaimedIslandMesh: React.FC<{ polygon: [number, number][] }> = ({ polygon }) => {
+  const { extrudeGeo, rimPts } = useMemo(() => {
+    const shape = new THREE.Shape();
+    polygon.forEach(([x, z], idx) => {
+      if (idx === 0) shape.moveTo(x, -z);
+      else shape.lineTo(x, -z);
+    });
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.048,
+      bevelEnabled: false,
+    });
+    const pts: [number, number, number][] = polygon.map(([x, z]) => [x, 0.06, z]);
+    if (pts.length > 0) pts.push(pts[0]);
+    return { extrudeGeo: geo, rimPts: pts };
+  }, [polygon]);
+
+  return (
+    <group>
+      <mesh geometry={extrudeGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]} receiveShadow>
+        <meshStandardMaterial color="#19253a" roughness={0.86} metalness={0.08} />
+      </mesh>
+      {rimPts.length >= 2 && (
+        <Line points={rimPts} color="#64748b" lineWidth={1.5} transparent opacity={0.65} />
+      )}
+    </group>
+  );
+};
+
 /** Stylized 3D river ribbon */
 const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ points, width }) => {
   const geometry = useMemo(() => {
@@ -458,7 +520,15 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       </mesh>
       <gridHelper args={[68, 34, '#1e293b', '#162033']} position={[0, -0.02, 0]} />
 
-      {/* Waterways (Han River) */}
+      {/* Coastal Water Bodies & Reclaimed Islands (e.g. Tokyo Bay, Odaiba, Toyosu) */}
+      {map.waterBodies?.map((wb) => (
+        <WaterBodyMesh key={wb.id} polygon={wb.polygon} />
+      ))}
+      {map.islands?.map((isl) => (
+        <ReclaimedIslandMesh key={isl.id} polygon={isl.polygon} />
+      ))}
+
+      {/* Waterways (Han River / Sumida River) */}
       {map.waterways.map((w) => (
         <RiverMesh key={w.id} points={w.points} width={w.width} />
       ))}
