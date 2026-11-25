@@ -1249,17 +1249,24 @@ export function App() {
               <span className="brand-badge">▶</span>
               <div>
                 <div className="brand-title">
-                  {isSmallMobile ? `리플레이 · ${activeMap.name}` : `METRO MARBLE · 3D 리플레이 (${activeMap.name})`}
+                  {isSmallMobile
+                    ? t('replay.titleShort', { mapName: mapName(activeMap) })
+                    : t('replay.titleFull', { mapName: mapName(activeMap) })}
                 </div>
                 <div className="brand-sub">
-                  R{replayState.round}/{replayRecord.rules.maxRounds} · {replayStep}/{replayRecord.actions.length}수
-                  {!isSmallMobile && ` · 시드 #${replayRecord.seed}`}
+                  {t('replay.sub', {
+                    round: replayState.round,
+                    maxRounds: replayRecord.rules.maxRounds,
+                    step: replayStep,
+                    total: replayRecord.actions.length,
+                  })}
+                  {!isSmallMobile && ` · ${t('replay.seed', { seed: replayRecord.seed })}`}
                 </div>
               </div>
             </div>
             <div className="top-actions">
-              <button className="btn" onClick={() => setShowChart(true)} aria-label="주가 차트">
-                {isSmallMobile ? '📈' : '주가 차트'}
+              <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
+                {isSmallMobile ? '📈' : t('topbar.valueChart')}
               </button>
               <button
                 className="btn btn-danger"
@@ -1268,7 +1275,7 @@ export function App() {
                   setScreen('lobby');
                 }}
               >
-                {isSmallMobile ? '나가기' : '로비로 돌아가기'}
+                {isSmallMobile ? t('common.exit') : t('common.backToLobby')}
               </button>
             </div>
           </header>
@@ -1277,6 +1284,7 @@ export function App() {
             <div className="mobile-scorebar">
               {replayState.players.map((p) => {
                 const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+                const rUnit = currencyUnit(activeMap);
                 return (
                   <div
                     key={p.id}
@@ -1288,11 +1296,11 @@ export function App() {
                     </div>
                     <div className="ms-cash">
                       {p.cash.toLocaleString()}
-                      {activeMap.currencyUnit}
+                      {rUnit}
                     </div>
                     <div className="ms-worth">
-                      총 {worth.toLocaleString()}
-                      {activeMap.currencyUnit}
+                      {worth.toLocaleString()}
+                      {rUnit}
                     </div>
                   </div>
                 );
@@ -1304,27 +1312,30 @@ export function App() {
         <aside className="left-hud">
           {replayState.players.map((p) => {
             const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+            const rUnit = currencyUnit(activeMap);
             return (
               <div key={p.id} className="player-card" style={{ borderLeftColor: p.color }}>
                 <div className="player-head">
                   <span className="player-name" style={{ color: p.color }}>
                     P{p.index + 1}. {p.name}
                   </span>
-                  <span className="turn-badge">{p.bankrupt ? '파산' : `정산 ${p.turnsUntilSettlement}턴`}</span>
+                  <span className="turn-badge">
+                    {p.bankrupt ? t('hud.bankrupt') : t('hud.settleIn', { turns: p.turnsUntilSettlement })}
+                  </span>
                 </div>
                 <div className="player-stats">
                   <div>
-                    <span className="muted">현금</span>
+                    <span className="muted">{t('hud.cash')}</span>
                     <b>
                       {p.cash.toLocaleString()}
-                      {activeMap.currencyUnit}
+                      {rUnit}
                     </b>
                   </div>
                   <div>
-                    <span className="muted">기업가치</span>
+                    <span className="muted">{t('hud.netWorth')}</span>
                     <b>
                       {worth.toLocaleString()}
-                      {activeMap.currencyUnit}
+                      {rUnit}
                     </b>
                   </div>
                 </div>
@@ -1336,10 +1347,10 @@ export function App() {
         <div className="action-dock replay-dock">
           <div className="dock-content">
             <span style={{ fontSize: 14 }}>
-              🎬 {replayStep} / {replayRecord.actions.length}수
+              🎬 {replayStep} / {t('history.moves', { count: replayRecord.actions.length })}
               {curAction
                 ? ` · ${replayState.players[curAction.p]?.name ?? ''}: ${curAction.a.type}`
-                : ' · 시작 전'}
+                : ` · ${t('replay.initialState')}`}
             </span>
             <input
               type="range"
@@ -1366,7 +1377,7 @@ export function App() {
                 className="btn btn-primary"
                 onClick={() => setReplayPlaying((v) => !v)}
               >
-                {replayPlaying ? '⏸ 일시정지' : '▶ 자동 재생'}
+                {replayPlaying ? t('replay.pause') : t('replay.play')}
               </button>
               <button
                 className="btn"

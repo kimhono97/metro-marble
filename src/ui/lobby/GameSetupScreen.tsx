@@ -1028,13 +1028,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                                 onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
                               }}
                             >
-                              온라인
+                              {t('lobby.seat.online')}
                             </button>
                             <button
                               type="button"
                               className={`diff-btn ${seat.kind === 'local_ai' ? 'active' : ''}`}
                               onClick={() => {
-                                const randName = pickRandomAiNames(1)[0];
+                                const randName = pickRandomAiNames(1, locale, selectedMap)[0];
                                 const next = hostSnapshot.seats.map((s, i) =>
                                   i === idx
                                     ? {
@@ -1049,7 +1049,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                                 onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
                               }}
                             >
-                              로컬 AI
+                              {t('lobby.role.localAi')}
                             </button>
                             {seat.kind === 'local_ai' && (
                               <select
@@ -1064,7 +1064,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                               >
                                 {DIFF_OPTIONS.map((o) => (
                                   <option key={o.value} value={o.value}>
-                                    {o.label}
+                                    {t(`ai.diff.${o.value}`)}
                                   </option>
                                 ))}
                               </select>
@@ -1080,8 +1080,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   <div className="lobby-hints">
                     <span>
                       {allRemoteSeatsReady
-                        ? '✅ 모든 좌석이 준비되었습니다! 게임을 시작할 수 있습니다.'
-                        : '⏳ 빈 온라인 좌석에 상대가 들어오거나, 로컬 AI로 바꾸면 시작할 수 있습니다.'}
+                        ? t('lobby.host.allReady')
+                        : t('lobby.host.waitingSeats')}
                     </span>
                   </div>
                   <button
@@ -1090,7 +1090,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     disabled={!allRemoteSeatsReady}
                     onClick={onStartHostGame}
                   >
-                    🚇 온라인 게임 시작
+                    {t('lobby.host.startOnline')}
                   </button>
                 </footer>
               </>
@@ -1104,29 +1104,29 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
             {!guestSnapshot ? (
               <section className="lobby-section">
                 <p className="muted" style={{ fontSize: 14, marginTop: 0 }}>
-                  방장에게 받은 6자리 방 코드를 입력하고 내 운영사 이름을 정해 입장하세요.
+                  {t('lobby.join.desc')}
                 </p>
                 <div className="online-setup-row">
                   <label className="online-field">
-                    <span>방 코드 (6자리)</span>
+                    <span>{t('lobby.join.codeLabel')}</span>
                     <input
                       type="text"
                       className="roster-input"
                       value={joinCode}
                       maxLength={8}
                       onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                      placeholder="예: A7K2P9"
+                      placeholder={t('lobby.join.codePlaceholder')}
                     />
                   </label>
                   <label className="online-field">
-                    <span>내 운영사 이름</span>
+                    <span>{t('lobby.join.nameLabel')}</span>
                     <input
                       type="text"
                       className="roster-input"
                       value={guestName}
                       maxLength={14}
                       onChange={(e) => setGuestName(e.target.value)}
-                      placeholder="운영사 이름"
+                      placeholder={t('lobby.playerNamePlaceholder')}
                     />
                   </label>
                 </div>
@@ -1135,11 +1135,18 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     type="button"
                     className="btn btn-primary btn-xl"
                     disabled={joinCode.trim().length < 4}
-                    onClick={() => onJoinRoom(joinCode.trim().toUpperCase(), guestName.trim() || '원격철도')}
+                    onClick={() =>
+                      onJoinRoom(
+                        joinCode.trim().toUpperCase(),
+                        guestName.trim() || getMapOperatorNames(selectedMap, locale).defaultGuest
+                      )
+                    }
                   >
-                    🔗 방 참가하기
+                    {t('lobby.join.submit')}
                   </button>
-                  {guestConnStatus && <span className="muted">연결 상태: {guestConnStatus}</span>}
+                  {guestConnStatus && (
+                    <span className="muted">{t('lobby.join.status', { status: guestConnStatus })}</span>
+                  )}
                 </div>
               </section>
             ) : (
@@ -1168,20 +1175,26 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                           </div>
                           <div className="roster-role">
                             {isMe
-                              ? '⭐ 나'
+                              ? t('lobby.seat.me')
                               : seat.kind === 'host'
-                              ? '방장'
+                              ? t('lobby.seat.host')
                               : seat.kind === 'remote'
                               ? seat.connected
-                                ? '🟢 온라인'
-                                : '⏳ 대기 중'
-                              : '로컬 AI'}
+                                ? t('lobby.seat.connected')
+                                : t('lobby.seat.waiting')
+                              : t('lobby.role.localAi')}
                           </div>
                           <div className="roster-ai-name">
-                            {seat.kind === 'remote' && !seat.connected ? '참가 대기 중...' : seat.name}
+                            {seat.kind === 'remote' && !seat.connected
+                              ? t('lobby.seat.waitingJoin')
+                              : seat.name}
                           </div>
                           <div className="roster-human-tag">
-                            {seat.kind === 'local_ai' ? `AI(${seat.difficulty})` : seat.connected ? '준비 완료' : '대기'}
+                            {seat.kind === 'local_ai'
+                              ? `AI(${t(`ai.diff.${seat.difficulty}`)})`
+                              : seat.connected
+                              ? t('lobby.seat.ready')
+                              : t('lobby.seat.waitShort')}
                           </div>
                         </div>
                       );
@@ -1198,9 +1211,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           <div className="lobby-form-body">
             <section className="lobby-section">
               <div className="section-row">
-                <h2>저장된 전적 &amp; 리플레이 (Local Storage)</h2>
+                <h2>{t('history.title')}</h2>
                 <label className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  📂 리플레이 파일 열기 (.mmreplay.json)
+                  {t('history.openFile')}
                   <input
                     type="file"
                     accept=".json,.mmreplay.json"
@@ -1223,54 +1236,66 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               {importError && <div style={{ color: '#f87171', fontSize: 13, marginBottom: 10 }}>{importError}</div>}
               {history.length === 0 ? (
                 <p className="muted" style={{ fontSize: 14 }}>
-                  아직 완료된 경기가 없습니다. 경기를 끝까지 플레이하면 자동으로 여기에 저장되며, 체스 기보처럼 3D로 리플레이할 수 있습니다.
+                  {t('history.empty')}
                 </p>
               ) : (
                 <div className="history-list">
                   {history.map((rec) => {
                     const m = getCityMapById(rec.mapId);
+                    const mName = mapName(m);
+                    const mUnit = currencyUnit(m);
                     const winner = rec.ranking[0];
                     return (
                       <div key={rec.id} className="history-row">
                         <div>
                           <div style={{ fontWeight: 800, fontSize: 15 }}>
                             🥇 {winner?.name ?? '-'} ({winner?.worth.toLocaleString()}
-                            {m.currencyUnit})
+                            {mUnit})
                             <span className="muted" style={{ fontWeight: 500, fontSize: 12, marginLeft: 8 }}>
-                              {m.name} · {rec.rules.maxRounds}R · {rec.actions.length}수 ·{' '}
-                              {new Date(rec.playedAt).toLocaleString('ko-KR')}
+                              {mName} · {t('common.roundsShort', { rounds: rec.rules.maxRounds })} ·{' '}
+                              {t('history.moves', { count: rec.actions.length })} ·{' '}
+                              {new Date(rec.playedAt).toLocaleString(locale)}
                             </span>
                           </div>
                           <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>
-                            {rec.ranking.map((r) => `${r.rank}위 ${r.name}(${r.worth}${m.currencyUnit})`).join(' · ')}
+                            {rec.ranking
+                              .map((r) =>
+                                t('history.rankItem', {
+                                  rank: r.rank,
+                                  name: r.name,
+                                  worth: r.worth,
+                                  unit: mUnit,
+                                })
+                              )
+                              .join(' · ')}
                           </div>
                         </div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           <button type="button" className="btn btn-primary" onClick={() => onPlayReplay(rec)}>
-                            🎬 재생
+                            {t('history.play')}
                           </button>
                           <button
                             type="button"
                             className="btn"
                             onClick={() => {
                               void navigator.clipboard?.writeText(
-                                formatShareableSummary(rec, m.name, m.currencyUnit)
+                                formatShareableSummary(rec, mName, mUnit)
                               );
                               setCopiedReplayId(rec.id);
                               setTimeout(() => setCopiedReplayId(null), 1500);
                             }}
                           >
-                            {copiedReplayId === rec.id ? '✅ 복사됨' : '📋 공유'}
+                            {copiedReplayId === rec.id ? t('history.copied') : t('history.share')}
                           </button>
                           <button type="button" className="btn" onClick={() => downloadReplayJson(rec)}>
-                            💾 저장
+                            {t('history.save')}
                           </button>
                           <button
                             type="button"
                             className="btn btn-danger"
                             onClick={() => setHistory(deleteReplayFromHistory(rec.id))}
                           >
-                            삭제
+                            {t('history.delete')}
                           </button>
                         </div>
                       </div>
