@@ -27,13 +27,15 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   onAction,
   onFocusStation,
 }) => {
-  const { stationNameWithNative } = useI18n();
+  const { t, stationNameWithNative, zoneName, lineName, currencyUnit } = useI18n();
+  const unit = currencyUnit(map);
+
   if (!stationId) {
     return (
       <div className="panel-card">
-        <div className="panel-title">역 상세 정보</div>
+        <div className="panel-title">{t('hud.stationDetail')}</div>
         <p className="muted" style={{ margin: '8px 0 0', fontSize: 12 }}>
-          3D 맵 또는 미니맵에서 역을 클릭하면 시세, 사용료 표, 노선, 개발/대출 옵션을 확인할 수 있습니다.
+          {t('inspector.emptyHint')}
         </p>
       </div>
     );
@@ -57,6 +59,15 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   const mortAct = legalActions.find((a) => a.type === 'MORTGAGE' && a.stationId === stationId);
   const redeemAct = legalActions.find((a) => a.type === 'REDEEM' && a.stationId === stationId);
 
+  const streetLabels = [
+    t('inspector.rentBase'),
+    t('inspector.rentLv', { lv: 1 }),
+    t('inspector.rentLv', { lv: 2 }),
+    t('inspector.rentLv', { lv: 3 }),
+    t('inspector.rentLv', { lv: 4 }),
+    t('inspector.rentComplex'),
+  ];
+
   return (
     <div className="panel-card">
       <div className="inspector-head">
@@ -66,54 +77,62 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
             <span>{stationNameWithNative(map, stationId)}</span>
           </div>
           <div className="muted" style={{ fontSize: 11 }}>
-            {zone ? `${zone.name} 권역` : deed.kind === 'hub' ? '환승 허브 (보유 수 비례)' : '명소 (주사위 × 단가)'}
+            {zone
+              ? t('inspector.zoneSuffix', { zone: zoneName(zone) })
+              : deed.kind === 'hub'
+              ? t('inspector.hubDesc')
+              : t('inspector.landmarkDesc')}
             {' · '}
-            시세 {Math.round(factor * 100)}%
+            {t('inspector.marketPct', { pct: Math.round(factor * 100) })}
           </div>
         </div>
         <button className="btn-xs" onClick={() => onFocusStation(stationId)}>
-          포커스
+          {t('inspector.focus')}
         </button>
       </div>
 
       <div className="line-badges">
         {lines.map((l) => (
           <span key={l.id} className="line-badge" style={{ background: l.color }}>
-            {l.name}
+            {lineName(l)}
           </span>
         ))}
       </div>
 
       <div className="kv-grid">
         <div>
-          <span className="muted">현재 운영권</span>
+          <span className="muted">{t('inspector.price')}</span>
           <strong>
             {price}
-            {map.currencyUnit}
+            {unit}
           </strong>
         </div>
         <div>
-          <span className="muted">운영사</span>
+          <span className="muted">{t('inspector.owner')}</span>
           <strong style={{ color: owner ? owner.color : '#94a3b8' }}>
-            {owner ? owner.name : '미분양'}
+            {owner ? owner.name : t('inspector.unowned')}
           </strong>
         </div>
         <div>
-          <span className="muted">시설 단계</span>
+          <span className="muted">{t('inspector.levelLabel')}</span>
           <strong>
-            {cell.mortgaged ? '담보 대출 중' : cell.level === 5 ? '복합역사 ★' : `${cell.level}단계`}
+            {cell.mortgaged
+              ? t('inspector.mortgaged')
+              : cell.level === 5
+              ? t('inspector.complexStar')
+              : t('inspector.levelN', { level: cell.level })}
           </strong>
         </div>
         <div>
-          <span className="muted">누적 정차</span>
-          <strong>{cell.stops}회</strong>
+          <span className="muted">{t('inspector.stopsLabel')}</span>
+          <strong>{t('inspector.stopsCount', { count: cell.stops })}</strong>
         </div>
       </div>
 
       {deed.kind === 'street' && (
         <div className="rent-strip">
-          {['기본', '1단', '2단', '3단', '4단', '복합'].map((label, i) => (
-            <div key={label} className={`rent-cell ${cell.level === i ? 'active' : ''}`}>
+          {streetLabels.map((label, i) => (
+            <div key={i} className={`rent-cell ${cell.level === i ? 'active' : ''}`}>
               <span>{label}</span>
               <b>{Math.max(1, Math.round(deed.rent[i] * factor))}</b>
             </div>
@@ -123,9 +142,9 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
 
       {deed.kind === 'hub' && (
         <div className="rent-strip">
-          {['1개', '2개', '3개', '4개'].map((label, i) => (
-            <div key={label} className="rent-cell">
-              <span>{label}</span>
+          {[1, 2, 3, 4].map((cnt, i) => (
+            <div key={cnt} className="rent-cell">
+              <span>{t('inspector.hubCount', { count: cnt })}</span>
               <b>{Math.round(deed.rent[i] * factor)}</b>
             </div>
           ))}
@@ -134,45 +153,41 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
 
       {deed.kind === 'landmark' && (
         <div className="muted" style={{ fontSize: 11, marginTop: 6 }}>
-          사용료: 1곳 보유 시 주사위×4억, 2곳 보유 시 주사위×10억 (시세 반영)
+          {t('inspector.landmarkRent', { unit })}
         </div>
       )}
 
       <div className="inspector-actions">
         {chooseHq && (
           <button className="btn btn-primary" onClick={() => onAction(chooseHq)}>
-            본사로 선택 ({state.rules.hqPrice}
-            {map.currencyUnit})
+            {t('inspector.btnChooseHq', { price: state.rules.hqPrice, unit })}
           </button>
         )}
         {pubBuy && (
           <button className="btn btn-primary" onClick={() => onAction(pubBuy)}>
-            공모 인수 ({price}
-            {map.currencyUnit})
+            {t('inspector.btnPubBuy', { price, unit })}
           </button>
         )}
         {buildAct && deed.houseCost && (
           <button className="btn btn-success" onClick={() => onAction(buildAct)}>
-            {cell.level === 4 ? '복합역사 건설' : '시설 개발'} ({deed.houseCost}
-            {map.currencyUnit})
+            {cell.level === 4
+              ? t('inspector.btnBuildComplex', { cost: deed.houseCost, unit })
+              : t('inspector.btnBuild', { cost: deed.houseCost, unit })}
           </button>
         )}
         {sellAct && deed.houseCost && (
           <button className="btn btn-warn" onClick={() => onAction(sellAct)}>
-            시설 매각 (+{Math.floor(deed.houseCost / 2)}
-            {map.currencyUnit})
+            {t('inspector.btnSell', { refund: Math.floor(deed.houseCost / 2), unit })}
           </button>
         )}
         {mortAct && (
           <button className="btn btn-warn" onClick={() => onAction(mortAct)}>
-            담보 대출 (+{getMortgageValue(map, stationId)}
-            {map.currencyUnit})
+            {t('inspector.btnMortgage', { amount: getMortgageValue(map, stationId), unit })}
           </button>
         )}
         {redeemAct && (
           <button className="btn btn-primary" onClick={() => onAction(redeemAct)}>
-            담보 해제 (-{getRedeemCost(map, stationId)}
-            {map.currencyUnit})
+            {t('inspector.btnRedeem', { cost: getRedeemCost(map, stationId), unit })}
           </button>
         )}
       </div>
