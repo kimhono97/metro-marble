@@ -542,6 +542,7 @@ export function App() {
   const [replayRecord, setReplayRecord] = useState<ReplayRecord | null>(null);
   const [replayStep, setReplayStep] = useState<number>(0);
   const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
+  const [replaySpeed, setReplaySpeed] = useState<number>(1);
   const hostTimeoutSecRef = useRef<number>(45);
 
   // Online Host state
@@ -805,11 +806,12 @@ export function App() {
       setReplayPlaying(false);
       return;
     }
+    const intervalMs = Math.max(80, Math.round(480 / replaySpeed));
     const timer = window.setTimeout(() => {
       setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
-    }, 480);
+    }, intervalMs);
     return () => window.clearTimeout(timer);
-  }, [screen, replayPlaying, replayRecord, replayStep]);
+  }, [screen, replayPlaying, replayRecord, replayStep, replaySpeed]);
 
   const handleOpenReplay = useCallback(
     (rec: ReplayRecord) => {
@@ -1385,55 +1387,92 @@ export function App() {
         </aside>
 
         <div className="action-dock replay-dock">
-          <div className="dock-content">
-            <span style={{ fontSize: 14 }}>
-              🎬 {replayStep} / {t('history.moves', { count: replayRecord.actions.length })}
-              {curAction
-                ? ` · ${replayState.players[curAction.p]?.name ?? ''}: ${curAction.a.type}`
-                : ` · ${t('replay.initialState')}`}
-            </span>
-            <input
-              type="range"
-              className="replay-slider"
-              min={0}
-              max={replayRecord.actions.length}
-              value={replayStep}
-              onChange={(e) => {
-                setReplayPlaying(false);
-                setReplayStep(Number(e.target.value));
-              }}
-            />
-            <div className="dock-buttons">
-              <button className="btn" onClick={() => { setReplayPlaying(false); setReplayStep(0); }}>
-                ⏮
-              </button>
-              <button
-                className="btn"
-                onClick={() => { setReplayPlaying(false); setReplayStep((s) => Math.max(0, s - 1)); }}
-              >
-                ◀
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={() => setReplayPlaying((v) => !v)}
-              >
-                {replayPlaying ? t('replay.pause') : t('replay.play')}
-              </button>
-              <button
-                className="btn"
-                onClick={() => {
+          <div className="replay-console">
+            {/* Row 1: Fixed-width Step Counter + Separated Action Caption */}
+            <div className="replay-meta-row">
+              <span className="replay-step-badge">
+                🎬 {replayStep} / {t('history.moves', { count: replayRecord.actions.length })}
+              </span>
+              <span className="replay-caption" title={curAction ? `${replayState.players[curAction.p]?.name ?? ''}: ${curAction.a.type}` : t('replay.initialState')}>
+                {curAction ? (
+                  <>
+                    <span
+                      className="replay-actor-dot"
+                      style={{ background: replayState.players[curAction.p]?.color ?? '#94a3b8' }}
+                    />
+                    <strong style={{ color: replayState.players[curAction.p]?.color ?? '#f8fafc' }}>
+                      {replayState.players[curAction.p]?.name ?? `P${curAction.p + 1}`}
+                    </strong>
+                    <span className="muted">·</span>
+                    <span>{curAction.a.type}</span>
+                  </>
+                ) : (
+                  <span className="muted">{t('replay.initialState')}</span>
+                )}
+              </span>
+            </div>
+
+            {/* Row 2: Dedicated Full-Width Scrub Bar */}
+            <div className="replay-scrub-row">
+              <input
+                type="range"
+                className="replay-slider"
+                min={0}
+                max={replayRecord.actions.length}
+                value={replayStep}
+                onChange={(e) => {
                   setReplayPlaying(false);
-                  setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
+                  setReplayStep(Number(e.target.value));
                 }}
-              >
-                ▶
-              </button>
-              <button
-                className="btn"
-                onClick={() => { setReplayPlaying(false); setReplayStep(replayRecord.actions.length); }}
-              >
-                ⏭
-              </button>
+              />
+            </div>
+
+            {/* Row 3: Transport Controls + Playback Speed */}
+            <div className="replay-controls-row">
+              <div className="dock-buttons">
+                <button className="btn" onClick={() => { setReplayPlaying(false); setReplayStep(0); }}>
+                  ⏮
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => { setReplayPlaying(false); setReplayStep((s) => Math.max(0, s - 1)); }}
+                >
+                  ◀
+                </button>
+                <button
+                  className="btn btn-primary"
+                  onClick={() => setReplayPlaying((v) => !v)}
+                >
+                  {replayPlaying ? t('replay.pause') : t('replay.play')}
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setReplayPlaying(false);
+                    setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
+                  }}
+                >
+                  ▶
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => { setReplayPlaying(false); setReplayStep(replayRecord.actions.length); }}
+                >
+                  ⏭
+                </button>
+              </div>
+              <div className="replay-speed-group" role="group" aria-label="Playback speed">
+                {[0.5, 1, 2, 4].map((spd) => (
+                  <button
+                    key={spd}
+                    type="button"
+                    className={`replay-speed-btn ${replaySpeed === spd ? 'active' : ''}`}
+                    onClick={() => setReplaySpeed(spd)}
+                  >
+                    {spd}×
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
