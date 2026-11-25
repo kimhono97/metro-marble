@@ -482,7 +482,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           <header className="lobby-header">
             <div className="lobby-top-row">
               <div className="lobby-brand">
-                <span className="lobby-logo">M</span>
+                <img src="/favicon.svg" alt="Metro Marble" className="lobby-logo-img" />
                 <div>
                   <h1>METRO MARBLE</h1>
                   <p>{t('lobby.subtitle')}</p>

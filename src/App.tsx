@@ -1110,7 +1110,7 @@ export function App() {
       <div className={isMobile ? 'mobile-top-shell' : ''}>
       <header className="top-bar">
         <div className="brand">
-          <span className="brand-badge">M</span>
+          <img src="/favicon.svg" alt="Metro Marble" className="brand-badge-img" />
           <div>
             <div className="brand-title">
               {isSmallMobile ? map.name : `METRO MARBLE · ${map.name}`}

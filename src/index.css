@@ -469,6 +469,22 @@ body,
   gap: 14px;
 }
 
+.lobby-logo-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+}
+
+.brand-badge-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.3);
+}
+
 .lobby-logo {
   width: 48px;
   height: 48px;
