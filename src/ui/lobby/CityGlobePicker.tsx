@@ -50,36 +50,24 @@ function buildEarthTexture(): THREE.CanvasTexture {
   ctx.fillStyle = oceanGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Subtle lat/lng graticule grid
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
-  ctx.lineWidth = 1;
-  for (let lat = -60; lat <= 60; lat += 30) {
-    const y = ((90 - lat) / 180) * height;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
-  for (let lng = -180; lng <= 180; lng += 30) {
-    const x = ((lng + 180) / 360) * width;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
-  }
-
-  // 3. Draw real Natural Earth 110m landmasses (filled land + crisp coastline)
+  // 2. Draw real Natural Earth 110m landmasses (filled land + crisp coastline, no graticule rings)
   const topology = land110m as unknown as Topology<{ land: GeometryCollection }>;
   const geo = feature(topology, topology.objects.land);
 
   const drawRing = (ring: number[][]) => {
     if (ring.length < 2) return;
+    let prevLng = ring[0][0];
     for (let i = 0; i < ring.length; i++) {
       const [lng, lat] = ring[i];
       const x = ((lng + 180) / 360) * width;
       const y = ((90 - lat) / 180) * height;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      // Avoid horizontal artifact lines across the antimeridian (±180° jump)
+      if (i === 0 || Math.abs(lng - prevLng) > 180) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+      prevLng = lng;
     }
     ctx.closePath();
   };

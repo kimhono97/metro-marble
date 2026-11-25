@@ -498,7 +498,7 @@ function buildSeoulStations(): Record<string, StationSpec> {
 
 export const SEOUL_MAP: CityMapSpec = {
   id: 'seoul',
-  name: '서울 메트로',
+  name: '서울',
   subtitle: '2호선 순환선 + 내부 12개 노선 · 46개 환승역',
   currencyUnit: '억',
   nativeLocale: 'ko',

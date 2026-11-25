@@ -204,7 +204,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     const upcoming: GlobeCityPin[] = [
       {
         id: 'tokyo',
-        name: '도쿄 야마노테',
+        name: '도쿄',
         subtitle: '야마노테선 순환 + 도쿄메트로',
         lat: 35.6762,
         lng: 139.6503,
@@ -212,7 +212,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       },
       {
         id: 'moscow',
-        name: '모스크바 콜체바야',
+        name: '모스크바',
         subtitle: '5호선 순환 + 방사형 노선망',
         lat: 55.7558,
         lng: 37.6173,
@@ -220,7 +220,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       },
       {
         id: 'london',
-        name: '런던 서클',
+        name: '런던',
         subtitle: '서클선 순환 + 언더그라운드',
         lat: 51.5074,
         lng: -0.1278,
