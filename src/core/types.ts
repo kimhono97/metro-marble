@@ -96,6 +96,11 @@ export interface CityMapSpec {
   i18n?: LocalizedText<{ name: string; subtitle: string; currencyUnit?: string }>;
   /** City-themed operator names per locale for default player, guest, and AI roster */
   operatorNames?: LocalizedText<CityOperatorNames>;
+  /** Optional city-themed BGM spec (real-instrument audio URL with procedural theme fallback) */
+  bgm?: {
+    url?: string;
+    theme: 'seoul' | 'tokyo' | 'moscow' | 'london' | 'default';
+  };
   loopLineId: string;
   lines: SubwayLineSpec[];
   stations: Record<string, StationSpec>;

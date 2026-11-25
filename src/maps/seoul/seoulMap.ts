@@ -513,6 +513,8 @@ export const SEOUL_MAP: CityMapSpec = {
   nativeLocale: 'ko',
   i18n: SEOUL_MAP_I18N,
   operatorNames: SEOUL_OPERATOR_NAMES,
+  // Set url: '/audio/bgm-seoul.mp3' once a real-instrument loop file is placed in public/audio/
+  bgm: { theme: 'seoul' },
   loopLineId: '2',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: SEOUL_LINE_I18N[l.id] })),
   stations: buildSeoulStations(),

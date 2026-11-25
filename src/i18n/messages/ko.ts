@@ -303,6 +303,11 @@ export const KO_MESSAGES = {
   'trade.cashPlus': '💵 현금 +{amount}{unit}',
   'trade.cashMinus': '💵 현금 -{amount}{unit}',
   'trade.mortTag': '담보',
+
+  // Audio controls
+  'audio.label': '사운드 설정',
+  'audio.bgm': '배경음악 (BGM)',
+  'audio.sfx': '효과음 (SFX)',
 } as const;
 
 export type MessageKey = keyof typeof KO_MESSAGES;

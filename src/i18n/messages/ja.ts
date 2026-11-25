@@ -301,4 +301,9 @@ export const JA_MESSAGES: MessageDict = {
   'trade.cashPlus': '💵 現金 +{amount}{unit}',
   'trade.cashMinus': '💵 現金 -{amount}{unit}',
   'trade.mortTag': '担保',
+
+  // Audio controls
+  'audio.label': 'サウンド設定',
+  'audio.bgm': 'BGM',
+  'audio.sfx': '効果音 (SFX)',
 };

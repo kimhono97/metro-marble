@@ -33,6 +33,8 @@ import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedba
 import { GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
+import { AudioControlButton } from './ui/hud/AudioControlButton';
+import { soundEngine } from './audio/soundEngine';
 import { saveReplayToHistory } from './storage/replayStorage';
 import {
   GameLaunchConfig,
@@ -508,6 +510,7 @@ export function App() {
   useEffect(() => {
     localeRef.current = locale;
   }, [locale]);
+
   const initialUrlRoom = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room')?.trim().toUpperCase() || '';
@@ -517,6 +520,15 @@ export function App() {
   const [sessionMode, setSessionMode] = useState<'single' | 'host' | 'guest'>('single');
   const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
   const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
+
+  // Manage city-themed BGM lifecycle cleanly across lobby / game screens
+  useEffect(() => {
+    if (screen === 'game' && activeMap) {
+      soundEngine.startBgm(activeMap.bgm ?? { theme: 'default' });
+    } else {
+      soundEngine.stopBgm();
+    }
+  }, [screen, activeMap]);
   const [activeRoomCode, setActiveRoomCode] = useState<string | null>(null);
   const [activeTimeoutSec, setActiveTimeoutSec] = useState<number>(0);
   const [timeLeftSec, setTimeLeftSec] = useState<number | null>(null);
@@ -613,6 +625,10 @@ export function App() {
         }
 
         if (ev.type === 'DICE_ROLLED') {
+          soundEngine.playSfx('dice');
+          if (ev.isDouble) {
+            window.setTimeout(() => soundEngine.playSfx('double'), 340);
+          }
           const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
           if (fb) showFeedback(fb, 950);
           await delay(650);
@@ -620,6 +636,7 @@ export function App() {
         }
 
         if (ev.type === 'SETTLEMENT_PAID' || ev.type === 'CARD_DRAWN') {
+          soundEngine.playSfx(ev.type === 'SETTLEMENT_PAID' ? 'cashIn' : 'card');
           const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
           if (fb) showFeedback(fb, ev.type === 'CARD_DRAWN' ? 1500 : 1000);
           await delay(ev.type === 'CARD_DRAWN' ? 1050 : 620);
@@ -636,9 +653,73 @@ export function App() {
             path: ev.path,
             key: moveSeqRef.current,
           });
-          const animDuration = (ev.path.length - 1) * STEP_DURATION_SEC * 1000 + 240;
+          const steps = ev.path.length - 1;
+          for (let s = 0; s < Math.min(steps, 14); s++) {
+            window.setTimeout(
+              () => soundEngine.playSfx('trainStep', { pitchOffset: (s % 5) * 0.6 }),
+              Math.round(s * STEP_DURATION_SEC * 1000)
+            );
+          }
+          const animDuration = steps * STEP_DURATION_SEC * 1000 + 240;
+          window.setTimeout(() => soundEngine.playSfx('arrive'), Math.max(80, animDuration - 180));
           await delay(animDuration);
           continue;
+        }
+
+        // Play event-matched SFX for post-arrival & interactive events
+        switch (ev.type) {
+          case 'HQ_CHOSEN':
+          case 'STATION_BOUGHT':
+          case 'PUBLIC_OFFERING_BOUGHT':
+            soundEngine.playSfx('buy');
+            break;
+          case 'STATION_TAKEN_OVER':
+            soundEngine.playSfx('auctionWon');
+            break;
+          case 'RENT_PAID':
+            soundEngine.playSfx('cashOut');
+            break;
+          case 'FACILITY_BUILT':
+            soundEngine.playSfx(ev.newLevel === 5 ? 'complex' : 'build', {
+              pitchOffset: ev.newLevel,
+            });
+            break;
+          case 'STATION_MORTGAGED':
+          case 'FACILITY_SOLD':
+            soundEngine.playSfx('cashIn');
+            break;
+          case 'STATION_REDEEMED':
+            soundEngine.playSfx('cashOut');
+            break;
+          case 'AUCTION_STARTED':
+            soundEngine.playSfx('auctionStart');
+            break;
+          case 'AUCTION_BID':
+            soundEngine.playSfx('auctionBid', {
+              pitchOffset: Math.min(8, Math.floor(ev.amount / 80)),
+            });
+            break;
+          case 'AUCTION_ENDED':
+            soundEngine.playSfx(ev.winnerIndex !== null ? 'auctionWon' : 'tradeReject');
+            break;
+          case 'TRADE_PROPOSED':
+            soundEngine.playSfx('tradeOffer');
+            break;
+          case 'TRADE_ACCEPTED':
+            soundEngine.playSfx('tradeAccept');
+            break;
+          case 'TRADE_REJECTED':
+            soundEngine.playSfx('tradeReject');
+            break;
+          case 'SUSPENDED':
+            soundEngine.playSfx('suspend');
+            break;
+          case 'PLAYER_BANKRUPT':
+            soundEngine.playSfx('bankrupt');
+            break;
+          case 'GAME_ENDED':
+            soundEngine.playSfx('victory');
+            break;
         }
 
         const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
@@ -1443,6 +1524,7 @@ export function App() {
           <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
             {isSmallMobile ? '📈' : isMobile ? t('hud.chartShort') : t('topbar.valueChart')}
           </button>
+          <AudioControlButton />
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}

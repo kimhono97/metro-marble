@@ -19,6 +19,7 @@ import {
   parseReplayJson,
 } from '../../storage/replayStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
+import { AudioControlButton } from '../hud/AudioControlButton';
 
 export interface PlayerSlotConfig {
   id: string;
@@ -571,20 +572,23 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     hostSnapshot.seats.every((s) => s.kind !== 'remote' || (s.clientId !== null && s.connected));
 
   const renderLangPicker = () => (
-    <label className="lang-picker" aria-label="Language">
-      <span className="lang-picker-icon" aria-hidden="true">🌐</span>
-      <select
-        className="lang-select"
-        value={locale}
-        onChange={(e) => setLocale(e.target.value as LocaleCode)}
-      >
-        {AVAILABLE_LOCALES.map((opt) => (
-          <option key={opt.code} value={opt.code}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="header-right-tools">
+      <AudioControlButton />
+      <label className="lang-picker" aria-label="Language">
+        <span className="lang-picker-icon" aria-hidden="true">🌐</span>
+        <select
+          className="lang-select"
+          value={locale}
+          onChange={(e) => setLocale(e.target.value as LocaleCode)}
+        >
+          {AVAILABLE_LOCALES.map((opt) => (
+            <option key={opt.code} value={opt.code}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
   );
 
   return (

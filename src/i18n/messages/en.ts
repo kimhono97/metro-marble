@@ -301,4 +301,9 @@ export const EN_MESSAGES: MessageDict = {
   'trade.cashPlus': '💵 Cash +{amount}{unit}',
   'trade.cashMinus': '💵 Cash -{amount}{unit}',
   'trade.mortTag': 'Mortgaged',
+
+  // Audio controls
+  'audio.label': 'Audio Settings',
+  'audio.bgm': 'Music (BGM)',
+  'audio.sfx': 'Effects (SFX)',
 };

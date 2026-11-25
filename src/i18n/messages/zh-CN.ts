@@ -301,4 +301,9 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'trade.cashPlus': '💵 现金 +{amount}{unit}',
   'trade.cashMinus': '💵 现金 -{amount}{unit}',
   'trade.mortTag': '抵押',
+
+  // Audio controls
+  'audio.label': '声音设置',
+  'audio.bgm': '背景音乐 (BGM)',
+  'audio.sfx': '音效 (SFX)',
 };
