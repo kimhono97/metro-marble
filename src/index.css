@@ -104,6 +104,14 @@ body,
   min-width: 0;
 }
 
+.lobby-brand h1 {
+  white-space: nowrap;
+}
+
+.lobby-brand p {
+  word-break: keep-all;
+}
+
 .lang-picker {
   display: inline-flex;
   align-items: center;
@@ -2383,6 +2391,24 @@ body,
 }
 
 @media (max-width: 639px) {
+  .lobby-top-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .lobby-top-row .header-right-tools {
+    align-self: flex-end;
+  }
+
+  .lobby-brand h1 {
+    font-size: 20px;
+  }
+
+  .lobby-brand p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
   /* Compact horizontal scroll map picker & sticky start CTA on phone lobby */
   .map-grid {
     display: grid;
