@@ -133,7 +133,7 @@ const GlobeCityMarker: React.FC<{
       pinDir.copy(worldPos).normalize();
       camDir.copy(state.camera.position).normalize();
       // Only show pins clearly on the camera-facing hemisphere regardless of orbit angle
-      const visible = pinDir.dot(camDir) > 0.32;
+      const visible = pinDir.dot(camDir) > 0.48;
       labelRef.current.style.opacity = visible ? (city.available || isSelected ? '1' : '0.82') : '0';
       labelRef.current.style.pointerEvents = visible ? 'auto' : 'none';
     }

@@ -389,7 +389,22 @@ body,
 .globe-city-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  align-content: start;
   gap: 10px;
+  max-height: 256px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.globe-city-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.globe-city-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.32);
+  border-radius: 999px;
 }
 
 .city-soon-tag {
@@ -2149,6 +2164,7 @@ body,
 
   .globe-city-list {
     grid-template-columns: 1fr;
+    max-height: 224px;
   }
 
   .preset-grid {
