@@ -40,8 +40,34 @@ function ablyDevTokenPlugin(): Plugin {
   };
 }
 
+/**
+ * Split stable third-party code out of the app chunk so a redeploy only invalidates
+ * the (small, frequently changing) app chunk for returning PWA users.
+ * `ably` is deliberately left out: it is only reached via a dynamic import of
+ * `src/multiplayer/ablyRoom.ts`, so it stays in its own on-demand chunk.
+ */
+function vendorChunk(id: string): string | undefined {
+  const normalized = id.replace(/\\/g, '/');
+  const idx = normalized.lastIndexOf('/node_modules/');
+  if (idx < 0) return undefined;
+  const parts = normalized.slice(idx + '/node_modules/'.length).split('/');
+  const pkg = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
+  if (pkg === 'ably') return undefined;
+  if (pkg === 'three' || pkg === 'three-stdlib') return 'vendor-three';
+  return 'vendor';
+}
+
 export default defineConfig({
   plugins: [react(), ablyDevTokenPlugin()],
+  build: {
+    // three.js alone is ~660 KB minified and is required on the first (globe) screen.
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        manualChunks: vendorChunk,
+      },
+    },
+  },
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],

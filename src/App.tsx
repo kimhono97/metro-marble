@@ -42,7 +42,7 @@ import {
   GameSetupScreen,
   pickRandomAiNames,
 } from './ui/lobby/GameSetupScreen';
-import { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
+import type { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
 import {
   LocaleCode,
   formatCurrency,
@@ -62,6 +62,20 @@ import {
   generateRoomCode,
 } from './multiplayer/protocol';
 import { RemotePlayerAdapter } from './multiplayer/remotePlayerAdapter';
+
+type AblyRoomModule = typeof import('./multiplayer/ablyRoom');
+let ablyRoomModulePromise: Promise<AblyRoomModule> | null = null;
+
+/** Loads the Ably room module (and the Ably SDK) on demand; single-player never pays for it. */
+function loadAblyRoomModule(): Promise<AblyRoomModule> {
+  if (!ablyRoomModulePromise) {
+    ablyRoomModulePromise = import('./multiplayer/ablyRoom').catch((err: unknown) => {
+      ablyRoomModulePromise = null; // allow a retry after a failed (e.g. offline) chunk load
+      throw err;
+    });
+  }
+  return ablyRoomModulePromise;
+}
 
 function formatEventLine(
   ev: DomainEvent,
@@ -549,6 +563,7 @@ export function App() {
   const [hostSnapshot, setHostSnapshot] = useState<RoomSnapshot | null>(null);
   const [hostConnStatus, setHostConnStatus] = useState<string>('');
   const hostRoomRef = useRef<AblyHostRoom | null>(null);
+  const roomGenerationRef = useRef(0);
   const remoteAdaptersRef = useRef<RemotePlayerAdapter[]>([]);
 
   // Online Guest state
@@ -744,6 +759,8 @@ export function App() {
   );
 
   const teardownAll = useCallback(() => {
+    // Invalidate any room create/join still awaiting the lazily loaded Ably module.
+    roomGenerationRef.current += 1;
     sessionRef.current?.abort();
     for (const h of humanAdaptersRef.current) h.cancel();
     humanAdaptersRef.current = [];
@@ -968,7 +985,17 @@ export function App() {
         },
       ];
 
-      const hostRoom = new AblyHostRoom({
+      const generation = roomGenerationRef.current;
+      let ablyRoom: AblyRoomModule;
+      try {
+        ablyRoom = await loadAblyRoomModule();
+      } catch {
+        if (generation === roomGenerationRef.current) setHostConnStatus('failed');
+        return;
+      }
+      if (generation !== roomGenerationRef.current) return; // closed or replaced while loading
+
+      const hostRoom = new ablyRoom.AblyHostRoom({
         roomId,
         clientId,
         mapId: params.mapId,
@@ -1093,7 +1120,17 @@ export function App() {
       const clientId = generateClientId('guest');
       setGuestClientId(clientId);
 
-      const guestRoom = new AblyGuestRoom({
+      const generation = roomGenerationRef.current;
+      let ablyRoom: AblyRoomModule;
+      try {
+        ablyRoom = await loadAblyRoomModule();
+      } catch {
+        if (generation === roomGenerationRef.current) setGuestConnStatus('failed');
+        return;
+      }
+      if (generation !== roomGenerationRef.current) return; // left or replaced while loading
+
+      const guestRoom = new ablyRoom.AblyGuestRoom({
         roomId: roomCode,
         clientId,
         playerName,
