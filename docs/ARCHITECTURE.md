@@ -1,89 +1,151 @@
 # Metro Marble — Architecture & Design Specification
 
 ## 1. Concept & Vision
-**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop line of major metropolitan cities (starting with **Seoul Line 2** and designed from day one for multi-city expansion such as Tokyo Yamanote, Moscow Koltsevaya, Beijing Line 2/10, London Circle).
+**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Three city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), and **Beijing** (Line 10 + Line 2 double loop) — and the data-driven `CityMapSpec` format is designed for further expansion (Moscow Koltsevaya, London Circle, and the 3D Globe roadmap cities).
 
-Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/terrain silhouettes, and 3D miniature tracks & stations) while providing:
+Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/bay/island silhouettes, and 3D miniature tracks & stations) while providing:
 - **Turn-Focus 3D Camera**: smoothly tracks the active train along curves, transfers, and station landings.
 - **Interactive Overview / Full-Map UI**: toggleable full-city strategic map and corner minimap for instant situational awareness across all zones, owners, and market prices.
-- **Vercel-Ready Web Deployment**: lightweight static SPA (TypeScript + Vite + React + Three.js / React Three Fiber).
+- **Local & Online Play**: 0–4 local human seats (pass-and-play hot-seat) plus local AI, or online rooms over **Ably Realtime** that remote browsers and external LLM agents can join.
+- **Installable PWA on Vercel**: static SPA (TypeScript + Vite + React + Three.js / React Three Fiber) with a service worker and a single serverless token endpoint.
 
 ---
 
 ## 2. Hexagonal Architecture (Ports & Adapters)
 
 ```text
-               ┌─────────────────────────────────────────────────┐
-               │                Inbound Adapters                 │
-               │   HumanUiAdapter  |  LocalAiAdapter             │
-               │   (Future: OnlineWsAdapter, LlmAgentAdapter)    │
-               └────────────────────────┬────────────────────────┘
-                                        │ PlayerPort
-                                        ▼
+               ┌──────────────────────────────────────────────────────┐
+               │                  Inbound Adapters                    │
+               │  HumanUiAdapter      (src/ui/adapters/)              │
+               │  LocalAiAdapter      (src/ai/)                       │
+               │  RemotePlayerAdapter (src/multiplayer/, Ably)        │
+               │  (Future: LlmApiAdapter)                             │
+               └──────────────────────────┬───────────────────────────┘
+                                          │ PlayerPort
+                                          ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │                     src/core/  (Pure TypeScript, 0 deps)                │
-│  • types.ts       — CityMapSpec, GameState, PlayerView, Action, Event   │
-│  • rng.ts         — Deterministic Mulberry32 PRNG                       │
-│  • mapGraph.ts    — Loop + branch topology, right-turn exit solver      │
-│  • rules.ts       — RuleOptions (Classic default + future extensions)   │
+│  • types.ts       — CityMapSpec, RuleOptions, GameState, PlayerView,    │
+│                     PlayerAction, DomainEvent, PlayerPort, Presentation │
+│  • rng.ts         — Deterministic Mulberry32 PRNG (state.rngState)      │
+│  • mapGraph.ts    — Multi-loop + branch topology, transfer solver       │
+│  • rules.ts       — CLASSIC_RULES, rent/price/market/trade helpers      │
 │  • engine.ts      — Pure state machine: applyAction → {state, events[]} │
 │  • session.ts     — GameSession orchestrator using PlayerPort[]         │
+│  • replay.ts      — metro-marble-replay/v1 record & reconstruction      │
+│  • index.ts       — Public barrel export                                │
 └──────────────────┬───────────────────────────────────┬──────────────────┘
-                   │ PresentationPort (Event Stream)   │ MapRegistry
+                   │ PresentationPort (Event Stream)   │ Map registry
                    ▼                                   ▼
-   ┌───────────────────────────────┐      ┌────────────────────────────┐
-   │       Outbound Adapters       │      │  src/maps/seoul/           │
-   │  src/ui/ (R3F 3D + React HUD) │      │  (Future: tokyo, moscow…)  │
-   │  src/ai/ (Difficulty Ladder)  │      └────────────────────────────┘
-   └───────────────────────────────┘
+   ┌───────────────────────────────────┐   ┌────────────────────────────┐
+   │        Outbound Adapters          │   │  src/maps/index.ts         │
+   │  App.tsx sequential event player  │   │   ├── seoul/               │
+   │  src/ui/ (R3F 3D + React HUD)     │   │   ├── tokyo/               │
+   │  src/audio/ (BGM + SFX)           │   │   └── beijing/             │
+   │  AblyHostRoom (event broadcast)   │   └────────────────────────────┘
+   │  src/storage/ (replay history)    │
+   └───────────────────────────────────┘
 ```
 
 ### Key Architectural Invariants
-1. **Zero UI/IO dependencies in `src/core/`**: Runs identically in the browser, in Node.js Vitest suites, in high-speed Monte Carlo self-play simulations, and in a future authoritative multiplayer server.
+1. **Zero UI/IO dependencies in `src/core/`**: Runs identically in the browser, in Node.js Vitest suites, in high-speed Monte Carlo self-play simulations, in the Node Agent Bridge (`scripts/agent-bridge.ts`), and in a future authoritative multiplayer server.
 2. **Actor-Agnostic `PlayerPort`**:
-   - The core engine never knows whether a player slot is a local human, a local AI, a remote WebSocket player, or an LLM agent.
-   - When a decision is needed, `GameSession` builds a fog-of-war `PlayerView` + `DecisionRequest` and calls `port.requestAction(view, request): Promise<PlayerAction>`.
-3. **Domain Event Stream**:
-   - Every state transition emits typed `DomainEvent[]` (`GAME_STARTED`, `HQ_CHOSEN`, `SETTLEMENT_PAID`, `CARD_DRAWN`, `DICE_ROLLED`, `TRAIN_MOVED`, `STATION_BOUGHT`, `RENT_PAID`, `AUCTION_STARTED`, `AUCTION_BID`, `AUCTION_WON`, `FACILITY_BUILT`, `MORTGAGED`, `BANKRUPT`, `GAME_ENDED`, etc.).
-   - The 3D renderer and HUD subscribe to these events to animate trains, focus cameras, and update logs without coupling to rule internals.
-4. **Rule Extensibility (`RuleOptions`)**:
-   - Default preset is **Classic Mode** (faithfully implementing the validated `marble/` ruleset: forced right-turn transfers, omitted intermediate stops counted as steps, 5-turn Settlement Day + Event Card + Public Offering, ±20% traffic-based market factor, auctions, zone monopoly & even building, mortgages, 30-round limit).
-   - `RuleOptions` reserves structured flags (`transferMode`, `enableTrade`, `enableTakeover`, `maxRounds`, `settlementInterval`, `startingCash`, etc.) so future per-session game modes can be layered cleanly without rewriting core invariants.
+   - The core engine never knows whether a seat is a local human, a local AI, a remote browser, or an LLM agent (`PlayerPort.kind` exists for UI badges only; `src/core/` never branches on it).
+   - When a decision is needed, `GameSession` builds a fog-of-war `PlayerView` plus the list of legal actions and calls `port.requestAction(view, legalActions): Promise<PlayerAction>`. An optional per-decision timeout falls back to `getTimeoutDefaultAction()` from `replay.ts`.
+3. **Domain Event Stream (`PresentationPort.onEvents(events, state)`)**:
+   - Every state transition emits typed `DomainEvent[]` — e.g. `GAME_STARTED`, `HQ_CHOSEN`, `TURN_STARTED`, `SETTLEMENT_PAID`, `CARD_DRAWN`, `DICE_ROLLED`, `TRAIN_MOVED`, `ROUTE_CHANGED`, `STATION_BOUGHT`, `RENT_PAID`, `PUBLIC_OFFERING_BOUGHT`, `AUCTION_STARTED`, `AUCTION_BID`, `AUCTION_ENDED`, `FACILITY_BUILT`, `FACILITY_SOLD`, `STATION_MORTGAGED`, `STATION_REDEEMED`, `TRADE_PROPOSED`, `TRADE_ACCEPTED`, `STATION_TAKEN_OVER`, `SUSPENDED`, `PLAYER_BANKRUPT`, `GAME_ENDED`.
+   - `App.tsx` plays events **sequentially** (`DICE_ROLLED` → `TRAIN_MOVED` waypoint animation → post-arrival `RENT_PAID` / `STATION_BOUGHT`) so financial popups never appear before train movement completes. The 3D scene, HUD, sound engine, and online host broadcaster all consume the same stream.
+4. **Deterministic Replayability**:
+   - All randomness flows through `rng.ts` (`state.rngState`); `Math.random()` is never used inside `src/core/`.
+   - A `metro-marble-replay/v1` record (`seed + rules + players + actions[]`) deterministically reconstructs the exact `GameState` via `reconstructReplayState()`.
+5. **Rule Extensibility (`RuleOptions`)**:
+   - `CLASSIC_RULES` is the default preset, faithfully implementing the validated `marble/` ruleset: forced transfers, omitted intermediate stops counted as steps, Settlement Day every 5 turns + Event Card + Public Offering, ±20% traffic-based market factor, auctions, zone monopoly & even building, mortgages, 30-round limit.
+   - Structured flags (`loopDirection`, `transferMode` = `forced` | `choice` | `random`, `buildRule`, `maxBuildsPerTurn`, `enableTrade`, `enableTakeover`, `maxRounds`, `settlementInterval`, `startingCash`, market tuning, etc.) let the lobby compose **Classic / Speed / Hyper** presets and custom Trade / Takeover modes (`preset: 'custom'`) without touching core invariants.
 
 ---
 
 ## 3. Multi-City Data-Driven Map Format (`CityMapSpec`)
-Every city map is a self-contained data module conforming to `CityMapSpec`:
-- `id`, `name`, `currencyUnit`, `locale`
-- `geoBounds` & `waterways` (e.g. Han River polygon in normalized world coordinates)
-- `lines[]`: loop line (`isLoop: true`) + interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots)
-- `stations[]`: real geographic `(lat, lng)` projected to world `(x, z)` + gentle overlap relaxation, `isCell` (kept vs dot), display name, deed stats (`street` / `hub` / `landmark`), zone group ID
-- `zones[]`: regional color groups (e.g., 12 zones in Seoul)
-- `hqCandidates[]`: starting HQ station IDs on the loop line
-- `cards[]`: city-themed News & Official Notice decks mapped to generic core card opcodes
+Every city map is a self-contained data module conforming to `CityMapSpec` (`src/core/types.ts`) and registered in `src/maps/index.ts` (`CITY_MAPS`, `getCityMapById`). No station IDs, coordinates, or currency strings are hardcoded in `src/core/` or `src/ui/`.
+- **Identity & locale**: `id`, `name`, `subtitle`, `currencyUnit`, `nativeLocale`, per-locale `i18n` overrides, and city-themed `operatorNames` for default player / guest / AI rosters.
+- **Currency** (`currency?: { code, symbol, unitValue }`): display-only city-native currency scaling; it never alters core game math or AI.
+- **Globe & audio**: `geoCenter` (lat/lng for the lobby 3D Globe pin and GPS nearest-city selection) and `bgm` (`{ url?, theme }` with procedural theme fallback).
+- **Lines**: `loopLineId` plus `lines[]`. One or more loop lines (`isLoop: true` — Beijing has two) and interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots).
+- **Stations** (`Record<id, StationSpec>`): real `(lat, lng)` projected to world `(x, z)` with `minDist` overlap relaxation, `isCell` (playable cell vs. dot), localized names, and `deed` stats (`street` / `hub` / `landmark`, zone group).
+- **Geography**: `waterways` ribbons (e.g. Han River), optional `waterBodies` polygons (e.g. Tokyo Bay), and optional reclaimed `islands` (e.g. Odaiba, Toyosu). Vitest enforces that every station sits outside waterway ribbons and that any station inside a water body sits on an island.
+- **Gameplay**: `zones[]` (regional color groups), `hqCandidates[]` (starting HQ stations on the loop), and `cards[]` (city-themed News & Official Notice decks mapped to generic core card opcodes).
+
+Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.ts` (station, line, zone, card, and operator names across all locales).
 
 ---
 
-## 4. Directory Layout
+## 4. Supporting Subsystems
+
+### 4.1 Online Multiplayer & External Agents (`src/multiplayer/`, `api/`, `scripts/`)
+- `protocol.ts` — room seats (`host` / `local_ai` / `remote`), snapshots, and message types (`SeatJoinRequest`, `GameEvents`, `DecisionRequest`, `PlayerAction`) on channel `metro-marble:room:<ROOM_CODE>`.
+- `ablyRoom.ts` — `AblyHostRoom` runs the authoritative `GameSession` and broadcasts events; `AblyGuestRoom` mirrors state for joined browsers.
+- `remotePlayerAdapter.ts` — `RemotePlayerAdapter` implements `PlayerPort` by forwarding decision requests over Ably.
+- **Auth**: clients only ever use `/api/ably-token` (Vercel function `api/ably-token.ts`, mirrored by dev middleware in `vite.config.ts`), which issues short-lived TokenRequests scoped to `metro-marble:*`. `ABLY_API_KEY` never reaches the client bundle.
+- **External LLM agents**: protocol guide at `public/agent-help.md`; `scripts/agent-bridge.ts` (`npm run bridge`, `:5174`) is a local HTTP bridge that hosts Ably rooms (with optional `LocalAiAdapter` seats) and lets agents join and play over plain HTTP (`/help`, `/host-room`, `/room-status`, `/join`, `/wait`, `/act`).
+
+### 4.2 AI (`src/ai/localAi.ts`)
+`LocalAiAdapter` implements `PlayerPort` with a 4-tier difficulty ladder (`beginner` / `weak` / `medium` / `strong`) mirroring the validated `marble/` benchmark. New city maps must pass the multi-scenario self-play balance gate (see `AGENTS.md`).
+
+### 4.3 Internationalization (`src/i18n/`)
+`I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map.
+
+### 4.4 Audio (`src/audio/soundEngine.ts`)
+Hybrid Web Audio engine: city-themed BGM (real-instrument URL with crossfade, or regional procedural loops pre-rendered via `OfflineAudioContext`) and zero-latency procedural SFX. Fully offline-safe for the PWA.
+
+### 4.5 Persistence (`src/storage/replayStorage.ts`)
+Local replay history (save / delete / load), JSON download & import, and shareable text summaries for `metro-marble-replay/v1` records. `App.tsx` hosts the replay viewer screen (`lobby` / `game` / `replay`).
+
+### 4.6 PWA & Deployment
+`public/manifest.webmanifest`, `public/sw.js`, and app icons make the build installable; `vercel.json` rewrites `/api/*` to serverless functions and everything else to the SPA.
+
+---
+
+## 5. Directory Layout
 
 ```text
 metro-marble/
+├── AGENTS.md              # Working guide for all coding agents (CLAUDE.md / GEMINI.md point here)
+├── api/
+│   └── ably-token.ts      # Vercel serverless Ably TokenRequest endpoint
 ├── docs/
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   └── ISSUES.md          # ISS-### issue board
+├── public/
+│   ├── agent-help.md      # External LLM agent protocol guide
+│   ├── manifest.webmanifest, sw.js, icons
+├── scripts/
+│   ├── agent-bridge.ts    # Local HTTP Agent Bridge (npm run bridge, :5174)
+│   └── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
 ├── src/
-│   ├── core/              # Pure TS hexagonal domain + ports
+│   ├── core/              # Pure TS hexagonal domain + ports (types, rng, mapGraph, rules, engine, session, replay)
 │   ├── maps/
-│   │   └── seoul/         # Seoul Line 2 + 1,3,4,5,6,7,9,SB real-geo map data
+│   │   ├── index.ts       # CITY_MAPS registry
+│   │   ├── seoul/         # Line 2 loop + interior lines (seoulMap.ts, seoulI18n.ts)
+│   │   ├── tokyo/         # Yamanote loop + 16 lines incl. bay water bodies & islands
+│   │   └── beijing/       # Line 10 + Line 2 double loop + 11 lines
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
+│   ├── multiplayer/       # Ably protocol, host/guest rooms, RemotePlayerAdapter
+│   ├── audio/             # Hybrid BGM + procedural SFX engine
+│   ├── storage/           # Replay history persistence & import/export
+│   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW}.ts
 │   ├── ui/
+│   │   ├── adapters/      # HumanUiAdapter (PlayerPort → React state)
+│   │   ├── lobby/         # GameSetupScreen, CityGlobePicker (3D Globe city roadmap)
 │   │   ├── scene/         # Three.js / R3F 3D map, tracks, trains, buildings, camera
-│   │   ├── hud/           # Player cards, action bar, auction, station inspector, OHLC chart
+│   │   ├── hud/           # Station inspector, my stations, trade, value chart, manual, game over, audio
 │   │   └── overview/      # Full-map 2D strategic overlay + corner minimap
-│   ├── App.tsx
+│   ├── App.tsx            # Screen router, session wiring, sequential event playback, replay viewer
+│   ├── index.css
 │   └── main.tsx
-├── tests/                 # Vitest unit, rule-invariant, and simulation tests
+├── tests/
+│   └── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
+├── index.html
 ├── package.json
 ├── tsconfig.json
-├── vite.config.ts
+├── vite.config.ts         # Vite + dev /api/ably-token middleware
 └── vercel.json
 ```
