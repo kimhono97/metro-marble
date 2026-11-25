@@ -10,6 +10,7 @@ interface MyStationsPanelProps {
   legalActions: PlayerAction[];
   onSelectStation: (stationId: string) => void;
   hideHeader?: boolean;
+  showOwnerBadge?: boolean;
 }
 
 export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
@@ -20,6 +21,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
   legalActions,
   onSelectStation,
   hideHeader = false,
+  showOwnerBadge = false,
 }) => {
   const { t, stationName } = useI18n();
   const zoneColorById = useMemo(() => {
@@ -71,7 +73,22 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
     <div className="panel-card my-stations-card">
       {!hideHeader && (
         <div className="my-stations-head">
-          <span className="panel-title">{t('hud.myStations', { count: owned.length })}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+            {showOwnerBadge && (
+              <span
+                className="mini-tag"
+                style={{
+                  background: 'rgba(15, 23, 42, 0.85)',
+                  border: `1px solid ${me.color}`,
+                  color: me.color,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ● P{me.index + 1}. {me.name}
+              </span>
+            )}
+            <span className="panel-title">{t('hud.myStations', { count: owned.length })}</span>
+          </div>
           <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
             {state.rules.maxBuildsPerTurn > 0 && state.activePlayerIndex === myPlayerIndex && (
               <span className="mini-tag" style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}>

@@ -498,25 +498,28 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     setSlots((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   };
 
-  const setPrimarySlotKind = (kind: 'human' | 'ai') => {
+  const setSlotKind = (idx: number, kind: 'human' | 'ai') => {
     setSlots((prev) => {
-      if (prev[0].kind === kind) return prev;
+      if (prev[idx]?.kind === kind) return prev;
       const opNames = getMapOperatorNames(selectedMap, locale);
       if (kind === 'ai') {
-        const usedNames = new Set(prev.slice(1).map((s) => s.name));
+        const usedNames = new Set(prev.filter((_, i) => i !== idx).map((s) => s.name));
         const candidate =
           opNames.aiPool.find((n) => !usedNames.has(n)) ??
           pickRandomAiNames(1, locale, selectedMap)[0] ??
           opNames.defaultHuman;
-        return prev.map((s, i) => (i === 0 ? { ...s, kind: 'ai', name: candidate } : s));
+        return prev.map((s, i) => (i === idx ? { ...s, kind: 'ai', name: candidate } : s));
       }
-      return prev.map((s, i) =>
-        i === 0 ? { ...s, kind: 'human', name: savedHumanName || opNames.defaultHuman } : s
-      );
+      const defaultName =
+        idx === 0
+          ? savedHumanName || opNames.defaultHuman
+          : `${t('lobby.role.humanTag')} ${idx + 1}`;
+      return prev.map((s, i) => (i === idx ? { ...s, kind: 'human', name: defaultName } : s));
     });
   };
 
   const isSpectateMode = slots.every((s) => s.kind === 'ai');
+  const localHumanCount = slots.filter((s) => s.kind === 'human').length;
 
   const buildRuleOptions = (): Partial<RuleOptions> => {
     const market =
@@ -842,9 +845,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <section className="lobby-section">
                   <div className="section-row">
                     <h2>{t('lobby.section.players')}</h2>
-                    {isSpectateMode && (
+                    {isSpectateMode ? (
                       <span className="spectate-pill">{t('lobby.spectateBadge')}</span>
-                    )}
+                    ) : localHumanCount >= 2 ? (
+                      <span className="spectate-pill" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>
+                        👥 {localHumanCount}P
+                      </span>
+                    ) : null}
                   </div>
 
                   <div className="roster-list">
@@ -853,27 +860,22 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         <div className="roster-badge" style={{ background: slot.color }}>
                           P{idx + 1}
                         </div>
-                        {idx === 0 ? (
-                          <div className="role-switch" role="group" aria-label="P1 참가 유형">
-                            <button
-                              type="button"
-                              className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
-                              onClick={() => setPrimarySlotKind('human')}
-                            >
-                              {t('lobby.role.me')}
-                            </button>
-                            <button
-                              type="button"
-                              className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
-                              onClick={() => setPrimarySlotKind('ai')}
-                              title="4인 모두 AI로 두고 관전합니다"
-                            >
-                              {t('lobby.role.localAi')}
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="roster-role">{t('lobby.role.localAiN', { n: idx })}</div>
-                        )}
+                        <div className="role-switch" role="group" aria-label={`P${idx + 1} role`}>
+                          <button
+                            type="button"
+                            className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
+                            onClick={() => setSlotKind(idx, 'human')}
+                          >
+                            {idx === 0 ? t('lobby.role.me') : t('lobby.role.humanTag')}
+                          </button>
+                          <button
+                            type="button"
+                            className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
+                            onClick={() => setSlotKind(idx, 'ai')}
+                          >
+                            {t('lobby.role.localAi')}
+                          </button>
+                        </div>
                         {slot.kind === 'human' ? (
                           <input
                             type="text"

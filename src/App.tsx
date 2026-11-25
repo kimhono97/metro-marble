@@ -601,7 +601,8 @@ export function App() {
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   const sessionRef = useRef<GameSession | null>(null);
-  const humanAdapterRef = useRef<HumanUiAdapter | null>(null);
+  const humanAdaptersRef = useRef<HumanUiAdapter[]>([]);
+  const [lastLocalHumanIndex, setLastLocalHumanIndex] = useState<number>(0);
   const feedbackSeqRef = useRef(0);
   const feedbackTimerRef = useRef<number | null>(null);
   const moveSeqRef = useRef(0);
@@ -743,11 +744,11 @@ export function App() {
 
   const teardownAll = useCallback(() => {
     sessionRef.current?.abort();
-    humanAdapterRef.current?.cancel();
+    for (const h of humanAdaptersRef.current) h.cancel();
+    humanAdaptersRef.current = [];
     for (const r of remoteAdaptersRef.current) r.cancel();
     remoteAdaptersRef.current = [];
     sessionRef.current = null;
-    humanAdapterRef.current = null;
     setPendingDecision(null);
     if (feedbackTimerRef.current !== null) {
       window.clearTimeout(feedbackTimerRef.current);
@@ -847,10 +848,17 @@ export function App() {
         color: s.color,
       }));
 
+      const humanAdapters: HumanUiAdapter[] = [];
+      const firstHumanIdx = config.slots.findIndex((s) => s.kind === 'human');
+      setLastLocalHumanIndex(firstHumanIdx >= 0 ? firstHumanIdx : 0);
+
       const ports: PlayerPort[] = config.slots.map((slot) => {
         if (slot.kind === 'human') {
-          const human = new HumanUiAdapter(slot.id, slot.name, (dec) => setPendingDecision(dec));
-          humanAdapterRef.current = human;
+          const human = new HumanUiAdapter(slot.id, slot.name, (dec) => {
+            if (dec) setLastLocalHumanIndex(dec.view.deciderIndex);
+            setPendingDecision(dec);
+          });
+          humanAdapters.push(human);
           return human;
         }
         return new LocalAiAdapter({
@@ -861,6 +869,7 @@ export function App() {
           thinkDelayMs: 320,
         });
       });
+      humanAdaptersRef.current = humanAdapters;
 
       const session = new GameSession({
         map,
@@ -1004,10 +1013,11 @@ export function App() {
     }));
 
     const remoteAdapters: RemotePlayerAdapter[] = [];
+    const humanAdapters: HumanUiAdapter[] = [];
     const ports: PlayerPort[] = snap.seats.map((seat) => {
       if (seat.kind === 'host') {
         const human = new HumanUiAdapter(seat.id, seat.name, (dec) => setPendingDecision(dec));
-        humanAdapterRef.current = human;
+        humanAdapters.push(human);
         return human;
       }
       if (seat.kind === 'remote' && seat.clientId) {
@@ -1029,6 +1039,7 @@ export function App() {
         thinkDelayMs: 320,
       });
     });
+    humanAdaptersRef.current = humanAdapters;
     remoteAdaptersRef.current = remoteAdapters;
 
     const session = new GameSession({
@@ -1167,10 +1178,22 @@ export function App() {
     return set;
   }, [legalActions, gameState?.phase]);
 
+  const localHumanIndices = useMemo(() => {
+    if (sessionMode !== 'single' || !launchConfig) return [];
+    return launchConfig.slots
+      .map((s, idx) => (s.kind === 'human' ? idx : -1))
+      .filter((idx) => idx >= 0);
+  }, [sessionMode, launchConfig]);
+
   const isSpectatingSingle =
     sessionMode === 'single' &&
     launchConfig !== null &&
-    launchConfig.slots.every((s) => s.kind === 'ai');
+    localHumanIndices.length === 0;
+
+  const isHotSeat =
+    sessionMode === 'single' &&
+    (localHumanIndices.length >= 2 ||
+      (localHumanIndices.length === 1 && localHumanIndices[0] !== 0));
 
   const myPlayerIndex = useMemo(() => {
     if (isSpectatingSingle) return -1;
@@ -1178,8 +1201,25 @@ export function App() {
       const seat = guestSnapshot.seats.find((s) => s.clientId === guestClientId);
       return seat ? seat.index : 0;
     }
+    if (sessionMode === 'single') {
+      if (pendingDecision) return pendingDecision.view.deciderIndex;
+      if (gameState && localHumanIndices.includes(gameState.activePlayerIndex)) {
+        return gameState.activePlayerIndex;
+      }
+      if (localHumanIndices.includes(lastLocalHumanIndex)) return lastLocalHumanIndex;
+      return localHumanIndices[0] ?? 0;
+    }
     return 0;
-  }, [isSpectatingSingle, sessionMode, guestSnapshot, guestClientId]);
+  }, [
+    isSpectatingSingle,
+    sessionMode,
+    guestSnapshot,
+    guestClientId,
+    pendingDecision,
+    gameState,
+    localHumanIndices,
+    lastLocalHumanIndex,
+  ]);
 
   const replayState = useMemo(() => {
     if (screen !== 'replay' || !replayRecord || !activeMap) return null;
@@ -1679,6 +1719,7 @@ export function App() {
             selectedStationId={selectedStationId}
             legalActions={legalActions}
             onSelectStation={handleSelectStation}
+            showOwnerBadge={isHotSeat}
           />
         )}
       </aside>
@@ -1743,10 +1784,12 @@ export function App() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <strong>
                   {mobileSheet === 'stations'
-                    ? '내 보유 역'
+                    ? isHotSeat && myPlayerIndex >= 0 && gameState.players[myPlayerIndex]
+                      ? `P${myPlayerIndex + 1}. ${gameState.players[myPlayerIndex].name} · ${t('hud.mobileMyStations')}`
+                      : t('hud.mobileMyStations')
                     : mobileSheet === 'inspector'
-                    ? '역 상세 정보'
-                    : '실시간 운행 기록'}
+                    ? t('hud.mobileDetail')
+                    : t('hud.liveLog')}
                 </strong>
                 {mobileSheet === 'stations' &&
                   legalActions.filter((a) => a.type === 'BUILD_FACILITY').length > 0 && (
@@ -1832,6 +1875,32 @@ export function App() {
         )}
 
       <div className="action-dock">
+        {isHotSeat && isHumanTurn && pendingDecision && (() => {
+          const decider = gameState.players[pendingDecision.view.deciderIndex];
+          if (!decider) return null;
+          return (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '3px 10px',
+                borderRadius: 999,
+                background: 'rgba(15, 23, 42, 0.92)',
+                border: `1.5px solid ${decider.color}`,
+                color: decider.color,
+                fontSize: 12,
+                fontWeight: 700,
+                marginBottom: 4,
+              }}
+            >
+              <span>●</span>
+              <span>
+                P{decider.index + 1}. {decider.name}
+              </span>
+            </div>
+          );
+        })()}
         {gameState.phase === 'GAME_OVER' ? (
           <div className="dock-content">
             <strong>
