@@ -345,7 +345,8 @@ export const CornerMinimap: React.FC<{
     <div className="minimap-header">
       <span>전체 노선 미니맵</span>
       <button className="btn-xs" onClick={onExpand}>
-        확대 (M)
+        확대
+        <kbd className="kbd-hint">M</kbd>
       </button>
     </div>
     <div className="minimap-body">
@@ -415,7 +416,8 @@ export const FullMapOverlay: React.FC<{
               </button>
             )}
             <button className="btn" onClick={onClose}>
-              {isSmallScreen ? '닫기' : '닫기 (Esc)'}
+              닫기
+              {!isSmallScreen && <kbd className="kbd-hint">Esc</kbd>}
             </button>
           </div>
         </div>

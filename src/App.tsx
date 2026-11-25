@@ -781,13 +781,19 @@ export function App() {
     return set;
   }, [legalActions, gameState?.phase]);
 
+  const isSpectatingSingle =
+    sessionMode === 'single' &&
+    launchConfig !== null &&
+    launchConfig.slots.every((s) => s.kind === 'ai');
+
   const myPlayerIndex = useMemo(() => {
+    if (isSpectatingSingle) return -1;
     if (sessionMode === 'guest' && guestSnapshot && guestClientId) {
       const seat = guestSnapshot.seats.find((s) => s.clientId === guestClientId);
       return seat ? seat.index : 0;
     }
     return 0;
-  }, [sessionMode, guestSnapshot, guestClientId]);
+  }, [isSpectatingSingle, sessionMode, guestSnapshot, guestClientId]);
 
   const replayState = useMemo(() => {
     if (screen !== 'replay' || !replayRecord || !activeMap) return null;
@@ -1066,7 +1072,13 @@ export function App() {
             </div>
             <div className="brand-sub">
               R{gameState.round}/{gameState.rules.maxRounds} ·{' '}
-              {sessionMode === 'single' ? '싱글' : sessionMode === 'host' ? '호스트' : '참가자'}
+              {sessionMode === 'single'
+                ? isSpectatingSingle
+                  ? 'AI 관전'
+                  : '싱글'
+                : sessionMode === 'host'
+                ? '호스트'
+                : '참가자'}
               {isSmallMobile && activeRoomCode && (
                 <span className="room-pill-sm">🌐 {activeRoomCode}</span>
               )}
@@ -1098,7 +1110,16 @@ export function App() {
             </button>
           )}
           <button className="btn" onClick={() => setShowFullMap(true)} aria-label="전체 맵">
-            {isSmallMobile ? '🗺️' : isMobile ? '🗺️ 전체 맵' : '전체 맵 (M)'}
+            {isSmallMobile ? (
+              '🗺️'
+            ) : isMobile ? (
+              '🗺️ 전체 맵'
+            ) : (
+              <>
+                전체 맵
+                <kbd className="kbd-hint">M</kbd>
+              </>
+            )}
           </button>
           <button className="btn" onClick={() => setShowChart(true)} aria-label="주가 차트">
             {isSmallMobile ? '📈' : isMobile ? '📈 차트' : '주가 차트'}
@@ -1221,14 +1242,16 @@ export function App() {
           );
         })}
 
-        <MyStationsPanel
-          map={map}
-          state={gameState}
-          myPlayerIndex={myPlayerIndex}
-          selectedStationId={selectedStationId}
-          legalActions={legalActions}
-          onSelectStation={handleSelectStation}
-        />
+        {myPlayerIndex >= 0 && (
+          <MyStationsPanel
+            map={map}
+            state={gameState}
+            myPlayerIndex={myPlayerIndex}
+            selectedStationId={selectedStationId}
+            legalActions={legalActions}
+            onSelectStation={handleSelectStation}
+          />
+        )}
       </aside>
       )}
 
@@ -1339,13 +1362,15 @@ export function App() {
 
         {isMobile && (
           <div className="mobile-drawer-tabs">
-            <button
-              type="button"
-              className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
-              onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
-            >
-              🚉 내 역
-            </button>
+            {myPlayerIndex >= 0 && (
+              <button
+                type="button"
+                className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
+                onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
+              >
+                🚉 내 역
+              </button>
+            )}
             <button
               type="button"
               className={`m-tab ${mobileSheet === 'inspector' ? 'active' : ''}`}
@@ -1388,7 +1413,8 @@ export function App() {
           </div>
         ) : !isHumanTurn ? (
           <div className="dock-content muted">
-            ⏳ {gameState.players[gameState.activePlayerIndex]?.name} 차례 진행 중...
+            {isSpectatingSingle ? '👁️ AI 관전 중 · ' : '⏳ '}
+            {gameState.players[gameState.activePlayerIndex]?.name} 차례 진행 중...
           </div>
         ) : gameState.phase === 'CHOOSE_HQ' ? (
           <div className="dock-content">
@@ -1568,12 +1594,14 @@ export function App() {
               )}
               {rollAct && (
                 <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
-                  {isMobile ? '🎲 주사위 굴리기' : '🎲 주사위 굴리기 (Space)'}
+                  🎲 주사위 굴리기
+                  {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}
               {endAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(endAct)}>
-                  {isMobile ? '차례 끝' : '차례 끝 (Space)'}
+                  차례 끝
+                  {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}
             </div>

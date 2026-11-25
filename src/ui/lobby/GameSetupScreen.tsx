@@ -123,6 +123,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [slots, setSlots] = useState<PlayerSlotConfig[]>(
     initialConfig?.slots ? initialConfig.slots.map((s) => ({ ...s })) : createInitialSlots()
   );
+  const [savedHumanName, setSavedHumanName] = useState<string>(
+    initialConfig?.slots[0]?.kind === 'human' ? initialConfig.slots[0].name : '서울메트로'
+  );
 
   // Guest join form state
   const [joinCode, setJoinCode] = useState(initialRoomCode ?? '');
@@ -140,8 +143,30 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const selectedMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
 
   const updateSlot = (idx: number, patch: Partial<PlayerSlotConfig>) => {
+    if (idx === 0 && patch.name !== undefined && slots[0].kind === 'human') {
+      setSavedHumanName(patch.name);
+    }
     setSlots((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
   };
+
+  const setPrimarySlotKind = (kind: 'human' | 'ai') => {
+    setSlots((prev) => {
+      if (prev[0].kind === kind) return prev;
+      if (kind === 'ai') {
+        const usedNames = new Set(prev.slice(1).map((s) => s.name));
+        const candidate =
+          AI_NAME_POOL.find((n) => !usedNames.has(n)) ?? pickRandomAiNames(1)[0] ?? '서울철도';
+        return prev.map((s, i) =>
+          i === 0 ? { ...s, kind: 'ai', name: candidate } : s
+        );
+      }
+      return prev.map((s, i) =>
+        i === 0 ? { ...s, kind: 'human', name: savedHumanName || '서울메트로' } : s
+      );
+    });
+  };
+
+  const isSpectateMode = slots.every((s) => s.kind === 'ai');
 
   const handleSingleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -228,7 +253,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         {tab === 'single' && (
           <form onSubmit={handleSingleSubmit} className="lobby-form-body">
             <section className="lobby-section">
-              <h2>1. 도시 맵 선택</h2>
+              <h2>1. 도시 맵</h2>
               <div className="map-grid">
                 {CITY_MAPS.map((m) => (
                   <button
@@ -253,11 +278,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
             </section>
 
             <section className="lobby-section">
-              <div className="section-row">
-                <h2>2. 참가 운영사 설정</h2>
-                <div className="round-picker">
+              <h2>2. 게임 설정</h2>
+              <div className="settings-grid">
+                <div className="setting-item">
+                  <span className="setting-label">라운드</span>
                   <div className="picker-group">
-                    <span className="muted">라운드:</span>
                     {[20, 30, 40].map((r) => (
                       <button
                         type="button"
@@ -269,8 +294,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       </button>
                     ))}
                   </div>
+                </div>
+                <div className="setting-item">
+                  <span className="setting-label">턴 제한</span>
                   <div className="picker-group">
-                    <span className="muted">턴 제한:</span>
                     {[0, 30, 60].map((sec) => (
                       <button
                         type="button"
@@ -284,6 +311,15 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   </div>
                 </div>
               </div>
+            </section>
+
+            <section className="lobby-section">
+              <div className="section-row">
+                <h2>3. 참가 운영사 설정</h2>
+                {isSpectateMode && (
+                  <span className="spectate-pill">👁️ 4-AI 관전 모드</span>
+                )}
+              </div>
 
               <div className="roster-list">
                 {slots.map((slot, idx) => (
@@ -291,9 +327,27 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     <div className="roster-badge" style={{ background: slot.color }}>
                       P{idx + 1}
                     </div>
-                    <div className="roster-role">
-                      {slot.kind === 'human' ? '플레이어 (나)' : `로컬 AI ${idx}`}
-                    </div>
+                    {idx === 0 ? (
+                      <div className="role-switch" role="group" aria-label="P1 참가 유형">
+                        <button
+                          type="button"
+                          className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
+                          onClick={() => setPrimarySlotKind('human')}
+                        >
+                          나
+                        </button>
+                        <button
+                          type="button"
+                          className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
+                          onClick={() => setPrimarySlotKind('ai')}
+                          title="4인 모두 AI로 두고 관전합니다"
+                        >
+                          로컬 AI
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="roster-role">로컬 AI {idx}</div>
+                    )}
                     {slot.kind === 'human' ? (
                       <input
                         type="text"
@@ -340,7 +394,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <span>• 한 손 드래그: 회전 · 두 손 핀치: 확대/축소 · 역 터치: 상세</span>
               </div>
               <button type="submit" className="btn btn-primary btn-xl">
-                🚇 싱글 게임 시작하기
+                {isSpectateMode ? '👁️ AI 관전 시작하기' : '🚇 싱글 게임 시작하기'}
               </button>
             </footer>
           </form>
@@ -351,7 +405,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           <div className="lobby-form-body">
             {!hostSnapshot ? (
               <section className="lobby-section">
-                <h2>온라인 멀티플레이 방 생성 (Ably Realtime)</h2>
+                <h2>온라인 멀티플레이 방 만들기</h2>
                 <p className="muted" style={{ fontSize: 14, marginTop: 0 }}>
                   방을 만들면 6자리 방 코드와 초대 링크가 생성됩니다. 친구 브라우저나 외부 에이전트가 참가할 수 있습니다.
                 </p>
@@ -417,7 +471,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <div className="room-code-banner">
                   <div>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      방 코드 (Ably 상태: {hostConnStatus})
+                      방 코드 (연결 상태: {hostConnStatus})
                     </div>
                     <div className="room-code-text">{hostSnapshot.roomId}</div>
                   </div>
@@ -597,7 +651,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <div className="room-code-banner">
                   <div>
                     <div className="muted" style={{ fontSize: 12 }}>
-                      참가 중인 방 (Ably 상태: {guestConnStatus})
+                      참가 중인 방 (연결 상태: {guestConnStatus})
                     </div>
                     <div className="room-code-text">{guestSnapshot.roomId}</div>
                   </div>
