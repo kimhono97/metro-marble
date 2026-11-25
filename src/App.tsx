@@ -36,6 +36,7 @@ import {
   pickRandomAiNames,
 } from './ui/lobby/GameSetupScreen';
 import { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
+import { formatSuspendReason, translate, useI18n } from './i18n';
 import {
   DecisionRequestMsg,
   RoomSeat,
@@ -91,7 +92,10 @@ function formatEventLine(ev: DomainEvent, state: GameState, map: CityMapSpec): s
     case 'STATION_MORTGAGED':
       return `${pName(ev.playerIndex)} → ${stName(ev.stationId)} 담보 대출 (+${ev.amount}${map.currencyUnit})`;
     case 'SUSPENDED':
-      return `[운행 정지] ${pName(ev.playerIndex)} (${ev.reason})`;
+      return translate('ko', 'event.suspended', {
+        player: pName(ev.playerIndex),
+        reason: formatSuspendReason(ev.reason, map, 'ko'),
+      });
     case 'PLAYER_BANKRUPT':
       return `[파산] ${pName(ev.playerIndex)} 탈락!`;
     case 'GAME_ENDED':
@@ -211,8 +215,8 @@ function buildFeedbackForEvent(
         kind: 'alert',
         actorName: p.name,
         actorColor: '#ef4444',
-        title: '🚫 운행 정지!',
-        subtitle: ev.reason,
+        title: `🚫 ${translate('ko', 'feedback.suspended')}`,
+        subtitle: formatSuspendReason(ev.reason, map, 'ko'),
       };
     }
     default:
@@ -221,6 +225,7 @@ function buildFeedbackForEvent(
 }
 
 export function App() {
+  const { t, debtReason } = useI18n();
   const initialUrlRoom = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room')?.trim().toUpperCase() || '';
@@ -1074,11 +1079,11 @@ export function App() {
               R{gameState.round}/{gameState.rules.maxRounds} ·{' '}
               {sessionMode === 'single'
                 ? isSpectatingSingle
-                  ? 'AI 관전'
-                  : '싱글'
+                  ? t('mode.spectate')
+                  : t('mode.single')
                 : sessionMode === 'host'
-                ? '호스트'
-                : '참가자'}
+                ? t('mode.host')
+                : t('mode.guest')}
               {isSmallMobile && activeRoomCode && (
                 <span className="room-pill-sm">🌐 {activeRoomCode}</span>
               )}
@@ -1535,7 +1540,7 @@ export function App() {
                   <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>⏱ {timeLeftSec}초</span>
                 )}
                 <span style={{ color: '#fcd34d' }}>
-                  ⚠️ 빚 청산 ({gameState.debt.reason}) · 부족액{' '}
+                  ⚠️ 빚 청산 ({debtReason(gameState.debt.reason, map)}) · 부족액{' '}
                   <b>
                     {shortage}
                     {map.currencyUnit}
@@ -1594,13 +1599,13 @@ export function App() {
               )}
               {rollAct && (
                 <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
-                  🎲 주사위 굴리기
+                  {t('dock.rollDice')}
                   {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}
               {endAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(endAct)}>
-                  차례 끝
+                  {t('dock.endTurn')}
                   {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}

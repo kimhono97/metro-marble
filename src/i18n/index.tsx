@@ -1,0 +1,266 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  CardSpec,
+  CityMapSpec,
+  DebtReason,
+  LocaleCode,
+  StationSpec,
+  SubwayLineSpec,
+  SuspendReason,
+  ZoneSpec,
+} from '../core';
+import { KO_MESSAGES, MessageDict, MessageKey } from './messages/ko';
+
+export type { LocaleCode, MessageKey };
+
+/** Locales currently enabled in UI selector (Stage 3 will add ja, en, zh-CN, zh-TW) */
+export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
+  { code: 'ko', label: '한국어' },
+];
+
+const DICTIONARIES: Partial<Record<LocaleCode, MessageDict>> = {
+  ko: KO_MESSAGES,
+};
+
+export function translate(
+  locale: LocaleCode,
+  key: MessageKey,
+  params?: Record<string, string | number>
+): string {
+  const dict = DICTIONARIES[locale] ?? KO_MESSAGES;
+  let template: string = dict[key] ?? KO_MESSAGES[key] ?? key;
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      template = template.replaceAll(`{${k}}`, String(v));
+    }
+  }
+  return template;
+}
+
+export function getLocalizedMapName(map: CityMapSpec, locale: LocaleCode): string {
+  return map.i18n?.[locale]?.name ?? map.name;
+}
+
+export function getLocalizedMapSubtitle(map: CityMapSpec, locale: LocaleCode): string {
+  return map.i18n?.[locale]?.subtitle ?? map.subtitle;
+}
+
+export function getLocalizedCurrencyUnit(map: CityMapSpec, locale: LocaleCode): string {
+  return map.i18n?.[locale]?.currencyUnit ?? map.currencyUnit;
+}
+
+export function getLocalizedStationName(
+  station: StationSpec | undefined,
+  locale: LocaleCode,
+  full = false
+): string {
+  if (!station) return '';
+  const loc = station.i18n?.[locale];
+  if (loc) return full ? (loc.fullName ?? loc.name) : loc.name;
+  return full ? station.fullName : station.name;
+}
+
+/**
+ * Station title for detail views (e.g. StationInspector):
+ * Shows "UserLang (NativeLang)" when they differ (e.g. "Gangnam (강남)", "시부야 (渋谷)"),
+ * or just the single name when identical or same locale.
+ */
+export function getLocalizedStationWithNative(
+  map: CityMapSpec,
+  stationId: string,
+  locale: LocaleCode
+): string {
+  const st = map.stations[stationId];
+  if (!st) return stationId;
+  const userText = getLocalizedStationName(st, locale, true);
+  const nativeLoc = map.nativeLocale ?? 'ko';
+  if (locale === nativeLoc) return userText;
+  const nativeText = getLocalizedStationName(st, nativeLoc, true);
+  if (!nativeText || nativeText === userText) return userText;
+  return `${userText} (${nativeText})`;
+}
+
+export function getLocalizedLineName(line: SubwayLineSpec | undefined, locale: LocaleCode): string {
+  if (!line) return '';
+  return line.i18n?.[locale] ?? line.name;
+}
+
+export function getLocalizedZoneName(zone: ZoneSpec | undefined, locale: LocaleCode): string {
+  if (!zone) return '';
+  return zone.i18n?.[locale] ?? zone.name;
+}
+
+export function getLocalizedCard(
+  card: CardSpec | undefined,
+  locale: LocaleCode
+): { title: string; text: string } {
+  if (!card) return { title: '', text: '' };
+  const loc = card.i18n?.[locale];
+  return loc ? { title: loc.title, text: loc.text } : { title: card.title, text: card.text };
+}
+
+export function formatDebtReason(
+  reason: DebtReason,
+  map: CityMapSpec,
+  locale: LocaleCode
+): string {
+  if (reason.kind === 'rent') {
+    const station = getLocalizedStationName(map.stations[reason.stationId], locale);
+    return translate(locale, 'reason.debt.rent', { station });
+  }
+  if (reason.kind === 'bail') {
+    return translate(locale, 'reason.debt.bail');
+  }
+  const card = map.cards.find((c) => c.id === reason.cardId);
+  return getLocalizedCard(card, locale).title || reason.cardId;
+}
+
+export function formatSuspendReason(
+  reason: SuspendReason,
+  map: CityMapSpec,
+  locale: LocaleCode
+): string {
+  if (reason.kind === 'triple_double') {
+    return translate(locale, 'reason.suspend.tripleDouble');
+  }
+  const card = map.cards.find((c) => c.id === reason.cardId);
+  return getLocalizedCard(card, locale).title || reason.cardId;
+}
+
+export interface I18nContextValue {
+  locale: LocaleCode;
+  setLocale: (next: LocaleCode) => void;
+  t: (key: MessageKey, params?: Record<string, string | number>) => string;
+  stationName: (map: CityMapSpec, stationId: string, full?: boolean) => string;
+  stationNameWithNative: (map: CityMapSpec, stationId: string) => string;
+  lineName: (line: SubwayLineSpec | undefined) => string;
+  zoneName: (zone: ZoneSpec | undefined) => string;
+  mapName: (map: CityMapSpec) => string;
+  mapSubtitle: (map: CityMapSpec) => string;
+  currencyUnit: (map: CityMapSpec) => string;
+  debtReason: (reason: DebtReason, map: CityMapSpec) => string;
+  suspendReason: (reason: SuspendReason, map: CityMapSpec) => string;
+}
+
+const I18nContext = createContext<I18nContextValue | null>(null);
+
+const STORAGE_KEY = 'metro-marble-locale';
+
+function normalizeLocaleTag(tag: string): LocaleCode | null {
+  const lower = tag.trim().toLowerCase();
+  if (!lower) return null;
+  if (lower.startsWith('ko')) return 'ko';
+  if (lower.startsWith('ja')) return 'ja';
+  if (lower.startsWith('en')) return 'en';
+  if (
+    lower.startsWith('zh-tw') ||
+    lower.startsWith('zh-hk') ||
+    lower.startsWith('zh-mo') ||
+    lower.includes('hant')
+  ) {
+    return 'zh-TW';
+  }
+  if (lower.startsWith('zh')) return 'zh-CN';
+  return null;
+}
+
+function resolveAvailableLocale(candidate: LocaleCode | null): LocaleCode | null {
+  if (candidate && DICTIONARIES[candidate]) return candidate;
+  return null;
+}
+
+function loadInitialLocale(): LocaleCode {
+  try {
+    // 1. Explicit URL ?lang= query param
+    if (typeof window !== 'undefined') {
+      const param = new URLSearchParams(window.location.search).get('lang');
+      if (param) {
+        const hit = resolveAvailableLocale(normalizeLocaleTag(param));
+        if (hit) return hit;
+      }
+    }
+    // 2. Saved user preference
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const hit = resolveAvailableLocale(normalizeLocaleTag(saved));
+      if (hit) return hit;
+    }
+    // 3. Browser language auto-detection (ko / ja / zh-CN / zh-TW, fallback en -> ko)
+    if (typeof navigator !== 'undefined') {
+      const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+      for (const lang of langs) {
+        const hit = resolveAvailableLocale(normalizeLocaleTag(lang));
+        if (hit) return hit;
+      }
+    }
+  } catch {
+    // ignore storage/window errors
+  }
+  return DICTIONARIES.en ? 'en' : 'ko';
+}
+
+export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [locale, setLocaleState] = useState<LocaleCode>(() => loadInitialLocale());
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
+  }, [locale]);
+
+  const setLocale = (next: LocaleCode) => {
+    if (!DICTIONARIES[next]) return;
+    setLocaleState(next);
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const value = useMemo<I18nContextValue>(
+    () => ({
+      locale,
+      setLocale,
+      t: (key, params) => translate(locale, key, params),
+      stationName: (map, stationId, full) =>
+        getLocalizedStationName(map.stations[stationId], locale, full),
+      stationNameWithNative: (map, stationId) =>
+        getLocalizedStationWithNative(map, stationId, locale),
+      lineName: (line) => getLocalizedLineName(line, locale),
+      zoneName: (zone) => getLocalizedZoneName(zone, locale),
+      mapName: (map) => getLocalizedMapName(map, locale),
+      mapSubtitle: (map) => getLocalizedMapSubtitle(map, locale),
+      currencyUnit: (map) => getLocalizedCurrencyUnit(map, locale),
+      debtReason: (reason, map) => formatDebtReason(reason, map, locale),
+      suspendReason: (reason, map) => formatSuspendReason(reason, map, locale),
+    }),
+    [locale]
+  );
+
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+};
+
+export function useI18n(): I18nContextValue {
+  const ctx = useContext(I18nContext);
+  if (!ctx) {
+    // Graceful fallback if rendered outside provider (e.g. unit tests)
+    return {
+      locale: 'ko',
+      setLocale: () => {},
+      t: (key, params) => translate('ko', key, params),
+      stationName: (map, stationId, full) =>
+        getLocalizedStationName(map.stations[stationId], 'ko', full),
+      stationNameWithNative: (map, stationId) =>
+        getLocalizedStationWithNative(map, stationId, 'ko'),
+      lineName: (line) => getLocalizedLineName(line, 'ko'),
+      zoneName: (zone) => getLocalizedZoneName(zone, 'ko'),
+      mapName: (map) => getLocalizedMapName(map, 'ko'),
+      mapSubtitle: (map) => getLocalizedMapSubtitle(map, 'ko'),
+      currencyUnit: (map) => getLocalizedCurrencyUnit(map, 'ko'),
+      debtReason: (reason, map) => formatDebtReason(reason, map, 'ko'),
+      suspendReason: (reason, map) => formatSuspendReason(reason, map, 'ko'),
+    };
+  }
+  return ctx;
+}

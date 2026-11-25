@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { CityMapSpec, ReplayRecord } from '../../core';
 import { AiDifficulty } from '../../ai/localAi';
+import { AVAILABLE_LOCALES, LocaleCode, useI18n } from '../../i18n';
 import { CITY_MAPS, getCityMapById } from '../../maps';
 import { RoomSeat, RoomSnapshot } from '../../multiplayer/protocol';
 import {
@@ -112,6 +113,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onLeaveGuestRoom,
   onPlayReplay,
 }) => {
+  const { t, locale, setLocale, mapName, mapSubtitle } = useI18n();
   const [tab, setTab] = useState<LobbyTab>(initialRoomCode ? 'join' : 'single');
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
@@ -207,12 +209,28 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     <div className="lobby-root">
       <div className="lobby-card">
         <header className="lobby-header">
-          <div className="lobby-brand">
-            <span className="lobby-logo">M</span>
-            <div>
-              <h1>METRO MARBLE</h1>
-              <p>실제 도시 순환선 기반 3D 지하철 역세권 보드게임</p>
+          <div className="lobby-top-row">
+            <div className="lobby-brand">
+              <span className="lobby-logo">M</span>
+              <div>
+                <h1>METRO MARBLE</h1>
+                <p>{t('lobby.subtitle')}</p>
+              </div>
             </div>
+            <label className="lang-picker" aria-label="Language">
+              <span className="lang-picker-icon" aria-hidden="true">🌐</span>
+              <select
+                className="lang-select"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as LocaleCode)}
+              >
+                {AVAILABLE_LOCALES.map((opt) => (
+                  <option key={opt.code} value={opt.code}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="lobby-tabs">
             <button
@@ -253,7 +271,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         {tab === 'single' && (
           <form onSubmit={handleSingleSubmit} className="lobby-form-body">
             <section className="lobby-section">
-              <h2>1. 도시 맵</h2>
+              <h2>{t('lobby.section.map')}</h2>
               <div className="map-grid">
                 {CITY_MAPS.map((m) => (
                   <button
@@ -262,8 +280,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     className={`map-tile ${selectedMapId === m.id ? 'selected' : ''}`}
                     onClick={() => setSelectedMapId(m.id)}
                   >
-                    <div className="map-tile-title">{m.name}</div>
-                    <div className="map-tile-sub">{m.subtitle}</div>
+                    <div className="map-tile-title">{mapName(m)}</div>
+                    <div className="map-tile-sub">{mapSubtitle(m)}</div>
                   </button>
                 ))}
                 <div className="map-tile disabled">
@@ -278,10 +296,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
             </section>
 
             <section className="lobby-section">
-              <h2>2. 게임 설정</h2>
+              <h2>{t('lobby.section.settings')}</h2>
               <div className="settings-grid">
                 <div className="setting-item">
-                  <span className="setting-label">라운드</span>
+                  <span className="setting-label">{t('lobby.setting.rounds')}</span>
                   <div className="picker-group">
                     {[20, 30, 40].map((r) => (
                       <button
@@ -290,13 +308,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         className={`btn ${maxRounds === r ? 'btn-primary' : ''}`}
                         onClick={() => setMaxRounds(r)}
                       >
-                        {r}R
+                        {t('common.roundsShort', { rounds: r })}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="setting-item">
-                  <span className="setting-label">턴 제한</span>
+                  <span className="setting-label">{t('lobby.setting.turnTimeout')}</span>
                   <div className="picker-group">
                     {[0, 30, 60].map((sec) => (
                       <button
@@ -305,7 +323,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         className={`btn ${singleTimeoutSec === sec ? 'btn-primary' : ''}`}
                         onClick={() => setSingleTimeoutSec(sec)}
                       >
-                        {sec === 0 ? '무제한' : `${sec}초`}
+                        {sec === 0 ? t('common.unlimited') : t('common.seconds', { sec })}
                       </button>
                     ))}
                   </div>
@@ -315,9 +333,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
             <section className="lobby-section">
               <div className="section-row">
-                <h2>3. 참가 운영사 설정</h2>
+                <h2>{t('lobby.section.players')}</h2>
                 {isSpectateMode && (
-                  <span className="spectate-pill">👁️ 4-AI 관전 모드</span>
+                  <span className="spectate-pill">{t('lobby.spectateBadge')}</span>
                 )}
               </div>
 

@@ -1,3 +1,7 @@
+export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW';
+
+export type LocalizedText<T = string> = Partial<Record<LocaleCode, T>>;
+
 export type StationKind = 'street' | 'hub' | 'landmark';
 
 export interface DeedSpec {
@@ -12,6 +16,7 @@ export interface StationSpec {
   id: string;
   name: string;
   fullName: string;
+  i18n?: LocalizedText<{ name: string; fullName?: string }>;
   lat: number;
   lng: number;
   /** Normalized 3D world coordinates (x: east, z: south) */
@@ -25,6 +30,7 @@ export interface StationSpec {
 export interface SubwayLineSpec {
   id: string;
   name: string;
+  i18n?: LocalizedText<string>;
   color: string;
   /** True for the outer loop line (one-way clockwise) */
   isLoop: boolean;
@@ -35,6 +41,7 @@ export interface SubwayLineSpec {
 export interface ZoneSpec {
   id: string;
   name: string;
+  i18n?: LocalizedText<string>;
   color: string;
   stations: string[];
 }
@@ -42,6 +49,7 @@ export interface ZoneSpec {
 export interface WaterwaySpec {
   id: string;
   name: string;
+  i18n?: LocalizedText<string>;
   /** Centerline points in world (x, z) coordinates */
   points: [number, number][];
   width: number;
@@ -68,6 +76,7 @@ export interface CardSpec {
   deck: CardDeck;
   title: string;
   text: string;
+  i18n?: LocalizedText<{ title: string; text: string }>;
   effect: CardEffect;
 }
 
@@ -76,6 +85,9 @@ export interface CityMapSpec {
   name: string;
   subtitle: string;
   currencyUnit: string;
+  /** Native/local language of this city (e.g. 'ko' for Seoul, 'ja' for Tokyo) */
+  nativeLocale?: LocaleCode;
+  i18n?: LocalizedText<{ name: string; subtitle: string; currencyUnit?: string }>;
   loopLineId: string;
   lines: SubwayLineSpec[];
   stations: Record<string, StationSpec>;
@@ -157,11 +169,20 @@ export interface AuctionState {
   history: AuctionBidRecord[];
 }
 
+export type DebtReason =
+  | { kind: 'rent'; stationId: string }
+  | { kind: 'bail' }
+  | { kind: 'card'; cardId: string };
+
+export type SuspendReason =
+  | { kind: 'triple_double' }
+  | { kind: 'card'; cardId: string };
+
 export interface DebtState {
   debtorIndex: number;
   creditorIndex: number | null; // null = bank
   amount: number;
-  reason: string;
+  reason: DebtReason;
 }
 
 export interface RoundOhlc {
@@ -245,7 +266,7 @@ export type DomainEvent =
   | { type: 'PUBLIC_OFFERING_BOUGHT'; playerIndex: number; stationId: string; price: number }
   | { type: 'PUBLIC_OFFERING_SKIPPED'; playerIndex: number }
   | { type: 'DICE_ROLLED'; playerIndex: number; dice: [number, number]; isDouble: boolean; fromSuspension: boolean }
-  | { type: 'SUSPENDED'; playerIndex: number; reason: string }
+  | { type: 'SUSPENDED'; playerIndex: number; reason: SuspendReason }
   | { type: 'SUSPENSION_RELEASED'; playerIndex: number; method: 'bail' | 'card' | 'double' | 'third_fail' }
   | { type: 'TRAIN_MOVED'; playerIndex: number; path: string[]; fromStationId: string; toStationId: string; nextLineId: string; nextDir: 1 | -1; viaCard?: boolean }
   | { type: 'STATION_BOUGHT'; playerIndex: number; stationId: string; price: number }

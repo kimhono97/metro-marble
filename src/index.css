@@ -1,6 +1,30 @@
 :root {
   color-scheme: dark;
-  font-family: 'Pretendard', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans KR', 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
+}
+
+html:lang(ja) {
+  --font-sans: 'Noto Sans JP', 'Noto Sans', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+}
+
+html:lang(en) {
+  --font-sans: 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+}
+
+html:lang(zh-CN) {
+  --font-sans: 'Noto Sans SC', 'Noto Sans', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+}
+
+html:lang(zh-TW) {
+  --font-sans: 'Noto Sans TC', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 * {
@@ -64,10 +88,47 @@ body,
 
 .lobby-header {
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lobby-top-row {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lang-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  flex-shrink: 0;
+}
+
+.lang-picker-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.lang-select {
+  appearance: auto;
+  background: transparent;
+  color: #e2e8f0;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+
+.lang-select option {
+  background: #0f172a;
+  color: #f8fafc;
 }
 
 .lobby-brand {

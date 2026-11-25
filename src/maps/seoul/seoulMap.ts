@@ -501,6 +501,7 @@ export const SEOUL_MAP: CityMapSpec = {
   name: '서울 메트로',
   subtitle: '2호선 순환선 + 내부 12개 노선 · 46개 환승역',
   currencyUnit: '억',
+  nativeLocale: 'ko',
   loopLineId: '2',
   lines: LINES_RAW,
   stations: buildSeoulStations(),

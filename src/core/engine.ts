@@ -16,6 +16,7 @@ import {
 import {
   CellState,
   CityMapSpec,
+  DebtReason,
   DomainEvent,
   GameState,
   PlayerAction,
@@ -305,7 +306,7 @@ function chargePlayer(
   debtorIndex: number,
   creditorIndex: number | null,
   amount: number,
-  reason: string,
+  reason: DebtReason,
   resumePhase: TurnPhase,
   events: DomainEvent[]
 ): boolean {
@@ -361,7 +362,7 @@ function handleLanding(
         playerIndex,
         cell.ownerIndex,
         rent,
-        `${st.name} 사용료`,
+        { kind: 'rent', stationId },
         resumePhaseAfterLanding,
         events
       );
@@ -449,7 +450,7 @@ function applyCardEffect(
         text: card.text,
         cashDelta: -ef.amount,
       });
-      const paid = chargePlayer(state, map, playerIndex, null, ef.amount, card.title, nextPhaseAfterCard, events);
+      const paid = chargePlayer(state, map, playerIndex, null, ef.amount, { kind: 'card', cardId: card.id }, nextPhaseAfterCard, events);
       if (paid) state.phase = nextPhaseAfterCard;
       break;
     }
@@ -463,7 +464,7 @@ function applyCardEffect(
       player.suspended = true;
       player.suspendTurns = 0;
       events.push({ type: 'CARD_DRAWN', playerIndex, deck, cardId, title: card.title, text: card.text });
-      events.push({ type: 'SUSPENDED', playerIndex, reason: card.title });
+      events.push({ type: 'SUSPENDED', playerIndex, reason: { kind: 'card', cardId: card.id } });
       // Rule I26: Suspension card ends turn immediately
       advanceTurn(state, map, graph, events);
       break;
@@ -485,7 +486,7 @@ function applyCardEffect(
         cashDelta: -total,
       });
       if (total > 0) {
-        const paid = chargePlayer(state, map, playerIndex, null, total, card.title, nextPhaseAfterCard, events);
+        const paid = chargePlayer(state, map, playerIndex, null, total, { kind: 'card', cardId: card.id }, nextPhaseAfterCard, events);
         if (paid) state.phase = nextPhaseAfterCard;
       } else {
         state.phase = nextPhaseAfterCard;
@@ -510,7 +511,7 @@ function applyCardEffect(
         state.phase = nextPhaseAfterCard;
       } else {
         // Charge against bank if short for simplicity; debt resolution handles bankruptcy
-        chargePlayer(state, map, playerIndex, null, total, card.title, nextPhaseAfterCard, events);
+        chargePlayer(state, map, playerIndex, null, total, { kind: 'card', cardId: card.id }, nextPhaseAfterCard, events);
       }
       break;
     }
@@ -890,7 +891,7 @@ export function applyAction(
               p.index,
               null,
               state.rules.bailAmount,
-              '운행 정지 해제 비용',
+              { kind: 'bail' },
               'POST_ROLL',
               events
             );
@@ -912,7 +913,7 @@ export function applyAction(
           p.suspended = true;
           p.suspendTurns = 0;
           p.doublesCount = 0;
-          events.push({ type: 'SUSPENDED', playerIndex: p.index, reason: '3연속 더블(과속 운행)' });
+          events.push({ type: 'SUSPENDED', playerIndex: p.index, reason: { kind: 'triple_double' } });
           advanceTurn(state, map, graph, events);
           break;
         }

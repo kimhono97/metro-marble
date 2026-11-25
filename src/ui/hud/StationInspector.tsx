@@ -8,6 +8,7 @@ import {
   getMortgageValue,
   getRedeemCost,
 } from '../../core';
+import { useI18n } from '../../i18n';
 
 interface StationInspectorProps {
   map: CityMapSpec;
@@ -26,6 +27,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   onAction,
   onFocusStation,
 }) => {
+  const { stationNameWithNative } = useI18n();
   if (!stationId) {
     return (
       <div className="panel-card">
@@ -61,7 +63,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
         <div>
           <div className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             {zone && <span className="dot" style={{ background: zone.color }} />}
-            <span>{st.fullName}</span>
+            <span>{stationNameWithNative(map, stationId)}</span>
           </div>
           <div className="muted" style={{ fontSize: 11 }}>
             {zone ? `${zone.name} 권역` : deed.kind === 'hub' ? '환승 허브 (보유 수 비례)' : '명소 (주사위 × 단가)'}
