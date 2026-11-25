@@ -20,6 +20,7 @@ import {
 } from '../../storage/replayStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 import { AudioControlButton } from '../hud/AudioControlButton';
+import { GameManualModal } from '../hud/GameManualModal';
 import { soundEngine } from '../../audio/soundEngine';
 
 export interface PlayerSlotConfig {
@@ -202,6 +203,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     hostSnapshot ? 'online' : 'single'
   );
   const [showRulesModal, setShowRulesModal] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
 
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
   const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(
@@ -576,6 +578,15 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const renderLangPicker = () => (
     <div className="header-right-tools">
+      <button
+        type="button"
+        className="btn audio-toggle-btn"
+        aria-label="Game Manual"
+        title="Manual"
+        onClick={() => setShowManualModal(true)}
+      >
+        ❓
+      </button>
       <AudioControlButton />
       <label className="lang-picker" aria-label="Language">
         <span className="lang-picker-icon" aria-hidden="true">🌐</span>
@@ -1481,6 +1492,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         </div>
       )}
+      {showManualModal && <GameManualModal onClose={() => setShowManualModal(false)} />}
     </div>
   );
 };

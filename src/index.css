@@ -2888,3 +2888,79 @@ body,
   width: 100%;
   accent-color: #38bdf8;
 }
+
+/* ================= GAME MANUAL MODAL ================= */
+.manual-modal {
+  width: min(740px, 95vw);
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manual-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.manual-tab {
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.manual-tab.active {
+  background: rgba(14, 116, 144, 0.42);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+}
+
+.manual-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.manual-section {
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 13px 16px;
+}
+
+.manual-section h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: #7dd3fc;
+}
+
+.manual-section ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  word-break: keep-all;
+}
+
+@media (max-width: 640px) {
+  .manual-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

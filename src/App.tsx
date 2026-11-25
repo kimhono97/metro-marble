@@ -34,6 +34,7 @@ import { GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
+import { GameManualModal } from './ui/hud/GameManualModal';
 import { soundEngine } from './audio/soundEngine';
 import { saveReplayToHistory } from './storage/replayStorage';
 import {
@@ -589,6 +590,7 @@ export function App() {
   const [showFullMap, setShowFullMap] = useState(false);
   const [showChart, setShowChart] = useState(false);
   const [showTradeModal, setShowTradeModal] = useState(false);
+  const [showManual, setShowManual] = useState(false);
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [manualFocus, setManualFocus] = useState<[number, number] | null>(null);
   const [activeMove, setActiveMove] = useState<ActiveTrainMove | null>(null);
@@ -1526,6 +1528,15 @@ export function App() {
           <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
             {isSmallMobile ? '📈' : isMobile ? t('hud.chartShort') : t('topbar.valueChart')}
           </button>
+          <button
+            type="button"
+            className="btn audio-toggle-btn"
+            aria-label="Game Manual"
+            title="Manual"
+            onClick={() => setShowManual(true)}
+          >
+            ❓
+          </button>
           <AudioControlButton />
           {!isMobile && (
             <button
@@ -2154,6 +2165,7 @@ export function App() {
       {showChart && (
         <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
       )}
+      {showManual && <GameManualModal onClose={() => setShowManual(false)} />}
       {showTradeModal && canOpenTrade && (
         <TradeProposeModal
           map={map}

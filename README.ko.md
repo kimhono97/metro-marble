@@ -1,0 +1,71 @@
+# 🚇 Metro Marble (메트로 마블)
+
+[English](./README.md) | **한국어** | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md)
+
+**TypeScript · React · Three.js (React Three Fiber) · Ably Realtime**으로 제작된 **실제 도시 지하철 노선망 기반 3D 역세권 전략 보드게임**입니다. 모바일·태블릿·데스크톱을 모두 지원하는 설치형 PWA로 배포됩니다.
+
+🌐 **라이브 데모**: https://metro-marble.vercel.app/
+
+---
+
+## ✨ 주요 기능
+
+- **실제 지리 기반 3D 지하철 보드 (서울)**: 서울 2호선 순환선 + 내부 12개 노선(**총 13개 노선 · 46개 환승역 · 12개 구역 · 32장 뉴스/공문 카드**)과 한강·샛강을 실제 위경도 좌표로 구현.
+- **인터랙티브 3D 지구본 맵 선택기**: Natural Earth 110m 대륙 데이터 기반 3D 지구본 + GPS 기반 최근접 도시 자동 선택(도쿄·모스크바·런던 확장 예정).
+- **풍부한 규칙 프리셋 & 세부 옵션**:
+  - 프리셋: **🏛️ 클래식**, **⚡ 스피드**, **🔥 하이퍼**
+  - 세부 설정: 진행 방향(정/역), 환승 모드(강제/선택/랜덤), 시세 변동(고정 0% / 표준 ±20% / 급변 ±40%), 초기 자금, 건설 조건(독점 필수/자유 건설) & 턴당 건설 제한, 정산 주기, **적대적 인수**, **1:1 역 거래 협상**.
+- **옵션 대응 4단계 로컬 AI & 4-AI 관전 모드**: `입문 / 약 / 중 / 강` 4단계 고정로직 AI 및 4-AI 관전 지원.
+- **온라인 멀티플레이 & 외부 LLM 에이전트 대전**: Ably Realtime 기반 6자리 방 코드 초대, [public/agent-help.md](./public/agent-help.md) 프로토콜을 통한 외부 AI 에이전트 참가 지원.
+- **결정론적 3D 리플레이 (`metro-marble-replay/v1`)**: 시드 기반 결정론 엔진으로 모든 경기를 3D로 재생·공유·내보내기 가능하며, 탭 전환 주가 차트(비교 라인 / OHLC 봉차트) 제공.
+- **5개 언어 완벽 지원**: **한국어 · English · 日本語 · 简体中文 · 繁體中文** (UI, 3D 역 라벨, 32장 카드, 도시별 운영사 이름, 인게임 매뉴얼).
+- **하이브리드 Web Audio 사운드**: 로비 라운지 & 서울 국악 5음계 BGM(실악기 파일 드롭인 확장 지원) + 제로 레이턴시 프로시저럴 SFX.
+
+---
+
+## 🏗️ 아키텍처
+
+Metro Marble은 **헥사고날 아키텍처**를 따릅니다 ([docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
+
+- `src/core/` — UI/IO 의존성 0%의 순수 결정론적 TypeScript 게임 엔진 (`PlayerPort` / `PresentationPort`). 브라우저와 Node.js 테스트 환경에서 동일하게 실행.
+- `src/maps/` — 데이터 드리븐 `CityMapSpec` 도시 모듈 (`seoulMap.ts`, `seoulI18n.ts`).
+- `src/ai/` — `PlayerPort`를 구현한 `LocalAiAdapter`.
+- `src/multiplayer/` — Ably Realtime 호스트/게스트 룸 및 `RemotePlayerAdapter`.
+- `src/ui/` — Three.js 3D 보드, 3D 지구본 로비, 반응형 HUD, 거래·차트·매뉴얼 모달.
+- `src/audio/` — 하이브리드 Web Audio BGM & SFX 엔진.
+
+---
+
+## 🚀 로컬 실행
+
+```bash
+npm install
+npm run dev       # 로컬 개발 서버 (http://localhost:5173)
+```
+
+싱글 플레이와 4-AI 관전 모드는 별도 API 키 없이 바로 실행됩니다.
+
+### 선택: 온라인 멀티플레이 (Ably)
+로컬에서 온라인 방을 열려면 `.env.local` 파일을 생성하세요 (Git 커밋 금지):
+
+```env
+ABLY_API_KEY=your_ably_api_key_here
+```
+
+브라우저 클라이언트는 `/api/ably-token`을 통해 단기 스코프 토큰만 발급받으므로 `ABLY_API_KEY`가 클라이언트에 노출되지 않습니다.
+
+---
+
+## 🧪 테스트 & 빌드
+
+```bash
+npm test          # Vitest 단위·수계·리플레이·10경기 셀프플레이 불변식 검증
+npm run build     # Strict TypeScript 검사 + Vite 프로덕션 빌드
+npm run bridge    # 외부 에이전트 테스트용 로컬 HTTP 브리지 (:5174)
+```
+
+---
+
+## 📄 라이선스
+
+[LICENSE](./LICENSE)를 참고하세요.

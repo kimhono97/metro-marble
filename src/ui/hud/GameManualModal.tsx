@@ -1,0 +1,550 @@
+import React, { useEffect, useState } from 'react';
+import { LocaleCode, useI18n } from '../../i18n';
+
+type ManualTabId = 'basics' | 'economy' | 'options' | 'controls';
+
+interface ManualSection {
+  title: string;
+  items: string[];
+}
+
+interface ManualLocaleContent {
+  modalTitle: string;
+  modalSubtitle: string;
+  closeLabel: string;
+  tabs: Record<ManualTabId, string>;
+  sections: Record<ManualTabId, ManualSection[]>;
+}
+
+const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
+  ko: {
+    modalTitle: '📖 Metro Marble 게임 매뉴얼',
+    modalSubtitle: '실제 도시 지하철 노선망 위에서 펼치는 3D 역세권 전략 보드게임',
+    closeLabel: '닫기',
+    tabs: {
+      basics: '🚇 기본 진행',
+      economy: '💰 역 & 경제',
+      options: '⚙️ 세부 규칙',
+      controls: '🎮 조작 & 멀티',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. 본사 설립 & 출발',
+          items: [
+            '게임 시작 시 마지막 순서부터 역순으로 6개 본사 후보 역 중 1곳을 균일가(230억)로 매입해 본사로 삼습니다.',
+            '모든 열차는 각자의 본사 역에서 출발하며, 순환선(서울 2호선)과 내부 지선 노선망을 따라 주사위 2개의 합만큼 이동합니다.',
+          ],
+        },
+        {
+          title: '2. 환승 & 정차 규칙',
+          items: [
+            '플레이 가능한 46개 환승역뿐만 아니라 노선 위의 일반역(점)도 1칸으로 계산해 이동합니다. 단, 일반역에 떨어지면 다음 환승역까지 계속 진행합니다.',
+            '기본(강제 환승) 규칙에서는 환승역 도착 시 진행 방향 기준 우회전(시계)으로 갈아탑니다.',
+          ],
+        },
+        {
+          title: '3. 정산일 & 승리 조건',
+          items: [
+            '매 5턴(또는 설정된 정산 주기)마다 운임 정산(+200억)을 받고 뉴스/공문 카드를 뽑습니다. 미분양 역이 있으면 정산일 공모로 원하는 빈 역을 1곳 살 수 있습니다.',
+            '지정된 라운드가 종료되거나 마지막 1명이 남으면 게임이 끝나며, 기업가치(현금 + 역 시세 + 시설 투자금) 1위가 우승합니다.',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: '역 종류 & 사용료',
+          items: [
+            '일반역(색상 구역): 같은 색 구역의 역을 모두 독점하면 기본 사용료가 2배가 되며, 시설 1~4단계 → 복합역사(Lv5 ★)까지 개발할 수 있습니다.',
+            '환승 허브(4곳): 보유한 허브 수에 따라 사용료가 25 → 50 → 100 → 200억으로 급증합니다.',
+            '명소(2곳): 1곳 보유 시 주사위 합 × 4억, 2곳 모두 보유 시 주사위 합 × 10억을 받습니다.',
+          ],
+        },
+        {
+          title: '동적 시세 변동 & 경매',
+          items: [
+            '열차가 자주 정차하는 인기 역은 시세 배수가 상승하고, 덜 밟히는 역은 하락합니다(표준 ±20%, 급변 ±40%, 고정 0%).',
+            '빈 역에 도착했을 때 매입을 포기하면 모든 생존 운영사가 참여하는 공개 경매가 열립니다.',
+          ],
+        },
+        {
+          title: '담보 대출 · 매각 · 파산',
+          items: [
+            '현금이 부족해 사용료나 비용을 못 내면 보유 시설을 반값에 매각하거나 역을 담보(기본가의 50%)로 잡혀 청산할 수 있습니다.',
+            '담보 역은 사용료를 받지 못하며, 담보가의 110%를 내면 언제든 해제할 수 있습니다. 모든 자산을 청산해도 부족하면 파산합니다.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: '운행 & 환승 옵션',
+          items: [
+            '진행 방향: 정방향(시계·우회전) 또는 역방향(반시계·좌회전)으로 노선 흐름을 바꿀 수 있습니다.',
+            '환승 모드: 강제(기본), 선택(주사위 전 출발 노선 직접 선택), 랜덤(도착 시 무작위 노선 배정) 중 선택합니다.',
+          ],
+        },
+        {
+          title: '건설 & 협상 옵션',
+          items: [
+            '건설 조건 & 턴당 제한: 독점 필수 vs 자유 건설(단독 역 즉시 개발), 그리고 턴당 총 건설 횟수(무제한 / 1~3회)를 설정합니다.',
+            '적대적 인수: 상대의 일반역(Lv5 복합역사·담보 제외)에 도착해 사용료를 낸 뒤 (현재 시세 + 시설비) × 2로 강제 인수할 수 있습니다.',
+            '역 거래 협상: 내 차례에 건물이 없는 역과 현금을 조합해 상대와 1:1 거래를 제안할 수 있습니다(턴당 상대별 1회).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3D 카메라 & 단축키',
+          items: [
+            '마우스: 좌클릭 드래그(회전) · 휠(확대/축소) · 우클릭 드래그(이동) · 역 클릭(상세 정보 & 포커스).',
+            '터치: 한 손 드래그(회전) · 두 손 핀치(확대/축소) · 역 터치(상세 시트 열기).',
+            '단축키: Space(주사위 굴리기 / 차례 끝) · M(전체 전략 노선도 토글) · Esc(열린 모달 닫기).',
+          ],
+        },
+        {
+          title: '싱글 관전 & 온라인 멀티플레이',
+          items: [
+            '싱글 설정에서 P1을 [로컬 AI]로 바꾸면 4-AI 관전 모드로 경기를 감상할 수 있습니다.',
+            '온라인 방 만들기에서 6자리 방 코드·초대 링크를 공유하거나, 에이전트 초대 프롬프트를 복사해 외부 LLM 에이전트와 대결할 수 있습니다.',
+          ],
+        },
+      ],
+    },
+  },
+  en: {
+    modalTitle: '📖 Metro Marble Game Manual',
+    modalSubtitle: '3D Real-Geography Subway Transit Strategy Board Game',
+    closeLabel: 'Close',
+    tabs: {
+      basics: '🚇 Basics',
+      economy: '💰 Economy',
+      options: '⚙️ Rule Options',
+      controls: '🎮 Controls & Online',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. HQ Founding & Departure',
+          items: [
+            'At game start, operators pick 1 of 6 HQ candidate stations in reverse turn order at a flat price (230B).',
+            'Trains depart from their HQ and travel along the loop line and interior branches by the sum of 2 dice.',
+          ],
+        },
+        {
+          title: '2. Transfers & Stops',
+          items: [
+            'Both the 46 playable transfer stations and intermediate dots count as 1 step. Landing on a dot continues to the next playable station.',
+            'Under default Forced Transfer, trains switch lines clockwise (right turn) at transfer junctions.',
+          ],
+        },
+        {
+          title: '3. Settlement Day & Victory',
+          items: [
+            'Every 5 turns (or configured interval), collect a 200B fare settlement and draw a News/Notice card. If unowned stations remain, you may buy 1 via Public Offering.',
+            'The match ends when max rounds finish or only 1 operator survives. Highest Net Worth (Cash + Station Value + Facilities) wins.',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Station Types & Rent',
+          items: [
+            'Color Zones: Owning all stations in a color zone doubles base rent and unlocks Facility Lv1–4 up to a Complex (Lv5 ★).',
+            'Transfer Hubs (4): Rent scales sharply with hubs owned: 25 → 50 → 100 → 200B.',
+            'Landmarks (2): Rent is 4× dice sum (1 owned) or 10× dice sum (both owned).',
+          ],
+        },
+        {
+          title: 'Dynamic Market & Auctions',
+          items: [
+            'Frequently visited stations gain higher market multipliers, while quiet stations drop (Standard ±20%, Dynamic ±40%, Fixed 0%).',
+            'Declining to buy an unowned station immediately triggers an open auction among all active operators.',
+          ],
+        },
+        {
+          title: 'Mortgage, Liquidation & Bankruptcy',
+          items: [
+            'When short on cash, sell facilities at 50% refund or mortgage undeveloped stations for 50% of base price.',
+            'Mortgaged stations collect no rent and can be redeemed for 110% of mortgage value. Failing to cover debt results in bankruptcy.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Transit & Transfer Options',
+          items: [
+            'Loop Direction: Play Clockwise (right-turn) or Counter-Clockwise (left-turn).',
+            'Transfer Mode: Forced (default), Choice (pick departure line before rolling), or Random (deterministic branch selection).',
+          ],
+        },
+        {
+          title: 'Building & Negotiation Options',
+          items: [
+            'Build Rule & Limit: Choose Monopoly Only or Free Build, plus a per-turn build cap (Unlimited or 1–3/turn).',
+            'Hostile Takeover: After paying rent on an opponent’s street station (below Lv5 Complex, unmortgaged), buy it out for 2× (market price + facility cost).',
+            'Station Trading: On your turn, propose 1:1 trades combining undeveloped stations and cash (once per opponent per turn).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3D Camera & Shortcuts',
+          items: [
+            'Mouse: Left-drag (rotate) · Wheel (zoom) · Right-drag (pan) · Click station (inspect & focus).',
+            'Touch: 1-finger drag (rotate) · Pinch (zoom) · Tap station (open detail sheet).',
+            'Keyboard: Space (Roll / End Turn) · M (Full Strategy Map) · Esc (Close modal).',
+          ],
+        },
+        {
+          title: 'AI Spectate & Online Multiplayer',
+          items: [
+            'Switch P1 to [Local AI] in Single Setup to watch a 4-AI spectate match.',
+            'Create an Online Room to share a 6-character code/invite link with friends or invite external LLM agents via the agent prompt.',
+          ],
+        },
+      ],
+    },
+  },
+  ja: {
+    modalTitle: '📖 Metro Marble ゲームマニュアル',
+    modalSubtitle: '実在都市の地下鉄路線網で競う 3D 駅勢圏ボードゲーム',
+    closeLabel: '閉じる',
+    tabs: {
+      basics: '🚇 基本進行',
+      economy: '💰 駅と経済',
+      options: '⚙️ 詳細ルール',
+      controls: '🎮 操作・マルチ',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. 本社設立と出発',
+          items: [
+            '開始時に逆順で6つの本社候補駅から1駅を一律価格(230億)で買収し本社にします。',
+            '各列車は本社駅から出発し、環状線と内部路線網をサイコロ2個の合計分進みます。',
+          ],
+        },
+        {
+          title: '2. 乗換と停車ルール',
+          items: [
+            '46の乗換駅だけでなく途中の一般駅(ドット)も1マスとして数えます。一般駅に止まった場合は次の乗換駅まで進みます。',
+            '標準(強制乗換)では、乗換駅に到着すると進行方向基準で右折(時計回り)に乗り換えます。',
+          ],
+        },
+        {
+          title: '3. 精算日と勝利条件',
+          items: [
+            '5ターンごと(または設定周期)に運賃精算(+200億)を受け取り、ニュース/通達カードを引きます。未所有駅があれば公募で1駅購入可能です。',
+            '規定ラウンド終了または最後の1社が残ると終了し、企業価値(現金+駅評価額+施設投資)1位が優勝します。',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: '駅の種類と使用料',
+          items: [
+            '一般駅(カラー区域): 同じ区域を独占すると基本使用料が2倍になり、施設1〜4段階→複合駅舎(Lv5 ★)まで開発できます。',
+            '乗換ハブ(4駅): 保有数に応じて使用料が 25 → 50 → 100 → 200億へ上昇します。',
+            '名所(2駅): 1駅保有でサイコロ合計×4億、2駅保有で×10億を受け取れます。',
+          ],
+        },
+        {
+          title: '動的相場と競売',
+          items: [
+            '停車回数が多い人気駅は相場倍率が上昇し、少ない駅は下落します(標準±20%、急変±40%、固定0%)。',
+            '未所有駅を見送ると、全生存会社が参加する公開競売が始まります。',
+          ],
+        },
+        {
+          title: '担保・売却・破産',
+          items: [
+            '現金が不足したら施設を半額売却するか、駅を担保(基本価格の50%)に入れて精算できます。',
+            '担保駅は使用料を得られず、担保額の110%で解除できます。全資産を処分しても不足すると破産します。',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: '運行・乗換オプション',
+          items: [
+            '進行方向: 時計回り(右折)または反時計回り(左折)を切り替えられます。',
+            '乗換モード: 強制(標準)、選択(サイコロ前に出発路線を選択)、ランダムから選べます。',
+          ],
+        },
+        {
+          title: '建設・交渉オプション',
+          items: [
+            '建設条件と上限: 独占必須／自由建設、および1ターンあたりの建設回数上限(無制限 / 1〜3回)を設定できます。',
+            '敵対的買収: 相手の一般駅(複合駅舎・担保除く)に使用料を払った後、(現在価格+施設費)×2で強制買収できます。',
+            '駅取引交渉: 自分のターンに施設のない駅と現金を組み合わせて1対1の取引を提案できます(1ターン相手別1回)。',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3Dカメラとショートカット',
+          items: [
+            'マウス: 左ドラッグ(回転) · ホイール(拡大縮小) · 右ドラッグ(移動) · 駅クリック(詳細&フォーカス)。',
+            'タッチ: 1本指ドラッグ(回転) · ピンチ(拡大縮小) · 駅タップ(詳細表示)。',
+            'キーボード: Space(サイコロ/ターン終了) · M(全体戦略路線図) · Esc(モーダルを閉じる)。',
+          ],
+        },
+        {
+          title: 'AI観戦とオンライン対戦',
+          items: [
+            'シングル設定でP1を[ローカルAI]にすると4-AI観戦モードになります。',
+            'オンライン部屋を作成して6桁コードや招待リンクを共有したり、外部LLMエージェントを招待して対戦できます。',
+          ],
+        },
+      ],
+    },
+  },
+  'zh-CN': {
+    modalTitle: '📖 Metro Marble 游戏手册',
+    modalSubtitle: '基于真实城市地铁网络的 3D 站区经营策略桌游',
+    closeLabel: '关闭',
+    tabs: {
+      basics: '🚇 基本流程',
+      economy: '💰 车站与经济',
+      options: '⚙️ 详细规则',
+      controls: '🎮 操作与联机',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. 设立总部与出发',
+          items: [
+            '开局按逆序从 6 座总部候选站中各以统一价（230亿）购入 1 座作为总部。',
+            '所有列车从总部出发，按两颗骰子点数之和沿环线与内部线路网行驶。',
+          ],
+        },
+        {
+          title: '2. 换乘与停靠规则',
+          items: [
+            '46 座可交易换乘站及沿途普通站（圆点）均计为 1 步；若停在普通站则继续行驶至下一座换乘站。',
+            '默认（强制换乘）规则下，到达换乘站时按行进方向右转（顺时针）换乘。',
+          ],
+        },
+        {
+          title: '3. 结算日与胜利条件',
+          items: [
+            '每 5 回合（或设定周期）领取票价结算（+200亿）并抽取新闻/公文卡；若仍有未认购车站，可通过公募直接购买 1 座。',
+            '达到回合上限或仅剩 1 家存活时结束，企业市值（现金 + 车站现价 + 设施投入）第 1 名获胜。',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: '车站类型与使用费',
+          items: [
+            '普通站（色块区域）：集齐同色区域全部车站后基础使用费翻倍，可建造 1~4 级设施直至综合站（Lv5 ★）。',
+            '换乘枢纽（4 座）：按持有数量递增使用费：25 → 50 → 100 → 200 亿。',
+            '地标站（2 座）：持有 1 座收骰子点数 × 4 亿，持有 2 座收 × 10 亿。',
+          ],
+        },
+        {
+          title: '动态行情与拍卖',
+          items: [
+            '停靠次数越多的热门站行情倍率越高，冷门站则下跌（标准 ±20%，剧烈 ±40%，固定 0%）。',
+            '抵达空站放弃直购时，将立刻开启全员参与的公开拍卖。',
+          ],
+        },
+        {
+          title: '抵押 · 出售 · 破产',
+          items: [
+            '现金不足时可半价出售设施，或将无设施车站抵押（基础价 50%）筹资清偿。',
+            '抵押站无法收取使用费，支付抵押额 110% 可随时赎回；清偿全部资产仍不足则破产。',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: '运行与换乘选项',
+          items: [
+            '运行方向：可选择顺时针（右转）或逆时针（左转）。',
+            '换乘模式：支持强制（默认）、自选（掷骰前自选出发线路）、随机。',
+          ],
+        },
+        {
+          title: '建设与协商选项',
+          items: [
+            '建设条件与上限：垄断建设或自由建设，并可设置单回合建设次数上限（无限制 / 1~3次）。',
+            '强制收购：支付对手普通站（非 Lv5 综合站、非抵押）使用费后，可按（现价 + 设施费）× 2 强制收购。',
+            '车站交易协商：己方回合可组合无设施车站与现金发起 1 对 1 交易（每回合每对手限 1 次）。',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3D 视角与快捷键',
+          items: [
+            '鼠标：左键拖动（旋转）· 滚轮（缩放）· 右键拖动（平移）· 点击车站（查看详情与聚焦）。',
+            '触屏：单指拖动（旋转）· 双指捏合（缩放）· 点击车站（打开详情抽屉）。',
+            '快捷键：Space（掷骰 / 结束回合）· M（全局战略线路图）· Esc（关闭弹窗）。',
+          ],
+        },
+        {
+          title: 'AI 观战与在线联机',
+          items: [
+            '单人设置中将 P1 切换为 [本地AI] 即可进入 4-AI 观战模式。',
+            '创建联机房间后可分享 6 位房间码或邀请链接，也可复制智能体提示词邀请外部 LLM 参赛。',
+          ],
+        },
+      ],
+    },
+  },
+  'zh-TW': {
+    modalTitle: '📖 Metro Marble 遊戲手冊',
+    modalSubtitle: '基於真實城市地鐵路網的 3D 站區經營策略桌遊',
+    closeLabel: '關閉',
+    tabs: {
+      basics: '🚇 基本流程',
+      economy: '💰 車站與經濟',
+      options: '⚙️ 詳細規則',
+      controls: '🎮 操作與連線',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. 設立總部與出發',
+          items: [
+            '開局按逆序從 6 座總部候選站中各以統一價（230億）購入 1 座作為總部。',
+            '所有列車從總部出發，按兩顆骰子點數總和沿環線與內部路線網行駛。',
+          ],
+        },
+        {
+          title: '2. 轉乘與停靠規則',
+          items: [
+            '46 座可交易轉乘站及沿途普通站（圓點）均計為 1 步；若停在普通站則繼續行駛至下一座轉乘站。',
+            '預設（強制轉乘）規則下，到達轉乘站時按行進方向右轉（順時針）轉乘。',
+          ],
+        },
+        {
+          title: '3. 結算日與勝利條件',
+          items: [
+            '每 5 回合（或設定週期）領取票價結算（+200億）並抽取新聞/公文卡；若仍有未認購車站，可透過公募直接購買 1 座。',
+            '達到回合上限或僅剩 1 家存活時結束，企業市值（現金 + 車站現價 + 設施投入）第 1 名獲勝。',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: '車站類型與使用費',
+          items: [
+            '普通站（色塊區域）：集齊同色區域全部車站後基礎使用費翻倍，可建造 1~4 級設施直至綜合站（Lv5 ★）。',
+            '轉乘樞紐（4 座）：按持有數量遞增使用費：25 → 50 → 100 → 200 億。',
+            '地標站（2 座）：持有 1 座收骰子點數 × 4 億，持有 2 座收 × 10 億。',
+          ],
+        },
+        {
+          title: '動態行情與拍賣',
+          items: [
+            '停靠次數越多的熱門站行情倍率越高，冷門站則下跌（標準 ±20%，劇烈 ±40%，固定 0%）。',
+            '抵達空站放棄直購時，將立刻開啟全員參與的公開拍賣。',
+          ],
+        },
+        {
+          title: '抵押 · 出售 · 破產',
+          items: [
+            '現金不足時可半價出售設施，或將無設施車站抵押（基礎價 50%）籌資清償。',
+            '抵押站無法收取使用費，支付抵押額 110% 可隨時贖回；清償全部資產仍不足則破產。',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: '行進與轉乘選項',
+          items: [
+            '行進方向：可選擇順時針（右轉）或逆時針（左轉）。',
+            '轉乘模式：支援強制（預設）、自選（擲骰前自選出發路線）、隨機。',
+          ],
+        },
+        {
+          title: '建設與協商選項',
+          items: [
+            '建設條件與上限：獨佔建設或自由建設，並可設定單回合建設次數上限（無限制 / 1~3次）。',
+            '強制收購：支付對手普通站（非 Lv5 綜合站、非抵押）使用費後，可按（現價 + 設施費）× 2 強制收購。',
+            '車站交易協商：己方回合可組合無設施車站與現金發起 1 對 1 交易（每回合每對手限 1 次）。',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3D 視角與快捷鍵',
+          items: [
+            '滑鼠：左鍵拖曳（旋轉）· 滾輪（縮放）· 右鍵拖曳（平移）· 點擊車站（檢視詳情與聚焦）。',
+            '觸控：單指拖曳（旋轉）· 雙指縮放 · 點擊車站（開啟詳情抽屜）。',
+            '快捷鍵：Space（擲骰 / 結束回合）· M（全域戰略路線圖）· Esc（關閉彈窗）。',
+          ],
+        },
+        {
+          title: 'AI 觀戰與線上連線',
+          items: [
+            '單人設定中將 P1 切換為 [本機AI] 即可進入 4-AI 觀戰模式。',
+            '建立連線房間後可分享 6 碼房間代碼或邀請連結，也可複製代理人提示詞邀請外部 LLM 參賽。',
+          ],
+        },
+      ],
+    },
+  },
+};
+
+export const GameManualModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { locale } = useI18n();
+  const content = MANUAL_CONTENT[locale] ?? MANUAL_CONTENT.ko;
+  const [tab, setTab] = useState<ManualTabId>('basics');
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal-card manual-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <h3>{content.modalTitle}</h3>
+            <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
+              {content.modalSubtitle}
+            </p>
+          </div>
+          <button type="button" className="btn" onClick={onClose}>
+            {content.closeLabel}
+          </button>
+        </div>
+
+        <div className="manual-tabs" role="tablist">
+          {(['basics', 'economy', 'options', 'controls'] as ManualTabId[]).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={`manual-tab ${tab === id ? 'active' : ''}`}
+              onClick={() => setTab(id)}
+            >
+              {content.tabs[id]}
+            </button>
+          ))}
+        </div>
+
+        <div className="manual-body">
+          {content.sections[tab].map((sec) => (
+            <section key={sec.title} className="manual-section">
+              <h4>{sec.title}</h4>
+              <ul>
+                {sec.items.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

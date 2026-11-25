@@ -1,0 +1,71 @@
+# 🚇 Metro Marble
+
+**English** | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md)
+
+A **3D real-geography subway transit board game** built with **TypeScript, React, Three.js (React Three Fiber), and Ably Realtime**, deployed as an installable PWA.
+
+🌐 **Live Demo**: https://metro-marble.vercel.app/
+
+---
+
+## ✨ Key Features
+
+- **Real-Geography 3D Subway Board (Seoul)**: Built on Seoul Line 2 Loop + 12 interior lines (**13 lines · 46 playable transfer stations · 12 color zones · 32 News & Notice cards**) projected from real lat/lng coordinates with Han River & Saetgang waterways.
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Tokyo, Moscow, London coming soon).
+- **Rich Rule Presets & Custom Options**:
+  - Presets: **Classic**, **Speed**, and **Hyper**
+  - Customizable rules: Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
+- **Option-Aware Local AI (4 Tiers) & 4-AI Spectate**: `Novice`, `Easy`, `Normal`, and `Hard` local AIs tuned across rule combinations, plus full 4-AI spectate mode.
+- **Online Multiplayer & External LLM Agent Support**: Create 6-character rooms over Ably Realtime (mixing human players, local AIs, and external LLM agents via [public/agent-help.md](./public/agent-help.md)).
+- **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays let you step through, export, and share any completed match in 3D, complete with tabbed Net Worth & OHLC Candlestick charts.
+- **5-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
+- **Hybrid Web Audio Engine**: Calm city-themed traditional pentatonic BGM (with drop-in real-instrument audio file support) and zero-latency procedural SFX for lobby and in-game events.
+
+---
+
+## 🏗️ Architecture
+
+Metro Marble follows a **Hexagonal Architecture** (see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
+
+- `src/core/` — Pure, deterministic TypeScript game engine with **zero UI/IO dependencies** (`PlayerPort` / `PresentationPort` boundaries). Runs identically in browsers and Node.js Vitest simulations.
+- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoulMap.ts`, `seoulI18n.ts`).
+- `src/ai/` — `LocalAiAdapter` implementing `PlayerPort`.
+- `src/multiplayer/` — Ably Realtime host/guest rooms & `RemotePlayerAdapter`.
+- `src/ui/` — React Three Fiber 3D scene, 3D Globe lobby, responsive Mobile/Tablet/Desktop HUD, Trade/Chart/Manual modals.
+- `src/audio/` — Hybrid Web Audio BGM & SFX engine.
+
+---
+
+## 🚀 Quick Start
+
+```bash
+npm install
+npm run dev       # Local dev server on http://localhost:5173
+```
+
+Single-player and 4-AI spectate modes work out of the box with no API keys.
+
+### Optional: Online Multiplayer (Ably)
+To host/join online rooms locally, create a `.env.local` file (never commit it):
+
+```env
+ABLY_API_KEY=your_ably_api_key_here
+```
+
+Browser clients authenticate via `/api/ably-token` (`api/ably-token.ts` on Vercel, Vite dev middleware locally) so `ABLY_API_KEY` never reaches client bundles.
+
+---
+
+## 🧪 Verification Commands
+
+```bash
+npm test          # Vitest unit, waterway, replay, and 10-game self-play invariants
+npm run build     # Strict TypeScript check + Vite production build
+npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
+```
+
+---
+
+## 📄 License
+
+See [LICENSE](./LICENSE).
