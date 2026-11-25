@@ -357,6 +357,46 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: 37.6173,
         available: false,
       },
+      {
+        id: 'singapore',
+        name: t('city.singapore'),
+        subtitle: t('city.singaporeSub'),
+        lat: 1.3521,
+        lng: 103.8198,
+        available: false,
+      },
+      {
+        id: 'delhi',
+        name: t('city.delhi'),
+        subtitle: t('city.delhiSub'),
+        lat: 28.6139,
+        lng: 77.209,
+        available: false,
+      },
+      {
+        id: 'sydney',
+        name: t('city.sydney'),
+        subtitle: t('city.sydneySub'),
+        lat: -33.8688,
+        lng: 151.2093,
+        available: false,
+      },
+      {
+        id: 'mexicocity',
+        name: t('city.mexicocity'),
+        subtitle: t('city.mexicocitySub'),
+        lat: 19.4326,
+        lng: -99.1332,
+        available: false,
+      },
+      {
+        id: 'saopaulo',
+        name: t('city.saopaulo'),
+        subtitle: t('city.saopauloSub'),
+        lat: -23.5505,
+        lng: -46.6333,
+        available: false,
+      },
     ].filter((c) => !playableIds.has(c.id));
     return [...playable, ...upcoming];
   }, [mapName, mapSubtitle, t]);

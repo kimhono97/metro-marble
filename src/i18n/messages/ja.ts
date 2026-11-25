@@ -237,6 +237,16 @@ export const JA_MESSAGES: MessageDict = {
   'city.parisSub': '2・6号線環状リング + メトロ',
   'city.berlin': 'ベルリン',
   'city.berlinSub': 'Sバーン環状線 (リングバーン) + Uバーン',
+  'city.singapore': 'シンガポール',
+  'city.singaporeSub': 'サークル線環状線 + MRT',
+  'city.delhi': 'デリー',
+  'city.delhiSub': 'ピンク線環状線 + デリーメトロ',
+  'city.sydney': 'シドニー',
+  'city.sydneySub': 'シティ・サークル + ハーバー鉄道',
+  'city.mexicocity': 'メキシコシティ',
+  'city.mexicocitySub': '12路線高密度メトロ網',
+  'city.saopaulo': 'サンパウロ',
+  'city.saopauloSub': 'サンパウロ地下鉄 + CPTM',
 
   // In-game HUD & panels
   'hud.cash': '現金',

@@ -237,6 +237,16 @@ export const EN_MESSAGES: MessageDict = {
   'city.parisSub': 'Line 2 & 6 Ring + Métro',
   'city.berlin': 'Berlin',
   'city.berlinSub': 'S-Bahn Ringbahn + U-Bahn',
+  'city.singapore': 'Singapore',
+  'city.singaporeSub': 'Circle Line + MRT Network',
+  'city.delhi': 'Delhi',
+  'city.delhiSub': 'Pink Line Ring + Delhi Metro',
+  'city.sydney': 'Sydney',
+  'city.sydneySub': 'City Circle + Sydney Trains',
+  'city.mexicocity': 'Mexico City',
+  'city.mexicocitySub': '12-Line Dense Metro Grid',
+  'city.saopaulo': 'São Paulo',
+  'city.saopauloSub': 'São Paulo Metro + CPTM',
 
   // In-game HUD & panels
   'hud.cash': 'Cash',

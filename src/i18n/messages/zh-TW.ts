@@ -237,6 +237,16 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'city.parisSub': '2·6號線環狀線 + 巴黎地鐵',
   'city.berlin': '柏林',
   'city.berlinSub': 'S-Bahn 環線 + U-Bahn',
+  'city.singapore': '新加坡',
+  'city.singaporeSub': '環線 + 新加坡地鐵 MRT',
+  'city.delhi': '德里',
+  'city.delhiSub': '粉紅環線 + 德里地鐵',
+  'city.sydney': '雪梨',
+  'city.sydneySub': '城市環線 + 雪梨鐵路',
+  'city.mexicocity': '墨西哥城',
+  'city.mexicocitySub': '12 路線高密度地鐵網',
+  'city.saopaulo': '聖保羅',
+  'city.saopauloSub': '聖保羅地鐵 + CPTM',
 
   // In-game HUD & panels
   'hud.cash': '現金',
