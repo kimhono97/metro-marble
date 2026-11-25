@@ -1,8 +1,9 @@
 import { CardSpec, CityMapSpec, DeedSpec, StationSpec, SubwayLineSpec, ZoneSpec } from '../../core/types';
 
 /**
- * Real-world latitude/longitude coordinates for the 43 playable transfer stations
- * in Seoul Line 2 loop + interior lines (1, 3, 4, 5, 6, 7, 9, Suin-Bundang).
+ * Real-world latitude/longitude coordinates for the 46 playable transfer stations
+ * in Seoul Line 2 loop + interior lines
+ * (1, 3, 4, 5, 6, 7, 9, Suin-Bundang, Gyeongui-Jungang, Sillim, Shinbundang, AREX).
  */
 const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; lng: number }> = {
   // Line 2 Loop (22 transfer/kept stations)
@@ -29,7 +30,7 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   홍대: { name: '홍대입구', fullName: '홍대입구', lat: 37.5572, lng: 126.9238 },
   충정로: { name: '충정로', fullName: '충정로', lat: 37.5600, lng: 126.9637 },
 
-  // Interior transfer stations (21 kept stations)
+  // Interior transfer stations (24 kept stations)
   서울역: { name: '서울역', fullName: '서울역', lat: 37.5547, lng: 126.9707 },
   충무로: { name: '충무로', fullName: '충무로', lat: 37.5612, lng: 126.9943 },
   약수: { name: '약수', fullName: '약수', lat: 37.5543, lng: 127.0106 },
@@ -37,16 +38,19 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   옥수: { name: '옥수', fullName: '옥수', lat: 37.5407, lng: 127.0185 },
   공덕: { name: '공덕', fullName: '공덕', lat: 37.5440, lng: 126.9516 },
   효창: { name: '효창공원앞', fullName: '효창공원앞', lat: 37.5393, lng: 126.9613 },
+  용산: { name: '용산', fullName: '용산', lat: 37.5298, lng: 126.9648 },
   삼각지: { name: '삼각지', fullName: '삼각지', lat: 37.5347, lng: 126.9731 },
   이촌: { name: '이촌', fullName: '이촌', lat: 37.5223, lng: 126.9743 },
   여의도: { name: '여의도', fullName: '여의도', lat: 37.5216, lng: 126.9242 },
-  샛강: { name: '샛강', fullName: '샛강', lat: 37.5173, lng: 126.9284 },
-  신길: { name: '신길', fullName: '신길', lat: 37.5171, lng: 126.9172 },
-  노량진: { name: '노량진', fullName: '노량진', lat: 37.5142, lng: 126.9424 },
+  샛강: { name: '샛강', fullName: '샛강', lat: 37.5126, lng: 126.9295 },
+  신길: { name: '신길', fullName: '신길', lat: 37.5124, lng: 126.9165 },
+  대방: { name: '대방', fullName: '대방', lat: 37.5066, lng: 126.9255 },
+  노량진: { name: '노량진', fullName: '노량진', lat: 37.5096, lng: 126.9435 },
   동작: { name: '동작', fullName: '동작', lat: 37.5029, lng: 126.9793 },
   이수: { name: '이수', fullName: '총신대입구(이수)', lat: 37.4863, lng: 126.9819 },
-  보라매: { name: '보라매', fullName: '보라매', lat: 37.5000, lng: 126.9203 },
+  보라매: { name: '보라매', fullName: '보라매', lat: 37.4970, lng: 126.9203 },
   고터: { name: '고속터미널', fullName: '고속터미널', lat: 37.5049, lng: 127.0049 },
+  신사: { name: '신사', fullName: '신사', lat: 37.5163, lng: 127.0201 },
   논현: { name: '논현', fullName: '논현', lat: 37.5111, lng: 127.0215 },
   신논현: { name: '신논현', fullName: '신논현', lat: 37.5045, lng: 127.0254 },
   강남구청: { name: '강남구청', fullName: '강남구청', lat: 37.5172, lng: 127.0413 },
@@ -129,21 +133,49 @@ const LINES_RAW: SubwayLineSpec[] = [
     isLoop: false,
     stations: ['왕십리', '서울숲', '압구정로데오', '강남구청', '선정릉', '선릉'],
   },
+  {
+    id: 'KJ',
+    name: '경의·중앙선',
+    color: '#77C4A3',
+    isLoop: false,
+    stations: ['홍대', '서강대', '공덕', '효창', '용산', '이촌', '서빙고', '한남', '옥수', '응봉', '왕십리'],
+  },
+  {
+    id: 'SL',
+    name: '신림선',
+    color: '#6789CA',
+    isLoop: false,
+    stations: ['신림', '당곡', '보라매병원', '보라매공원', '보라매', '서울지방병무청', '대방', '샛강'],
+  },
+  {
+    id: 'DX',
+    name: '신분당선',
+    color: '#D4003B',
+    isLoop: false,
+    stations: ['강남', '신논현', '논현', '신사'],
+  },
+  {
+    id: 'AR',
+    name: '공항철도',
+    color: '#0090D2',
+    isLoop: false,
+    stations: ['홍대', '공덕', '서울역'],
+  },
 ];
 
 const ZONES: ZoneSpec[] = [
   { id: 'A', name: '관악', color: '#8B5A2B', stations: ['보라매', '신림', '사당'] },
   { id: 'B', name: '구로·영등포', color: '#5BA4CF', stations: ['신길', '대림', '영구청'] },
   { id: 'C', name: '동작', color: '#E06D94', stations: ['노량진', '동작', '이수'] },
-  { id: 'D', name: '당산·샛강', color: '#F08C2E', stations: ['샛강', '당산'] },
+  { id: 'D', name: '당산·샛강', color: '#F08C2E', stations: ['대방', '샛강', '당산'] },
   { id: 'E', name: '동대문', color: '#D94343', stations: ['신당', '동역사', '충무로'] },
   { id: 'F', name: '도심', color: '#E8C53A', stations: ['을4', '을3', '시청'] },
   { id: 'G', name: '약수·옥수', color: '#3FA36C', stations: ['청구', '약수', '옥수'] },
-  { id: 'H', name: '신촌·마포', color: '#8E5AD1', stations: ['충정로', '합정', '홍대'] },
-  { id: 'I', name: '용산', color: '#2F8F9D', stations: ['효창', '공덕', '삼각지', '이촌'] },
+  { id: 'H', name: '신촌·마포', color: '#8E5AD1', stations: ['충정로', '합정', '홍대', '공덕'] },
+  { id: 'I', name: '용산', color: '#2F8F9D', stations: ['효창', '용산', '삼각지', '이촌'] },
   { id: 'J', name: '성수·잠실', color: '#4A7BD0', stations: ['건대', '성수', '잠실'] },
   { id: 'K', name: '강남역', color: '#3949AB', stations: ['논현', '신논현', '교대', '강남'] },
-  { id: 'L', name: '삼성·선릉', color: '#1E2A78', stations: ['강남구청', '선정릉', '선릉'] },
+  { id: 'L', name: '삼성·신사', color: '#1E2A78', stations: ['신사', '강남구청', '선정릉', '선릉'] },
 ];
 
 const DEEDS: Record<string, DeedSpec> = {
@@ -156,6 +188,7 @@ const DEEDS: Record<string, DeedSpec> = {
   노량진: { kind: 'street', groupId: 'C', price: 110, rent: [6, 30, 85, 255, 380, 520], houseCost: 50 },
   동작: { kind: 'street', groupId: 'C', price: 120, rent: [7, 35, 95, 280, 420, 550], houseCost: 50 },
   이수: { kind: 'street', groupId: 'C', price: 130, rent: [8, 40, 120, 360, 510, 630], houseCost: 50 },
+  대방: { kind: 'street', groupId: 'D', price: 130, rent: [12, 60, 180, 540, 760, 920], houseCost: 100 },
   샛강: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
   당산: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
   신당: { kind: 'street', groupId: 'E', price: 150, rent: [13, 65, 190, 565, 785, 970], houseCost: 100 },
@@ -170,8 +203,9 @@ const DEEDS: Record<string, DeedSpec> = {
   충정로: { kind: 'street', groupId: 'H', price: 220, rent: [14, 70, 200, 560, 700, 840], houseCost: 150 },
   합정: { kind: 'street', groupId: 'H', price: 220, rent: [14, 70, 210, 570, 710, 850], houseCost: 150 },
   홍대: { kind: 'street', groupId: 'H', price: 240, rent: [16, 80, 230, 590, 730, 870], houseCost: 150 },
+  공덕: { kind: 'street', groupId: 'H', price: 260, rent: [35, 175, 530, 1280, 1560, 1840], houseCost: 150 },
   효창: { kind: 'street', groupId: 'I', price: 250, rent: [34, 170, 495, 1230, 1510, 1790], houseCost: 150 },
-  공덕: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 530, 1280, 1560, 1840], houseCost: 150 },
+  용산: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 530, 1280, 1560, 1840], houseCost: 150 },
   삼각지: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 530, 1280, 1560, 1840], houseCost: 150 },
   이촌: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 535, 1295, 1575, 1855], houseCost: 150 },
   건대: { kind: 'street', groupId: 'J', price: 280, rent: [19, 95, 280, 670, 810, 950], houseCost: 200 },
@@ -181,6 +215,7 @@ const DEEDS: Record<string, DeedSpec> = {
   신논현: { kind: 'street', groupId: 'K', price: 300, rent: [42, 210, 630, 1455, 1775, 2055], houseCost: 200 },
   교대: { kind: 'street', groupId: 'K', price: 310, rent: [43, 230, 690, 1545, 1865, 2175], houseCost: 200 },
   강남: { kind: 'street', groupId: 'K', price: 330, rent: [48, 250, 735, 1640, 1960, 2280], houseCost: 200 },
+  신사: { kind: 'street', groupId: 'L', price: 330, rent: [50, 260, 760, 1690, 2010, 2320], houseCost: 200 },
   강남구청: { kind: 'street', groupId: 'L', price: 340, rent: [54, 270, 785, 1735, 2055, 2375], houseCost: 200 },
   선정릉: { kind: 'street', groupId: 'L', price: 370, rent: [66, 295, 865, 1960, 2345, 2735], houseCost: 200 },
   선릉: { kind: 'street', groupId: 'L', price: 400, rent: [80, 320, 960, 2240, 2720, 3200], houseCost: 200 },
@@ -309,13 +344,11 @@ const OMITTED_GEO: Record<string, [number, number]> = {
   잠실나루: [37.5207, 127.1038],
   // Line 1 crossing (Yongsan north, Noryangjin south)
   남영: [37.5410, 126.9713],
-  용산: [37.5298, 126.9648],
   // Line 3 crossing (Oksu north, Apgujeong south)
   압구정: [37.5270, 127.0285],
-  신사: [37.5163, 127.0201],
   잠원: [37.5127, 127.0112],
   // Line 4 crossing (Ichon north, Dongjak south)
-  신용산: [37.5292, 126.9678],
+  신용산: [37.5284, 126.9746],
   // Line 5w crossing (Yeouinaru south/island, Mapo north)
   여의나루: [37.5271, 126.9328],
   마포: [37.5396, 126.9459],
@@ -331,6 +364,11 @@ const OMITTED_GEO: Record<string, [number, number]> = {
   // Suin-Bundang crossing (Seoul Forest north, Apgujeongrodeo south)
   서울숲: [37.5436, 127.0447],
   압구정로데오: [37.5274, 127.0405],
+  // Gyeongui-Jungang north bank of Han River (서강대 nudged north to separate from AREX)
+  서강대: [37.5562, 126.9382],
+  서빙고: [37.5196, 126.9885],
+  한남: [37.5294, 127.0091],
+  응봉: [37.5499, 127.0345],
 };
 
 function pointToSegmentDist(
@@ -461,7 +499,7 @@ function buildSeoulStations(): Record<string, StationSpec> {
 export const SEOUL_MAP: CityMapSpec = {
   id: 'seoul',
   name: '서울 메트로',
-  subtitle: '2호선 순환선 + 내부 8개 노선 · 43개 환승역',
+  subtitle: '2호선 순환선 + 내부 12개 노선 · 46개 환승역',
   currencyUnit: '억',
   loopLineId: '2',
   lines: LINES_RAW,

@@ -21,9 +21,9 @@ const TEST_PLAYERS = [
 ];
 
 describe('Seoul Map & MapGraph', () => {
-  it('has exactly 43 playable cells, 12 zones, 32 cards, and valid 3D coordinates', () => {
+  it('has exactly 46 playable cells, 12 zones, 32 cards, and valid 3D coordinates', () => {
     const graph = new MapGraph(SEOUL_MAP);
-    expect(graph.cellIds).toHaveLength(43);
+    expect(graph.cellIds).toHaveLength(46);
     expect(SEOUL_MAP.zones).toHaveLength(12);
     expect(SEOUL_MAP.cards).toHaveLength(32);
     expect(SEOUL_MAP.hqCandidates).toHaveLength(6);
@@ -31,6 +31,16 @@ describe('Seoul Map & MapGraph', () => {
     for (const st of Object.values(SEOUL_MAP.stations)) {
       expect(Number.isFinite(st.x)).toBe(true);
       expect(Number.isFinite(st.z)).toBe(true);
+    }
+
+    // Every street cell must belong to a valid zone, and every zone station must be a street cell
+    for (const zone of SEOUL_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = SEOUL_MAP.stations[stId];
+        expect(st?.isCell, `Zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
     }
   });
 
@@ -75,6 +85,28 @@ describe('Seoul Map & MapGraph', () => {
     const walk = graph.walk('선릉', 'SB', -1, 8);
     expect(SEOUL_MAP.stations[walk.stopStationId].isCell).toBe(true);
     expect(walk.path.includes('왕십리')).toBe(true);
+  });
+
+  it('handles interior-terminus lines (SL, DX, AR) and all cell/arm/dice walks without dead-ends', () => {
+    const graph = new MapGraph(SEOUL_MAP);
+    for (const cellId of graph.cellIds) {
+      const arms = graph.armsByCell.get(cellId) ?? [];
+      expect(arms.length, `Cell ${cellId} must have at least 1 outgoing arm`).toBeGreaterThan(0);
+      for (const arm of arms) {
+        if (arm.lineId === SEOUL_MAP.loopLineId && arm.dir === -1) continue;
+        for (let steps = 2; steps <= 12; steps++) {
+          const walk = graph.walk(cellId, arm.lineId, arm.dir, steps);
+          expect(walk.path.length).toBeLessThan(100);
+          expect(SEOUL_MAP.stations[walk.stopStationId]?.isCell).toBe(true);
+          for (const stId of walk.path) {
+            expect(SEOUL_MAP.stations[stId], `Missing station ${stId}`).toBeDefined();
+          }
+          // Next departure must be a valid step
+          const nextStep = graph.stepOne(walk.stopStationId, walk.nextLineId, walk.nextDir);
+          expect(SEOUL_MAP.stations[nextStep.stationId]).toBeDefined();
+        }
+      }
+    }
   });
 });
 

@@ -144,10 +144,25 @@ export class MapGraph {
     const nextIdx = idx + dir;
     const nextStationId = line.stations[nextIdx];
     if (nextIdx <= 0 || nextIdx >= line.stations.length - 1) {
+      const loopLine = this.lineById.get(this.map.loopLineId);
+      const isOnLoop = loopLine ? loopLine.stations.includes(nextStationId) : false;
+      if (isOnLoop) {
+        return {
+          stationId: nextStationId,
+          lineId: this.map.loopLineId,
+          dir: 1,
+          endedBranch: true,
+          oldLineId: lineId,
+          oldDir: dir,
+        };
+      }
+      // Interior terminus (e.g. 샛강 on 신림선, 신사 on 신분당선, 서울역 on 공항철도):
+      // seamlessly right-turn onto an intersecting line at this terminus.
+      const exit = this.getExit(nextStationId, lineId, dir);
       return {
         stationId: nextStationId,
-        lineId: this.map.loopLineId,
-        dir: 1,
+        lineId: exit.lineId,
+        dir: exit.dir,
         endedBranch: true,
         oldLineId: lineId,
         oldDir: dir,
