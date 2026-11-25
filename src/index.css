@@ -962,7 +962,7 @@ body,
 
 .roster-row {
   display: grid;
-  grid-template-columns: 44px 124px 1fr auto;
+  grid-template-columns: 40px minmax(162px, max-content) minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
@@ -1007,6 +1007,10 @@ body,
 }
 
 .roster-ai-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding: 8px 12px;
   font-size: 15px;
   font-weight: 800;
@@ -1024,11 +1028,13 @@ body,
   color: #fca5a5;
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .diff-group {
   display: flex;
   gap: 5px;
+  flex-shrink: 0;
 }
 
 .diff-btn {
@@ -1040,6 +1046,7 @@ body,
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .diff-btn.active {
