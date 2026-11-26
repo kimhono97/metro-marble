@@ -36,6 +36,7 @@ export class AblyHostRoom {
   private channel: Ably.RealtimeChannel;
   private snapshot: RoomSnapshot;
   private callbacks: HostRoomCallbacks;
+  private formatRemoteName: (seatIndex: number) => string;
   private closed = false;
 
   constructor(params: {
@@ -46,10 +47,13 @@ export class AblyHostRoom {
     rules?: Partial<RuleOptions>;
     seats: RoomSeat[];
     callbacks: HostRoomCallbacks;
+    /** Fallback display name when a joining guest/agent sends an empty name (host's locale). */
+    formatRemoteName?: (seatIndex: number) => string;
   }) {
     this.roomId = params.roomId.toUpperCase();
     this.clientId = params.clientId;
     this.callbacks = params.callbacks;
+    this.formatRemoteName = params.formatRemoteName ?? ((i) => `P${i + 1}`);
     this.snapshot = {
       roomId: this.roomId,
       hostClientId: this.clientId,
@@ -180,7 +184,7 @@ export class AblyHostRoom {
 
     if (seat) {
       seat.clientId = req.clientId;
-      seat.name = req.name.trim() || `원격 플레이어 ${seat.index + 1}`;
+      seat.name = req.name.trim() || this.formatRemoteName(seat.index);
       seat.connected = true;
       this.emitAndPublishSnapshot();
     } else {

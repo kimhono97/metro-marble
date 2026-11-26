@@ -963,7 +963,7 @@ export function App() {
         {
           index: 1,
           id: 'seat-1',
-          name: '온라인 플레이어',
+          name: translate(localeRef.current, 'lobby.seat.remoteDefault'),
           color: '#f59e0b',
           kind: 'remote',
           difficulty: 'medium',
@@ -1009,6 +1009,8 @@ export function App() {
         maxRounds: params.maxRounds,
         rules: params.rules,
         seats,
+        formatRemoteName: (seatIndex) =>
+          translate(localeRef.current, 'lobby.seat.remoteFallback', { n: seatIndex + 1 }),
         callbacks: {
           onSnapshot: (snap) => setHostSnapshot(snap),
           onStatusChange: (st) => setHostConnStatus(st),

@@ -1,4 +1,5 @@
 import { ReplayRecord } from '../core';
+import { LocaleCode, translate } from '../i18n';
 
 const STORAGE_KEY = 'metro-marble:history:v1';
 const MAX_HISTORY = 20;
@@ -46,16 +47,32 @@ export function downloadReplayJson(record: ReplayRecord): void {
   URL.revokeObjectURL(url);
 }
 
-export function formatShareableSummary(record: ReplayRecord, mapName: string, currencyUnit: string): string {
-  const medals = ['🥇', '🥈', '🥉', '4위'];
+/** Plain-text result summary for clipboard sharing (medal emoji are kept: this is text, not UI). */
+export function formatShareableSummary(
+  record: ReplayRecord,
+  mapName: string,
+  currencyUnit: string,
+  locale: LocaleCode
+): string {
+  const medals = ['🥇', '🥈', '🥉'];
   const lines = [
-    `🚇 Metro Marble · ${mapName} (${record.rules.maxRounds}라운드)`,
-    `시드 #${record.seed} · 총 ${record.actions.length}수`,
+    `🚇 ${translate(locale, 'share.summaryHeader', { map: mapName, rounds: record.rules.maxRounds })}`,
+    translate(locale, 'share.summaryMeta', { seed: record.seed, moves: record.actions.length }),
     '',
-    ...record.ranking.map(
-      (r, idx) =>
-        `${medals[idx] ?? `${r.rank}위`} ${r.name} — ${r.worth.toLocaleString()}${currencyUnit} (현금 ${r.cash.toLocaleString()}${currencyUnit} · ${r.ownedCount}역${r.hq ? ` · 본사 ${r.hq}` : ''}${r.bankrupt ? ' · 파산' : ''})`
-    ),
+    ...record.ranking.map((r, idx) => {
+      const extra =
+        (r.hq ? translate(locale, 'share.summaryHq', { hq: r.hq }) : '') +
+        (r.bankrupt ? ` · ${translate(locale, 'hud.bankrupt')}` : '');
+      const row = translate(locale, 'share.summaryRow', {
+        name: r.name,
+        worth: r.worth.toLocaleString(),
+        cash: r.cash.toLocaleString(),
+        unit: currencyUnit,
+        owned: r.ownedCount,
+        extra,
+      });
+      return `${medals[idx] ?? translate(locale, 'gameover.rankN', { rank: r.rank })} ${row}`;
+    }),
   ];
   return lines.join('\n');
 }
@@ -63,7 +80,8 @@ export function formatShareableSummary(record: ReplayRecord, mapName: string, cu
 export function parseReplayJson(raw: string): ReplayRecord {
   const parsed = JSON.parse(raw) as Partial<ReplayRecord>;
   if (parsed.format !== 'metro-marble-replay/v1' || !Array.isArray(parsed.actions) || !parsed.mapId) {
-    throw new Error('올바른 Metro Marble 리플레이 파일(.mmreplay.json)이 아닙니다.');
+    // The UI shows the localized `history.invalidFile` message; this one is for logs/devs.
+    throw new Error('Not a valid Metro Marble replay file (metro-marble-replay/v1).');
   }
   return parsed as ReplayRecord;
 }

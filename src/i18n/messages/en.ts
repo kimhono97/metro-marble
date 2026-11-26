@@ -15,6 +15,18 @@ export const EN_MESSAGES: MessageDict = {
 
   // Lobby header & hub
   'lobby.subtitle': '3D Real-Geography Subway Transit Board Game',
+  'app.documentTitle': 'Metro Marble — 3D Subway Board Game',
+  'lobby.slot.fallbackHuman': 'Player {n}',
+  'lobby.slot.fallbackAi': 'AI Operator {n}',
+  'lobby.slot.nameAria': 'P{n} name',
+  'lobby.seat.remoteDefault': 'Online Player',
+  'lobby.seat.remoteFallback': 'Remote Player {n}',
+  'lobby.host.agentPrompt': 'Read {origin}/agent-help.md, then join Metro Marble room "{room}" (server: {origin}) under a railway operator name of your own invention in English, and play strategically until the game ends.',
+  'share.summaryHeader': 'Metro Marble · {map} ({rounds} rounds)',
+  'share.summaryMeta': 'Seed #{seed} · {moves} moves',
+  'share.summaryRow': '{name} — {worth}{unit} (cash {cash}{unit} · {owned} stations{extra})',
+  'share.summaryHq': ' · HQ {hq}',
+  'history.invalidFile': 'Not a valid Metro Marble replay file (.mmreplay.json).',
   'lobby.hub.newGame': 'New Game',
   'lobby.hub.newGameDesc': 'Single Play · AI Spectate · Create Online Room',
   'lobby.hub.joinRoom': 'Join by Room Code',

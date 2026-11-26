@@ -15,6 +15,18 @@ export const JA_MESSAGES: MessageDict = {
 
   // Lobby header & hub
   'lobby.subtitle': '実在都市の環状線ベース 3D地下鉄ボードゲーム',
+  'app.documentTitle': 'Metro Marble — 3D 地下鉄ボードゲーム',
+  'lobby.slot.fallbackHuman': 'プレイヤー {n}',
+  'lobby.slot.fallbackAi': 'AI運営会社 {n}',
+  'lobby.slot.nameAria': 'P{n} の名前',
+  'lobby.seat.remoteDefault': 'オンラインプレイヤー',
+  'lobby.seat.remoteFallback': 'リモートプレイヤー {n}',
+  'lobby.host.agentPrompt': '{origin}/agent-help.md を読んで、Metro Marble のルームコード "{room}"（サーバー: {origin}）に自分で考えた日本語の鉄道運営会社名で参加し、ゲーム終了まで戦略的にプレイしてください。',
+  'share.summaryHeader': 'Metro Marble · {map}（{rounds}ラウンド）',
+  'share.summaryMeta': 'シード #{seed} · 全{moves}手',
+  'share.summaryRow': '{name} — {worth}{unit}（現金 {cash}{unit} · {owned}駅{extra}）',
+  'share.summaryHq': ' · 本社 {hq}',
+  'history.invalidFile': '有効な Metro Marble リプレイファイル (.mmreplay.json) ではありません。',
   'lobby.hub.newGame': '新しいゲーム',
   'lobby.hub.newGameDesc': 'シングル対戦 · AI観戦 · オンライン部屋作成',
   'lobby.hub.joinRoom': 'ルームコードで参加',

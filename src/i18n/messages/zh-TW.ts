@@ -15,6 +15,18 @@ export const ZH_TW_MESSAGES: MessageDict = {
 
   // Lobby header & hub
   'lobby.subtitle': '基於真實城市環線的 3D 地鐵大富翁桌遊',
+  'app.documentTitle': 'Metro Marble — 3D 地鐵大富翁',
+  'lobby.slot.fallbackHuman': '玩家 {n}',
+  'lobby.slot.fallbackAi': 'AI 營運商 {n}',
+  'lobby.slot.nameAria': 'P{n} 名稱',
+  'lobby.seat.remoteDefault': '線上玩家',
+  'lobby.seat.remoteFallback': '遠端玩家 {n}',
+  'lobby.host.agentPrompt': '請閱讀 {origin}/agent-help.md，然後用你自己取的中文鐵路營運商名稱加入 Metro Marble 房間 "{room}"（伺服器：{origin}），並策略性地玩到遊戲結束。',
+  'share.summaryHeader': 'Metro Marble · {map}（{rounds} 回合）',
+  'share.summaryMeta': '種子 #{seed} · 共 {moves} 步',
+  'share.summaryRow': '{name} — {worth}{unit}（現金 {cash}{unit} · {owned} 站{extra}）',
+  'share.summaryHq': ' · 總部 {hq}',
+  'history.invalidFile': '不是有效的 Metro Marble 重播檔案 (.mmreplay.json)。',
   'lobby.hub.newGame': '開始新遊戲',
   'lobby.hub.newGameDesc': '單人對戰 · AI觀戰 · 建立連線房間',
   'lobby.hub.joinRoom': '輸入房號加入',

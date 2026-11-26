@@ -17,6 +17,18 @@ export const KO_MESSAGES = {
 
   // Lobby header & hub
   'lobby.subtitle': '실제 도시 순환선 기반 3D 지하철 역세권 보드게임',
+  'app.documentTitle': 'Metro Marble — 3D 지하철 역세권 마블',
+  'lobby.slot.fallbackHuman': '플레이어 {n}',
+  'lobby.slot.fallbackAi': 'AI 운영사 {n}',
+  'lobby.slot.nameAria': 'P{n} 이름',
+  'lobby.seat.remoteDefault': '온라인 플레이어',
+  'lobby.seat.remoteFallback': '원격 플레이어 {n}',
+  'lobby.host.agentPrompt': '{origin}/agent-help.md 를 읽고, Metro Marble 방 코드 "{room}" (서버: {origin})에 너만의 한국어 철도 운영사 이름을 지어 참가한 뒤 게임이 끝날 때까지 전략적으로 플레이해줘.',
+  'share.summaryHeader': 'Metro Marble · {map} ({rounds}라운드)',
+  'share.summaryMeta': '시드 #{seed} · 총 {moves}수',
+  'share.summaryRow': '{name} — {worth}{unit} (현금 {cash}{unit} · {owned}역{extra})',
+  'share.summaryHq': ' · 본사 {hq}',
+  'history.invalidFile': '올바른 Metro Marble 리플레이 파일(.mmreplay.json)이 아닙니다.',
   'lobby.hub.newGame': '새 게임 시작',
   'lobby.hub.newGameDesc': '싱글 대전 · AI 관전 · 온라인 방 만들기',
   'lobby.hub.joinRoom': '방 코드로 참가',

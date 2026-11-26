@@ -92,6 +92,8 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 
 ### 4.3 Internationalization (`src/i18n/`)
 `I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map.
+- **Locale resolution**: `?lang=` query → saved preference (localStorage) → browser languages → `en`. An explicit language change rewrites `?lang=` with `history.replaceState` (other params such as `?room=` are kept); copied invite links deliberately omit `lang` so each recipient keeps their own language.
+- **No hardcoded UI language**: `<html lang>` and `document.title` (`app.documentTitle`) follow the active locale. The static `index.html` / `manifest.webmanifest` use neutral English as the pre-JS and crawler default. Clipboard text (result summaries, agent invite prompts) and fallback names are localized too.
 
 ### 4.4 Audio (`src/audio/soundEngine.ts`)
 Hybrid Web Audio engine: city-themed BGM (real-instrument URL with crossfade, or regional procedural loops pre-rendered via `OfflineAudioContext`) and zero-latency procedural SFX. Fully offline-safe for the PWA.
@@ -144,7 +146,8 @@ metro-marble/
 │   └── main.tsx
 ├── tests/
 │   ├── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
-│   └── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
+│   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
+│   └── i18n-share.test.ts # Shareable summaries follow the UI locale
 ├── index.html
 ├── package.json
 ├── tsconfig.json

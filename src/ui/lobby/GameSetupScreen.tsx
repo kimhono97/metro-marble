@@ -151,11 +151,12 @@ function createInitialSlots(map: CityMapSpec, locale: LocaleCode): PlayerSlotCon
   ];
 }
 
-const DIFF_OPTIONS: { value: AiDifficulty; label: string; desc: string }[] = [
-  { value: 'beginner', label: '입문', desc: '공모·개발 미사용' },
-  { value: 'weak', label: '약', desc: '기본 개발·입찰' },
-  { value: 'medium', label: '중', desc: '공모·균형 투자' },
-  { value: 'strong', label: '강', desc: '적극 담보·독점 개발' },
+/** Labels come from `ai.diff.<value>` i18n keys. */
+const DIFF_OPTIONS: { value: AiDifficulty }[] = [
+  { value: 'beginner' },
+  { value: 'weak' },
+  { value: 'medium' },
+  { value: 'strong' },
 ];
 
 interface GameSetupScreenProps {
@@ -668,7 +669,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     soundEngine.playSfx('gameStart');
     const cleaned = slots.map((s, i) => ({
       ...s,
-      name: s.name.trim() || (i === 0 ? '플레이어 1' : `AI 운영사 ${i}`),
+      name:
+        s.name.trim() ||
+        (s.kind === 'human' ? t('lobby.slot.fallbackHuman', { n: i + 1 }) : t('lobby.slot.fallbackAi', { n: i })),
     }));
     onStartSingle({
       map: selectedMap,
@@ -690,7 +693,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const handleCopyAgentPrompt = () => {
     if (!hostSnapshot) return;
     const origin = window.location.origin;
-    const prompt = `${origin}/agent-help.md 를 읽고, Metro Marble 방 코드 "${hostSnapshot.roomId}" (서버: ${origin})에 너만의 한국어 철도 운영사 이름을 지어 참가한 뒤 게임이 끝날 때까지 전략적으로 플레이해줘.`;
+    const prompt = t('lobby.host.agentPrompt', { origin, room: hostSnapshot.roomId });
     void navigator.clipboard?.writeText(prompt);
     setCopiedAgent(true);
     setTimeout(() => setCopiedAgent(false), 1800);
@@ -1023,7 +1026,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                             maxLength={14}
                             onChange={(e) => updateSlot(idx, { name: e.target.value })}
                             placeholder={t('lobby.playerNamePlaceholder')}
-                            aria-label={`P${idx + 1} 이름`}
+                            aria-label={t('lobby.slot.nameAria', { n: idx + 1 })}
                           />
                         ) : (
                           <div className="roster-ai-name" title={t('lobby.aiNameTooltip')}>
@@ -1375,8 +1378,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         const rec = parseReplayJson(text);
                         setImportError('');
                         onPlayReplay(rec);
-                      } catch (err) {
-                        setImportError(err instanceof Error ? err.message : String(err));
+                      } catch {
+                        setImportError(t('history.invalidFile'));
                       }
                     }}
                   />
@@ -1426,7 +1429,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                             className="btn"
                             onClick={() => {
                               void navigator.clipboard?.writeText(
-                                formatShareableSummary(rec, mName, m.currency?.symbol ?? m.currencyUnit)
+                                formatShareableSummary(rec, mName, m.currency?.symbol ?? m.currencyUnit, locale)
                               );
                               setCopiedReplayId(rec.id);
                               setTimeout(() => setCopiedReplayId(null), 1500);

@@ -23,13 +23,13 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToLobby,
   onClose,
 }) => {
-  const { t, mapName, money, currencyUnit } = useI18n();
+  const { t, locale, mapName, money, currencyUnit } = useI18n();
   const [copied, setCopied] = useState(false);
   const mName = mapName(map);
   const unit = currencyUnit(map);
 
   const handleCopy = () => {
-    const text = formatShareableSummary(replay, mName, unit);
+    const text = formatShareableSummary(replay, mName, unit, locale);
     void navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);

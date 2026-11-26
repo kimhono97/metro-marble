@@ -238,6 +238,24 @@ function resolveAvailableLocale(candidate: LocaleCode | null): LocaleCode | null
   return null;
 }
 
+/**
+ * Reflect an explicit language choice in the address bar (`?lang=`), preserving other
+ * params such as `?room=`. Uses replaceState so it adds no history entry. Copied invite
+ * links are built separately and intentionally omit `lang` so each recipient keeps
+ * their own language.
+ */
+function syncLocaleToUrl(next: LocaleCode): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('lang') === next) return;
+    url.searchParams.set('lang', next);
+    window.history.replaceState(window.history.state, '', url);
+  } catch {
+    // ignore URL/history errors (e.g. sandboxed iframes)
+  }
+}
+
 function loadInitialLocale(): LocaleCode {
   try {
     // 1. Explicit URL ?lang= query param
@@ -274,6 +292,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
+      document.title = translate(locale, 'app.documentTitle');
     }
   }, [locale]);
 
@@ -285,6 +304,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // ignore storage errors
     }
+    syncLocaleToUrl(next);
   };
 
   const value = useMemo<I18nContextValue>(
