@@ -196,21 +196,30 @@ const ReclaimedIslandMesh: React.FC<{ polygon: [number, number][] }> = ({ polygo
 };
 
 /** Stylized 3D river ribbon */
-const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ points, width }) => {
+const RiverMesh: React.FC<{ points: [number, number][]; width: number; closed?: boolean }> = ({
+  points,
+  width,
+  closed = false,
+}) => {
   const geometry = useMemo(() => {
+    // A closed ring (moat) repeats its first point last; the curve closes itself instead
+    const ctrl = closed ? points.slice(0, -1) : points;
     const curve = new THREE.CatmullRomCurve3(
-      points.map(([x, z]) => new THREE.Vector3(x, 0.02, z))
+      ctrl.map(([x, z]) => new THREE.Vector3(x, 0.02, z)),
+      closed
     );
     // Rivers now run off the board, so sample by length to keep bends smooth near the stations
     const samples = curve.getPoints(Math.max(72, Math.ceil(curve.getLength() * 3)));
+    // getPoints repeats the start point at the end of a closed curve; wrap tangents around it
+    const ring = closed ? samples.length - 1 : 0;
     const positions: number[] = [];
     const indices: number[] = [];
     const half = width / 2;
 
     for (let i = 0; i < samples.length; i++) {
       const p = samples[i];
-      const prev = samples[Math.max(0, i - 1)];
-      const next = samples[Math.min(samples.length - 1, i + 1)];
+      const prev = ring ? samples[(i - 1 + ring) % ring] : samples[Math.max(0, i - 1)];
+      const next = ring ? samples[(i + 1) % ring] : samples[Math.min(samples.length - 1, i + 1)];
       const tx = next.x - prev.x;
       const tz = next.z - prev.z;
       const len = Math.hypot(tx, tz) || 1;
@@ -233,7 +242,7 @@ const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ po
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
-  }, [points, width]);
+  }, [points, width, closed]);
 
   return (
     <mesh geometry={geometry} receiveShadow>
@@ -540,7 +549,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
       {/* Waterways (Han River / Sumida River) */}
       {map.waterways.map((w) => (
-        <RiverMesh key={w.id} points={w.points} width={w.width} />
+        <RiverMesh key={w.id} points={w.points} width={w.width} closed={w.closed} />
       ))}
 
       {/* Subway Lines */}

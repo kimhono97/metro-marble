@@ -50,9 +50,11 @@ export interface WaterwaySpec {
   id: string;
   name: string;
   i18n?: LocalizedText<string>;
-  /** Centerline points in world (x, z) coordinates */
+  /** Centerline points in world (x, z) coordinates (a closed ring repeats its first point last) */
   points: [number, number][];
   width: number;
+  /** Render as a closed ring (e.g. a palace moat) instead of an open river */
+  closed?: boolean;
 }
 
 export interface WaterBodySpec {

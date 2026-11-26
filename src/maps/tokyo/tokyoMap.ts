@@ -487,6 +487,38 @@ const TOKYO_BAY_POLYGON: [number, number][] = [
 ];
 
 /**
+ * Imperial Palace moat (皇居の濠) as a stylised rounded rectangle drawn directly in world units.
+ * The relaxed station positions leave a gap between Takebashi (north), Sakuradamon (south),
+ * Nijubashimae (east) and Hanzomon (west); the ring sits inside it with clear water to every
+ * station, so it is flatter east-west than the real palace grounds.
+ */
+function roundedRectRing(x0: number, z0: number, x1: number, z1: number, r: number): [number, number][] {
+  const corners: Array<[number, number, number]> = [
+    [x1 - r, z0 + r, -Math.PI / 2], // north-east
+    [x1 - r, z1 - r, 0], // south-east
+    [x0 + r, z1 - r, Math.PI / 2], // south-west
+    [x0 + r, z0 + r, Math.PI], // north-west
+  ];
+  const pts: [number, number][] = [];
+  for (const [cx, cz, start] of corners) {
+    for (let k = 0; k <= 3; k++) {
+      const a = start + (k / 3) * (Math.PI / 2);
+      pts.push([cx + r * Math.cos(a), cz + r * Math.sin(a)]);
+    }
+  }
+  pts.push(pts[0]);
+  return pts;
+}
+const PALACE_MOAT: [number, number][] = roundedRectRing(-2.3, -1.95, 0.9, -0.6, 0.4);
+const PALACE_MOAT_WIDTH = 0.35;
+
+/** Shinobazu Pond (不忍池) by Ueno, as a small ellipse */
+const SHINOBAZU_POND: [number, number][] = Array.from({ length: 14 }, (_, k) => {
+  const a = (2 * Math.PI * k) / 14;
+  return projectGeo(35.712 + 0.0016 * Math.sin(a), 139.77 + 0.002 * Math.cos(a));
+});
+
+/**
  * Reclaimed islands in Tokyo Bay, hand-drawn in world units as simplified shapes that echo the
  * area's diagonal canal grid (same provenance as TOKYO_BAY_POLYGON above):
  * Tsukishima/Kachidoki, Toyosu, Ariake, Odaiba/Aomi (with northern cove), and Tennozu Isle.
@@ -766,6 +798,20 @@ export const TOKYO_MAP: CityMapSpec = {
       points: SUMIDA_WORLD,
       width: SUMIDA_WIDTH,
     },
+    {
+      id: 'imperial-palace-moat',
+      name: '고쿄 해자',
+      i18n: {
+        en: 'Imperial Palace Moat',
+        ja: '皇居の濠',
+        'zh-CN': '皇居护城河',
+        'zh-TW': '皇居護城河',
+        ru: 'Ров Императорского дворца',
+      },
+      points: PALACE_MOAT,
+      width: PALACE_MOAT_WIDTH,
+      closed: true,
+    },
   ],
   waterBodies: [
     {
@@ -779,6 +825,12 @@ export const TOKYO_MAP: CityMapSpec = {
         ru: 'Токийский залив',
       },
       polygon: TOKYO_BAY_POLYGON,
+    },
+    {
+      id: 'shinobazu-pond',
+      name: '시노바즈 연못',
+      i18n: { en: 'Shinobazu Pond', ja: '不忍池', 'zh-CN': '不忍池', 'zh-TW': '不忍池', ru: 'Пруд Синобадзу' },
+      polygon: SHINOBAZU_POND,
     },
   ],
   islands: TOKYO_BAY_ISLANDS,

@@ -358,6 +358,43 @@ const SAETGANG_GEO: [number, number][] = [
   [37.520, 126.943],
 ];
 const SAETGANG_WORLD: [number, number][] = SAETGANG_GEO.map(([lat, lng]) => projectGeo(lat, lng));
+
+/**
+ * Jungnangcheon (중랑천) from the north edge of the board down past Wangsimni to the Han near
+ * Seoul Forest. The course bends slightly east of the real centreline around Hanyang Univ. so the
+ * relaxed station dots keep clear water (render-only; no node moves).
+ */
+const JUNGNANGCHEON_GEO: [number, number][] = [
+  [37.700, 127.080],
+  [37.650, 127.075],
+  [37.600, 127.071],
+  [37.585, 127.061],
+  [37.572, 127.053],
+  [37.560, 127.0505],
+  [37.552, 127.0465],
+  [37.545, 127.039],
+  [37.534, 127.036],
+];
+const JUNGNANGCHEON_WIDTH = 0.6;
+
+/** Tancheon (탄천) from the south edge of the board up past Sports Complex to the Han */
+const TANCHEON_GEO: [number, number][] = [
+  [37.380, 127.130],
+  [37.420, 127.125],
+  [37.450, 127.118],
+  [37.470, 127.114],
+  [37.490, 127.099],
+  [37.505, 127.084],
+  [37.515, 127.077],
+  [37.527, 127.076],
+];
+const TANCHEON_WIDTH = 0.6;
+
+/** Seokchon Lake (석촌호수) south-east of Jamsil station, as a small ellipse */
+const SEOKCHON_LAKE_GEO: [number, number][] = Array.from({ length: 16 }, (_, k) => {
+  const a = (2 * Math.PI * k) / 16;
+  return [37.5085 + 0.0018 * Math.sin(a), 127.1025 + 0.0035 * Math.cos(a)];
+});
 // Wide enough to read as the channel that makes Yeouido an island (0.45 was barely visible)
 const SAETGANG_WIDTH = 0.75;
 
@@ -556,6 +593,28 @@ export const SEOUL_MAP: CityMapSpec = {
       name: '샛강',
       points: SAETGANG_WORLD,
       width: SAETGANG_WIDTH,
+    },
+    {
+      id: 'jungnangcheon',
+      name: '중랑천',
+      i18n: { en: 'Jungnangcheon Stream', ja: '中浪川', 'zh-CN': '中浪川', 'zh-TW': '中浪川', ru: 'Чуннанчхон' },
+      points: JUNGNANGCHEON_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
+      width: JUNGNANGCHEON_WIDTH,
+    },
+    {
+      id: 'tancheon',
+      name: '탄천',
+      i18n: { en: 'Tancheon Stream', ja: '炭川', 'zh-CN': '炭川', 'zh-TW': '炭川', ru: 'Танчхон' },
+      points: TANCHEON_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
+      width: TANCHEON_WIDTH,
+    },
+  ],
+  waterBodies: [
+    {
+      id: 'seokchon-lake',
+      name: '석촌호수',
+      i18n: { en: 'Seokchon Lake', ja: '石村湖', 'zh-CN': '石村湖', 'zh-TW': '石村湖', ru: 'Озеро Сокчхон' },
+      polygon: SEOKCHON_LAKE_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
     },
   ],
   cards: CARDS.map((c) => ({ ...c, i18n: SEOUL_CARD_I18N[c.id] })),

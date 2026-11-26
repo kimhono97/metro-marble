@@ -1202,3 +1202,53 @@ describe('London Map (Circle line loop + 11 Lines) Invariants & Simulation', () 
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
 });
+
+/**
+ * ISS-044: water features added for the look of the map (Seoul: Jungnangcheon, Tancheon,
+ * Seokchon Lake; Tokyo: Imperial Palace moat, Shinobazu Pond) must leave readable land around
+ * every station, not just keep it dry: cells >= 0.55 and dots >= 0.33 from the water's edge.
+ */
+describe('Added water features keep stations readable (ISS-044)', () => {
+  const segDist = (px: number, pz: number, [ax, az]: [number, number], [bx, bz]: [number, number]) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1e-9)));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const inPoly = (px: number, pz: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if (zi > pz !== zj > pz && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  const cases = [
+    { map: SEOUL_MAP, waterways: ['jungnangcheon', 'tancheon'], bodies: ['seokchon-lake'] },
+    { map: TOKYO_MAP, waterways: ['imperial-palace-moat'], bodies: ['shinobazu-pond'] },
+  ];
+
+  for (const { map, waterways, bodies } of cases) {
+    it(`${map.id}: stations keep clear land around ${[...waterways, ...bodies].join(', ')}`, () => {
+      const tooClose: string[] = [];
+      for (const st of Object.values(map.stations)) {
+        const need = st.isCell ? 0.55 : 0.33;
+        for (const id of waterways) {
+          const w = map.waterways.find((r) => r.id === id)!;
+          let d = Infinity;
+          for (let i = 0; i < w.points.length - 1; i++) d = Math.min(d, segDist(st.x, st.z, w.points[i], w.points[i + 1]));
+          if (d - w.width / 2 < need) tooClose.push(`${st.id} ~ ${id} (${(d - w.width / 2).toFixed(2)})`);
+        }
+        for (const id of bodies) {
+          const poly = map.waterBodies!.find((b) => b.id === id)!.polygon;
+          let d = Infinity;
+          for (let i = 0; i < poly.length; i++) d = Math.min(d, segDist(st.x, st.z, poly[i], poly[(i + 1) % poly.length]));
+          if (inPoly(st.x, st.z, poly) || d < need) tooClose.push(`${st.id} ~ ${id} (${d.toFixed(2)})`);
+        }
+      }
+      expect(tooClose).toEqual([]);
+    });
+  }
+});
