@@ -13,7 +13,7 @@ import {
 import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
 import { TOKYO_MAP, TOKYO_READABILITY_NUDGES } from '../src/maps/tokyo/tokyoMap';
-import { BEIJING_MAP } from '../src/maps/beijing/beijingMap';
+import { BEIJING_MAP, BEIJING_READABILITY_NUDGES } from '../src/maps/beijing/beijingMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -633,6 +633,52 @@ describe('Beijing Map (Line 10 & Line 2 Double Loop + 11 Lines) Invariants & Sim
       if (inWaterBody) {
         const onIsland = (BEIJING_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
         expect(onIsland, `Beijing station ${st.id} sits inside a waterBody`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every Beijing node clear of other nodes and of foreign tracks (readability nudges)', () => {
+    const st = BEIJING_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(BEIJING_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays a small readability allowance`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of BEIJING_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+    const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+      const dx = bx - ax;
+      const dz = bz - az;
+      const lenSq = dx * dx + dz * dz || 1e-9;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+      return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+    };
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      // node spacing (cell pairs are handled by cell relaxation)
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      // not sitting on a track of a line it does not belong to
+      for (const line of BEIJING_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
       }
     }
   });

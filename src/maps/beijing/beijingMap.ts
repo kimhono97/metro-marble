@@ -464,6 +464,38 @@ function pushOffRiver(x: number, z: number, minClearance: number): [number, numb
   return [px, pz];
 }
 
+/**
+ * Gameplay readability allowance (world units, applied last to the final x/z).
+ *
+ * Line 19 runs straight from 平安里 to 牛街 through the Line 1 / 2 / 7 knot west of 西单,
+ * and the omitted stops (dots) are interpolated straight between kept cells, so some of them
+ * land on another line's track or on top of each other. These small offsets — at most 1.0
+ * for dots and 0.5 for cells — separate the nodes and foreign tracks while keeping each
+ * station on the correct side of its real neighbours. They only change rendering; topology
+ * and gameplay are untouched.
+ *
+ * Offsets were solved against the positions produced above (projection → relaxation →
+ * river push → interpolation). Re-solve them if CELL_GEO, LINES_RAW or the relaxation
+ * parameters change (solved with a 0.2 safety margin on the test thresholds);
+ * `tests/core.test.ts` checks every Beijing node stays clear.
+ */
+export const BEIJING_READABILITY_NUDGES: Record<string, [number, number]> = {
+  // 太平桥 (Line 19) sat on the Line 1 track between 复兴门 and 西单; moving it north-west
+  // also bends Line 19 off 长椿街 (Line 2), which sat right on that track
+  taipingqiao: [-0.65, -0.2],
+  // 广安门内 (Line 7) sat on the Line 19 track and stacked with 牛街
+  guanganmennei: [-0.45, -0.4],
+};
+
+function applyReadabilityNudges(stations: Record<string, StationSpec>): void {
+  for (const [id, [dx, dz]] of Object.entries(BEIJING_READABILITY_NUDGES)) {
+    const st = stations[id];
+    if (!st) throw new Error(`Beijing readability nudge for unknown station: ${id}`);
+    st.x = Number((st.x + dx).toFixed(3));
+    st.z = Number((st.z + dz).toFixed(3));
+  }
+}
+
 function buildBeijingStations(): Record<string, StationSpec> {
   const cellCoords: Record<string, [number, number]> = {};
   for (const [id, info] of Object.entries(CELL_GEO)) {
@@ -529,6 +561,7 @@ function buildBeijingStations(): Record<string, StationSpec> {
     }
   }
 
+  applyReadabilityNudges(stations);
   return stations;
 }
 
