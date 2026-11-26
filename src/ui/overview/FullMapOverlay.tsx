@@ -40,12 +40,14 @@ function boxesOverlapArea(a: Box, b: Box): number {
 
 /**
  * Greedy 10-candidate label placement solver avoiding station circles,
- * active player badges, and neighbor labels.
+ * active player badges, neighbor labels, and the edges of the fitted map frame
+ * (so labels of the outermost stations are not clipped at zoom 1).
  */
 function computeLabelPlacements(
   stations: StationSpec[],
   labelTextById: Record<string, string>,
-  playerMarkerBoxes: Box[]
+  playerMarkerBoxes: Box[],
+  frame: Box
 ): Record<string, LabelPlacement> {
   const result: Record<string, LabelPlacement> = {};
   const placedBoxes: Box[] = [];
@@ -107,6 +109,8 @@ function computeLabelPlacements(
       for (const mb of playerMarkerBoxes) {
         cost += boxesOverlapArea(box, mb) * 12;
       }
+      const boxArea = (box.x1 - box.x0) * (box.y1 - box.y0);
+      cost += (boxArea - boxesOverlapArea(box, frame)) * 10;
 
       if (cost < bestCost) {
         bestCost = cost;
@@ -191,8 +195,16 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   }, [state.players, map.stations]);
 
   const placements = useMemo(
-    () => (compact ? {} : computeLabelPlacements(cellStations, labelTextById, playerMarkerBoxes)),
-    [compact, cellStations, labelTextById, playerMarkerBoxes]
+    () =>
+      compact
+        ? {}
+        : computeLabelPlacements(cellStations, labelTextById, playerMarkerBoxes, {
+            x0: bounds.minX,
+            y0: bounds.minZ,
+            x1: bounds.minX + bounds.width,
+            y1: bounds.minZ + bounds.height,
+          }),
+    [compact, cellStations, labelTextById, playerMarkerBoxes, bounds]
   );
 
   const vw = bounds.width / zoom;
