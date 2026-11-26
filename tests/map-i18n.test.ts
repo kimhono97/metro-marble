@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { AVAILABLE_LOCALES, formatCurrency } from '../src/i18n';
+import { CITY_MAPS } from '../src/maps';
+import type { LocaleCode, LocalizedText } from '../src/core/types';
+
+/**
+ * `LocalizedText` is a Partial record, so the compiler cannot catch a locale that was
+ * forgotten: the UI would silently fall back to the map's Korean base text. Every map
+ * entry that is localized at all must therefore be localized into every active locale
+ * other than the Korean base text.
+ */
+// Map base text (name, title, …) is Korean, so `ko` may be omitted and falls back to it.
+const LOCALES = AVAILABLE_LOCALES.map((l) => l.code).filter((code) => code !== 'ko');
+
+function missingLocales<T>(
+  label: string,
+  text: LocalizedText<T> | undefined,
+  isFilled: (v: T) => boolean
+): string[] {
+  if (!text || Object.keys(text).length === 0) return [];
+  return LOCALES.filter((loc) => {
+    const v = text[loc as LocaleCode];
+    return v === undefined || !isFilled(v);
+  }).map((loc) => `${label} [${loc}]`);
+}
+
+const nonEmpty = (s: string) => s.trim().length > 0;
+
+describe('City map i18n covers every active locale', () => {
+  for (const map of CITY_MAPS) {
+    it(`${map.id}: map, operators, lines, zones, stations, waterways and cards`, () => {
+      const missing: string[] = [];
+      missing.push(...missingLocales('map', map.i18n, (v) => nonEmpty(v.name) && nonEmpty(v.subtitle)));
+      const enPool = map.operatorNames?.en?.aiPool.length ?? 0;
+      missing.push(
+        ...missingLocales(
+          'operatorNames',
+          map.operatorNames,
+          (v) => nonEmpty(v.defaultHuman) && nonEmpty(v.defaultGuest) && v.aiPool.length === enPool
+        )
+      );
+      for (const line of map.lines) missing.push(...missingLocales(`line ${line.id}`, line.i18n, nonEmpty));
+      for (const zone of map.zones) missing.push(...missingLocales(`zone ${zone.id}`, zone.i18n, nonEmpty));
+      for (const st of Object.values(map.stations)) {
+        missing.push(...missingLocales(`station ${st.id}`, st.i18n, (v) => nonEmpty(v.name)));
+      }
+      for (const w of map.waterways) missing.push(...missingLocales(`waterway ${w.id}`, w.i18n, nonEmpty));
+      for (const wb of map.waterBodies ?? []) {
+        missing.push(...missingLocales(`waterBody ${wb.id}`, wb.i18n, nonEmpty));
+      }
+      for (const card of map.cards) {
+        missing.push(...missingLocales(`card ${card.id}`, card.i18n, (v) => nonEmpty(v.title) && nonEmpty(v.text)));
+      }
+      expect(missing).toEqual([]);
+    });
+  }
+
+  it('the Moscow map is localized in full (cells and dots alike)', () => {
+    const moscow = CITY_MAPS.find((m) => m.id === 'moscow')!;
+    for (const st of Object.values(moscow.stations)) {
+      expect(st.i18n, `moscow station ${st.id} has i18n`).toBeDefined();
+    }
+    for (const card of moscow.cards) expect(card.i18n, `moscow card ${card.id} has i18n`).toBeDefined();
+  });
+});
+
+describe('Russian currency formatting', () => {
+  const moscow = CITY_MAPS.find((m) => m.id === 'moscow')!;
+  const nb = ' ';
+
+  it('puts the scale word and the symbol after the number', () => {
+    // 300 core units × ₽5,000,000 = ₽1.5bn
+    expect(formatCurrency(300, moscow, 'ru')).toBe(`1,5${nb}млрд${nb}₽`);
+    expect(formatCurrency(50, moscow, 'ru')).toBe(`250${nb}млн${nb}₽`);
+    expect(formatCurrency(-50, moscow, 'ru')).toBe(`-250${nb}млн${nb}₽`);
+    expect(formatCurrency(0, moscow, 'ru')).toBe(`0${nb}₽`);
+  });
+});

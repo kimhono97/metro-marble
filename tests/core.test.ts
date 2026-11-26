@@ -14,6 +14,7 @@ import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
 import { TOKYO_MAP, TOKYO_READABILITY_NUDGES } from '../src/maps/tokyo/tokyoMap';
 import { BEIJING_MAP, BEIJING_READABILITY_NUDGES } from '../src/maps/beijing/beijingMap';
+import { MOSCOW_MAP, MOSCOW_READABILITY_NUDGES } from '../src/maps/moscow/moscowMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -726,6 +727,143 @@ describe('Beijing Map (Line 10 & Line 2 Double Loop + 11 Lines) Invariants & Sim
       actions: session.getActionLog(),
     });
     const rebuilt = reconstructReplayState(replay, BEIJING_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Moscow Map (MCC & Koltsevaya Double Loop + 9 Radial Lines) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 49 playable cells, 14 zones, 32 cards, 2 loop lines, HQs on the MCC, and zero stations in water', () => {
+    const graph = new MapGraph(MOSCOW_MAP);
+    expect(graph.cellIds).toHaveLength(49);
+    expect(MOSCOW_MAP.zones).toHaveLength(14);
+    expect(MOSCOW_MAP.cards).toHaveLength(32);
+    expect(MOSCOW_MAP.cards.filter((c) => c.deck === 'news')).toHaveLength(16);
+    expect(MOSCOW_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['mcc', '5']);
+    expect(MOSCOW_MAP.loopLineId).toBe('mcc');
+
+    const mcc = MOSCOW_MAP.lines.find((l) => l.id === 'mcc')!;
+    expect(mcc.stations).toHaveLength(31);
+    expect(MOSCOW_MAP.hqCandidates).toHaveLength(6);
+    for (const hq of MOSCOW_MAP.hqCandidates) {
+      expect(mcc.stations, `HQ ${hq} sits on the MCC loop`).toContain(hq);
+      expect(MOSCOW_MAP.stations[hq]?.isCell).toBe(true);
+    }
+
+    for (const zone of MOSCOW_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = MOSCOW_MAP.stations[stId];
+        expect(st?.isCell, `Moscow zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    // every playable cell carries a deed
+    for (const id of graph.cellIds) expect(MOSCOW_MAP.stations[id].deed, `${id} has a deed`).toBeDefined();
+
+    for (const river of MOSCOW_MAP.waterways) {
+      for (const st of Object.values(MOSCOW_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Moscow station ${st.id} sits on ${river.id} (dist=${minDist.toFixed(2)})`).toBeGreaterThan(
+          river.width * 0.5
+        );
+      }
+    }
+  });
+
+  it('keeps every Moscow node clear of other nodes and of foreign tracks (readability nudges)', () => {
+    const st = MOSCOW_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(MOSCOW_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays a small readability allowance`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of MOSCOW_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of MOSCOW_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 49 Moscow cells (CW & CCW double-loop) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(MOSCOW_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Moscow ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(MOSCOW_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(MOSCOW_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Moscow match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: MOSCOW_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: MOSCOW_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: MOSCOW_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: MOSCOW_MAP }),
+    ];
+    const session = new GameSession({
+      map: MOSCOW_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261126,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: MOSCOW_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, MOSCOW_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
