@@ -31,6 +31,11 @@ import { AudioControlButton } from '../hud/AudioControlButton';
 import { GameManualModal } from '../hud/GameManualModal';
 import { soundEngine } from '../../audio/soundEngine';
 
+/** Lobby easter egg (five taps on the city name under the globe); loaded only when opened */
+const SoundRoom = React.lazy(() => import('./SoundRoom'));
+const SOUND_ROOM_TAPS = 5;
+const SOUND_ROOM_TAP_WINDOW_MS = 3000;
+
 export interface PlayerSlotConfig {
   id: string;
   name: string;
@@ -233,6 +238,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [openSettingHelp, setOpenSettingHelp] = useState<SettingHelpId | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
+  const [soundRoomOpen, setSoundRoomOpen] = useState(false);
+  const cityNameTapsRef = React.useRef<number[]>([]);
 
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
   const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(
@@ -462,6 +469,24 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   }, [mapName, mapSubtitle, t]);
 
   const focusedCity = globeCities.find((c) => c.id === focusedGlobeCityId) ?? globeCities[0];
+
+  const handleCityNameTap = () => {
+    const now = Date.now();
+    const taps = [...cityNameTapsRef.current.filter((at) => now - at < SOUND_ROOM_TAP_WINDOW_MS), now];
+    cityNameTapsRef.current = taps;
+    if (taps.length >= SOUND_ROOM_TAPS) {
+      cityNameTapsRef.current = [];
+      setSoundRoomOpen(true);
+    }
+  };
+  const closeSoundRoom = React.useCallback(() => {
+    setSoundRoomOpen(false);
+    soundEngine.crossfadeBgm({ theme: 'lobby' });
+  }, []);
+  // Leaving the title hub closes the sound room and brings the lobby music back
+  useEffect(() => {
+    if (view !== 'hub' && soundRoomOpen) closeSoundRoom();
+  }, [view, soundRoomOpen, closeSoundRoom]);
 
   // Auto-select nearest available city map using browser GPS (non-blocking, once per session)
   useEffect(() => {
@@ -841,11 +866,22 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 onSelect={handleSelectGlobeCity}
               />
               <div className="hub-city-caption">
-                <span className="hub-city-name">{focusedCity.name}</span>
+                <span className="hub-city-name" onClick={handleCityNameTap}>
+                  {focusedCity.name}
+                </span>
                 <span className="muted" style={{ fontSize: 12 }}>
                   {focusedCity.available ? focusedCity.subtitle : `${focusedCity.subtitle} · ${t('lobby.citySoon')}`}
                 </span>
               </div>
+              {soundRoomOpen && (
+                <React.Suspense fallback={null}>
+                  <SoundRoom
+                    cityName={focusedCity.name}
+                    map={CITY_MAPS.find((m) => m.id === focusedCity.id)}
+                    onClose={closeSoundRoom}
+                  />
+                </React.Suspense>
+              )}
             </div>
 
             <div className="hub-actions">
