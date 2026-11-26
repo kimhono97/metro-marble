@@ -134,7 +134,10 @@ export type BgmThemeId =
   | 'tokyoC'
   | 'seoulA'
   | 'seoulB'
-  | 'seoulC';
+  | 'seoulC'
+  | 'beijingA'
+  | 'beijingB'
+  | 'beijingC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

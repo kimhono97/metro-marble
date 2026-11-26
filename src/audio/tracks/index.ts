@@ -4,6 +4,7 @@
  */
 import type { BgmThemeId } from '../../core/types';
 import type { ThemePattern } from '../bgmScore';
+import { BEIJING_ACT_A, BEIJING_ACT_B, BEIJING_ACT_C } from './beijingActs';
 import { SEOUL_ACT_A, SEOUL_ACT_B, SEOUL_ACT_C } from './seoulActs';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tokyoActs';
 
@@ -16,6 +17,9 @@ export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   seoulA: SEOUL_ACT_A,
   seoulB: SEOUL_ACT_B,
   seoulC: SEOUL_ACT_C,
+  beijingA: BEIJING_ACT_A,
+  beijingB: BEIJING_ACT_B,
+  beijingC: BEIJING_ACT_C,
 };
 
 /** Earlier versions kept only for side-by-side listening in the development BGM lab */
