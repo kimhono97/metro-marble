@@ -1606,6 +1606,84 @@ body,
   border-radius: 12px;
 }
 
+/* Buy-or-auction dock: station name + one line of zone / rent context */
+.dock-buy-label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.dock-buy-info {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  white-space: normal;
+}
+
+/* First-time hint shown at the top of the action dock (FirstTimeHints.tsx) */
+.first-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: -2px 0 12px;
+  padding: 10px 12px;
+  background: rgba(14, 116, 144, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.first-hint-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.first-hint-text strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+
+.first-hint-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.action-dock .first-hint-actions .btn {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+
+.manual-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (max-width: 639px) {
+  .first-hint {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .first-hint-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
 /* SVG UI icons (src/ui/icons.tsx) */
 .ui-icon {
   display: inline-block;
@@ -2446,6 +2524,7 @@ body,
   .lobby-tabs .btn,
   .recent-room-btn,
   .setting-help-btn,
+  .first-hint-actions .btn,
   .roster-input {
     min-height: 40px;
   }

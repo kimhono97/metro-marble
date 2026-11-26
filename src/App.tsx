@@ -36,6 +36,8 @@ import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GameManualModal } from './ui/hud/GameManualModal';
+import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
+import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { soundEngine } from './audio/soundEngine';
 import { saveReplayToHistory } from './storage/replayStorage';
 import { saveRecentRoomCode } from './storage/recentRoomStorage';
@@ -528,7 +530,7 @@ function buildFeedbackForEvent(
 }
 
 export function App() {
-  const { t, locale, debtReason, stationName, lineName, mapName, money } = useI18n();
+  const { t, locale, debtReason, stationName, lineName, zoneName, mapName, money } = useI18n();
   const localeRef = useRef<LocaleCode>(locale);
   useEffect(() => {
     localeRef.current = locale;
@@ -622,6 +624,9 @@ export function App() {
   const [logs, setLogs] = useState<string[]>([]);
   const [banner, setBanner] = useState<string>('');
   const [pendingDecision, setPendingDecision] = useState<PendingHumanDecision | null>(null);
+  const hints = useFirstTimeHints();
+  /** Assigned each render once the viewer's seat is known; called for every played event */
+  const hintEventRef = useRef<((ev: DomainEvent) => void) | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   const sessionRef = useRef<GameSession | null>(null);
@@ -646,6 +651,7 @@ export function App() {
     async (events: DomainEvent[], nextState: GameState, map: CityMapSpec) => {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (const ev of events) {
+        hintEventRef.current?.(ev);
         const curLoc = localeRef.current;
         const line = formatEventLine(ev, nextState, map, curLoc);
         if (line) {
@@ -1279,6 +1285,46 @@ export function App() {
     localHumanIndices,
     lastLocalHumanIndex,
   ]);
+
+  // First-time hints: events that involve the viewer (any seat while spectating)...
+  const isViewerSeat = (p: number) =>
+    isSpectatingSingle || p === myPlayerIndex || localHumanIndices.includes(p);
+  hintEventRef.current = (ev: DomainEvent) => {
+    switch (ev.type) {
+      case 'ROUTE_CHANGED':
+        if (isViewerSeat(ev.playerIndex)) hints.trigger('transfer');
+        break;
+      case 'RENT_PAID':
+        if (isViewerSeat(ev.payerIndex) || isViewerSeat(ev.ownerIndex)) hints.trigger('rent');
+        break;
+      case 'SETTLEMENT_PAID':
+        if (isViewerSeat(ev.playerIndex)) hints.trigger('settlement');
+        break;
+      case 'CARD_DRAWN':
+        if (isViewerSeat(ev.playerIndex)) hints.trigger('card');
+        break;
+      // Spectators never see the decision docks, so explain those from the AI's actions
+      case 'HQ_CHOSEN':
+        if (isSpectatingSingle) hints.trigger('hq');
+        break;
+      case 'STATION_BOUGHT':
+      case 'AUCTION_STARTED':
+        if (isSpectatingSingle) hints.trigger('buy');
+        break;
+      case 'FACILITY_BUILT':
+        if (isSpectatingSingle) hints.trigger('build');
+        break;
+    }
+  };
+
+  // ...and decisions the viewer is about to make
+  const hintPhase = pendingDecision ? gameState?.phase : undefined;
+  const canBuildNow = legalActions.some((a) => a.type === 'BUILD_FACILITY');
+  useEffect(() => {
+    if (hintPhase === 'CHOOSE_HQ') hints.trigger('hq');
+    if (hintPhase === 'BUY_OR_AUCTION') hints.trigger('buy');
+    if (canBuildNow) hints.trigger('build');
+  }, [hintPhase, canBuildNow, hints.trigger]);
 
   const replayState = useMemo(() => {
     if (screen !== 'replay' || !replayRecord || !activeMap) return null;
@@ -2005,6 +2051,9 @@ export function App() {
         )}
 
       <div className="action-dock">
+        {hints.current && (
+          <FirstTimeHintCard id={hints.current} onDismiss={hints.dismiss} onTurnOff={hints.turnOff} />
+        )}
         {isHotSeat && isHumanTurn && pendingDecision && (() => {
           const decider = gameState.players[pendingDecision.view.deciderIndex];
           if (!decider) return null;
@@ -2133,10 +2182,19 @@ export function App() {
           })()
         ) : gameState.phase === 'BUY_OR_AUCTION' && gameState.pendingBuyStationId ? (
           <div className="dock-content">
-            <span>
-              <UiIcon name="myStations" />
-              <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
-              {money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map)})
+            <span className="dock-buy-label">
+              <span>
+                <UiIcon name="myStations" />
+                <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
+                {money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map)})
+              </span>
+              <small className="dock-buy-info">
+                {describeBuyCandidate(gameState, map, gameState.pendingBuyStationId, gameState.activePlayerIndex, {
+                  t,
+                  money,
+                  zoneName,
+                })}
+              </small>
             </span>
             <div className="dock-buttons">
               {buyAct && (

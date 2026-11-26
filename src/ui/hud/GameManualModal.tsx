@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CLASSIC_RULES, CityMapSpec, RuleOptions } from '../../core';
 import { LocaleCode, useI18n } from '../../i18n';
 import { UiIcon, UiIconName } from '../icons';
+import { resetFirstTimeHints } from './FirstTimeHints';
 
 type ManualTabId = 'basics' | 'economy' | 'options' | 'controls';
 
@@ -602,7 +603,8 @@ export const GameManualModal: React.FC<{
   map: CityMapSpec;
   rules?: Pick<RuleOptions, 'hqPrice' | 'settlementAmount'>;
 }> = ({ onClose, map, rules = CLASSIC_RULES }) => {
-  const { locale, money, lineName } = useI18n();
+  const { t, locale, money, lineName } = useI18n();
+  const [hintsReset, setHintsReset] = useState(false);
   const content = MANUAL_CONTENT[locale] ?? MANUAL_CONTENT.ko;
   const [tab, setTab] = useState<ManualTabId>('basics');
 
@@ -681,6 +683,22 @@ export const GameManualModal: React.FC<{
               </ul>
             </section>
           ))}
+          {tab === 'controls' && (
+            <div className="manual-footer">
+              <button
+                type="button"
+                className="btn"
+                disabled={hintsReset}
+                onClick={() => {
+                  resetFirstTimeHints();
+                  setHintsReset(true);
+                }}
+              >
+                <UiIcon name="help" />
+                {hintsReset ? t('hint.resetDone') : t('hint.reset')}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
