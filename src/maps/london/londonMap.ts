@@ -718,7 +718,7 @@ export const LONDON_MAP: CityMapSpec = {
   lines: LINES_RAW.map((l) => ({ ...l, i18n: LONDON_LINE_I18N[l.id] })),
   stations: buildLondonStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: LONDON_ZONE_I18N[z.id] })),
-  hqCandidates: ['baker_street', 'farringdon', 'bank', 'blackfriars', 'victoria', 'high_street_kensington'],
+  hqCandidates: ['great_portland_street', 'farringdon', 'moorgate', 'blackfriars', 'sloane_square', 'notting_hill_gate'],
   waterways: [
     {
       id: 'thames',
