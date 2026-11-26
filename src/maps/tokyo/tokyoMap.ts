@@ -448,7 +448,9 @@ const SUMIDA_WORLD: [number, number][] = SUMIDA_RIVER_GEO.map(([lat, lng]) => pr
 const SUMIDA_WIDTH = 1.2;
 
 /**
- * Tokyo Bay (東京湾) water body polygon aligned with real Google Maps coastline:
+ * Tokyo Bay (東京湾) water body polygon — a hand-drawn, low-vertex approximation placed
+ * directly in world units. Public map imagery was only looked at as a visual reference for
+ * the general outline; no coordinates or geometry were extracted or traced from any map service.
  * - Western shore follows Shibaura / Takeshiba / Hinode / Shibaurafuto pier,
  *   then indents west into the Shinagawa-Tennozu basin before heading south past Oi.
  * - Northern shore opens from the Sumida River mouth east along Koto-ku.
@@ -471,7 +473,8 @@ const TOKYO_BAY_POLYGON: [number, number][] = [
 ];
 
 /**
- * Reclaimed islands in Tokyo Bay modeled after the real Google Maps diagonal canal grid:
+ * Reclaimed islands in Tokyo Bay, hand-drawn in world units as simplified shapes that echo the
+ * area's diagonal canal grid (same provenance as TOKYO_BAY_POLYGON above):
  * Tsukishima/Kachidoki, Toyosu, Ariake, Odaiba/Aomi (with northern cove), and Tennozu Isle.
  */
 const TOKYO_BAY_ISLANDS: Array<{ id: string; name: string; polygon: [number, number][] }> = [
