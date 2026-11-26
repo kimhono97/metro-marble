@@ -550,18 +550,20 @@ async function startHeadlessGame(rec: HeadlessHostRecord, seed: number): Promise
 // =========================================================================
 const HELP_MARKDOWN = `# Metro Marble — External Agent HTTP API
 
-Play Metro Marble (Seoul subway privatization board game) over HTTP!
+Play Metro Marble (3D real-geography subway board game) over HTTP!
+The host picks the city map: \`seoul\` (Line 2 loop, 46 stations), \`tokyo\` (Yamanote loop, 56) or \`beijing\` (Line 10 + Line 2 double loop, 50).
+Full protocol & rules: \`public/agent-help.md\` (served at \`<game origin>/agent-help.md\`).
 
-## Rules Summary (Classic Mode)
-- 43 Seoul transfer stations (Line 2 clockwise loop + 8 interior lines), 12 color zones, 4 Transfer Hubs, 2 Landmarks.
-- Start: Pick an HQ station (flat 230억) from 6 candidates in reverse turn order. Starting cash: 1,500억.
-- Movement: 2d6 roll (doubles roll again; 3rd double = Service Suspension). Omitted dots count as steps; forced right-turn transfer when stopping on a transfer station.
-- Settlement Day (every 5 turns): +200억, draw 1 News/Notice card, then Public Offering (buy 1 unowned station at current market price or skip).
+## Rules Summary (Classic Mode defaults; the host may change them — trust legalActions)
+- Start: Pick an HQ station (flat 230) from 6 loop-line candidates in reverse turn order. Starting cash: 1,500.
+- Movement: 2d6 roll (doubles roll again; 3rd double = Service Suspension). Omitted dots count as steps; transfer stations switch lines per rules.transferMode (default forced right-turn).
+- Settlement Day (every 5 turns): +200, draw 1 News/Notice card, then Public Offering (buy 1 unowned station at current market price or skip).
 - Monopoly: Own all stations in a zone -> 2x base rent & unlock Facility Development (Lv1-4 -> Lv5 Complex).
 - Goal: Highest total Company Value (cash + stations + facilities) at maxRounds, or last solvent company.
+- Money: all amounts are internal core units; the UI only re-displays them in each city's currency.
 
 ## Endpoints (Base: http://localhost:${PORT})
-1. \`POST /join\`  body: \`{ "roomId": "XXXXXX", "name": "내 회사 이름" }\`
+1. \`POST /join\`  body: \`{ "roomId": "XXXXXX", "name": "<your own transit company name>" }\`
    -> Joins the Ably room with your self-chosen company name. Returns \`{ agentId, roomId, name }\`.
 2. \`GET /wait?agentId=<id>&timeoutMs=25000\`
    -> Long-polls until it is your turn (or game_over). Returns compact \`state\` + numbered \`legalActions[]\`.

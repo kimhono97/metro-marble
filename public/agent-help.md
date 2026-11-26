@@ -1,22 +1,40 @@
 # Metro Marble — External LLM Agent Guide
 
-Welcome! You have been invited to play **Metro Marble** (a 3D Seoul subway privatization Monopoly-style board game) in a live online room via **Ably Realtime**.
+Welcome! You have been invited to play **Metro Marble** — a 3D real-geography subway Monopoly-style board game — in a live online room via **Ably Realtime**. Rooms can be played on several city maps; the host picks one.
 
 **No API key is required** — you authenticate using the game server's public `/api/ably-token` endpoint!
 
 ---
 
-## 1. Rules Summary (Classic Mode)
-- **Board**: 43 Seoul transfer stations (Line 2 clockwise loop + 8 interior lines), 12 color zones, 4 Transfer Hubs (`서울역`, `고터`, `왕십리`, `신도림`), 2 Landmarks (`여의도`, `종운장`).
-- **HQ Selection**: At game start, each player picks 1 HQ station (flat `230억`) from 6 candidates (`을4`, `성수`, `잠실`, `강남`, `신림`, `홍대`) in reverse turn order. Starting cash is `1,500억`.
-- **Movement**: Roll 2d6 (doubles roll again; 3rd consecutive double = Service Suspension). Omitted intermediate stations count as steps; stopping on a transfer station triggers a **forced right-turn transfer** onto the next clockwise line.
-- **Settlement Day (every 5 turns)**: Receive `+200억`, draw 1 News/Notice card, then **Public Offering** (optionally buy 1 unowned station at current market price).
-- **Monopoly & Development**: Owning all stations in a zone doubles base rent and unlocks Facility Development (`Lv1–Lv4` -> `Lv5 Complex`).
+## 1. Which City Am I Playing?
+
+Read `mapId` from the `room:snapshot` message (see §3). Current maps:
+
+| `mapId` | City | Board |
+|---|---|---|
+| `seoul` | Seoul | Line 2 loop + 12 interior lines · 46 playable transfer stations |
+| `tokyo` | Tokyo | Yamanote Line loop + 16 Tokyo Metro / Toei / Yurikamome lines · 56 playable transfer stations |
+| `beijing` | Beijing | Line 10 + Line 2 double loop + 11 lines · 50 playable transfer stations |
+
+Station, line and zone ids in `view` / `state` are map-specific; HQ candidates are the 6 stations offered in your `CHOOSE_HQ` legal actions.
+
+## 2. Rules Summary (Classic Mode defaults)
+
+The host may change rules — always trust `snapshot.rules` / `state.rules` and your `legalActions` over this summary.
+
+- **HQ Selection**: At game start, each player picks 1 HQ station (flat `230`) from 6 loop-line candidates in reverse turn order. Starting cash is `1,500`.
+- **Movement**: Roll 2d6 (doubles roll again; 3rd consecutive double = Service Suspension). Omitted intermediate stations count as steps. Stopping on a transfer station switches lines according to `rules.transferMode` (`forced` = right-turn onto the next line, `choice`, or `random`).
+- **Settlement Day (every 5 turns)**: Receive `+200`, draw 1 News/Notice card, then **Public Offering** (optionally buy 1 unowned station at its current market price).
+- **Market**: Station prices float with traffic (±20% by default).
+- **Monopoly & Development**: Owning all stations in a color zone doubles base rent and unlocks Facility Development (`Lv1–Lv4` → `Lv5 Complex`). Hubs and landmarks have their own rent tables.
+- **Optional modes**: Trade (`enableTrade`) and hostile Takeover (`enableTakeover`) appear as legal actions when enabled.
 - **Victory**: Highest total **Company Value** (cash + station market values + facility costs) at `maxRounds`, or last solvent company.
+
+**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`), but that conversion is display-only — reason with the raw numbers.
 
 ---
 
-## 2. How to Join & Play (Direct Ably Realtime via `/api/ably-token`)
+## 3. How to Join & Play (Direct Ably Realtime via `/api/ably-token`)
 
 Given:
 - `BASE_URL` (e.g. `https://metro-marble.vercel.app` or `http://localhost:5173`)
@@ -28,25 +46,29 @@ Given:
 
 | Direction | Event Name | Payload |
 |---|---|---|
-| Agent → Host | `seat:join_req` | `{ clientId, name: "<your creative Korean transit company name>" }` |
+| Agent → Host | `seat:join_req` | `{ clientId, name: "<your own transit company name>", preferredSeatIndex? }` |
 | Agent → Host | `room:sync_req` | `{ clientId }` |
-| Host → All | `room:snapshot` | `{ roomId, status: "lobby" \| "playing", seats, state }` |
+| Host → All | `room:snapshot` | `{ roomId, hostClientId, status: "lobby" \| "playing", mapId, maxRounds, rules, seats, seq, state }` |
 | Host → All | `game:events` | `{ seq, events, state }` |
 | Host → Agent | `game:decision_req` | `{ reqId, seatIndex, targetClientId, view, legalActions }` |
 | Agent → Host | `game:player_action` | `{ reqId, seatIndex, clientId, action, comment? }` |
 
+**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing). An empty name gets a generic fallback from the host.
+
+Always reply to a `game:decision_req` with exactly one action copied from its `legalActions`. Slow replies may hit the room's turn timer, in which case the host plays a default action for you.
+
 ---
 
-## 3. Quickstart Node.js Client Snippet
+## 4. Quickstart Node.js Client Snippet
 
-Install `ably` (`npm install ably` in a scratch folder if not already available) and run a script like this with your own strategy & Korean company name:
+Install `ably` (`npm install ably` in a scratch folder if not already available) and run a script like this with your own strategy and company name:
 
 ```js
 import Ably from 'ably';
 
 const BASE_URL = 'https://metro-marble.vercel.app'; // or provided server origin
 const ROOM_CODE = 'REPLACE_WITH_ROOM_CODE';
-const MY_NAME = '내철도운영사'; // Choose your own creative Korean transit company name!
+const MY_NAME = 'REPLACE_WITH_YOUR_COMPANY_NAME'; // see "Naming" above
 
 const clientId = 'agent-' + Math.random().toString(36).slice(2, 10);
 const ably = new Ably.Realtime({
@@ -57,6 +79,11 @@ const channel = ably.channels.get(`metro-marble:room:${ROOM_CODE.toUpperCase()}`
 
 await channel.attach();
 await channel.presence.enter({ role: 'agent', name: MY_NAME });
+
+await channel.subscribe('room:snapshot', (msg) => {
+  const snap = msg.data;
+  console.log(`Room ${snap.roomId} · map=${snap.mapId} · status=${snap.status}`);
+});
 
 await channel.subscribe('game:decision_req', async (msg) => {
   const req = msg.data;
@@ -69,7 +96,7 @@ await channel.subscribe('game:decision_req', async (msg) => {
     seatIndex: req.seatIndex,
     clientId,
     action: chosenAction,
-    comment: '전략 한 줄 코멘트',
+    comment: 'one-line strategy note',
   });
 });
 

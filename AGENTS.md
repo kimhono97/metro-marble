@@ -21,11 +21,14 @@ Read the relevant document before making architectural or UI changes:
 3. **Data-Driven Multi-City Maps (`src/maps/`)**:
    - Never hardcode city station IDs, coordinates, or currency strings inside `src/core/` or `src/ui/`. All city-specific data belongs in `CityMapSpec` modules registered in `src/maps/index.ts` (including `geoCenter`, `operatorNames`, `bgm`, `waterways`, and optional `waterBodies` / `islands`).
    - Preserve all original intermediate stops (dots) along each line with localized labels, and apply coordinate relaxation (`minDist`) so 3D/2D nodes do not visually overlap.
+   - **Dot & Track Readability**: Cell relaxation alone is not enough — dots are interpolated straight between cells and can land on each other or on another line's track. Check dot–dot spacing (≥ 0.95), cell–dot spacing (≥ 1.15) and clearance from tracks of lines a node does not belong to (dot ≥ 0.33, cell ≥ 0.55). Fix offenders with a per-map, render-only `*_READABILITY_NUDGES` table applied as the final pass (dots ≤ 1.0, cells ≤ 0.5 world units; see `TOKYO_READABILITY_NUDGES` in `src/maps/tokyo/tokyoMap.ts`), add a regression test in `tests/core.test.ts`, and verify with `scripts/qa-map-spots.mjs`. Never move nodes to change gameplay.
    - Every station (both playable cells and omitted dots) must sit **outside** `waterways` ribbons, and any station falling inside a `waterBodies` polygon (e.g. Tokyo Bay) must sit **inside** a reclaimed `islands` polygon (enforced by Vitest in `tests/core.test.ts`).
    - **Balance & AI Gate**: Before releasing a new city map, run a multi-scenario AI self-play benchmark (Classic / Speed / Hyper / Trade / Takeover) comparing against Seoul to verify traffic distribution, HQ fairness, and `LocalAiAdapter` difficulty ladder separation.
 4. **Internationalization (`src/i18n/`) & City-Native Language Policy**:
    - Keep English as a single international `en` locale in UI chrome, while naturally reflecting local rail terminology (`Subway`/`Transfer`, `Underground`/`Interchange`, `City Circle`, etc.) inside each city map's own subtitles, cards, and operator names.
    - Every new UI string, station, line, zone, card, operator name, and globe roadmap entry must be localized across all active locales (`ko`, `en`, `ja`, `zh-CN`, `zh-TW`, plus any added locales).
+   - **No Hardcoded UI Language Outside Catalogs**: User-visible text lives only in `src/i18n/messages/*` or a city map module (`CityMapSpec` data + its `*I18n.ts`) — including `index.html` / `manifest.webmanifest` (neutral English defaults; `document.title` comes from `app.documentTitle`), clipboard text (result summaries, agent invite prompts), error messages shown in the UI, and fallback names. Modules that must not import `src/i18n` (e.g. `src/multiplayer/`) take a formatter callback instead (see `AblyHostRoom`'s `formatRemoteName`).
+   - **Locale in URLs**: An explicit language change syncs `?lang=` via `history.replaceState` (keeping other params). Copied invite links must **not** carry `lang`, so each recipient keeps their own language.
    - **New-City Language Rule**: When implementing a new city map whose local official language is not yet supported in `src/i18n/`, add that language as a new supported locale alongside the map.
 5. **Deterministic Replayability (`metro-marble-replay/v1`)**:
    - All randomness must flow through `src/core/rng.ts` (`state.rngState`). Never call `Math.random()` inside `src/core/`.
@@ -33,6 +36,10 @@ Read the relevant document before making architectural or UI changes:
 6. **Sequential Event Presentation & Local Hot-Seat (1–4P)**:
    - `App.tsx` plays `DomainEvent[]` sequentially (`DICE_ROLLED` → `TRAIN_MOVED` waypoint animation → post-arrival `RENT_PAID` / `STATION_BOUGHT`) so financial popups never appear before train movement completes.
    - Single play supports 0–4 local human seats (pass-and-play hot-seat): `myPlayerIndex` dynamically tracks the active deciding human (`pendingDecision.view.deciderIndex`) with clear owner/decider badges in `MyStationsPanel` and the Action Dock.
+
+7. **Initial Bundle Budget**:
+   - The Ably SDK is loaded only when a player hosts or joins an online room: `src/multiplayer/ablyRoom.ts` may be reached **only via dynamic `import()`** (`loadAblyRoomModule()` in `App.tsx`; `import type` is fine). A static import silently puts ~60 kB gzip back into every first load. To cut online-room latency, prefetch with the same dynamic import (e.g. when the online tab opens) instead.
+   - Keep `vite.config.ts` `manualChunks` (`vendor-three`, `vendor`) so redeploys only invalidate the app chunk for returning PWA users. `chunkSizeWarningLimit` stays at 800 kB only because `vendor-three` (~700 kB) is needed on the first globe screen; a new warning is a signal to split, not to raise the limit.
 
 ---
 
@@ -50,6 +57,7 @@ npm run build                               # Strict tsc + Vite production build
 npm run dev                                 # Local dev server (:5173) with /api/ably-token
 npm run bridge                              # Local HTTP Agent Bridge (:5174) for LLM agent testing
 node scripts/qa-capture.mjs <output_dir>    # Playwright captures across 390x844, 768x1024, 1280x800
+node scripts/qa-map-spots.mjs <output_dir> --map tokyo --lang ja 銀座 秋葉原   # 3D close-ups of map spots
 ```
 
 ---
@@ -60,5 +68,8 @@ node scripts/qa-capture.mjs <output_dir>    # Playwright captures across 390x844
 - **3D Label Stacking**: Keep `.viewport-3d` isolated (`isolation: isolate; z-index: 1`) and Drei `<Html>` `zIndexRange` strictly below HUD (`z-index: 15–20`) and modals (`z-index: 50`).
 - **Issue Tracking**:
   - Log newly discovered issues in `docs/ISSUES.md` with viewport/repro details.
-  - For visual/layout fixes, capture **before/after** screenshots via `scripts/qa-capture.mjs` and mark resolved items `🟢 Resolved` in `docs/ISSUES.md`.
+  - For visual/layout fixes, capture **before/after** screenshots via `scripts/qa-capture.mjs` (screen layouts) or `scripts/qa-map-spots.mjs` (specific map spots; take the "before" set before editing) and mark resolved items `🟢 Resolved` in `docs/ISSUES.md`.
+  - Captures are review material, not source: write them under `docs/qa/` (git-ignored) or a temp dir, show them to the user, and do not commit them or reference their paths from committed docs.
+  - Playwright gotcha: the 2D full map captures the pointer for drag-panning, so a real `click()` on an SVG station label never reaches React — use `locator.dispatchEvent('click')`.
+- **Local Preview Config**: `.claude/launch.json` holds the shared `dev` (`:5173`) and `preview` (`:4173`, production build) server entries for agent browser previews; keep machine-specific entries out of it.
 - **Git Hygiene & Push Policy**: Keep commits scoped by logical unit (`feat:`, `fix:`, `balance:`, `docs:`). Confirm `.env.local` is untracked before pushing. **Never run `git push` without explicit user approval.**

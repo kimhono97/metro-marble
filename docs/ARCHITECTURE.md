@@ -121,7 +121,8 @@ metro-marble/
 │   ├── manifest.webmanifest, sw.js, icons
 ├── scripts/
 │   ├── agent-bridge.ts    # Local HTTP Agent Bridge (npm run bridge, :5174)
-│   └── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
+│   ├── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
+│   └── qa-map-spots.mjs   # 3D close-ups of named map spots for before/after geometry checks
 ├── src/
 │   ├── core/              # Pure TS hexagonal domain + ports (types, rng, mapGraph, rules, engine, session, replay)
 │   ├── maps/
