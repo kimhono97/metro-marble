@@ -43,6 +43,15 @@ npm run build     # 严格 TypeScript 检查 + Vite 生产构建
 
 ---
 
+## 🗺️ 数据来源与致谢
+
+- **莫斯科河流线**（莫斯科河、亚乌扎河）由 [OpenStreetMap](https://www.openstreetmap.org/copyright) 数据简化而来 — © OpenStreetMap contributors，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 协议。使用莫斯科地图时，游戏内 2D 全图下方和说明书中会显示此来源。
+- **地球仪大陆**数据来自 [Natural Earth](https://www.naturalearthdata.com/)（公有领域），通过 `world-atlas` 包（ISC）使用。
+- **字体**：Noto Sans 系列（SIL Open Font License），从 Google Fonts 加载。
+- 车站名、线路名和线路颜色仅用于参照真实线网。Metro Marble 是独立项目，与任何交通运营商均无关联，也未获其认可；玩家运营商名称均为虚构。
+
+---
+
 ## 📄 开源协议
 
-详见 [LICENSE](./LICENSE)。
+源代码以 MIT 协议发布 — 详见 [LICENSE](./LICENSE)。第三方数据遵循各自的协议（见上方数据来源）。

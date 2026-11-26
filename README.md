@@ -70,6 +70,15 @@ npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
 
 ---
 
+## 🗺️ Data & Credits
+
+- **Moscow river lines** (Moskva, Yauza) are simplified from [OpenStreetMap](https://www.openstreetmap.org/copyright) data — © OpenStreetMap contributors, available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game shows this credit under the full map and in the manual whenever the Moscow map is used.
+- **Globe landmasses** come from [Natural Earth](https://www.naturalearthdata.com/) (public domain) via the `world-atlas` package (ISC).
+- **Fonts**: Noto Sans family (SIL Open Font License), loaded from Google Fonts.
+- Station names, line names and line colours refer to the real networks for orientation only. Metro Marble is an independent project and is not affiliated with or endorsed by any transit operator; player operator names are fictional.
+
+---
+
 ## 📄 License
 
-See [LICENSE](./LICENSE).
+The source code is released under the MIT License — see [LICENSE](./LICENSE). Third-party data keeps its own licence (see Data & Credits above).

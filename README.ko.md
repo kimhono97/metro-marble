@@ -70,6 +70,15 @@ npm run bridge    # 외부 에이전트 테스트용 로컬 HTTP 브리지 (:517
 
 ---
 
+## 🗺️ 데이터 출처 & 크레딧
+
+- **모스크바 하천선**(모스크바강·야우자강)은 [OpenStreetMap](https://www.openstreetmap.org/copyright) 데이터를 단순화한 것입니다 — © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 라이선스. 모스크바 맵에서는 게임 안 2D 전체 노선도 아래와 매뉴얼에 이 출처가 표시됩니다.
+- **지구본 대륙**은 [Natural Earth](https://www.naturalearthdata.com/)(퍼블릭 도메인) 데이터를 `world-atlas` 패키지(ISC)로 사용합니다.
+- **글꼴**: Noto Sans 계열(SIL Open Font License), Google Fonts에서 불러옵니다.
+- 역명·노선명·노선 색은 실제 노선망을 알아보기 쉽게 하려는 참고용입니다. Metro Marble은 독립 프로젝트로 어떤 교통 운영사와도 관계가 없으며 승인받지 않았습니다. 플레이어 운영사 이름은 모두 가상입니다.
+
+---
+
 ## 📄 라이선스
 
-[LICENSE](./LICENSE)를 참고하세요.
+소스 코드는 MIT 라이선스로 공개됩니다 — [LICENSE](./LICENSE)를 참고하세요. 제3자 데이터는 각자의 라이선스를 따릅니다(위 데이터 출처 참고).

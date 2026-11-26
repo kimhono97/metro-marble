@@ -43,6 +43,15 @@ npm run build     # TypeScript 型チェック + Vite 本番ビルド
 
 ---
 
+## 🗺️ データ出典とクレジット
+
+- **モスクワの河川線**（モスクワ川・ヤウザ川）は [OpenStreetMap](https://www.openstreetmap.org/copyright) のデータを簡略化したものです — © OpenStreetMap contributors、[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ライセンス。モスクワマップでは、ゲーム内の2D全体路線図の下とマニュアルにこの出典を表示します。
+- **地球儀の大陸**は [Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン）のデータを `world-atlas` パッケージ（ISC）経由で使用しています。
+- **フォント**: Noto Sans ファミリー（SIL Open Font License）、Google Fonts から読み込みます。
+- 駅名・路線名・路線カラーは実在の路線網を分かりやすくするための参照です。Metro Marble は独立したプロジェクトであり、いずれの交通事業者とも提携・承認関係はありません。プレイヤーの運営会社名はすべて架空です。
+
+---
+
 ## 📄 ライセンス
 
-[LICENSE](./LICENSE) をご参照ください。
+ソースコードは MIT ライセンスで公開しています — [LICENSE](./LICENSE) をご参照ください。第三者データはそれぞれのライセンスに従います（上記のデータ出典を参照）。
