@@ -435,8 +435,21 @@ function relaxCellPositions(
   }
 }
 
-/** Sumida River (隅田川) flowing south into the mouth of Tokyo Bay (stops cleanly at bay shore) */
+/**
+ * Sumida River (隅田川) flowing south into the mouth of Tokyo Bay (stops cleanly at bay shore).
+ * Upstream it continues past Senju and Oku to the Iwabuchi sluice, where it leaves the Arakawa, and
+ * follows the Arakawa off the north-west edge of the board so the river never ends mid-ground.
+ */
 const SUMIDA_RIVER_GEO: [number, number][] = [
+  // Off the board: Arakawa upstream → Iwabuchi sluice → Oku → Senju Ohashi
+  [35.850, 139.650],
+  [35.830, 139.670],
+  [35.805, 139.700],
+  [35.787, 139.722],
+  [35.776, 139.735],
+  [35.763, 139.752],
+  [35.752, 139.772],
+  [35.744, 139.797],
   [35.740, 139.808],
   [35.722, 139.804],
   [35.710, 139.802],

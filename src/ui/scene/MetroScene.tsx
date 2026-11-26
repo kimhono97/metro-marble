@@ -127,6 +127,19 @@ const CameraRig: React.FC<{
 };
 
 /** Stylized 3D bay/ocean water body polygon */
+/**
+ * One opaque water material for rivers and bays. Rivers used to be a different, translucent blue:
+ * where a branch met the main river (Saetgang) or a river met the bay (Sumida mouth) the overlap
+ * showed as a darker seam and a colour step.
+ */
+const WATER_MATERIAL = {
+  color: '#134e85',
+  emissive: '#092c4e',
+  emissiveIntensity: 0.42,
+  roughness: 0.24,
+  metalness: 0.25,
+} as const;
+
 const WaterBodyMesh: React.FC<{ polygon: [number, number][] }> = ({ polygon }) => {
   const { shapeGeo, borderPts } = useMemo(() => {
     const shape = new THREE.Shape();
@@ -143,13 +156,7 @@ const WaterBodyMesh: React.FC<{ polygon: [number, number][] }> = ({ polygon }) =
   return (
     <group>
       <mesh geometry={shapeGeo} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]} receiveShadow>
-        <meshStandardMaterial
-          color="#134e85"
-          emissive="#092c4e"
-          emissiveIntensity={0.42}
-          roughness={0.24}
-          metalness={0.25}
-        />
+        <meshStandardMaterial {...WATER_MATERIAL} />
       </mesh>
       {borderPts.length >= 2 && (
         <Line points={borderPts} color="#38bdf8" lineWidth={1.2} transparent opacity={0.32} />
@@ -194,7 +201,8 @@ const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ po
     const curve = new THREE.CatmullRomCurve3(
       points.map(([x, z]) => new THREE.Vector3(x, 0.02, z))
     );
-    const samples = curve.getPoints(72);
+    // Rivers now run off the board, so sample by length to keep bends smooth near the stations
+    const samples = curve.getPoints(Math.max(72, Math.ceil(curve.getLength() * 3)));
     const positions: number[] = [];
     const indices: number[] = [];
     const half = width / 2;
@@ -229,7 +237,7 @@ const RiverMesh: React.FC<{ points: [number, number][]; width: number }> = ({ po
 
   return (
     <mesh geometry={geometry} receiveShadow>
-      <meshStandardMaterial color="#1d5b8c" roughness={0.25} metalness={0.15} opacity={0.86} transparent />
+      <meshStandardMaterial {...WATER_MATERIAL} />
     </mesh>
   );
 };

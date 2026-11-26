@@ -4,6 +4,12 @@ import { useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
 
+/**
+ * Solid water colour shared by bays and rivers (the former bay fill #0d3b66 at 68 % over the map
+ * background). Opaque so a branch or a river mouth no longer shows a darker overlap seam.
+ */
+const WATER_FILL_2D = '#0c2e50';
+
 /** Lv5 complex marker drawn as a nested SVG inside the 2D map's world-unit coordinate space. */
 const ComplexIcon = UI_ICONS.complex;
 
@@ -223,11 +229,10 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
         <polygon
           key={wb.id}
           points={wb.polygon.map(([x, z]) => `${x},${z}`).join(' ')}
-          fill="#0d3b66"
+          fill={WATER_FILL_2D}
           stroke="#38bdf8"
           strokeWidth={0.12}
           strokeOpacity={0.35}
-          opacity={0.68}
         />
       ))}
       {map.islands?.map((isl) => (
@@ -247,11 +252,10 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
           key={w.id}
           points={w.points.map(([x, z]) => `${x},${z}`).join(' ')}
           fill="none"
-          stroke="#1e4e79"
+          stroke={WATER_FILL_2D}
           strokeWidth={w.width}
           strokeLinecap="round"
           strokeLinejoin="round"
-          opacity={0.55}
         />
       ))}
 

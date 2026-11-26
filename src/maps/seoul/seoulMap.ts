@@ -316,8 +316,17 @@ function relaxCellPositions(positions: Record<string, [number, number]>, minDist
   }
 }
 
-/** Real Han River centerline lat/lng projected to world coordinates (main channel north of Yeouido) */
+/**
+ * Real Han River centerline lat/lng projected to world coordinates (main channel north of Yeouido).
+ * Both ends run well past the edge of the board (Haengju / Ilsan to the west, Misa / Paldang to the
+ * east) so the river leaves the view instead of stopping square in the middle of the ground.
+ */
 const HAN_RIVER_GEO: [number, number][] = [
+  // West, off the board: Ilsan Bridge → Gimpo Bridge → Haengju Bridge → Banghwa Bridge
+  [37.640, 126.715],
+  [37.615, 126.770],
+  [37.598, 126.805],
+  [37.575, 126.835],
   [37.552, 126.865],
   [37.542, 126.898],
   [37.537, 126.915],
@@ -330,6 +339,11 @@ const HAN_RIVER_GEO: [number, number][] = [
   [37.529, 127.068],
   [37.525, 127.095],
   [37.532, 127.125],
+  // East, off the board: Gangdong Bridge → Misa → Paldang Bridge
+  [37.550, 127.150],
+  [37.568, 127.185],
+  [37.556, 127.225],
+  [37.545, 127.265],
 ];
 
 const HAN_RIVER_WORLD: [number, number][] = HAN_RIVER_GEO.map(([lat, lng]) => projectGeo(lat, lng));
@@ -344,7 +358,8 @@ const SAETGANG_GEO: [number, number][] = [
   [37.520, 126.943],
 ];
 const SAETGANG_WORLD: [number, number][] = SAETGANG_GEO.map(([lat, lng]) => projectGeo(lat, lng));
-const SAETGANG_WIDTH = 0.45;
+// Wide enough to read as the channel that makes Yeouido an island (0.45 was barely visible)
+const SAETGANG_WIDTH = 0.75;
 
 /** Real geographic coords for river-adjacent omitted stations so crossings span cleanly over water */
 const OMITTED_GEO: Record<string, [number, number]> = {
