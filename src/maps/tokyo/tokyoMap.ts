@@ -592,6 +592,58 @@ function pushOffRiver(x: number, z: number, minClearance: number): [number, numb
   return [px, pz];
 }
 
+/**
+ * Gameplay readability allowance (world units, applied last to the final x/z).
+ *
+ * Central Tokyo packs many lines into a few hundred metres, and the omitted stops (dots)
+ * are interpolated straight between kept cells, so some of them land exactly on another
+ * line's track or on top of each other (e.g. 御徒町 and 仲御徒町 shared one point).
+ * These small offsets — at most 1.0 for dots and 0.5 for cells — separate the nodes,
+ * their desktop labels and foreign tracks while keeping each station on the correct side
+ * of its real neighbours. They only change rendering; topology and gameplay are untouched.
+ *
+ * Offsets were solved against the positions produced above (projection → relaxation →
+ * river push → interpolation). Re-solve them if CELL_GEO, LINES_RAW or the relaxation
+ * parameters change; `tests/core.test.ts` checks the cleared spots stay cleared.
+ */
+export const TOKYO_READABILITY_NUDGES: Record<string, [number, number]> = {
+  // 京橋 (Ginza Line) / 宝町 (Asakusa Line): crossing knot of JY, Yurakucho, Ginza and Asakusa lines
+  kyobashi: [0.53, -0.36],
+  takaracho: [-0.96, 0.28],
+  // 銀座: building sat on the Asakusa / Yamanote tracks
+  ginza: [-0.19, -0.43],
+  // 秋葉原 / 末広町
+  akihabara: [0.12, -0.07],
+  suehirocho: [-0.26, 0.28],
+  // 御茶ノ水 / 新御茶ノ水 / 小川町 (小川町 sat on the 御茶ノ水 building)
+  ochanomizu: [0.03, -0.32],
+  shinochanomizu: [-0.3, -0.15],
+  ogawamachi: [0.43, 0.79],
+  // 仲御徒町 / 上野広小路 / 御徒町 (御徒町 and 仲御徒町 shared one point)
+  nakaokachimachi: [-0.09, 0.16],
+  uenohirokoji: [-0.8, 0.32],
+  okachimachi: [0.76, -0.44],
+  // 日比谷 / 桜田門 (+ 二重橋前, which sat on the Mita Line track)
+  hibiya: [0.05, 0.02],
+  sakuradamon: [0.19, -0.98],
+  nijubashimae: [-0.31, -0.14],
+  // 赤坂見附 / 赤坂
+  akasakamitsuke: [-0.27, 0.03],
+  akasaka: [0.7, 0.25],
+  // 新宿三丁目 / 東新宿
+  shinjuku3: [-0.01, 0.18],
+  higashishinjuku: [0.02, -0.51],
+};
+
+function applyReadabilityNudges(stations: Record<string, StationSpec>): void {
+  for (const [id, [dx, dz]] of Object.entries(TOKYO_READABILITY_NUDGES)) {
+    const st = stations[id];
+    if (!st) throw new Error(`Tokyo readability nudge for unknown station: ${id}`);
+    st.x = Number((st.x + dx).toFixed(3));
+    st.z = Number((st.z + dz).toFixed(3));
+  }
+}
+
 function buildTokyoStations(): Record<string, StationSpec> {
   const cellCoords: Record<string, [number, number]> = {};
   for (const [id, info] of Object.entries(CELL_GEO)) {
@@ -657,6 +709,7 @@ function buildTokyoStations(): Record<string, StationSpec> {
     }
   }
 
+  applyReadabilityNudges(stations);
   return stations;
 }
 

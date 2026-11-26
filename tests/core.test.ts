@@ -12,7 +12,7 @@ import {
 } from '../src/core';
 import { LocalAiAdapter } from '../src/ai/localAi';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
-import { TOKYO_MAP } from '../src/maps/tokyo/tokyoMap';
+import { TOKYO_MAP, TOKYO_READABILITY_NUDGES } from '../src/maps/tokyo/tokyoMap';
 import { BEIJING_MAP } from '../src/maps/beijing/beijingMap';
 
 const TEST_PLAYERS = [
@@ -478,6 +478,54 @@ describe('Tokyo Map (Yamanote + 16 Lines incl. East & Bay Loop) Invariants & Sim
       if (inWaterBody) {
         const onIsland = (TOKYO_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
         expect(onIsland, `Tokyo station ${st.id} is submerged in Tokyo Bay outside islands`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps readability-nudged central Tokyo nodes clear of each other and of foreign tracks', () => {
+    const st = TOKYO_MAP.stations;
+    const nudged = Object.keys(TOKYO_READABILITY_NUDGES);
+    for (const id of nudged) {
+      const [dx, dz] = TOKYO_READABILITY_NUDGES[id];
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays a small readability allowance`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of TOKYO_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+    const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+      const dx = bx - ax;
+      const dz = bz - az;
+      const lenSq = dx * dx + dz * dz || 1e-9;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+      return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+    };
+
+    for (const id of nudged) {
+      const a = st[id];
+      // node spacing against every other node (cell pairs are handled by cell relaxation)
+      for (const other of Object.values(st)) {
+        if (other.id === id || (a.isCell && other.isCell)) continue;
+        const min = a.isCell || other.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - other.x, a.z - other.z);
+        expect(d, `${id} overlaps ${other.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      // not sitting on a track of a line it does not belong to
+      for (const line of TOKYO_MAP.lines) {
+        if (linesOf.get(id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let i = 0; i < pts.length - 1; i++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
       }
     }
   });
