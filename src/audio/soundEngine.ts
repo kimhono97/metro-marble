@@ -305,19 +305,42 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     ],
   },
 
-  // London: Celtic Mixolydian 6/8 Jig (12 steps per bar: 3+3+3+3 lilting groove)
+  // London: English folk hornpipe in G major with a brass-band cornet (64 steps = 4 bars of 16).
+  // Bar 1 opens with the first change of the Westminster Quarters (Big Ben chimes, public domain:
+  // B-A-G-D) in bell-like crotchets; bars 2-4 answer in the hornpipe's dotted lilt over
+  // G - G/D - C/G - D7/G and close on the hornpipe's three-crotchet cadence. Band accompaniment:
+  // bass on beats 1 and 3, after-beat chord stabs on 2 and 4, bass drum + side drum with dotted pickups.
   london: {
-    tempoMs: 165,
-    timbre: 'harp',
+    tempoMs: 160,
+    timbre: 'brass',
+    // The filtered cornet reads quieter than the other cities' plucks at the default 0.34
+    leadGain: 0.42,
     melody: [
-      62, null, 66, 69, 67, 66, 64, null, 62, 60, null, 62,
-      69, null, 71, 69, 67, 66, 64, null, 60, 62, null, null,
+      // Bar 1 (G): Westminster chime motif, then a pickup run
+      71, null, null, null, 69, null, null, null, 67, null, null, null, 62, null, 67, 69,
+      // Bar 2 (G | D): dotted hornpipe answer
+      71, null, null, 67, 74, null, null, 71, 69, null, null, 66, 62, null, 69, 71,
+      // Bar 3 (C | G): climb to the upper register
+      72, null, null, 76, 79, null, null, 76, 74, null, null, 71, 79, null, 78, 76,
+      // Bar 4 (D7 | G): hornpipe cadence, D pickup back to the chime
+      74, null, null, 72, 69, null, null, 66, 67, null, null, null, 62, null, null, null,
+    ],
+    harmony: [
+      null, null, null, null, 59, null, 62, null, null, null, null, null, 59, null, 62, null,
+      null, null, null, null, 59, null, 62, null, null, null, null, null, 62, null, 66, null,
+      null, null, null, null, 60, null, 64, null, null, null, null, null, 59, null, 62, null,
+      null, null, null, null, 60, null, 66, null, null, null, null, null, 59, null, null, null,
     ],
     bass: [
-      50, null, null, 55, null, null, 48, null, null, 50, null, null,
-      50, null, null, 55, null, null, 48, null, null, 50, null, null,
+      43, null, null, null, null, null, null, null, 50, null, null, null, null, null, 47, null,
+      43, null, null, null, null, null, null, null, 50, null, null, null, null, null, 47, null,
+      48, null, null, null, null, null, null, null, 43, null, null, null, null, null, 47, null,
+      50, null, null, null, null, null, null, null, 43, null, null, null, 50, null, null, null,
     ],
-    perc: ['K', null, 'T', 'K', null, 'T'],
+    // Band bass drum on 1 and 3, side drum on 2 and 4, soft ticks on the dotted pickups, a short roll
+    perc: [
+      'K', null, null, 'H', 'T', null, null, 'H', 'K', null, null, 'H', 'T', null, 'T', 'T',
+    ],
   },
 
   default: {
@@ -863,9 +886,11 @@ class SoundEngine {
           pattern.leadGain ?? 0.34,
           pattern.timbre === 'marimba'
             ? 0.7
-            : pattern.timbre === 'koto' || pattern.timbre === 'guzheng'
-              ? 0.95
-              : 1.25,
+            : pattern.timbre === 'brass'
+              ? 0.8
+              : pattern.timbre === 'koto' || pattern.timbre === 'guzheng'
+                ? 0.95
+                : 1.25,
           pattern.timbre
         );
       } else {
@@ -933,7 +958,8 @@ class SoundEngine {
 
   /**
    * Soft plucked string tailored per regional instrument (Gayageum / Koto / Guzheng / Balalaika /
-   * Harp); 'marimba' reuses the same voice as a struck bar: sine body, 4th-partial overtone, short decay.
+   * Harp); 'marimba' reuses the same voice as a struck bar: sine body, 4th-partial overtone, short decay;
+   * 'brass' reuses it as a band cornet: sawtooth body with a small lip scoop, softer attack, warm filter.
    */
   private playTraditionalPluck(
     ctx: BaseAudioContext,
@@ -950,16 +976,23 @@ class SoundEngine {
     const gain = ctx.createGain();
 
     osc.type =
-      timbre === 'koto' || timbre === 'guzheng' ? 'sawtooth' : timbre === 'marimba' ? 'sine' : 'triangle';
+      timbre === 'koto' || timbre === 'guzheng' || timbre === 'brass'
+        ? 'sawtooth'
+        : timbre === 'marimba'
+          ? 'sine'
+          : 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
 
-    // Regional pitch articulation: Gayageum nonghyeon bend, Guzheng slight silk shimmer
+    // Regional pitch articulation: Gayageum nonghyeon bend, Guzheng slight silk shimmer, brass lip scoop
     if (timbre === 'gayageum') {
       osc.frequency.exponentialRampToValueAtTime(freq * 1.006, startTime + 0.11);
       osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.28);
     } else if (timbre === 'guzheng') {
       osc.frequency.setValueAtTime(freq * 0.996, startTime);
       osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.045);
+    } else if (timbre === 'brass') {
+      osc.frequency.setValueAtTime(freq * 0.988, startTime);
+      osc.frequency.exponentialRampToValueAtTime(freq, startTime + 0.04);
     }
 
     osc2.type = 'sine';
@@ -973,13 +1006,21 @@ class SoundEngine {
         ? Math.min(3200, freq * 6.0)
         : timbre === 'koto' || timbre === 'guzheng'
           ? Math.min(2800, freq * 5.2)
-          : Math.min(2100, freq * 4.0);
+          : timbre === 'brass'
+            ? Math.min(2400, freq * 4.5)
+            : Math.min(2100, freq * 4.0);
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(brightStart, startTime);
     filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.25), startTime + dur * 0.72);
 
     const attack =
-      timbre === 'marimba' ? 0.004 : timbre === 'koto' || timbre === 'balalaika' ? 0.008 : 0.014;
+      timbre === 'marimba'
+        ? 0.004
+        : timbre === 'koto' || timbre === 'balalaika'
+          ? 0.008
+          : timbre === 'brass'
+            ? 0.02
+            : 0.014;
     gain.gain.setValueAtTime(0.0001, startTime);
     gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);

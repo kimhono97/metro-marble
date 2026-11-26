@@ -3,12 +3,20 @@
  * Kept free of Web Audio so the scores can be checked in Vitest.
  */
 
-export type PluckTimbre = 'lounge' | 'gayageum' | 'koto' | 'guzheng' | 'balalaika' | 'harp' | 'marimba';
+export type PluckTimbre =
+  | 'lounge'
+  | 'gayageum'
+  | 'koto'
+  | 'guzheng'
+  | 'balalaika'
+  | 'harp'
+  | 'marimba'
+  | 'brass';
 
 /**
  * Soft acoustic percussion codes:
- * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran / open Kompang "tung")
- * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi / Kompang slap "pak")
+ * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran / open Kompang "tung" / band bass drum)
+ * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi / Kompang slap "pak" / band side drum)
  * - 'D': combined low+rim downbeat (Janggu Deong)
  * - 'W': hollow woodblock (Chinese Muyu / Bangzi)
  * - 'H': soft brushed shaker/tick (Lounge)
