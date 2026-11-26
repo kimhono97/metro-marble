@@ -11,6 +11,7 @@ import {
   SINGAPORE_LINE_I18N,
   SINGAPORE_MAP_I18N,
   SINGAPORE_OPERATOR_NAMES,
+  SINGAPORE_BGM_ACT_STYLES,
   SINGAPORE_STATION_I18N,
   SINGAPORE_WATER_I18N,
   SINGAPORE_ZONE_I18N,
@@ -754,7 +755,12 @@ export const SINGAPORE_MAP: CityMapSpec = {
   i18n: SINGAPORE_MAP_I18N,
   operatorNames: SINGAPORE_OPERATOR_NAMES,
   geoCenter: { lat: 1.3, lng: 103.85 },
-  bgm: { theme: 'singapore' },
+  bgm: {
+    theme: 'singapore',
+    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    acts: { A: 'singaporeA', B: 'singaporeB', C: 'singaporeC' },
+    actStyles: SINGAPORE_BGM_ACT_STYLES,
+  },
   loopLineId: 'CC',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: SINGAPORE_LINE_I18N[l.id] })),
   stations: buildSingaporeStations(),

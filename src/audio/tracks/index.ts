@@ -7,6 +7,7 @@ import type { ThemePattern } from '../bgmScore';
 import { BEIJING_ACT_A, BEIJING_ACT_B, BEIJING_ACT_C } from './beijingActs';
 import { MOSCOW_ACT_A, MOSCOW_ACT_B, MOSCOW_ACT_C } from './moscowActs';
 import { SEOUL_ACT_A, SEOUL_ACT_B, SEOUL_ACT_C } from './seoulActs';
+import { SINGAPORE_ACT_A, SINGAPORE_ACT_B, SINGAPORE_ACT_C } from './singaporeActs';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tokyoActs';
 
 export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'default'>;
@@ -24,6 +25,9 @@ export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   moscowA: MOSCOW_ACT_A,
   moscowB: MOSCOW_ACT_B,
   moscowC: MOSCOW_ACT_C,
+  singaporeA: SINGAPORE_ACT_A,
+  singaporeB: SINGAPORE_ACT_B,
+  singaporeC: SINGAPORE_ACT_C,
 };
 
 /** Earlier versions kept only for side-by-side listening in the development BGM lab */

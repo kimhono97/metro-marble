@@ -140,7 +140,10 @@ export type BgmThemeId =
   | 'beijingC'
   | 'moscowA'
   | 'moscowB'
-  | 'moscowC';
+  | 'moscowC'
+  | 'singaporeA'
+  | 'singaporeB'
+  | 'singaporeC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';
