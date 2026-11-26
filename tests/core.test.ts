@@ -1037,7 +1037,7 @@ describe('Singapore Map (Circle Line loop + 5 MRT Lines) Invariants & Simulation
   });
 });
 
-describe('London Map (Circle line loop + 13 Lines) Invariants & Simulation', () => {
+describe('London Map (Circle line loop + 11 Lines) Invariants & Simulation', () => {
   const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
     const dx = bx - ax;
     const dz = bz - az;

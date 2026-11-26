@@ -701,7 +701,7 @@ function buildLondonStations(): Record<string, StationSpec> {
 export const LONDON_MAP: CityMapSpec = {
   id: 'london',
   name: '런던',
-  subtitle: '서클선 순환 + 12개 노선 · 44개 역',
+  subtitle: '서클선 순환 + 11개 노선 · 44개 역',
   currencyUnit: '억',
   currency: { code: 'GBP', symbol: '£', unitValue: 50_000 },
   nativeLocale: 'en',

@@ -7,32 +7,32 @@ export const LONDON_MAP_I18N: LocalizedText<{
 }> = {
   ko: {
     name: '런던',
-    subtitle: '서클선 순환 + 12개 노선 · 44개 역',
+    subtitle: '서클선 순환 + 11개 노선 · 44개 역',
     currencyUnit: '억',
   },
   en: {
     name: 'London',
-    subtitle: 'Circle Line Loop + 12 Lines · 44 Stations',
+    subtitle: 'Circle Line Loop + 11 Lines · 44 Stations',
     currencyUnit: 'B',
   },
   ja: {
     name: 'ロンドン',
-    subtitle: 'サークル線環状 + 12路線 · 44駅',
+    subtitle: 'サークル線環状 + 11路線 · 44駅',
     currencyUnit: '億',
   },
   'zh-CN': {
     name: '伦敦',
-    subtitle: '环线循环 + 12条线路 · 44座车站',
+    subtitle: '环线循环 + 11条线路 · 44座车站',
     currencyUnit: '亿',
   },
   'zh-TW': {
     name: '倫敦',
-    subtitle: '環線循環 + 12條路線 · 44座車站',
+    subtitle: '環線循環 + 11條路線 · 44座車站',
     currencyUnit: '億',
   },
   ru: {
     name: 'Лондон',
-    subtitle: 'Кольцевая линия + 12 линий · 44 станции',
+    subtitle: 'Кольцевая линия + 11 линий · 44 станции',
     currencyUnit: 'млрд',
   },
 };
