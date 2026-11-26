@@ -249,19 +249,38 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     ],
   },
 
-  // Moscow: Slavic natural minor 16th-note Balalaika rhythmic pulse
+  // Moscow: Slavic A minor Balalaika (64 steps = 4 bars of 16). Bars 1-2 keep the original
+  // natural-minor motif; bars 3-4 climb to a bright upper flourish and resolve through the
+  // harmonic-minor leading tone (G#). Strummed oom-pah pulse: low drum on the beat, rim
+  // ticks on the off-beats like a balalaika/garmon dance accompaniment.
   moscow: {
     tempoMs: 175,
     timbre: 'balalaika',
     melody: [
+      // Bar 1: original motif
       57, null, 60, 64, 62, null, 60, 59, 57, null, 56, 57, 60, null, null, null,
+      // Bar 2: answer phrase
       64, null, 65, 64, 62, null, 60, 59, 60, 59, 57, null, 57, null, null, null,
+      // Bar 3: climb to the upper register
+      65, null, 69, 72, 71, null, 69, 67, 69, 71, 72, null, 74, null, 72, 71,
+      // Bar 4: harmonic-minor turn and resolution
+      69, 68, 69, null, 64, null, 60, 62, 64, null, 59, null, 57, null, null, null,
+    ],
+    harmony: [
+      null, null, null, 60, null, null, null, 64, null, null, null, 60, null, null, null, null,
+      null, null, null, 62, null, null, null, 65, null, null, null, 59, null, null, null, null,
+      null, null, null, 65, null, null, null, 69, null, null, null, 62, null, null, 67, null,
+      null, null, null, 64, null, null, null, 59, null, null, null, 60, null, null, null, null,
     ],
     bass: [
       45, null, null, null, 52, null, null, null, 44, null, null, null, 45, null, null, null,
       48, null, null, null, 50, null, null, null, 52, null, null, null, 45, null, null, null,
+      41, null, null, null, 48, null, null, null, 43, null, null, null, 50, null, null, null,
+      40, null, null, null, 47, null, null, null, 45, null, null, null, null, null, null, null,
     ],
-    perc: ['K', null, null, 'T', 'K', null, 'T', null],
+    perc: [
+      'K', null, 'T', null, 'K', null, 'T', 'T', 'K', null, 'T', null, 'K', 'T', 'T', null,
+    ],
   },
 
   // London: Celtic Mixolydian 6/8 Jig (12 steps per bar: 3+3+3+3 lilting groove)
