@@ -37,7 +37,11 @@ export interface LocalAiConfig {
  *   raises counting half the won deed's mortgage value as liquidity, mortgages spare stations
  *   to develop a monopoly when cash runs low
  * - strong: as medium but with leaner reserves, full mortgage liquidity in auctions, free-build
- *   depth up to level 3, rent-aware takeovers and a final-turn net-worth tune-up
+ *   depth up to level 3, rent-aware takeovers and a final-turn net-worth tune-up. Under the
+ *   monopoly build rule it treats development cash as the scarce resource: it mortgages its
+ *   least useful station whenever that unlocks the next build, builds to level 3 on a thin
+ *   reserve, and while a monopoly is still developable it passes on (or only bargain-bids for)
+ *   stations that neither complete, block nor advance a zone
  */
 export class LocalAiAdapter implements PlayerPort {
   readonly id: string;
@@ -110,16 +114,28 @@ export class LocalAiAdapter implements PlayerPort {
       const pubReserve = tightCash ? safeReserve + 220 : largeMap ? safeReserve + 120 : safeReserve;
       // On larger maps or mid/late game, avoid draining cash on 0-synergy scattered stations
       const minPubScore = tightCash ? 1.5 : largeMap || view.round >= 7 ? 1.45 : 0.85;
+      // Strong (monopoly build rule): while a monopoly is still developable, its cash goes into
+      // facilities and only a zone-completing deed is worth buying; otherwise it buys more
+      // freely, counting half of its mortgage liquidity as spendable
+      const strongMono = this.difficulty === 'strong' && view.rules.buildRule === 'monopoly';
+      const developing = strongMono && this.monopolyMinLevel(view, me.index) !== null;
+      const pubLiquidity = strongMono ? Math.round(this.mortgageLiquidity(view, me.index) / 2) : 0;
       const scored = buys
         .map((a) => ({
           action: a,
           score: this.scoreStationValue(view, me.index, a.stationId),
           price: this.estimatePrice(view, a.stationId),
+          completes: this.completesZone(view, me.index, a.stationId),
         }))
-        .filter((x) => me.cash - x.price >= pubReserve || this.completesZone(view, me.index, x.action.stationId))
+        .filter((x) => {
+          if (x.completes) return true;
+          if (developing) return false;
+          const after = me.cash - x.price;
+          return after >= pubReserve || (strongMono && after >= 60 && after + pubLiquidity >= pubReserve);
+        })
         .sort((a, b) => b.score - a.score);
 
-      if (scored.length > 0 && scored[0].score >= minPubScore) {
+      if (scored.length > 0 && scored[0].score >= (strongMono && !tightCash ? 0.85 : minPubScore)) {
         return scored[0].action;
       }
       return { type: 'PUBLIC_OFFERING_SKIP' };
@@ -141,6 +157,19 @@ export class LocalAiAdapter implements PlayerPort {
           : tightCash
           ? this.getSafeReserve(view, me.index) + 140
           : Math.min(Math.round(260 * cashScale), this.getSafeReserve(view, me.index));
+      // Strong (monopoly build rule): keep the cash for the next facilities rather than a deed
+      // that neither completes, blocks nor advances a zone; the auction may still yield a bargain
+      if (
+        this.difficulty === 'strong' &&
+        view.rules.buildRule === 'monopoly' &&
+        !this.completesZone(view, me.index, stId) &&
+        !this.isKeyStation(view, me.index, stId)
+      ) {
+        const need = this.nextMonopolyBuildCost(view, me.index);
+        if (need !== null && me.cash - price < reserve + 2 * need) {
+          return { type: 'START_AUCTION' };
+        }
+      }
       if (me.cash - price >= reserve || this.completesZone(view, me.index, stId)) {
         return buyAction;
       }
@@ -218,12 +247,30 @@ export class LocalAiAdapter implements PlayerPort {
         (a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> => a.type === 'MORTGAGE'
       );
       if (mortgages.length > 0) {
-        mortgages.sort((a, b) => getMortgageValue(this.map, b.stationId) - getMortgageValue(this.map, a.stationId));
+        if (this.difficulty === 'strong') {
+          // Mortgage what earns least first and keep monopolies buildable
+          const keep = (id: string) =>
+            (this.inMyMonopoly(view, me.index, id) ? 3000 : 0) + this.mortgageKeepScore(view, me.index, id);
+          mortgages.sort((a, b) => keep(a.stationId) - keep(b.stationId));
+        } else {
+          mortgages.sort((a, b) => getMortgageValue(this.map, b.stationId) - getMortgageValue(this.map, a.stationId));
+        }
         return mortgages[0];
       }
       const sells = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'SELL_FACILITY' }> => a.type === 'SELL_FACILITY'
       );
+      if (sells.length > 0 && this.difficulty === 'strong') {
+        // Every sale refunds half its cost, so sell where the lost rent per refund is smallest
+        const rentLoss = (id: string) => {
+          const deed = this.map.stations[id]?.deed;
+          const cell = view.cells[id];
+          if (!deed || !cell || cell.level <= 0) return 0;
+          const drop = (deed.rent[cell.level] ?? 0) - (deed.rent[cell.level - 1] ?? 0);
+          return (drop * (1 + cell.stops * 0.1)) / (deed.houseCost || 100);
+        };
+        sells.sort((a, b) => rentLoss(a.stationId) - rentLoss(b.stationId));
+      }
       if (sells.length > 0) return sells[0];
       return { type: 'DECLARE_BANKRUPT' };
     }
@@ -274,6 +321,8 @@ export class LocalAiAdapter implements PlayerPort {
           this.difficulty === 'strong'
             ? view.rules.buildRule === 'free'
               ? Math.min(safeReserve, Math.round(300 * cashScale))
+              : cell.level < 3
+              ? Math.min(safeReserve, 60) // rent jumps most up to level 3: get there fast
               : Math.min(safeReserve, 140)
             : this.difficulty === 'medium'
             ? view.rules.buildRule === 'free'
@@ -292,6 +341,12 @@ export class LocalAiAdapter implements PlayerPort {
           return sb - sa;
         });
         return eligibleBuilds[0];
+      }
+
+      // Strong AI: when the next facility is just out of reach, mortgage the least useful station
+      if (this.difficulty === 'strong' && view.rules.buildRule === 'monopoly') {
+        const fund = this.findDevelopmentMortgage(view, legalActions, Math.min(safeReserve, 140));
+        if (fund) return fund;
       }
 
       // Medium/strong AI: mortgage non-monopoly stations to fund monopoly development (mortgaging
@@ -380,6 +435,102 @@ export class LocalAiAdapter implements PlayerPort {
     return legalActions[0];
   }
 
+  /**
+   * Strong, monopoly build rule: when the next facility on a developable monopoly is out of reach,
+   * the mortgage (net-worth neutral) of the station whose lost rent hurts least, provided the
+   * mortgageable stations together can fund that facility
+   */
+  private findDevelopmentMortgage(
+    view: PlayerView,
+    legalActions: PlayerAction[],
+    keepAfterBuild: number
+  ): PlayerAction | null {
+    const me = view.players[view.deciderIndex];
+    if (view.rules.maxBuildsPerTurn > 0 && view.buildsUsedThisTurn >= view.rules.maxBuildsPerTurn) return null;
+    const need = this.nextMonopolyBuildCost(view, me.index);
+    if (need === null || me.cash - need >= keepAfterBuild) return null;
+    const candidates = legalActions.filter(
+      (a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> =>
+        a.type === 'MORTGAGE' && !this.inMyMonopoly(view, me.index, a.stationId)
+    );
+    const total = candidates.reduce((sum, a) => sum + getMortgageValue(this.map, a.stationId), 0);
+    if (me.cash + total - need < keepAfterBuild) return null;
+    candidates.sort(
+      (a, b) => this.mortgageKeepScore(view, me.index, a.stationId) - this.mortgageKeepScore(view, me.index, b.stationId)
+    );
+    return candidates[0] ?? null;
+  }
+
+  /** Lowest level among my unmortgaged monopolies that can still be developed (null if none) */
+  private monopolyMinLevel(view: PlayerView, playerIndex: number): number | null {
+    let lowest: number | null = null;
+    for (const zone of this.map.zones) {
+      if (!zone.stations.every((id) => view.cells[id]?.ownerIndex === playerIndex)) continue;
+      if (zone.stations.some((id) => view.cells[id]?.mortgaged)) continue;
+      const minLevel = Math.min(...zone.stations.map((id) => view.cells[id].level));
+      if (minLevel >= 5) continue;
+      if (lowest === null || minLevel < lowest) lowest = minLevel;
+    }
+    return lowest;
+  }
+
+  /** Cheapest facility that the even-build rule allows next on my monopolies (null if none) */
+  private nextMonopolyBuildCost(view: PlayerView, playerIndex: number): number | null {
+    let cheapest: number | null = null;
+    for (const zone of this.map.zones) {
+      if (!zone.stations.every((id) => view.cells[id]?.ownerIndex === playerIndex)) continue;
+      if (zone.stations.some((id) => view.cells[id]?.mortgaged)) continue;
+      const minLevel = Math.min(...zone.stations.map((id) => view.cells[id].level));
+      if (minLevel >= 5) continue;
+      if (minLevel === 4 ? view.complexStock <= 0 : view.facilityStock <= 0) continue;
+      for (const id of zone.stations) {
+        if (view.cells[id].level !== minLevel) continue;
+        const cost = this.map.stations[id]?.deed?.houseCost ?? 0;
+        if (cost > 0 && (cheapest === null || cost < cheapest)) cheapest = cost;
+      }
+    }
+    return cheapest;
+  }
+
+  /** Higher = more worth keeping unmortgaged: hubs/landmarks, then streets with monopoly prospects */
+  private mortgageKeepScore(view: PlayerView, playerIndex: number, stationId: string): number {
+    const deed = this.map.stations[stationId]?.deed;
+    if (!deed) return 0;
+    if (deed.kind !== 'street') return 1000 + deed.price;
+    const zone = this.map.zones.find((z) => z.id === deed.groupId);
+    const contested = zone?.stations.some((id) => {
+      const owner = view.cells[id]?.ownerIndex;
+      return owner !== null && owner !== undefined && owner !== playerIndex;
+    });
+    return (contested ? 0 : 500) + (deed.rent[0] ?? 0) * 4;
+  }
+
+  /** Cash raisable by mortgaging undeveloped stations outside my monopolies */
+  private mortgageLiquidity(view: PlayerView, playerIndex: number): number {
+    let total = 0;
+    for (const cell of Object.values(view.cells)) {
+      if (cell.ownerIndex !== playerIndex || cell.mortgaged || cell.level > 0) continue;
+      if (this.inMyMonopoly(view, playerIndex, cell.stationId)) continue;
+      total += getMortgageValue(this.map, cell.stationId);
+    }
+    return total;
+  }
+
+  /**
+   * A deed that matters for zones: it blocks an opponent who owns the rest of its zone, or
+   * advances a zone I have started and no opponent has entered
+   */
+  private isKeyStation(view: PlayerView, playerIndex: number, stationId: string): boolean {
+    const deed = this.map.stations[stationId]?.deed;
+    const zone = deed?.groupId ? this.map.zones.find((z) => z.id === deed.groupId) : undefined;
+    if (!zone) return false;
+    const owners = zone.stations.filter((id) => id !== stationId).map((id) => view.cells[id]?.ownerIndex ?? null);
+    const first = owners[0];
+    const blocks = first !== null && first !== playerIndex && owners.every((o) => o === first);
+    const advances = owners.includes(playerIndex) && owners.every((o) => o === null || o === playerIndex);
+    return blocks || advances;
+  }
+
   /** The mortgage/redeem with the largest immediate net-worth gain, if any */
   private findFinalTurnTuning(view: PlayerView, legalActions: PlayerAction[]): PlayerAction | null {
     let best: PlayerAction | null = null;
@@ -407,8 +558,18 @@ export class LocalAiAdapter implements PlayerPort {
     const basePrice = this.estimatePrice(view, stId);
     const completes = this.completesZone(view, playerIndex, stId);
     const tightCash = view.rules.startingCash <= 1100;
+    // Strong (monopoly build rule): while a monopoly is still developable, bid only bargain
+    // prices for deeds that neither complete, block nor advance a zone
+    const bargainOnly =
+      this.difficulty === 'strong' &&
+      view.rules.buildRule === 'monopoly' &&
+      !completes &&
+      this.monopolyMinLevel(view, playerIndex) !== null &&
+      !this.isKeyStation(view, playerIndex, stId);
     const mult =
-      this.difficulty === 'beginner'
+      bargainOnly
+        ? 0.75
+        : this.difficulty === 'beginner'
         ? 0.5
         : this.difficulty === 'weak'
         ? tightCash
