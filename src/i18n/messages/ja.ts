@@ -26,6 +26,7 @@ export const JA_MESSAGES: MessageDict = {
   'share.summaryMeta': 'シード #{seed} · 全{moves}手',
   'share.summaryRow': '{name} — {worth}{unit}（現金 {cash}{unit} · {owned}駅{extra}）',
   'share.summaryHq': ' · 本社 {hq}',
+  'share.summaryPlayAgain': 'もう一局？ {url}',
   'history.invalidFile': '有効な Metro Marble リプレイファイル (.mmreplay.json) ではありません。',
   'lobby.hub.newGame': '新しいゲーム',
   'lobby.hub.newGameDesc': 'シングル対戦 · AI観戦 · オンライン部屋作成',

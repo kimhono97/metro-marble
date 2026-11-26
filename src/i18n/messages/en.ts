@@ -26,6 +26,7 @@ export const EN_MESSAGES: MessageDict = {
   'share.summaryMeta': 'Seed #{seed} · {moves} moves',
   'share.summaryRow': '{name} — {worth}{unit} (cash {cash}{unit} · {owned} stations{extra})',
   'share.summaryHq': ' · HQ {hq}',
+  'share.summaryPlayAgain': 'One more game? {url}',
   'history.invalidFile': 'Not a valid Metro Marble replay file (.mmreplay.json).',
   'lobby.hub.newGame': 'New Game',
   'lobby.hub.newGameDesc': 'Single Play · AI Spectate · Create Online Room',

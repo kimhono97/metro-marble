@@ -28,6 +28,7 @@ export const KO_MESSAGES = {
   'share.summaryMeta': '시드 #{seed} · 총 {moves}수',
   'share.summaryRow': '{name} — {worth}{unit} (현금 {cash}{unit} · {owned}역{extra})',
   'share.summaryHq': ' · 본사 {hq}',
+  'share.summaryPlayAgain': '한 판 더? {url}',
   'history.invalidFile': '올바른 Metro Marble 리플레이 파일(.mmreplay.json)이 아닙니다.',
   'lobby.hub.newGame': '새 게임 시작',
   'lobby.hub.newGameDesc': '싱글 대전 · AI 관전 · 온라인 방 만들기',

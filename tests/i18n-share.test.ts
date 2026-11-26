@@ -27,7 +27,8 @@ describe('Shareable replay summary follows the UI locale', () => {
       const text = formatShareableSummary(record, 'Seoul', '$', locale);
       expect(text).not.toMatch(HANGUL);
       expect(text).toContain('Alpha');
-      expect(text.split('\n')).toHaveLength(3 + record.ranking.length);
+      expect(text.split('\n')).toHaveLength(4 + record.ranking.length);
+      expect(text.split('\n').pop()).toContain('metro-marble.vercel.app');
     });
   }
 
@@ -36,6 +37,7 @@ describe('Shareable replay summary follows the UI locale', () => {
     expect(text).toContain('라운드');
     expect(text).toContain('🥇 Alpha');
     expect(text).toContain('4위 Delta');
+    expect(text.split('\n').pop()).toBe('한 판 더? metro-marble.vercel.app');
   });
 
   it('invalid replay JSON is rejected', () => {

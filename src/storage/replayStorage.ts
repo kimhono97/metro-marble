@@ -48,6 +48,9 @@ export function downloadReplayJson(record: ReplayRecord): void {
 }
 
 /** Plain-text result summary for clipboard sharing (medal emoji are kept: this is text, not UI). */
+/** Public app address appended to copied result summaries (no scheme, so it stays short). */
+export const SHARE_APP_URL = 'metro-marble.vercel.app';
+
 export function formatShareableSummary(
   record: ReplayRecord,
   mapName: string,
@@ -73,6 +76,7 @@ export function formatShareableSummary(
       });
       return `${medals[idx] ?? translate(locale, 'gameover.rankN', { rank: r.rank })} ${row}`;
     }),
+    translate(locale, 'share.summaryPlayAgain', { url: SHARE_APP_URL }),
   ];
   return lines.join('\n');
 }

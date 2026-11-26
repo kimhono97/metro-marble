@@ -26,6 +26,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'share.summaryMeta': '种子 #{seed} · 共 {moves} 步',
   'share.summaryRow': '{name} — {worth}{unit}（现金 {cash}{unit} · {owned} 站{extra}）',
   'share.summaryHq': ' · 总部 {hq}',
+  'share.summaryPlayAgain': '再来一局？ {url}',
   'history.invalidFile': '不是有效的 Metro Marble 回放文件 (.mmreplay.json)。',
   'lobby.hub.newGame': '开始新游戏',
   'lobby.hub.newGameDesc': '单人对战 · AI观战 · 创建联机房间',
