@@ -1,0 +1,282 @@
+/**
+ * Balance & AI gate for city maps (AGENTS.md §2.3): multi-scenario LocalAiAdapter self-play.
+ *
+ *   npx tsx scripts/balance-benchmark.ts                         # moscow vs seoul, all scenarios
+ *   npx tsx scripts/balance-benchmark.ts --maps seoul,moscow --games 120 --seed 1
+ *   npx tsx scripts/balance-benchmark.ts --scenarios classic,hyper --json out.json
+ *
+ * For every map × scenario it plays two deterministic series (seed + game index):
+ *   - mirror: 4 × medium AI. Measures traffic distribution (CV of cumulative stops over
+ *     playable cells) and HQ fairness: HQs are assigned round-robin over the six
+ *     candidates (the AI would otherwise always pick the same favourites), so every
+ *     candidate is played equally often from every seat.
+ *   - ladder: beginner / weak / medium / strong, seats rotated every game so seat order
+ *     cancels out. Measures win-rate separation between difficulty tiers.
+ * The first map listed is the reference (Seoul by default); others are reported against it.
+ */
+import { GameSession, PlayerAction, PlayerPort, PlayerView, RuleOptions } from '../src/core';
+import { AiDifficulty, LocalAiAdapter } from '../src/ai/localAi';
+import { CITY_MAPS, getCityMapById } from '../src/maps';
+import type { CityMapSpec, GameState } from '../src/core';
+import { writeFileSync } from 'node:fs';
+
+type ScenarioId = 'classic' | 'speed' | 'hyper' | 'trade' | 'takeover';
+
+const STANDARD_MARKET = { marketBeta: 0.1, marketMinFactor: 0.8, marketMaxFactor: 1.2 };
+const DYNAMIC_MARKET = { marketBeta: 0.2, marketMinFactor: 0.6, marketMaxFactor: 1.4 };
+
+/** Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes) */
+const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
+  classic: { preset: 'classic' },
+  speed: {
+    preset: 'custom',
+    maxRounds: 20,
+    loopDirection: 'cw',
+    transferMode: 'choice',
+    buildRule: 'free',
+    maxBuildsPerTurn: 2,
+    settlementInterval: 3,
+    ...STANDARD_MARKET,
+  },
+  hyper: {
+    preset: 'custom',
+    maxRounds: 30,
+    loopDirection: 'ccw',
+    transferMode: 'choice',
+    startingCash: 2200,
+    buildRule: 'free',
+    maxBuildsPerTurn: 3,
+    settlementInterval: 3,
+    enableTakeover: true,
+    enableTrade: true,
+    ...DYNAMIC_MARKET,
+  },
+  trade: { preset: 'custom', enableTrade: true },
+  takeover: { preset: 'custom', enableTakeover: true },
+};
+
+const LADDER: AiDifficulty[] = ['beginner', 'weak', 'medium', 'strong'];
+const PLAYERS = [0, 1, 2, 3].map((i) => ({ id: `p${i}`, name: `P${i}`, color: '#888888' }));
+
+interface Args {
+  maps: string[];
+  scenarios: ScenarioId[];
+  games: number;
+  seed: number;
+  json?: string;
+}
+
+function parseArgs(argv: string[]): Args {
+  const get = (flag: string) => {
+    const i = argv.indexOf(flag);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
+  const maps = (get('--maps') ?? 'seoul,moscow').split(',').map((s) => s.trim());
+  for (const id of maps) getCityMapById(id); // throws on typos
+  const scenarios = (get('--scenarios') ?? Object.keys(SCENARIOS).join(',')).split(',') as ScenarioId[];
+  for (const s of scenarios) if (!SCENARIOS[s]) throw new Error(`Unknown scenario: ${s}`);
+  return {
+    maps,
+    scenarios,
+    games: Number(get('--games') ?? 80),
+    seed: Number(get('--seed') ?? 20261126),
+    json: get('--json'),
+  };
+}
+
+/** Delegates to the AI except for the HQ pick, which is forced to a benchmark-assigned station */
+class ForcedHqPort implements PlayerPort {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: PlayerPort['kind'];
+  constructor(private readonly inner: LocalAiAdapter, private readonly hqStationId: string) {
+    this.id = inner.id;
+    this.name = inner.name;
+    this.kind = inner.kind;
+  }
+  requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction> {
+    const forced = legalActions.find((a) => a.type === 'CHOOSE_HQ' && a.stationId === this.hqStationId);
+    return forced ? Promise.resolve(forced) : this.inner.requestAction(view, legalActions);
+  }
+}
+
+async function playGame(
+  map: CityMapSpec,
+  rules: Partial<RuleOptions>,
+  seats: AiDifficulty[],
+  seed: number,
+  forcedHqs?: string[]
+): Promise<GameState> {
+  const ports: PlayerPort[] = seats.map((difficulty, i) => {
+    const ai = new LocalAiAdapter({ id: `p${i}`, name: `P${i}`, difficulty, map });
+    return forcedHqs ? new ForcedHqPort(ai, forcedHqs[i]) : ai;
+  });
+  const session = new GameSession({ map, players: PLAYERS, ports, seed, rules });
+  const state = await session.runToEnd(20000);
+  if (state.phase !== 'GAME_OVER') throw new Error(`${map.id} seed ${seed} did not finish`);
+  return state;
+}
+
+const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
+const cv = (xs: number[]) => {
+  const m = mean(xs);
+  return m === 0 ? 0 : Math.sqrt(mean(xs.map((x) => (x - m) ** 2))) / m;
+};
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+
+interface ScenarioResult {
+  map: string;
+  scenario: ScenarioId;
+  games: number;
+  trafficCv: number;
+  zoneTrafficCv: number;
+  busiest: string[];
+  quietest: string[];
+  hq: { station: string; picks: number; winRate: number }[];
+  hqWinSpread: number;
+  hqMaxDeviation: number;
+  ladder: Record<AiDifficulty, number>;
+  ladderMonotonic: boolean;
+  ladderMinGap: number;
+  avgRounds: number;
+  bankruptRate: number;
+}
+
+async function runScenario(map: CityMapSpec, scenario: ScenarioId, args: Args): Promise<ScenarioResult> {
+  const rules = SCENARIOS[scenario];
+  const cellIds = Object.values(map.stations)
+    .filter((s) => s.isCell)
+    .map((s) => s.id);
+  const stops: Record<string, number> = Object.fromEntries(cellIds.map((id) => [id, 0]));
+  const hqPicks: Record<string, number> = {};
+  const hqWins: Record<string, number> = {};
+  let rounds = 0;
+  let bankrupt = 0;
+
+  for (let g = 0; g < args.games; g++) {
+    const hqs = map.hqCandidates;
+    const forced = [0, 1, 2, 3].map((i) => hqs[(g + i) % hqs.length]);
+    const state = await playGame(map, rules, ['medium', 'medium', 'medium', 'medium'], args.seed + g, forced);
+    for (const id of cellIds) stops[id] += state.cells[id]?.stops ?? 0;
+    for (const p of state.players) {
+      if (!p.hqStationId) continue;
+      hqPicks[p.hqStationId] = (hqPicks[p.hqStationId] ?? 0) + 1;
+      if (state.winnerOrder[0] === p.index) hqWins[p.hqStationId] = (hqWins[p.hqStationId] ?? 0) + 1;
+      if (p.bankrupt) bankrupt += 1;
+    }
+    rounds += state.round;
+  }
+
+  const ladderWins: Record<AiDifficulty, number> = { beginner: 0, weak: 0, medium: 0, strong: 0 };
+  for (let g = 0; g < args.games; g++) {
+    const seats = LADDER.map((_, i) => LADDER[(i + g) % LADDER.length]);
+    const state = await playGame(map, rules, seats, args.seed + 100_000 + g);
+    ladderWins[seats[state.winnerOrder[0]]] += 1;
+  }
+  const ladder = Object.fromEntries(
+    LADDER.map((d) => [d, ladderWins[d] / args.games])
+  ) as Record<AiDifficulty, number>;
+  const ladderRates = LADDER.map((d) => ladder[d]);
+  const gaps = ladderRates.slice(1).map((r, i) => r - ladderRates[i]);
+
+  const byStops = [...cellIds].sort((a, b) => stops[b] - stops[a]);
+  const zoneStops = map.zones.map((z) => mean(z.stations.map((s) => stops[s])));
+  const hq = map.hqCandidates.map((station) => ({
+    station,
+    picks: hqPicks[station] ?? 0,
+    winRate: hqPicks[station] ? (hqWins[station] ?? 0) / hqPicks[station] : 0,
+  }));
+  const picked = hq.filter((h) => h.picks > 0);
+  const hqRates = picked.map((h) => h.winRate);
+
+  return {
+    map: map.id,
+    scenario,
+    games: args.games,
+    trafficCv: cv(cellIds.map((id) => stops[id])),
+    zoneTrafficCv: cv(zoneStops),
+    busiest: byStops.slice(0, 3),
+    quietest: byStops.slice(-3),
+    hq,
+    hqWinSpread: hqRates.length ? Math.max(...hqRates) - Math.min(...hqRates) : 0,
+    hqMaxDeviation: hqRates.length ? Math.max(...hqRates.map((r) => Math.abs(r - 0.25))) : 0,
+    ladder,
+    ladderMonotonic: gaps.every((g) => g >= 0),
+    ladderMinGap: Math.min(...gaps),
+    avgRounds: rounds / args.games,
+    bankruptRate: bankrupt / (args.games * 4),
+  };
+}
+
+function printTable(results: ScenarioResult[], reference: string): void {
+  const header = [
+    'scenario',
+    'map',
+    'trafficCV',
+    'zoneCV',
+    'HQ win spread',
+    'HQ max |Δ25%|',
+    'ladder b/w/m/s',
+    'monotonic',
+    'min gap',
+    'rounds',
+    'bankrupt',
+  ];
+  const rows = results.map((r) => [
+    r.scenario,
+    r.map === reference ? `${r.map} (ref)` : r.map,
+    r.trafficCv.toFixed(3),
+    r.zoneTrafficCv.toFixed(3),
+    pct(r.hqWinSpread),
+    pct(r.hqMaxDeviation),
+    LADDER.map((d) => pct(r.ladder[d])).join(' / '),
+    r.ladderMonotonic ? 'yes' : 'NO',
+    pct(r.ladderMinGap),
+    r.avgRounds.toFixed(1),
+    pct(r.bankruptRate),
+  ]);
+  const widths = header.map((h, i) => Math.max(h.length, ...rows.map((row) => row[i].length)));
+  const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join(' | ');
+  console.log(line(header));
+  console.log(widths.map((w) => '-'.repeat(w)).join('-|-'));
+  for (const row of rows) console.log(line(row));
+
+  console.log('\nHQ candidates (mirror series: picks, win rate)');
+  for (const r of results) {
+    const parts = r.hq.map((h) => `${h.station} ${h.picks}/${pct(h.winRate)}`).join(', ');
+    console.log(`  ${r.scenario.padEnd(8)} ${r.map.padEnd(8)} ${parts}`);
+  }
+  console.log('\nTraffic extremes (busiest → quietest cells)');
+  for (const r of results) {
+    console.log(`  ${r.scenario.padEnd(8)} ${r.map.padEnd(8)} ${r.busiest.join(', ')}  …  ${r.quietest.join(', ')}`);
+  }
+}
+
+async function main(): Promise<void> {
+  const args = parseArgs(process.argv.slice(2));
+  const started = Date.now();
+  console.log(
+    `Balance benchmark: maps=${args.maps.join(',')} scenarios=${args.scenarios.join(',')} ` +
+      `games=${args.games} (×2 series) seed=${args.seed} (available maps: ${CITY_MAPS.map((m) => m.id).join(', ')})\n`
+  );
+  const results: ScenarioResult[] = [];
+  for (const scenario of args.scenarios) {
+    for (const id of args.maps) {
+      const t0 = Date.now();
+      results.push(await runScenario(getCityMapById(id), scenario, args));
+      console.error(`  done ${scenario}/${id} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+    }
+  }
+  console.log('');
+  printTable(results, args.maps[0]);
+  console.log(`\nTotal ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  if (args.json) {
+    writeFileSync(args.json, JSON.stringify({ args, results }, null, 2));
+    console.log(`JSON written to ${args.json}`);
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
