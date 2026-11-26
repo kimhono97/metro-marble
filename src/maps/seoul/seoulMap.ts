@@ -491,6 +491,7 @@ function buildSeoulStations(): Record<string, StationSpec> {
             id: stId,
             name: stId,
             fullName: stId,
+            i18n: SEOUL_STATION_I18N[stId],
             lat: geo ? geo[0] : st0.lat + (st1.lat - st0.lat) * t,
             lng: geo ? geo[1] : st0.lng + (st1.lng - st0.lng) * t,
             x: Number(cx.toFixed(3)),

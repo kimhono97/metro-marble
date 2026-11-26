@@ -55,13 +55,17 @@ describe('City map i18n covers every active locale', () => {
     });
   }
 
-  it('the Moscow map is localized in full (cells and dots alike)', () => {
-    const moscow = CITY_MAPS.find((m) => m.id === 'moscow')!;
-    for (const st of Object.values(moscow.stations)) {
-      expect(st.i18n, `moscow station ${st.id} has i18n`).toBeDefined();
-    }
-    for (const card of moscow.cards) expect(card.i18n, `moscow card ${card.id} has i18n`).toBeDefined();
-  });
+  // The per-entry check above skips entries with no i18n at all, so maps that are known to
+  // be fully localized also assert that every node (cells and dots alike) carries i18n.
+  for (const mapId of ['moscow', 'seoul']) {
+    it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
+      const map = CITY_MAPS.find((m) => m.id === mapId)!;
+      for (const st of Object.values(map.stations)) {
+        expect(st.i18n, `${mapId} station ${st.id} has i18n`).toBeDefined();
+      }
+      for (const card of map.cards) expect(card.i18n, `${mapId} card ${card.id} has i18n`).toBeDefined();
+    });
+  }
 });
 
 describe('Russian currency formatting', () => {
