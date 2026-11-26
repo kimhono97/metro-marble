@@ -61,6 +61,12 @@ node scripts/qa-capture.mjs <output_dir>    # Playwright captures across 390x844
 node scripts/qa-map-spots.mjs <output_dir> --map tokyo --lang ja 銀座 秋葉原   # 3D close-ups of map spots
 ```
 
+**Long-running runs** (the balance benchmark, multi-minute AI/balance experiment loops):
+- Run them in the background, and keep their outputs under `docs/qa/` (git-ignored).
+- Answer "how far along is it?" from the progress file, not by guessing or stopping the run. `balance-benchmark.ts` keeps `docs/qa/balance-progress.txt` current: status, games done/total, ETA, the series in flight, and the finished summary rows. With `--json` it also flushes partial results after each scenario.
+- New long-running scripts or experiment loops get the same kind of progress file: small, rewritten atomically every few seconds, and holding only what answers "where is it and what has it found so far". Do not write per-iteration log spam.
+- A side session running such experiments for a long time should commit or report its intermediate findings at milestones rather than only at the very end.
+
 ---
 
 ## 5. UI, Responsive & QA Workflow

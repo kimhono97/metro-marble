@@ -5,6 +5,14 @@
  *   npx tsx scripts/balance-benchmark.ts --maps seoul,moscow --games 120 --seed 1
  *   npx tsx scripts/balance-benchmark.ts --scenarios classic,hyper --json out.json
  *
+ * Full runs take minutes (≈0.07 s per game; 5 scenarios × 3 maps × 200 games × 2 series
+ * ≈ 10 min), so run them in the background. Progress is written to a small text file
+ * (default docs/qa/balance-progress.txt, git-ignored; --progress <file> to change):
+ * status, games done / total, ETA, the series in flight, and the finished rows of the
+ * summary table. It is replaced atomically every few seconds, so read it at any time to
+ * answer "how far along is it?". With --json, finished scenarios are also flushed to the
+ * JSON after each one (`partial: true`), so a crash keeps the results so far.
+ *
  * For every map × scenario it plays two deterministic series (seed + game index):
  *   - mirror: 4 × medium AI. Measures traffic distribution (CV of cumulative stops over
  *     playable cells) and HQ fairness: HQs are assigned round-robin over the six
@@ -18,7 +26,8 @@ import { GameSession, PlayerAction, PlayerPort, PlayerView, RuleOptions } from '
 import { AiDifficulty, LocalAiAdapter } from '../src/ai/localAi';
 import { CITY_MAPS, getCityMapById } from '../src/maps';
 import type { CityMapSpec, GameState } from '../src/core';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 
 type ScenarioId = 'classic' | 'speed' | 'hyper' | 'trade' | 'takeover';
 
@@ -64,6 +73,7 @@ interface Args {
   games: number;
   seed: number;
   json?: string;
+  progress: string;
 }
 
 function parseArgs(argv: string[]): Args {
@@ -81,6 +91,7 @@ function parseArgs(argv: string[]): Args {
     games: Number(get('--games') ?? 80),
     seed: Number(get('--seed') ?? 20261126),
     json: get('--json'),
+    progress: get('--progress') ?? 'docs/qa/balance-progress.txt',
   };
 }
 
@@ -117,6 +128,67 @@ async function playGame(
   return state;
 }
 
+const fmtDuration = (ms: number) => {
+  const s = Math.round(ms / 1000);
+  return s >= 60 ? `${Math.floor(s / 60)}m${String(s % 60).padStart(2, '0')}s` : `${s}s`;
+};
+
+/** A small progress file, replaced atomically (tmp + rename) so readers never see a partial write */
+class ProgressFile {
+  private done = 0;
+  private current = '';
+  private lastWrite = 0;
+  private readonly started = Date.now();
+  private tableLines: string[] = [];
+
+  constructor(
+    private readonly path: string,
+    private readonly total: number,
+    private readonly header: string
+  ) {
+    mkdirSync(dirname(path), { recursive: true });
+    this.write('running', true);
+  }
+
+  game(current: string): void {
+    this.done += 1;
+    this.current = current;
+    this.write('running');
+  }
+
+  scenarioDone(tableLines: string[]): void {
+    this.tableLines = tableLines;
+    this.write('running', true);
+  }
+
+  finish(status: 'done' | 'failed', note = ''): void {
+    this.current = note;
+    this.write(status, true);
+  }
+
+  private write(status: string, force = false): void {
+    const now = Date.now();
+    if (!force && now - this.lastWrite < 3000) return;
+    this.lastWrite = now;
+    const elapsed = now - this.started;
+    const eta = this.done > 0 && status === 'running' ? ((this.total - this.done) * elapsed) / this.done : 0;
+    const label = status === 'running' ? 'now' : 'note';
+    const lines = [
+      `status: ${status}`,
+      `updated: ${new Date(now).toISOString()}  elapsed ${fmtDuration(elapsed)}${eta ? `  eta ~${fmtDuration(eta)}` : ''}`,
+      `progress: ${this.done}/${this.total} games (${((this.done / this.total) * 100).toFixed(0)}%)` +
+        (this.current ? `  ${label}: ${this.current}` : ''),
+      this.header,
+      '',
+      ...(this.tableLines.length ? ['finished scenarios:', ...this.tableLines] : ['finished scenarios: none yet']),
+      '',
+    ];
+    const tmp = `${this.path}.tmp`;
+    writeFileSync(tmp, lines.join('\n'));
+    renameSync(tmp, this.path);
+  }
+}
+
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
 const cv = (xs: number[]) => {
   const m = mean(xs);
@@ -142,7 +214,12 @@ interface ScenarioResult {
   bankruptRate: number;
 }
 
-async function runScenario(map: CityMapSpec, scenario: ScenarioId, args: Args): Promise<ScenarioResult> {
+async function runScenario(
+  map: CityMapSpec,
+  scenario: ScenarioId,
+  args: Args,
+  onGame: (series: 'mirror' | 'ladder', gamesDone: number) => void
+): Promise<ScenarioResult> {
   const rules = SCENARIOS[scenario];
   const cellIds = Object.values(map.stations)
     .filter((s) => s.isCell)
@@ -165,6 +242,7 @@ async function runScenario(map: CityMapSpec, scenario: ScenarioId, args: Args): 
       if (p.bankrupt) bankrupt += 1;
     }
     rounds += state.round;
+    onGame('mirror', g + 1);
   }
 
   const ladderWins: Record<AiDifficulty, number> = { beginner: 0, weak: 0, medium: 0, strong: 0 };
@@ -172,6 +250,7 @@ async function runScenario(map: CityMapSpec, scenario: ScenarioId, args: Args): 
     const seats = LADDER.map((_, i) => LADDER[(i + g) % LADDER.length]);
     const state = await playGame(map, rules, seats, args.seed + 100_000 + g);
     ladderWins[seats[state.winnerOrder[0]]] += 1;
+    onGame('ladder', g + 1);
   }
   const ladder = Object.fromEntries(
     LADDER.map((d) => [d, ladderWins[d] / args.games])
@@ -208,7 +287,7 @@ async function runScenario(map: CityMapSpec, scenario: ScenarioId, args: Args): 
   };
 }
 
-function printTable(results: ScenarioResult[], reference: string): void {
+function formatSummaryTable(results: ScenarioResult[], reference: string): string[] {
   const header = [
     'scenario',
     'map',
@@ -237,9 +316,11 @@ function printTable(results: ScenarioResult[], reference: string): void {
   ]);
   const widths = header.map((h, i) => Math.max(h.length, ...rows.map((row) => row[i].length)));
   const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join(' | ');
-  console.log(line(header));
-  console.log(widths.map((w) => '-'.repeat(w)).join('-|-'));
-  for (const row of rows) console.log(line(row));
+  return [line(header), widths.map((w) => '-'.repeat(w)).join('-|-'), ...rows.map(line)];
+}
+
+function printTable(results: ScenarioResult[], reference: string): void {
+  for (const l of formatSummaryTable(results, reference)) console.log(l);
 
   console.log('\nHQ candidates (mirror series: picks, win rate)');
   for (const r of results) {
@@ -255,23 +336,37 @@ function printTable(results: ScenarioResult[], reference: string): void {
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const started = Date.now();
-  console.log(
+  const header =
     `Balance benchmark: maps=${args.maps.join(',')} scenarios=${args.scenarios.join(',')} ` +
-      `games=${args.games} (×2 series) seed=${args.seed} (available maps: ${CITY_MAPS.map((m) => m.id).join(', ')})\n`
-  );
+    `games=${args.games} (×2 series) seed=${args.seed}`;
+  console.log(`${header} (available maps: ${CITY_MAPS.map((m) => m.id).join(', ')})`);
+  console.log(`Progress file: ${args.progress}\n`);
+  const progress = new ProgressFile(args.progress, args.scenarios.length * args.maps.length * args.games * 2, header);
   const results: ScenarioResult[] = [];
-  for (const scenario of args.scenarios) {
-    for (const id of args.maps) {
-      const t0 = Date.now();
-      results.push(await runScenario(getCityMapById(id), scenario, args));
-      console.error(`  done ${scenario}/${id} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  try {
+    for (const scenario of args.scenarios) {
+      for (const id of args.maps) {
+        const t0 = Date.now();
+        results.push(
+          await runScenario(getCityMapById(id), scenario, args, (series, n) =>
+            progress.game(`${scenario}/${id} ${series} ${n}/${args.games}`)
+          )
+        );
+        console.error(`  done ${scenario}/${id} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+        progress.scenarioDone(formatSummaryTable(results, args.maps[0]));
+        if (args.json) writeFileSync(args.json, JSON.stringify({ args, partial: true, results }, null, 2));
+      }
     }
+  } catch (err) {
+    progress.finish('failed', err instanceof Error ? err.message : String(err));
+    throw err;
   }
+  progress.finish('done');
   console.log('');
   printTable(results, args.maps[0]);
   console.log(`\nTotal ${((Date.now() - started) / 1000).toFixed(1)}s`);
   if (args.json) {
-    writeFileSync(args.json, JSON.stringify({ args, results }, null, 2));
+    writeFileSync(args.json, JSON.stringify({ args, partial: false, results }, null, 2));
     console.log(`JSON written to ${args.json}`);
   }
 }
