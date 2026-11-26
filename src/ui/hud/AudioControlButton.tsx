@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioPrefs, soundEngine } from '../../audio/soundEngine';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 export const AudioControlButton: React.FC = () => {
   const { t } = useI18n();
@@ -36,7 +37,7 @@ export const AudioControlButton: React.FC = () => {
           setOpen((v) => !v);
         }}
       >
-        {allMuted ? '🔇' : '🔊'}
+        <UiIcon name={allMuted ? 'soundOff' : 'soundOn'} pos="solo" />
       </button>
 
       {open && (

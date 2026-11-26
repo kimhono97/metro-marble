@@ -19,6 +19,13 @@ import {
   parseReplayJson,
 } from '../../storage/replayStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
+import { UiIcon, UiIconName } from '../icons';
+
+const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
+  classic: 'presetClassic',
+  speed: 'presetSpeed',
+  hyper: 'presetHyper',
+};
 import { AudioControlButton } from '../hud/AudioControlButton';
 import { GameManualModal } from '../hud/GameManualModal';
 import { soundEngine } from '../../audio/soundEngine';
@@ -702,11 +709,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         title="Manual"
         onClick={() => setShowManualModal(true)}
       >
-        ❓
+        <UiIcon name="help" pos="solo" />
       </button>
       <AudioControlButton />
       <label className="lang-picker" aria-label="Language">
-        <span className="lang-picker-icon" aria-hidden="true">🌐</span>
+        <span className="lang-picker-icon" aria-hidden="true">
+          <UiIcon name="language" pos="solo" />
+        </span>
         <select
           className="lang-select"
           value={locale}
@@ -758,14 +767,22 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               className="btn"
               onClick={() => setView('hub')}
             >
-              {t('lobby.backHome')}
+              <UiIcon name="back" />{t('lobby.backHome')}
             </button>
             <h1 className="lobby-sub-title">
-              {view === 'setup'
-                ? t('lobby.setupTitle')
-                : view === 'join'
-                ? t('lobby.hub.joinRoom')
-                : t('lobby.hub.history', { count: history.length })}
+              {view === 'setup' ? (
+                t('lobby.setupTitle')
+              ) : view === 'join' ? (
+                <>
+                  <UiIcon name="link" />
+                  {t('lobby.hub.joinRoom')}
+                </>
+              ) : (
+                <>
+                  <UiIcon name="history" />
+                  {t('lobby.hub.history', { count: history.length })}
+                </>
+              )}
             </h1>
             {renderLangPicker()}
           </header>
@@ -794,7 +811,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 className="hub-hero-btn"
                 onClick={() => setView('setup')}
               >
-                <span className="hub-btn-title">{t('lobby.hub.newGame')}</span>
+                <span className="hub-btn-title"><UiIcon name="newGame" />{t('lobby.hub.newGame')}</span>
                 <span className="hub-btn-sub">{t('lobby.hub.newGameDesc')}</span>
               </button>
 
@@ -804,7 +821,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   className="hub-card-btn"
                   onClick={() => setView('join')}
                 >
-                  <span className="hub-btn-title">{t('lobby.hub.joinRoom')}</span>
+                  <span className="hub-btn-title"><UiIcon name="link" />{t('lobby.hub.joinRoom')}</span>
                   <span className="hub-btn-sub">{t('lobby.hub.joinRoomDesc')}</span>
                 </button>
                 <button
@@ -816,7 +833,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   }}
                 >
                   <span className="hub-btn-title">
-                    {t('lobby.hub.history', { count: history.length })}
+                    <UiIcon name="history" />{t('lobby.hub.history', { count: history.length })}
                   </span>
                   <span className="hub-btn-sub">{t('lobby.hub.historyDesc')}</span>
                 </button>
@@ -838,7 +855,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 disabled={hostSnapshot !== null}
                 onClick={() => setPlayMode('single')}
               >
-                {t('lobby.mode.single')}
+                <UiIcon name="newGame" />{t('lobby.mode.single')}
               </button>
               <button
                 type="button"
@@ -847,7 +864,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 className={`mode-switch-tab ${playMode === 'online' ? 'active' : ''}`}
                 onClick={() => setPlayMode('online')}
               >
-                {t('lobby.mode.online')}
+                <UiIcon name="online" />{t('lobby.mode.online')}
               </button>
             </div>
 
@@ -896,7 +913,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   className="btn"
                   onClick={() => setShowRulesModal(true)}
                 >
-                  {t('lobby.rulesModalBtn')}
+                  <UiIcon name="settings" />{t('lobby.rulesModalBtn')}
                 </button>
               </div>
               <div className="preset-grid">
@@ -907,7 +924,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     className={`preset-card ${activePreset === pid ? 'selected' : ''}`}
                     onClick={() => applyPreset(pid)}
                   >
-                    <div className="preset-title">{t(`lobby.preset.${pid}`)}</div>
+                    <div className="preset-title">
+                      <UiIcon name={PRESET_ICONS[pid]} />
+                      {t(`lobby.preset.${pid}`)}
+                    </div>
                     <div className="preset-desc">{t(`lobby.preset.${pid}Desc`)}</div>
                   </button>
                 ))}
@@ -943,10 +963,16 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   )}
                 </span>
                 {enableTakeover && (
-                  <span className="rule-chip accent">⚡ {t('lobby.setting.takeover')}</span>
+                  <span className="rule-chip accent">
+                    <UiIcon name="takeover" />
+                    {t('lobby.setting.takeover')}
+                  </span>
                 )}
                 {enableTrade && (
-                  <span className="rule-chip accent">🤝 {t('lobby.setting.trade')}</span>
+                  <span className="rule-chip accent">
+                    <UiIcon name="trade" />
+                    {t('lobby.setting.trade')}
+                  </span>
                 )}
               </div>
             </section>
@@ -958,10 +984,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   <div className="section-row">
                     <h2>{t('lobby.section.players')}</h2>
                     {isSpectateMode ? (
-                      <span className="spectate-pill">{t('lobby.spectateBadge')}</span>
+                      <span className="spectate-pill"><UiIcon name="spectate" />{t('lobby.spectateBadge')}</span>
                     ) : localHumanCount >= 2 ? (
                       <span className="spectate-pill" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>
-                        👥 {localHumanCount}P
+                        <UiIcon name="roster" />
+                        {localHumanCount}P
                       </span>
                     ) : null}
                   </div>
@@ -1034,7 +1061,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     <span>{t('lobby.hint.touch')}</span>
                   </div>
                   <button type="submit" className="btn btn-primary btn-xl">
-                    {isSpectateMode ? t('lobby.startSpectate') : t('lobby.startSingle')}
+                    {isSpectateMode ? <><UiIcon name="spectate" />{t('lobby.startSpectate')}</> : <><UiIcon name="newGame" />{t('lobby.startSingle')}</>}
                   </button>
                 </footer>
               </form>
@@ -1073,7 +1100,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       })
                     }
                   >
-                    {t('lobby.host.openRoom')}
+                    <UiIcon name="online" />{t('lobby.host.openRoom')}
                   </button>
                 </footer>
               </section>
@@ -1088,10 +1115,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button type="button" className="btn btn-primary" onClick={handleCopyInvite}>
-                      {copied ? t('lobby.host.copiedInvite') : t('lobby.host.copyInvite')}
+                      {copied ? <><UiIcon name="check" />{t('lobby.host.copiedInvite')}</> : <><UiIcon name="link" />{t('lobby.host.copyInvite')}</>}
                     </button>
                     <button type="button" className="btn btn-success" onClick={handleCopyAgentPrompt}>
-                      {copiedAgent ? t('lobby.host.copiedAgent') : t('lobby.host.copyAgent')}
+                      {copiedAgent ? <><UiIcon name="check" />{t('lobby.host.copiedAgent')}</> : <><UiIcon name="agent" />{t('lobby.host.copyAgent')}</>}
                     </button>
                     <button type="button" className="btn btn-danger" onClick={onCloseHostRoom}>
                       {t('lobby.host.closeRoom')}
@@ -1112,8 +1139,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                             ? t('lobby.host.hostMe')
                             : seat.kind === 'remote'
                             ? seat.connected
-                              ? t('lobby.host.onlineJoined')
-                              : t('lobby.host.waitingJoin')
+                              ? <><UiIcon name="connected" color="#22c55e" size="0.72em" />{t('lobby.host.onlineJoined')}</>
+                              : <><UiIcon name="waiting" />{t('lobby.host.waitingJoin')}</>
                             : t('lobby.role.localAi')}
                         </div>
                         <div className="roster-ai-name">
@@ -1193,9 +1220,17 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <footer className="lobby-footer">
                   <div className="lobby-hints">
                     <span>
-                      {allRemoteSeatsReady
-                        ? t('lobby.host.allReady')
-                        : t('lobby.host.waitingSeats')}
+                      {allRemoteSeatsReady ? (
+                        <>
+                          <UiIcon name="check" />
+                          {t('lobby.host.allReady')}
+                        </>
+                      ) : (
+                        <>
+                          <UiIcon name="waiting" />
+                          {t('lobby.host.waitingSeats')}
+                        </>
+                      )}
                     </span>
                   </div>
                   <button
@@ -1204,7 +1239,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     disabled={!allRemoteSeatsReady}
                     onClick={onStartHostGame}
                   >
-                    {t('lobby.host.startOnline')}
+                    <UiIcon name="newGame" />{t('lobby.host.startOnline')}
                   </button>
                 </footer>
               </>
@@ -1256,7 +1291,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       )
                     }
                   >
-                    {t('lobby.join.submit')}
+                    <UiIcon name="link" />{t('lobby.join.submit')}
                   </button>
                   {guestConnStatus && (
                     <span className="muted">{t('lobby.join.status', { status: guestConnStatus })}</span>
@@ -1289,13 +1324,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                           </div>
                           <div className="roster-role">
                             {isMe
-                              ? t('lobby.seat.me')
+                              ? <><UiIcon name="me" />{t('lobby.seat.me')}</>
                               : seat.kind === 'host'
                               ? t('lobby.seat.host')
                               : seat.kind === 'remote'
                               ? seat.connected
-                                ? t('lobby.seat.connected')
-                                : t('lobby.seat.waiting')
+                                ? <><UiIcon name="connected" color="#22c55e" size="0.72em" />{t('lobby.seat.connected')}</>
+                                : <><UiIcon name="waiting" />{t('lobby.seat.waiting')}</>
                               : t('lobby.role.localAi')}
                           </div>
                           <div className="roster-ai-name">
@@ -1327,7 +1362,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               <div className="section-row">
                 <h2>{t('history.title')}</h2>
                 <label className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  {t('history.openFile')}
+                  <UiIcon name="openFile" />{t('history.openFile')}
                   <input
                     type="file"
                     accept=".json,.mmreplay.json"
@@ -1384,7 +1419,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         </div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           <button type="button" className="btn btn-primary" onClick={() => onPlayReplay(rec)}>
-                            {t('history.play')}
+                            <UiIcon name="replay" />{t('history.play')}
                           </button>
                           <button
                             type="button"
@@ -1397,10 +1432,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                               setTimeout(() => setCopiedReplayId(null), 1500);
                             }}
                           >
-                            {copiedReplayId === rec.id ? t('history.copied') : t('history.share')}
+                            {copiedReplayId === rec.id ? <><UiIcon name="check" />{t('history.copied')}</> : <><UiIcon name="share" />{t('history.share')}</>}
                           </button>
                           <button type="button" className="btn" onClick={() => downloadReplayJson(rec)}>
-                            {t('history.save')}
+                            <UiIcon name="save" />{t('history.save')}
                           </button>
                           <button
                             type="button"

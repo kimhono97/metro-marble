@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { CityMapSpec, GameState, PlayerAction } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 interface MyStationsPanelProps {
   map: CityMapSpec;
@@ -135,7 +136,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
                 {cell.mortgaged ? (
                   <span className="chip-badge mort">{t('trade.mortTag')}</span>
                 ) : cell.level > 0 ? (
-                  <span className="chip-badge lv">{cell.level === 5 ? '★' : `L${cell.level}`}</span>
+                  <span className="chip-badge lv">{cell.level === 5 ? <UiIcon name="complex" pos="solo" size="1.1em" /> : `L${cell.level}`}</span>
                 ) : null}
                 {canBuild && <span className="chip-badge plus">+</span>}
               </button>

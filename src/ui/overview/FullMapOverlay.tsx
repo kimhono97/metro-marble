@@ -1,6 +1,10 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor } from '../../core';
 import { useI18n } from '../../i18n';
+import { UI_ICONS } from '../icons';
+
+/** Lv5 complex marker drawn as a nested SVG inside the 2D map's world-unit coordinate space. */
+const ComplexIcon = UI_ICONS.complex;
 
 interface MapSvgProps {
   map: CityMapSpec;
@@ -296,7 +300,18 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
               stroke={zoneColor}
               strokeWidth={0.22}
             />
-            {cell && cell.level > 0 && !compact && (
+            {cell && cell.level === 5 && !compact && (
+              <ComplexIcon
+                x={st.x - 0.27}
+                y={st.z - 0.27}
+                size={0.54}
+                color="#fff"
+                fill="#fff"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+            )}
+            {cell && cell.level > 0 && cell.level < 5 && !compact && (
               <text
                 x={st.x}
                 y={st.z + 0.2}
@@ -305,7 +320,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
                 fontWeight="bold"
                 fill="#fff"
               >
-                {cell.level === 5 ? '★' : cell.level}
+                {cell.level}
               </text>
             )}
           </g>

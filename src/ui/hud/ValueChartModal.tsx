@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CityMapSpec, GameState, getPlayerNetWorth } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 type ChartViewMode = 'compare' | 'candle';
 
@@ -79,7 +80,7 @@ export const ValueChartModal: React.FC<{
             className={`chart-mode-tab ${viewMode === 'compare' ? 'active' : ''}`}
             onClick={() => setViewMode('compare')}
           >
-            {t('chart.tabCompare')}
+            <UiIcon name="chart" />{t('chart.tabCompare')}
           </button>
           <button
             type="button"
@@ -88,7 +89,7 @@ export const ValueChartModal: React.FC<{
             className={`chart-mode-tab ${viewMode === 'candle' ? 'active' : ''}`}
             onClick={() => setViewMode('candle')}
           >
-            {t('chart.tabCandle')}
+            <UiIcon name="candle" />{t('chart.tabCandle')}
           </button>
         </div>
 

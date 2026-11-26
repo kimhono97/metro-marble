@@ -20,6 +20,7 @@ import {
 import { LocalAiAdapter } from './ai/localAi';
 import { getCityMapById } from './maps';
 import { HumanUiAdapter, PendingHumanDecision } from './ui/adapters/humanUiAdapter';
+import { UiIcon } from './ui/icons';
 import {
   ActiveTrainMove,
   CameraMode,
@@ -317,8 +318,9 @@ function buildFeedbackForEvent(
       return {
         id,
         kind: 'auction',
-        actorName: `${buyer.name} ⚡ ${prevOwner.name}`,
+        actorName: `${buyer.name} → ${prevOwner.name}`,
         actorColor: buyer.color,
+        icon: 'takeover',
         title: `${translate(locale, 'feedback.stationTakenOver')} ${stName(ev.stationId)}`,
         amountText: fmt(-ev.price),
         positive: true,
@@ -395,7 +397,8 @@ function buildFeedbackForEvent(
         kind: 'auction',
         actorName: w.name,
         actorColor: w.color,
-        title: `🔨 ${stName(ev.stationId)} · ${translate(locale, 'feedback.auctionWon')}`,
+        icon: 'auction',
+        title: `${stName(ev.stationId)} · ${translate(locale, 'feedback.auctionWon')}`,
         auctionVisual: {
           stage: 'won',
           stationName: stName(ev.stationId),
@@ -428,7 +431,8 @@ function buildFeedbackForEvent(
         kind: 'alert',
         actorName: p.name,
         actorColor: '#ef4444',
-        title: `🚫 ${translate(locale, 'feedback.suspended')}`,
+        icon: 'suspended',
+        title: translate(locale, 'feedback.suspended'),
         subtitle: formatSuspendReason(ev.reason, map, locale),
       };
     }
@@ -451,6 +455,7 @@ function buildFeedbackForEvent(
         kind: 'trade',
         actorName: `${p.name} → ${tgt.name}`,
         actorColor: '#38bdf8',
+        icon: 'trade',
         title: translate(locale, 'trade.title'),
         tradeVisual: {
           stage: 'proposed',
@@ -482,6 +487,7 @@ function buildFeedbackForEvent(
         kind: 'trade',
         actorName: `${p.name} ⇄ ${tgt.name}`,
         actorColor: '#22c55e',
+        icon: 'trade',
         title: translate(locale, 'feedback.tradeAccepted'),
         tradeVisual: {
           stage: 'accepted',
@@ -502,6 +508,7 @@ function buildFeedbackForEvent(
         kind: 'trade',
         actorName: `${tgt.name} ✕ ${p.name}`,
         actorColor: '#ef4444',
+        icon: 'trade',
         title: translate(locale, 'feedback.tradeRejected'),
         tradeVisual: {
           stage: 'rejected',
@@ -1329,7 +1336,7 @@ export function App() {
         <div className={isMobile ? 'mobile-top-shell' : ''}>
           <header className="top-bar">
             <div className="brand">
-              <span className="brand-badge">▶</span>
+              <span className="brand-badge"><UiIcon name="play" pos="solo" /></span>
               <div>
                 <div className="brand-title">
                   {isSmallMobile
@@ -1349,7 +1356,7 @@ export function App() {
             </div>
             <div className="top-actions">
               <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
-                {isSmallMobile ? '📈' : t('topbar.valueChart')}
+                {isSmallMobile ? <UiIcon name="chart" pos="solo" /> : <><UiIcon name="chart" />{t('topbar.valueChart')}</>}
               </button>
               <button
                 className="btn btn-danger"
@@ -1418,7 +1425,8 @@ export function App() {
             {/* Row 1: Fixed-width Step Counter + Separated Action Caption */}
             <div className="replay-meta-row">
               <span className="replay-step-badge">
-                🎬 {replayStep} / {t('history.moves', { count: replayRecord.actions.length })}
+                <UiIcon name="replay" />
+                {replayStep} / {t('history.moves', { count: replayRecord.actions.length })}
               </span>
               <span className="replay-caption" title={curAction ? `${replayState.players[curAction.p]?.name ?? ''}: ${curAction.a.type}` : t('replay.initialState')}>
                 {curAction ? (
@@ -1457,20 +1465,27 @@ export function App() {
             {/* Row 3: Transport Controls + Playback Speed */}
             <div className="replay-controls-row">
               <div className="dock-buttons">
-                <button className="btn" onClick={() => { setReplayPlaying(false); setReplayStep(0); }}>
-                  ⏮
+                <button
+                  className="btn"
+                  onClick={() => { setReplayPlaying(false); setReplayStep(0); }}
+                  aria-label={t('replay.first')}
+                  title={t('replay.first')}
+                >
+                  <UiIcon name="first" pos="solo" />
                 </button>
                 <button
                   className="btn"
                   onClick={() => { setReplayPlaying(false); setReplayStep((s) => Math.max(0, s - 1)); }}
+                  aria-label={t('replay.prev')}
+                  title={t('replay.prev')}
                 >
-                  ◀
+                  <UiIcon name="prev" pos="solo" />
                 </button>
                 <button
                   className="btn btn-primary"
                   onClick={() => setReplayPlaying((v) => !v)}
                 >
-                  {replayPlaying ? t('replay.pause') : t('replay.play')}
+                  {replayPlaying ? <><UiIcon name="pause" />{t('replay.pause')}</> : <><UiIcon name="play" />{t('replay.play')}</>}
                 </button>
                 <button
                   className="btn"
@@ -1478,14 +1493,18 @@ export function App() {
                     setReplayPlaying(false);
                     setReplayStep((s) => Math.min(replayRecord.actions.length, s + 1));
                   }}
+                  aria-label={t('replay.next')}
+                  title={t('replay.next')}
                 >
-                  ▶
+                  <UiIcon name="next" pos="solo" />
                 </button>
                 <button
                   className="btn"
                   onClick={() => { setReplayPlaying(false); setReplayStep(replayRecord.actions.length); }}
+                  aria-label={t('replay.last')}
+                  title={t('replay.last')}
                 >
-                  ⏭
+                  <UiIcon name="last" pos="solo" />
                 </button>
               </div>
               <div className="replay-speed-group" role="group" aria-label="Playback speed">
@@ -1581,7 +1600,7 @@ export function App() {
           <div>
             <div className="brand-title">
               {isSmallMobile ? mapName(map) : `METRO MARBLE · ${mapName(map)}`}
-              {!isSmallMobile && activeRoomCode && <span className="room-pill">🌐 {activeRoomCode}</span>}
+              {!isSmallMobile && activeRoomCode && <span className="room-pill"><UiIcon name="online" />{activeRoomCode}</span>}
             </div>
             <div className="brand-sub">
               R{gameState.round}/{gameState.rules.maxRounds} ·{' '}
@@ -1593,7 +1612,7 @@ export function App() {
                 ? t('mode.host')
                 : t('mode.guest')}
               {isSmallMobile && activeRoomCode && (
-                <span className="room-pill-sm">🌐 {activeRoomCode}</span>
+                <span className="room-pill-sm"><UiIcon name="online" />{activeRoomCode}</span>
               )}
             </div>
           </div>
@@ -1608,16 +1627,27 @@ export function App() {
               setManualFocus(null);
               setFocusTrigger((n) => n + 1);
             }}
+            aria-label={
+              isMobile ? (cameraMode === 'focus' ? t('hud.focusShort') : t('hud.overviewShort')) : undefined
+            }
           >
-            {isSmallMobile
-              ? cameraMode === 'focus'
-                ? '🎯'
-                : '🌐'
-              : isMobile
-              ? cameraMode === 'focus'
-                ? t('hud.focusShort')
-                : t('hud.overviewShort')
-              : t('topbar.turnFocus')}
+            {isSmallMobile ? (
+              <UiIcon name={cameraMode === 'focus' ? 'focus' : 'overview'} pos="solo" />
+            ) : isMobile ? (
+              cameraMode === 'focus' ? (
+                <>
+                  <UiIcon name="focus" />
+                  {t('hud.focusShort')}
+                </>
+              ) : (
+                <>
+                  <UiIcon name="overview" />
+                  {t('hud.overviewShort')}
+                </>
+              )
+            ) : (
+              t('topbar.turnFocus')
+            )}
           </button>
           {!isMobile && (
             <button
@@ -1632,9 +1662,12 @@ export function App() {
           )}
           <button className="btn" onClick={() => setShowFullMap(true)} aria-label={t('topbar.fullMap')}>
             {isSmallMobile ? (
-              '🗺️'
+              <UiIcon name="fullMap" pos="solo" />
             ) : isMobile ? (
-              `🗺️ ${t('topbar.fullMap')}`
+              <>
+                <UiIcon name="fullMap" />
+                {t('topbar.fullMap')}
+              </>
             ) : (
               <>
                 {t('topbar.fullMap')}
@@ -1643,7 +1676,16 @@ export function App() {
             )}
           </button>
           <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
-            {isSmallMobile ? '📈' : isMobile ? t('hud.chartShort') : t('topbar.valueChart')}
+            {isSmallMobile ? (
+              <UiIcon name="chart" pos="solo" />
+            ) : isMobile ? (
+              <>
+                <UiIcon name="chart" />
+                {t('hud.chartShort')}
+              </>
+            ) : (
+              t('topbar.valueChart')
+            )}
           </button>
           <button
             type="button"
@@ -1652,7 +1694,7 @@ export function App() {
             title="Manual"
             onClick={() => setShowManual(true)}
           >
-            ❓
+            <UiIcon name="help" pos="solo" />
           </button>
           <AudioControlButton />
           {!isMobile && (
@@ -1717,7 +1759,8 @@ export function App() {
       <div className="status-banner">
         {gameState.lastDice && (
           <span className="dice-pill">
-            🎲 {gameState.lastDice[0]} + {gameState.lastDice[1]}
+            <UiIcon name="dice" />
+            {gameState.lastDice[0]} + {gameState.lastDice[1]}
           </span>
         )}
         <span>{banner}</span>
@@ -1810,7 +1853,7 @@ export function App() {
               onClick={() => setLogCollapsed((v) => !v)}
               aria-expanded={!logCollapsed}
             >
-              {logCollapsed ? t('hud.expand') : t('hud.collapse')}
+              {logCollapsed ? <>{t('hud.expand')}<UiIcon name="expand" pos="trail" /></> : <>{t('hud.collapse')}<UiIcon name="collapse" pos="trail" /></>}
             </button>
           </div>
           {!logCollapsed && (
@@ -1839,6 +1882,8 @@ export function App() {
             <div className="mobile-sheet-bar">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <strong>
+                  {mobileSheet === 'stations' && <UiIcon name="myStations" />}
+                  {mobileSheet === 'inspector' && <UiIcon name="stationInfo" />}
                   {mobileSheet === 'stations'
                     ? isHotSeat && myPlayerIndex >= 0 && gameState.players[myPlayerIndex]
                       ? `P${myPlayerIndex + 1}. ${gameState.players[myPlayerIndex].name} · ${t('hud.mobileMyStations')}`
@@ -1857,7 +1902,8 @@ export function App() {
                   )}
               </div>
               <button className="btn-xs" onClick={() => setMobileSheet('none')}>
-                ✕ {t('common.close')}
+                <UiIcon name="close" />
+                {t('common.close')}
               </button>
             </div>
             <div className="mobile-sheet-body">
@@ -1912,7 +1958,7 @@ export function App() {
                 className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
                 onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
               >
-                {t('hud.mobileMyStations')}
+                <UiIcon name="myStations" />{t('hud.mobileMyStations')}
               </button>
             )}
             <button
@@ -1920,6 +1966,7 @@ export function App() {
               className={`m-tab ${mobileSheet === 'inspector' ? 'active' : ''}`}
               onClick={() => setMobileSheet((s) => (s === 'inspector' ? 'none' : 'inspector'))}
             >
+              <UiIcon name="stationInfo" />
               {t('hud.mobileDetail')}
             </button>
             <button
@@ -1927,7 +1974,7 @@ export function App() {
               className={`m-tab ${mobileSheet === 'logs' ? 'active' : ''}`}
               onClick={() => setMobileSheet((s) => (s === 'logs' ? 'none' : 'logs'))}
             >
-              {t('hud.mobileLog')}
+              <UiIcon name="log" />{t('hud.mobileLog')}
             </button>
           </div>
         )}
@@ -1962,6 +2009,7 @@ export function App() {
         {gameState.phase === 'GAME_OVER' ? (
           <div className="dock-content">
             <strong>
+              <UiIcon name="trophy" />
               {t('dock.gameOver', {
                 winner: gameState.players[gameState.winnerOrder[0]]?.name ?? '',
                 worth: money(getPlayerNetWorth(gameState, map, gameState.winnerOrder[0]), map),
@@ -1970,7 +2018,7 @@ export function App() {
             </strong>
             {completedReplay && (
               <button className="btn btn-primary btn-lg" onClick={() => setShowResultModal(true)}>
-                {t('dock.viewResult')}
+                <UiIcon name="trophy" />{t('dock.viewResult')}
               </button>
             )}
             <button
@@ -1985,18 +2033,21 @@ export function App() {
           </div>
         ) : !isHumanTurn ? (
           <div className="dock-content muted">
-            {isSpectatingSingle
-              ? t('dock.spectatingTurn', {
-                  player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
-                })
-              : t('dock.waitingTurn', {
-                  player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
-                })}
+            <span>
+              <UiIcon name={isSpectatingSingle ? 'spectate' : 'waiting'} />
+              {isSpectatingSingle
+                ? t('dock.spectatingTurn', {
+                    player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
+                  })
+                : t('dock.waitingTurn', {
+                    player: gameState.players[gameState.activePlayerIndex]?.name ?? '',
+                  })}
+            </span>
           </div>
         ) : gameState.phase === 'CHOOSE_HQ' ? (
           <div className="dock-content">
             <span>
-              {t('dock.chooseHq', { price: money(gameState.rules.hqPrice, map), unit: '' })}
+              <UiIcon name="hq" />{t('dock.chooseHq', { price: money(gameState.rules.hqPrice, map), unit: '' })}
             </span>
             <div className="dock-buttons">
               {legalActions
@@ -2023,6 +2074,7 @@ export function App() {
               <div className="dock-content">
                 {selectedPubBuy ? (
                   <span>
+                    <UiIcon name="publicOffering" />
                     {t('dock.publicOfferingSelected', {
                       station: stationName(map, selectedPubBuy.stationId),
                       price: money(selectedPrice, map),
@@ -2030,7 +2082,7 @@ export function App() {
                     })}
                   </span>
                 ) : (
-                  <span>{t('dock.publicOfferingSelect')}</span>
+                  <span><UiIcon name="publicOffering" />{t('dock.publicOfferingSelect')}</span>
                 )}
                 <div className="dock-buttons">
                   {selectedPubBuy && (
@@ -2057,7 +2109,8 @@ export function App() {
         ) : gameState.phase === 'BUY_OR_AUCTION' && gameState.pendingBuyStationId ? (
           <div className="dock-content">
             <span>
-              🚉 <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
+              <UiIcon name="myStations" />
+              <b>{stationName(map, gameState.pendingBuyStationId)}</b> (
               {money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map)})
             </span>
             <div className="dock-buttons">
@@ -2079,7 +2132,7 @@ export function App() {
         ) : gameState.phase === 'AUCTION' && gameState.auction ? (
           <div className="dock-content">
             <span>
-              {t('dock.auctionLabel', { station: stationName(map, gameState.auction.stationId) })}{' '}
+              <UiIcon name="auction" />{t('dock.auctionLabel', { station: stationName(map, gameState.auction.stationId) })}{' '}
               <b>
                 {gameState.auction.highestBidder !== null
                   ? `${money(gameState.auction.currentBid, map)} (${gameState.players[gameState.auction.highestBidder].name})`
@@ -2109,12 +2162,12 @@ export function App() {
             return (
               <div className="dock-content">
                 <span>
-                  {t('dock.takeoverTitle', { station: stationName(map, stId), owner: ownerName })}
+                  <UiIcon name="takeover" />{t('dock.takeoverTitle', { station: stationName(map, stId), owner: ownerName })}
                 </span>
                 <div className="dock-buttons">
                   {takeoverAct && (
                     <button className="btn btn-warn btn-lg" onClick={() => handleAction(takeoverAct)}>
-                      {t('dock.takeoverBuy', { cost: money(cost, map), unit: '' })}
+                      <UiIcon name="takeover" />{t('dock.takeoverBuy', { cost: money(cost, map), unit: '' })}
                     </button>
                   )}
                   {skipTakeoverAct && (
@@ -2129,6 +2182,7 @@ export function App() {
         ) : gameState.phase === 'TRADE_OFFER' && gameState.pendingTrade ? (
           <div className="dock-content">
             <span>
+              <UiIcon name="trade" />
               {t('dock.tradeOfferTitle', {
                 proposer: gameState.players[gameState.pendingTrade.proposerIndex]?.name ?? '',
               })}
@@ -2136,12 +2190,12 @@ export function App() {
             <div className="dock-buttons">
               {acceptTradeAct && (
                 <button className="btn btn-success btn-lg" onClick={() => handleAction(acceptTradeAct)}>
-                  {t('dock.tradeAccept')}
+                  <UiIcon name="check" />{t('dock.tradeAccept')}
                 </button>
               )}
               {rejectTradeAct && (
                 <button className="btn btn-danger btn-lg" onClick={() => handleAction(rejectTradeAct)}>
-                  {t('dock.tradeReject')}
+                  <UiIcon name="reject" />{t('dock.tradeReject')}
                 </button>
               )}
             </div>
@@ -2161,12 +2215,13 @@ export function App() {
               <div className="dock-content">
                 {timeLeftSec !== null && (
                   <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>
-                    ⏱ {timeLeftSec}
+                    <UiIcon name="timer" />
+                    {timeLeftSec}
                     {t('hud.secShort')}
                   </span>
                 )}
                 <span style={{ color: '#fcd34d' }}>
-                  {t('debt.title', { reason: debtReason(gameState.debt.reason, map) })}{' '}
+                  <UiIcon name="warning" />{t('debt.title', { reason: debtReason(gameState.debt.reason, map) })}{' '}
                   <b>{money(shortage, map)}</b>
                 </span>
                 <div className="dock-buttons">
@@ -2175,6 +2230,7 @@ export function App() {
                     const refund = Math.floor((st.deed?.houseCost ?? 0) / 2);
                     return (
                       <button key={`sell-${a.stationId}`} className="btn btn-warn" onClick={() => handleAction(a)}>
+                        <UiIcon name="sellFacility" />
                         {t('debt.sellFacility', {
                           station: stationName(map, a.stationId),
                           refund: money(refund, map),
@@ -2186,6 +2242,7 @@ export function App() {
                     const mv = getMortgageValue(map, a.stationId);
                     return (
                       <button key={`mort-${a.stationId}`} className="btn btn-primary" onClick={() => handleAction(a)}>
+                        <UiIcon name="mortgage" />
                         {t('debt.mortgage', {
                           station: stationName(map, a.stationId),
                           amount: money(mv, map),
@@ -2210,7 +2267,8 @@ export function App() {
           <div className="dock-content">
             {timeLeftSec !== null && (
               <span className={`timer-pill ${timeLeftSec <= 10 ? 'urgent' : ''}`}>
-                ⏱ {timeLeftSec}
+                <UiIcon name="timer" />
+                {timeLeftSec}
                 {t('hud.secShort')}
               </span>
             )}
@@ -2273,12 +2331,12 @@ export function App() {
                   className="btn btn-lg"
                   onClick={() => setShowTradeModal(true)}
                 >
-                  {t('dock.tradeBtn')}
+                  <UiIcon name="trade" />{t('dock.tradeBtn')}
                 </button>
               )}
               {rollAct && (
                 <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
-                  {t('dock.rollDice')}
+                  <UiIcon name="dice" />{t('dock.rollDice')}
                   {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}

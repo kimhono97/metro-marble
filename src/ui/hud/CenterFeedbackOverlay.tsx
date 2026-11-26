@@ -1,4 +1,5 @@
 import React from 'react';
+import { UiIcon, UiIconName } from '../icons';
 
 export interface AuctionVisualData {
   stage: 'start' | 'bid' | 'won' | 'nosale';
@@ -24,6 +25,8 @@ export interface CenterFeedbackItem {
   actorName: string;
   actorColor: string;
   title: string;
+  /** Optional SVG icon rendered before the title */
+  icon?: UiIconName;
   subtitle?: string;
   dice?: [number, number];
   isDouble?: boolean;
@@ -226,7 +229,10 @@ export const CenterFeedbackOverlay: React.FC<{ item: CenterFeedbackItem | null }
 
         {item.kind === 'trade' && item.tradeVisual && <TradeExchangeGraphic data={item.tradeVisual} />}
 
-        <div className="cf-title">{item.title}</div>
+        <div className="cf-title">
+          {item.icon && <UiIcon name={item.icon} />}
+          {item.title}
+        </div>
         {item.subtitle && <div className="cf-sub">{item.subtitle}</div>}
         {item.amountText && (
           <div className={`cf-amount ${item.positive ? 'pos' : 'neg'}`}>{item.amountText}</div>

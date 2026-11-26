@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 export type CameraMode = 'focus' | 'overview';
 
@@ -613,7 +614,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         const isHighlighted = highlightStationIds.has(st.id);
         const price = getCurrentPrice(state, map, st.id);
         const factor = getMarketFactor(state, st.id);
-        const trend = factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : '';
+        const trend: 'up' | 'down' | null = factor >= 1.05 ? 'up' : factor <= 0.95 ? 'down' : null;
 
         return (
           <group
@@ -692,14 +693,13 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 <div style={{ fontSize: '10px', color: '#cbd5e1' }}>
                   {cell?.mortgaged ? t('trade.mortTag') : money(price, map)}
                   {trend && (
-                    <span
-                      style={{
-                        marginLeft: 2,
-                        color: trend === '▲' ? '#f87171' : '#60a5fa',
-                      }}
-                    >
-                      {trend}
-                    </span>
+                    <UiIcon
+                      name={trend === 'up' ? 'trendUp' : 'trendDown'}
+                      pos="trail"
+                      size="1.2em"
+                      strokeWidth={2.75}
+                      color={trend === 'up' ? '#f87171' : '#60a5fa'}
+                    />
                   )}
                 </div>
               </div>

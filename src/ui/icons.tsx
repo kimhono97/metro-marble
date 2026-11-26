@@ -1,0 +1,173 @@
+import React from 'react';
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  BadgeMinus,
+  Ban,
+  Banknote,
+  BookOpen,
+  Bot,
+  Building2,
+  ChartCandlestick,
+  ChartLine,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Circle,
+  CircleHelp,
+  Clapperboard,
+  ClipboardList,
+  Coins,
+  Copy,
+  Crosshair,
+  Dices,
+  Eye,
+  Flame,
+  FolderOpen,
+  Gamepad2,
+  Gavel,
+  Globe,
+  HandCoins,
+  Info,
+  Handshake,
+  Hourglass,
+  Landmark,
+  Languages,
+  Link,
+  Map as MapIcon,
+  Megaphone,
+  Pause,
+  Play,
+  Save,
+  Scan,
+  ScrollText,
+  Settings,
+  Share2,
+  SkipBack,
+  SkipForward,
+  Star,
+  Swords,
+  Timer,
+  TrainFront,
+  TrainTrack,
+  TrendingDown,
+  TrendingUp,
+  TriangleAlert,
+  Trophy,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
+
+/**
+ * Semantic UI icon registry. Components refer to icons by meaning (not by glyph),
+ * so one lucide icon never silently carries two meanings (e.g. language vs. online).
+ */
+export const UI_ICONS = {
+  newGame: TrainFront,
+  link: Link,
+  history: ScrollText,
+  back: ArrowLeft,
+  online: Globe,
+  language: Languages,
+  presetClassic: Landmark,
+  presetSpeed: Zap,
+  presetHyper: Flame,
+  takeover: Swords,
+  settings: Settings,
+  spectate: Eye,
+  agent: Bot,
+  me: Star,
+  connected: Circle,
+  roster: Users,
+  dice: Dices,
+  hq: Building2,
+  publicOffering: Megaphone,
+  waiting: Hourglass,
+  timer: Timer,
+  warning: TriangleAlert,
+  auction: Gavel,
+  trophy: Trophy,
+  focus: Crosshair,
+  overview: Scan,
+  myStations: TrainTrack,
+  stationInfo: Info,
+  log: ClipboardList,
+  share: Share2,
+  copy: Copy,
+  fullMap: MapIcon,
+  help: CircleHelp,
+  suspended: Ban,
+  trade: Handshake,
+  swap: ArrowLeftRight,
+  cash: Banknote,
+  sellFacility: BadgeMinus,
+  mortgage: HandCoins,
+  chart: ChartLine,
+  candle: ChartCandlestick,
+  money: Coins,
+  check: Check,
+  reject: X,
+  close: X,
+  replay: Clapperboard,
+  save: Save,
+  openFile: FolderOpen,
+  first: SkipBack,
+  prev: ChevronLeft,
+  pause: Pause,
+  play: Play,
+  next: ChevronRight,
+  last: SkipForward,
+  collapse: ChevronUp,
+  expand: ChevronDown,
+  soundOn: Volume2,
+  soundOff: VolumeX,
+  manual: BookOpen,
+  controls: Gamepad2,
+  trendUp: TrendingUp,
+  trendDown: TrendingDown,
+  complex: Star,
+} satisfies Record<string, LucideIcon>;
+
+export type UiIconName = keyof typeof UI_ICONS;
+
+/** Icons drawn as solid shapes rather than outlines. */
+const FILLED: ReadonlySet<UiIconName> = new Set<UiIconName>(['connected', 'complex']);
+
+export interface UiIconProps {
+  name: UiIconName;
+  /** `lead` (default): icon before text · `trail`: icon after text · `solo`: icon-only */
+  pos?: 'lead' | 'trail' | 'solo';
+  /** CSS size; defaults to slightly larger than the surrounding text */
+  size?: number | string;
+  color?: string;
+  className?: string;
+  strokeWidth?: number;
+}
+
+export const UiIcon: React.FC<UiIconProps> = ({
+  name,
+  pos = 'lead',
+  size = '1.15em',
+  color,
+  className,
+  strokeWidth = 2.25,
+}) => {
+  const Icon = UI_ICONS[name];
+  return (
+    <Icon
+      aria-hidden="true"
+      focusable="false"
+      size={size}
+      color={color}
+      strokeWidth={strokeWidth}
+      fill={FILLED.has(name) ? 'currentColor' : 'none'}
+      className={`ui-icon ui-icon--${pos}${className ? ` ${className}` : ''}`}
+    />
+  );
+};

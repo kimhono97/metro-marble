@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { LocaleCode, useI18n } from '../../i18n';
+import { UiIcon, UiIconName } from '../icons';
 
 type ManualTabId = 'basics' | 'economy' | 'options' | 'controls';
+
+const MANUAL_TAB_ICONS: Record<ManualTabId, UiIconName> = {
+  basics: 'newGame',
+  economy: 'money',
+  options: 'settings',
+  controls: 'controls',
+};
 
 interface ManualSection {
   title: string;
@@ -18,14 +26,14 @@ interface ManualLocaleContent {
 
 const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
   ko: {
-    modalTitle: '📖 Metro Marble 게임 매뉴얼',
+    modalTitle: 'Metro Marble 게임 매뉴얼',
     modalSubtitle: '실제 도시 지하철 노선망 위에서 펼치는 3D 역세권 전략 보드게임',
     closeLabel: '닫기',
     tabs: {
-      basics: '🚇 기본 진행',
-      economy: '💰 역 & 경제',
-      options: '⚙️ 세부 규칙',
-      controls: '🎮 조작 & 멀티',
+      basics: '기본 진행',
+      economy: '역 & 경제',
+      options: '세부 규칙',
+      controls: '조작 & 멀티',
     },
     sections: {
       basics: [
@@ -112,14 +120,14 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
     },
   },
   en: {
-    modalTitle: '📖 Metro Marble Game Manual',
+    modalTitle: 'Metro Marble Game Manual',
     modalSubtitle: '3D Real-Geography Subway Transit Strategy Board Game',
     closeLabel: 'Close',
     tabs: {
-      basics: '🚇 Basics',
-      economy: '💰 Economy',
-      options: '⚙️ Rule Options',
-      controls: '🎮 Controls & Online',
+      basics: 'Basics',
+      economy: 'Economy',
+      options: 'Rule Options',
+      controls: 'Controls & Online',
     },
     sections: {
       basics: [
@@ -206,14 +214,14 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
     },
   },
   ja: {
-    modalTitle: '📖 Metro Marble ゲームマニュアル',
+    modalTitle: 'Metro Marble ゲームマニュアル',
     modalSubtitle: '実在都市の地下鉄路線網で競う 3D 駅勢圏ボードゲーム',
     closeLabel: '閉じる',
     tabs: {
-      basics: '🚇 基本進行',
-      economy: '💰 駅と経済',
-      options: '⚙️ 詳細ルール',
-      controls: '🎮 操作・マルチ',
+      basics: '基本進行',
+      economy: '駅と経済',
+      options: '詳細ルール',
+      controls: '操作・マルチ',
     },
     sections: {
       basics: [
@@ -300,14 +308,14 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
     },
   },
   'zh-CN': {
-    modalTitle: '📖 Metro Marble 游戏手册',
+    modalTitle: 'Metro Marble 游戏手册',
     modalSubtitle: '基于真实城市地铁网络的 3D 站区经营策略桌游',
     closeLabel: '关闭',
     tabs: {
-      basics: '🚇 基本流程',
-      economy: '💰 车站与经济',
-      options: '⚙️ 详细规则',
-      controls: '🎮 操作与联机',
+      basics: '基本流程',
+      economy: '车站与经济',
+      options: '详细规则',
+      controls: '操作与联机',
     },
     sections: {
       basics: [
@@ -394,14 +402,14 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
     },
   },
   'zh-TW': {
-    modalTitle: '📖 Metro Marble 遊戲手冊',
+    modalTitle: 'Metro Marble 遊戲手冊',
     modalSubtitle: '基於真實城市地鐵路網的 3D 站區經營策略桌遊',
     closeLabel: '關閉',
     tabs: {
-      basics: '🚇 基本流程',
-      economy: '💰 車站與經濟',
-      options: '⚙️ 詳細規則',
-      controls: '🎮 操作與連線',
+      basics: '基本流程',
+      economy: '車站與經濟',
+      options: '詳細規則',
+      controls: '操作與連線',
     },
     sections: {
       basics: [
@@ -507,7 +515,10 @@ export const GameManualModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
       <div className="modal-card manual-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>{content.modalTitle}</h3>
+            <h3>
+              <UiIcon name="manual" />
+              {content.modalTitle}
+            </h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
               {content.modalSubtitle}
             </p>
@@ -527,6 +538,7 @@ export const GameManualModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
               className={`manual-tab ${tab === id ? 'active' : ''}`}
               onClick={() => setTab(id)}
             >
+              <UiIcon name={MANUAL_TAB_ICONS[id]} />
               {content.tabs[id]}
             </button>
           ))}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CityMapSpec, ReplayRecord } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 import { downloadReplayJson, formatShareableSummary } from '../../storage/replayStorage';
 
 interface GameOverModalProps {
@@ -39,7 +40,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       <div className="modal-card result-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>{t('gameover.title')}</h3>
+            <h3><UiIcon name="trophy" />{t('gameover.title')}</h3>
             <p className="muted">
               {t('gameover.meta', {
                 mapName: mName,
@@ -91,16 +92,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
         <div className="result-actions">
           <button className="btn btn-primary" onClick={handleCopy}>
-            {copied ? t('gameover.copiedSummary') : t('gameover.copySummary')}
+            {copied ? <><UiIcon name="check" />{t('gameover.copiedSummary')}</> : <><UiIcon name="copy" />{t('gameover.copySummary')}</>}
           </button>
           <button className="btn btn-success" onClick={() => downloadReplayJson(replay)}>
-            {t('gameover.saveReplay')}
+            <UiIcon name="save" />{t('gameover.saveReplay')}
           </button>
           <button className="btn" onClick={() => onStartReplay(replay)}>
-            {t('gameover.playReplay')}
+            <UiIcon name="replay" />{t('gameover.playReplay')}
           </button>
           <button className="btn" onClick={onOpenChart}>
-            {t('gameover.viewChart')}
+            <UiIcon name="chart" />{t('gameover.viewChart')}
           </button>
           <button className="btn btn-danger" onClick={onBackToLobby}>
             {t('common.backToLobby')}

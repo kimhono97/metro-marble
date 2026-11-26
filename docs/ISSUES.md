@@ -8,7 +8,7 @@
 
 ## 1. Open Issues
 
-*(현재 등록된 오픈 이슈 없음 — `ISS-001` ~ `ISS-026` 전 항목 해결 완료)*
+*(현재 등록된 오픈 이슈 없음 — `ISS-001` ~ `ISS-027` 전 항목 해결 완료)*
 
 ---
 
@@ -42,3 +42,4 @@
 | ISS-024 | 🟢 Resolved | 미세 레이아웃·텍스트 다듬기 (전 뷰포트) | 모바일 `개발 가능 N` 단독 부유, 맵 설명 1글자(`역`) 줄바꿈, `동대문역사…` 고정 말줄임 | `개발 가능 N`을 시트 바 우측 통합(`hideHeader`), `word-break: keep-all`, 데스크톱/확대 시 전체 역명 표시 |
 | ISS-025 | 🟢 Resolved | 모바일 온라인 방 상단바 (`≤ 639px`) | `🌐 F2AG48` 방 코드 배지가 두 줄로 갈라지고 우측 `나가기` 버튼이 2줄로 밀림 | `.room-pill` `white-space: nowrap`, 모바일에서 방 코드를 부제목(`R21/30 · 호스트 · 🌐 코드`)으로 이동, `.top-actions` `flex-wrap: nowrap`으로 1줄 고정 |
 | ISS-026 | 🟢 Resolved | 모바일 3D 리플레이 화면 & 컨트롤러 (`≤ 900px`) | 리플레이 `.action-dock`이 데스크톱 오프셋(`left: calc(50% - 27px)`)을 상속받아 좌측 치우침, 상단바 2줄 깨짐, 4인 스코어바 누락 | 모바일 `.action-dock` 전역 좌우 `8px` 중앙 정렬, `.replay-slider` 100% 폭, 리플레이 화면에 `.mobile-top-shell` + 4인 미니 스코어바 적용 |
+| ISS-027 | 🟢 Resolved | UI 아이콘 전반 (전 뷰포트) | 이모지 아이콘이 OS·글꼴마다 모양/줄 높이가 달라지고, `🌐`가 언어 선택·온라인 방·방 코드·전체 조망 4가지 의미로 겹쳐 쓰임 | `lucide-react` SVG `UiIcon` 의미 단위 레지스트리(`src/ui/icons.tsx`) 도입, 5개 언어 문구에서 아이콘 글리프 제거(`tests/ui-icons.test.ts`로 회귀 방지), `🌐` → `Languages`/`Globe`/`Scan` 분리, 시세 ▲▼ → `TrendingUp/Down`, Lv5 ★ → 채움 `Star` |

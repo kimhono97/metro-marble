@@ -56,6 +56,7 @@ node scripts/qa-capture.mjs <output_dir>    # Playwright captures across 390x844
 
 ## 5. UI, Responsive & QA Workflow
 - **Mobile & PWA**: Maintain `100dvh`, `env(safe-area-inset-bottom)`, `touch-action: none` on the 3D canvas, and responsive layouts across Mobile (`390×844`), Tablet (`768×1024`), and Desktop (`1280×800`).
+- **SVG Icons, Not Emoji**: UI icons are `lucide-react` SVGs rendered through `<UiIcon name="…" />` from `src/ui/icons.tsx`, keyed by meaning (one icon per meaning — e.g. `language` = `Languages`, `online` = `Globe`). Message catalogs stay plain text (no emoji or leading/trailing icon glyphs; enforced by `tests/ui-icons.test.ts`). Icon-only buttons need an `aria-label`. Plain-text outputs (clipboard summaries, agent prompts, log sentences like `A → B`) may keep text glyphs.
 - **3D Label Stacking**: Keep `.viewport-3d` isolated (`isolation: isolate; z-index: 1`) and Drei `<Html>` `zIndexRange` strictly below HUD (`z-index: 15–20`) and modals (`z-index: 50`).
 - **Issue Tracking**:
   - Log newly discovered issues in `docs/ISSUES.md` with viewport/repro details.

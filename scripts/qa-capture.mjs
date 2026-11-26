@@ -29,7 +29,8 @@ async function captureViewport(browser, name, width, height) {
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_ingame.png`), fullPage: false });
 
   // Open Full Map modal
-  const mapBtn = page.locator('header.top-bar button', { hasText: /전체 맵|🗺️/ }).first();
+  // Match by accessible name: on small mobile the button is an icon-only SVG with aria-label.
+  const mapBtn = page.locator('header.top-bar').getByRole('button', { name: /전체 맵/ }).first();
   await mapBtn.click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_fullmap.png`), fullPage: false });

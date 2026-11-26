@@ -11,6 +11,7 @@ import {
   isValidTradeProposal,
 } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 interface TradeProposeModalProps {
   map: CityMapSpec;
@@ -92,7 +93,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
       <div className="modal-card trade-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>{t('trade.title')}</h3>
+            <h3><UiIcon name="trade" />{t('trade.title')}</h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
               {t('trade.desc')}
             </p>
@@ -272,7 +273,9 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
             <span>
               {t('trade.myVal')} <b>{money(offerTotal, map)}</b>
             </span>
-            <span className="muted">⇄</span>
+            <span className="muted">
+              <UiIcon name="swap" pos="solo" />
+            </span>
             <span>
               {t('trade.targetVal')} <b>{money(requestTotal, map)}</b>
             </span>
@@ -291,7 +294,7 @@ export const TradeProposeModal: React.FC<TradeProposeModalProps> = ({
                 onClose();
               }}
             >
-              {t('trade.sendProposal')}
+              <UiIcon name="trade" />{t('trade.sendProposal')}
             </button>
           </div>
         </div>
@@ -341,7 +344,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
       <div className="modal-card trade-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>{t('trade.incomingTitle', { proposer: proposer.name })}</h3>
+            <h3><UiIcon name="trade" />{t('trade.incomingTitle', { proposer: proposer.name })}</h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>
               {t('trade.incomingDesc', { target: target.name })}
             </p>
@@ -371,7 +374,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
               ))}
               {offer.offerCash > 0 && (
                 <div className="trade-cash-pill positive">
-                  {t('trade.cashPlus', { amount: money(offer.offerCash, map), unit: '' })}
+                  <UiIcon name="cash" />{t('trade.cashPlus', { amount: money(offer.offerCash, map), unit: '' })}
                 </div>
               )}
               {offer.offerStations.length === 0 && offer.offerCash === 0 && (
@@ -404,7 +407,7 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
               ))}
               {offer.requestCash > 0 && (
                 <div className="trade-cash-pill negative">
-                  {t('trade.cashMinus', { amount: money(offer.requestCash, map), unit: '' })}
+                  <UiIcon name="cash" />{t('trade.cashMinus', { amount: money(offer.requestCash, map), unit: '' })}
                 </div>
               )}
               {offer.requestStations.length === 0 && offer.requestCash === 0 && (
@@ -427,10 +430,10 @@ export const TradeResponseModal: React.FC<TradeResponseModalProps> = ({
           </div>
           <div className="trade-footer-btns">
             <button type="button" className="btn btn-danger btn-lg" onClick={onReject}>
-              {t('dock.tradeReject')}
+              <UiIcon name="reject" />{t('dock.tradeReject')}
             </button>
             <button type="button" className="btn btn-success btn-lg" onClick={onAccept}>
-              {t('dock.tradeAccept')}
+              <UiIcon name="check" />{t('dock.tradeAccept')}
             </button>
           </div>
         </div>

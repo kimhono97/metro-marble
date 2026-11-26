@@ -133,6 +133,7 @@ metro-marble/
 │   ├── storage/           # Replay history persistence & import/export
 │   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW}.ts
 │   ├── ui/
+│   │   ├── icons.tsx      # UiIcon + semantic lucide-react SVG icon registry
 │   │   ├── adapters/      # HumanUiAdapter (PlayerPort → React state)
 │   │   ├── lobby/         # GameSetupScreen, CityGlobePicker (3D Globe city roadmap)
 │   │   ├── scene/         # Three.js / R3F 3D map, tracks, trains, buildings, camera
@@ -142,7 +143,8 @@ metro-marble/
 │   ├── index.css
 │   └── main.tsx
 ├── tests/
-│   └── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
+│   ├── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
+│   └── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
 ├── index.html
 ├── package.json
 ├── tsconfig.json

@@ -1560,6 +1560,21 @@ body,
   border-radius: 12px;
 }
 
+/* SVG UI icons (src/ui/icons.tsx) */
+.ui-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+
+.ui-icon--lead {
+  margin-inline-end: 0.38em;
+}
+
+.ui-icon--trail {
+  margin-inline-start: 0.32em;
+}
+
 /* Buttons */
 .btn,
 .select-btn {

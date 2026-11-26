@@ -9,6 +9,7 @@ import {
   getRedeemCost,
 } from '../../core';
 import { useI18n } from '../../i18n';
+import { UiIcon } from '../icons';
 
 interface StationInspectorProps {
   map: CityMapSpec;
@@ -115,7 +116,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
             {cell.mortgaged
               ? t('inspector.mortgaged')
               : cell.level === 5
-              ? t('inspector.complexStar')
+              ? <>{t('inspector.complexStar')}<UiIcon name="complex" pos="trail" /></>
               : t('inspector.levelN', { level: cell.level })}
           </strong>
         </div>
