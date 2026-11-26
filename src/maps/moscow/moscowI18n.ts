@@ -1,4 +1,4 @@
-import { CityOperatorNames, LocalizedText } from '../../core/types';
+import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
 
 export const MOSCOW_MAP_I18N: LocalizedText<{
   name: string;
@@ -35,6 +35,16 @@ export const MOSCOW_MAP_I18N: LocalizedText<{
     subtitle: 'Двойное кольцо МЦК и Кольцевой линии + 9 радиальных линий · 49 пересадочных станций',
     currencyUnit: 'млрд',
   },
+};
+
+/** Styles of Moscow's three BGM acts (lobby sound room) */
+export const MOSCOW_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
+  ko: { A: '발랄라이카 · 러시아 민요', B: '80년대 소련 신스팝', C: '발랄라이카 × 신스팝' },
+  en: { A: 'Balalaika · Russian folk', B: '80s Soviet Synth-pop', C: 'Balalaika × Synth-pop' },
+  ja: { A: 'バラライカ・ロシア民謡', B: '80年代ソ連シンセポップ', C: 'バラライカ × シンセポップ' },
+  'zh-CN': { A: '巴拉莱卡 · 俄罗斯民谣', B: '80年代苏联合成器流行', C: '巴拉莱卡 × 合成器流行' },
+  'zh-TW': { A: '巴拉萊卡 · 俄羅斯民謠', B: '80年代蘇聯合成器流行', C: '巴拉萊卡 × 合成器流行' },
+  ru: { A: 'Балалайка · русская народная', B: 'Советский синти-поп 80-х', C: 'Балалайка × синти-поп' },
 };
 
 export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {

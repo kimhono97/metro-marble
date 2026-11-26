@@ -11,6 +11,7 @@ import {
   MOSCOW_LINE_I18N,
   MOSCOW_MAP_I18N,
   MOSCOW_OPERATOR_NAMES,
+  MOSCOW_BGM_ACT_STYLES,
   MOSCOW_STATION_I18N,
   MOSCOW_WATER_I18N,
   MOSCOW_ZONE_I18N,
@@ -639,7 +640,12 @@ export const MOSCOW_MAP: CityMapSpec = {
   i18n: MOSCOW_MAP_I18N,
   operatorNames: MOSCOW_OPERATOR_NAMES,
   geoCenter: { lat: 55.752, lng: 37.6175 },
-  bgm: { theme: 'moscow' },
+  bgm: {
+    theme: 'moscow',
+    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    acts: { A: 'moscowA', B: 'moscowB', C: 'moscowC' },
+    actStyles: MOSCOW_BGM_ACT_STYLES,
+  },
   loopLineId: 'mcc',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: MOSCOW_LINE_I18N[l.id] })),
   stations: buildMoscowStations(),
