@@ -137,7 +137,7 @@ export interface CityMapSpec {
   /** Optional city-themed BGM spec (real-instrument audio URL with procedural theme fallback) */
   bgm?: {
     url?: string;
-    theme: 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'london' | 'default';
+    theme: 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'default';
   };
   loopLineId: string;
   lines: SubwayLineSpec[];

@@ -7,7 +7,7 @@
  *   cash flow, building upgrades, auction gavel, trade deals, and alerts.
  */
 
-export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'london' | 'default';
+export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'default';
 
 export interface BgmConfig {
   url?: string;
@@ -88,11 +88,11 @@ function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-type PluckTimbre = 'lounge' | 'gayageum' | 'koto' | 'guzheng' | 'balalaika' | 'harp';
+type PluckTimbre = 'lounge' | 'gayageum' | 'koto' | 'guzheng' | 'balalaika' | 'marimba' | 'harp';
 /**
  * Soft acoustic percussion codes:
- * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran)
- * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi)
+ * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran / open Kompang "tung")
+ * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi / Kompang slap "pak")
  * - 'D': combined low+rim downbeat (Janggu Deong)
  * - 'W': hollow woodblock (Chinese Muyu / Bangzi)
  * - 'H': soft brushed shaker/tick (Lounge)
@@ -280,6 +280,40 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     ],
     perc: [
       'K', null, 'T', null, 'K', null, 'T', 'T', 'K', null, 'T', null, 'K', 'T', 'T', null,
+    ],
+  },
+
+  // Singapore: bright tropical major-pentatonic (C-D-E-G-A) Marimba over a I-vi-IV-V
+  // (C - Am - F - G) progression, one chord per bar (64 steps = 4 bars of 16). Off-beat chord
+  // plucks keep a light island lilt; the percussion is an interlocking Malay Kompang frame-drum
+  // figure (open "tung" + slapped "pak") with a shaker pickup.
+  singapore: {
+    tempoMs: 170,
+    timbre: 'marimba',
+    melody: [
+      // Bar 1 (C): rising call
+      67, null, 69, 72, 69, null, 67, 64, 67, null, 72, null, 74, 72, 69, null,
+      // Bar 2 (Am): answer that dips to E
+      69, null, 72, 76, 74, null, 72, 69, 67, 69, 64, null, 69, null, null, null,
+      // Bar 3 (F): upper-register flourish over the added sixth/ninth
+      72, null, 74, 76, 79, null, 76, 74, 72, 74, 76, null, 74, null, 72, 69,
+      // Bar 4 (G): stepwise descent resolving home to C
+      67, null, 69, 67, 64, 62, 64, null, 67, null, 62, null, 60, null, null, null,
+    ],
+    harmony: [
+      null, null, 64, null, null, null, 67, null, null, null, 64, null, null, null, 67, null,
+      null, null, 60, null, null, null, 64, null, null, null, 60, null, null, null, 64, null,
+      null, null, 65, null, null, null, 69, null, null, null, 65, null, null, null, 69, null,
+      null, null, 62, null, null, null, 67, null, null, null, 62, null, null, null, null, null,
+    ],
+    bass: [
+      48, null, null, null, null, null, 55, null, 48, null, null, null, 55, null, null, null,
+      45, null, null, null, null, null, 52, null, 45, null, null, null, 52, null, null, null,
+      41, null, null, null, null, null, 48, null, 41, null, null, null, 48, null, null, null,
+      43, null, null, null, null, null, 50, null, 43, null, null, null, 47, null, null, null,
+    ],
+    perc: [
+      'K', null, 'T', 'T', null, 'T', 'K', null, 'K', null, 'T', 'T', null, 'T', null, 'H',
     ],
   },
 
@@ -608,7 +642,11 @@ class SoundEngine {
         midiToHz(mNote),
         startTime,
         0.34,
-        pattern.timbre === 'koto' || pattern.timbre === 'guzheng' ? 0.95 : 1.25,
+        pattern.timbre === 'marimba'
+          ? 0.7
+          : pattern.timbre === 'koto' || pattern.timbre === 'guzheng'
+            ? 0.95
+            : 1.25,
         pattern.timbre
       );
     }
@@ -640,7 +678,10 @@ class SoundEngine {
     this.bgmTimer = window.setInterval(tick, pattern.tempoMs);
   }
 
-  /** Soft plucked string tailored per regional instrument (Gayageum / Koto / Guzheng / Balalaika / Harp) */
+  /**
+   * Soft plucked string tailored per regional instrument (Gayageum / Koto / Guzheng / Balalaika /
+   * Harp); 'marimba' reuses the same voice as a struck bar: sine body, 4th-partial overtone, short decay.
+   */
   private playTraditionalPluck(
     ctx: BaseAudioContext,
     dest: AudioNode,
@@ -655,7 +696,8 @@ class SoundEngine {
     const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
 
-    osc.type = timbre === 'koto' || timbre === 'guzheng' ? 'sawtooth' : 'triangle';
+    osc.type =
+      timbre === 'koto' || timbre === 'guzheng' ? 'sawtooth' : timbre === 'marimba' ? 'sine' : 'triangle';
     osc.frequency.setValueAtTime(freq, startTime);
 
     // Regional pitch articulation: Gayageum nonghyeon bend, Guzheng slight silk shimmer
@@ -668,23 +710,29 @@ class SoundEngine {
     }
 
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * (timbre === 'guzheng' ? 3 : 2), startTime);
+    osc2.frequency.setValueAtTime(
+      freq * (timbre === 'guzheng' ? 3 : timbre === 'marimba' ? 4 : 2),
+      startTime
+    );
 
     const brightStart =
-      timbre === 'koto' || timbre === 'guzheng'
-        ? Math.min(2800, freq * 5.2)
-        : Math.min(2100, freq * 4.0);
+      timbre === 'marimba'
+        ? Math.min(3200, freq * 6.0)
+        : timbre === 'koto' || timbre === 'guzheng'
+          ? Math.min(2800, freq * 5.2)
+          : Math.min(2100, freq * 4.0);
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(brightStart, startTime);
     filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.25), startTime + dur * 0.72);
 
-    const attack = timbre === 'koto' || timbre === 'balalaika' ? 0.008 : 0.014;
+    const attack =
+      timbre === 'marimba' ? 0.004 : timbre === 'koto' || timbre === 'balalaika' ? 0.008 : 0.014;
     gain.gain.setValueAtTime(0.0001, startTime);
     gain.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
 
     const h2Gain = ctx.createGain();
-    h2Gain.gain.setValueAtTime(timbre === 'guzheng' ? 0.12 : 0.16, startTime);
+    h2Gain.gain.setValueAtTime(timbre === 'guzheng' ? 0.12 : timbre === 'marimba' ? 0.22 : 0.16, startTime);
 
     osc.connect(filter);
     osc2.connect(h2Gain);
