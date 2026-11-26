@@ -2406,6 +2406,7 @@ body,
   .round-picker .btn,
   .diff-btn,
   .lobby-tabs .btn,
+  .recent-room-btn,
   .roster-input {
     min-height: 40px;
   }
