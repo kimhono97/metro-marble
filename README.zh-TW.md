@@ -47,7 +47,7 @@ npm run build     # 嚴格 TypeScript 檢查 + Vite 正式建置
 
 ## 🗺️ 資料來源與致謝
 
-- **莫斯科河流線**（莫斯科河、亞烏扎河）、**倫敦水道**（泰晤士河、攝政運河）與**新加坡水域**（新加坡河、加冷河、濱海蓄水池、南部海岸線、聖淘沙及布拉尼島）由 [OpenStreetMap](https://www.openstreetmap.org/copyright) 資料簡化而來 — © OpenStreetMap contributors，採用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授權。使用這些地圖時，遊戲內 2D 全圖下方與說明書中會顯示此來源。
+- **莫斯科河流線**（莫斯科河、亞烏扎河）、**倫敦水道**（泰晤士河、攝政運河）與**新加坡水域**（新加坡河、加冷河、濱海蓄水池、南部海岸線、聖淘沙及布拉尼島）以及**東京港海岸線**（運河、月島至若洲、中央防波堤，依車站配置變形）由 [OpenStreetMap](https://www.openstreetmap.org/copyright) 資料簡化而來 — © OpenStreetMap contributors，採用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授權。使用這些地圖時，遊戲內 2D 全圖下方與說明書中會顯示此來源。
 - **地球儀大陸**資料來自 [Natural Earth](https://www.naturalearthdata.com/)（公有領域），透過 `world-atlas` 套件（ISC）使用。
 - **字型**：Noto Sans 系列（SIL Open Font License），從 Google Fonts 載入。
 - 車站名、路線名與路線顏色僅用於參照真實路網。Metro Marble 是獨立專案，與任何交通營運商均無關聯，亦未獲其認可；玩家營運商名稱皆為虛構。
