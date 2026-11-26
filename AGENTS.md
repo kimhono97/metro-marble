@@ -8,6 +8,7 @@ This repository contains **Metro Marble**, a 3D real-geography subway Monopoly-s
 Read the relevant document before making architectural or UI changes:
 - **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — Hexagonal architecture (`PlayerPort` / `PresentationPort`), `CityMapSpec` multi-city schema, and directory layout.
 - **[docs/ISSUES.md](docs/ISSUES.md)** — Issue board (`ISS-###`) tracking open & resolved UI/UX, responsive, and gameplay bugs.
+- **[docs/PROPOSALS.md](docs/PROPOSALS.md)** — Proposal board (`P-###`) for undecided game-design, rule, balance and experience proposals, with evidence and decisions. Rule/balance changes from a proposal wait until it is `✅ 채택`; rejected proposals stay with their reasons.
 - **[public/agent-help.md](public/agent-help.md)** — Protocol & quickstart guide for external LLM agents (Antigravity, Claude Code, Codex) joining live Ably rooms.
 
 ---
