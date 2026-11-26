@@ -244,6 +244,7 @@ export const EN_MESSAGES: MessageDict = {
   'map.fullHint': 'Click any station to focus 3D camera (Wheel/+/- zoom, drag to pan)',
   'credits.mapData': 'Map data',
   'soundRoom.title': 'Sound Room',
+  'soundRoom.open': 'Open the sound room',
   'soundRoom.subtitle': 'Music of {city}',
   'soundRoom.hint': 'Pick another city on the globe to change the list',
   'soundRoom.actA': 'Act 1 · Tradition',

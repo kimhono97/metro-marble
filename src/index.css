@@ -199,13 +199,29 @@ body,
   font-size: 14px;
   font-weight: 800;
   color: #7dd3fc;
-  /* Five quick taps open the sound room easter egg: keep taps from selecting text */
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* ================= LOBBY SOUND ROOM (easter egg) ================= */
+/* Small round music button in the globe's top-right corner that opens the sound room */
+.hub-sound-room-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+}
+
+.hub-sound-room-btn.active {
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+/* ================= LOBBY SOUND ROOM ================= */
 .sound-room {
   position: fixed;
   right: 16px;
@@ -2678,7 +2694,8 @@ body,
     min-height: 40px;
   }
 
-  .setting-item .setting-help-btn {
+  .setting-item .setting-help-btn,
+  .hub-sound-room-btn {
     min-width: 40px;
     min-height: 40px;
   }

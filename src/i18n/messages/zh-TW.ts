@@ -244,6 +244,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'map.fullHint': '點擊車站可聚焦 3D 視角。(滾輪/+/- 縮放，拖曳平移)',
   'credits.mapData': '地圖資料',
   'soundRoom.title': '音樂室',
+  'soundRoom.open': '開啟音樂室',
   'soundRoom.subtitle': '{city}的音樂',
   'soundRoom.hint': '在地球儀上選擇其他城市即可切換列表',
   'soundRoom.actA': '第一幕 · 傳統',

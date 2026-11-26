@@ -244,6 +244,7 @@ export const RU_MESSAGES: MessageDict = {
   'map.fullHint': 'Нажмите на станцию, чтобы навести 3D-камеру (колесо/+/- масштаб, перетаскивание — сдвиг)',
   'credits.mapData': 'Картографические данные',
   'soundRoom.title': 'Музыкальная комната',
+  'soundRoom.open': 'Открыть музыкальную комнату',
   'soundRoom.subtitle': 'Музыка: {city}',
   'soundRoom.hint': 'Выберите другой город на глобусе, чтобы сменить список',
   'soundRoom.actA': 'Акт 1 · Традиция',

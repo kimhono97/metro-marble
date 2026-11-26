@@ -244,6 +244,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'map.fullHint': '点击车站可聚焦 3D 视角。(滚轮/+/- 缩放，拖动平移)',
   'credits.mapData': '地图数据',
   'soundRoom.title': '音乐室',
+  'soundRoom.open': '打开音乐室',
   'soundRoom.subtitle': '{city}的音乐',
   'soundRoom.hint': '在地球仪上选择其他城市即可切换列表',
   'soundRoom.actA': '第一幕 · 传统',

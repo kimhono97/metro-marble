@@ -245,6 +245,7 @@ export const KO_MESSAGES = {
   'map.fullHint': '역을 클릭하면 3D 카메라가 포커스됩니다. (휠/+/- 확대, 드래그 이동)',
   'credits.mapData': '지도 데이터',
   'soundRoom.title': '사운드 룸',
+  'soundRoom.open': '사운드 룸 열기',
   'soundRoom.subtitle': '{city}의 음악',
   'soundRoom.hint': '지구본에서 다른 도시를 고르면 목록이 바뀌어요',
   'soundRoom.actA': '1막 · 전통',

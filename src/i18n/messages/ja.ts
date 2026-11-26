@@ -244,6 +244,7 @@ export const JA_MESSAGES: MessageDict = {
   'map.fullHint': '駅をクリックすると3Dカメラがフォーカスします。(ホイール/+/- 拡大縮小, ドラッグ移動)',
   'credits.mapData': '地図データ',
   'soundRoom.title': 'サウンドルーム',
+  'soundRoom.open': 'サウンドルームを開く',
   'soundRoom.subtitle': '{city}の音楽',
   'soundRoom.hint': '地球儀で別の都市を選ぶとリストが変わります',
   'soundRoom.actA': '第1幕・伝統',

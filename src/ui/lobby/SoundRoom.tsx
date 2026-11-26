@@ -1,5 +1,5 @@
 /**
- * Lobby easter egg: the "sound room". Opened by tapping the city name under the globe five times;
+ * Lobby "sound room". Opened with the music button in the globe's top-right corner;
  * lists the BGM of the city currently picked on the globe (three acts where the city has them) and
  * plays the chosen track. Non-modal, so the globe stays usable and the list follows the selection.
  */
