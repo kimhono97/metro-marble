@@ -30,11 +30,14 @@ export interface LocalAiConfig {
 
 /**
  * Local AI Adapter implementing the hexagonal PlayerPort.
- * Difficulty ladder mirrors the validated marble/ benchmark:
- * - beginner: skips public offering & building, bids up to 60% of price
- * - weak: skips public offering, builds when able, bids up to 95%
- * - medium: uses public offering, builds with reserve, smart bidding
- * - strong: actively mortgages non-monopoly stations to fund monopoly development
+ * Difficulty ladder (validated per map with scripts/balance-benchmark.ts):
+ * - beginner: skips public offering & building, bids up to 50% of price
+ * - weak: public offering only to complete a zone, builds when able, bids up to 90% in big raises
+ * - medium: uses public offering, builds with reserve (free build: up to level 2), bids in small
+ *   raises counting half the won deed's mortgage value as liquidity, mortgages spare stations
+ *   to develop a monopoly when cash runs low
+ * - strong: as medium but with leaner reserves, full mortgage liquidity in auctions, free-build
+ *   depth up to level 3, rent-aware takeovers and a final-turn net-worth tune-up
  */
 export class LocalAiAdapter implements PlayerPort {
   readonly id: string;
@@ -82,8 +85,18 @@ export class LocalAiAdapter implements PlayerPort {
 
     // 2. Public Offering (Settlement Day)
     if (view.phase === 'PUBLIC_OFFERING') {
-      if (this.difficulty === 'beginner' || this.difficulty === 'weak') {
+      if (this.difficulty === 'beginner') {
         return { type: 'PUBLIC_OFFERING_SKIP' };
+      }
+      if (this.difficulty === 'weak') {
+        // Weak AI only buys an offered deed that completes one of its zones, and only when flush
+        const completing = legalActions.find(
+          (a) =>
+            a.type === 'PUBLIC_OFFERING_BUY' &&
+            this.completesZone(view, me.index, a.stationId) &&
+            me.cash - this.estimatePrice(view, a.stationId) >= 600
+        );
+        return completing ?? { type: 'PUBLIC_OFFERING_SKIP' };
       }
       const buys = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'PUBLIC_OFFERING_BUY' }> =>
@@ -144,7 +157,6 @@ export class LocalAiAdapter implements PlayerPort {
       const cost = getTakeoverCost(view as never, this.map, stId);
       const valScore = this.scoreStationValue(view, me.index, stId);
       const safeReserve = this.getSafeReserve(view, me.index);
-      const cell = view.cells[stId];
 
       if (this.difficulty === 'weak') {
         // Weak AI only takes over when it directly completes a monopoly with huge cash margin
@@ -164,12 +176,14 @@ export class LocalAiAdapter implements PlayerPort {
         }
         return { type: 'SKIP_TAKEOVER' };
       }
-      // Strong AI: strategic takeover for monopoly completion/blocking or high-level street
-      if (completes && me.cash - cost >= safeReserve) {
+      // Strong AI: a takeover pays the victim twice the station's value, i.e. hands them as much
+      // net worth as it costs us, so it only pays off through future rent. Take over to complete
+      // a monopoly while there are rounds left to collect, and block only early with surplus cash.
+      const roundsLeft = view.rules.maxRounds - view.round;
+      if (completes && me.cash - cost >= safeReserve && roundsLeft >= 3) {
         return takeover;
       }
-      const highValue = valScore >= 1.5 || (cell && cell.level >= 2 && cell.stops >= 1 && valScore >= 1.1);
-      if (me.cash - cost >= safeReserve + 160 && highValue) {
+      if (valScore >= 1.6 && me.cash - cost >= safeReserve + 320 && roundsLeft >= view.rules.maxRounds / 3) {
         return takeover;
       }
       return { type: 'SKIP_TAKEOVER' };
@@ -177,37 +191,18 @@ export class LocalAiAdapter implements PlayerPort {
 
     // 4. Auction Bidding (option-aware cash buffer prevents tight-cash overbidding)
     if (view.phase === 'AUCTION' && view.auction) {
-      const stId = view.auction.stationId;
-      const basePrice = this.estimatePrice(view, stId);
-      const completes = this.completesZone(view, me.index, stId);
-      const tightCash = view.rules.startingCash <= 1100;
-      const mult =
-        this.difficulty === 'beginner'
-          ? 0.6
-          : this.difficulty === 'weak'
-          ? tightCash
-            ? 0.8
-            : 0.9
-          : completes
-          ? 1.35
-          : tightCash
-          ? 0.92
-          : 1.05;
-      const cashScale = Math.max(0.65, Math.min(1.4, view.rules.startingCash / 1500));
-      const minKeep =
-        this.difficulty === 'beginner'
-          ? 50
-          : this.difficulty === 'weak'
-          ? Math.round(110 * cashScale)
-          : completes
-          ? 80
-          : Math.round(170 * cashScale);
-      const ceiling = Math.min(me.cash - minKeep, Math.round(basePrice * mult));
+      const ceiling = this.auctionCeiling(view, me.index, view.auction.stationId);
       const bids = legalActions
         .filter((a): a is Extract<PlayerAction, { type: 'BID' }> => a.type === 'BID' && a.amount <= ceiling)
         .sort((a, b) => b.amount - a.amount);
-      if (bids.length > 0) return bids[0];
-      return { type: 'FOLD_AUCTION' };
+      if (bids.length === 0) return { type: 'FOLD_AUCTION' };
+      if (this.difficulty === 'medium' || this.difficulty === 'strong') {
+        // Raise in small steps: the station goes for just above the runner-up's ceiling,
+        // not up to a +100 jump past it
+        const step = bids.filter((b) => b.amount <= (view.auction?.currentBid ?? 0) + 10);
+        return step[0] ?? bids[bids.length - 1];
+      }
+      return bids[0];
     }
 
     // 4b. Incoming Trade Offer Evaluation
@@ -245,6 +240,15 @@ export class LocalAiAdapter implements PlayerPort {
       }
     }
 
+    // 6b. Final-turn net-worth tuning (strong): the ranking values mortgaged land at a flat
+    // half price but unmortgaged land at the market price, so on its last turn the strong AI
+    // mortgages stations trading below list price and redeems ones trading well above it
+    const finalTurn = view.round >= view.rules.maxRounds && view.phase === 'POST_ROLL';
+    if (finalTurn && this.difficulty === 'strong') {
+      const tune = this.findFinalTurnTuning(view, legalActions);
+      if (tune) return tune;
+    }
+
     // 7. Building & Mortgaging (PRE_ROLL or POST_ROLL)
     if (this.difficulty !== 'beginner') {
       const safeReserve = this.getSafeReserve(view, me.index);
@@ -261,11 +265,10 @@ export class LocalAiAdapter implements PlayerPort {
         // Differentiate free-build depth cleanly by difficulty tier
         if (view.rules.buildRule === 'free') {
           if (this.difficulty === 'weak' && cell.level >= 1) return false;
-          if (this.difficulty === 'medium' && cell.level >= 3) return false;
-          // Strong AI avoids over-investing into level 4-5 in free-build unless cash is comfortable
-          if (this.difficulty === 'strong' && cell.level >= 3 && me.cash - deed.houseCost < safeReserve + 180) {
-            return false;
-          }
+          // Opponents steer around expensive cells under route choice, so stacking a single
+          // station to level 4-5 rarely pays back; spread the cash over more stations instead
+          if (this.difficulty === 'medium' && cell.level >= 2) return false;
+          if (this.difficulty === 'strong' && cell.level >= 3) return false;
         }
         const minCashAfter =
           this.difficulty === 'strong'
@@ -291,9 +294,10 @@ export class LocalAiAdapter implements PlayerPort {
         return eligibleBuilds[0];
       }
 
-      // Strong AI: proactively mortgage non-monopoly stations to fund monopoly development
+      // Medium/strong AI: mortgage non-monopoly stations to fund monopoly development (mortgaging
+      // is net-worth neutral; an undeveloped monopoly is what loses games on low-traffic maps)
       if (
-        this.difficulty === 'strong' &&
+        (this.difficulty === 'strong' || this.difficulty === 'medium') &&
         view.rules.buildRule === 'monopoly' &&
         this.hasUnfinishedMonopoly(view, me.index)
       ) {
@@ -301,7 +305,7 @@ export class LocalAiAdapter implements PlayerPort {
           (a): a is Extract<PlayerAction, { type: 'MORTGAGE' }> =>
             a.type === 'MORTGAGE' && !this.inMyMonopoly(view, me.index, a.stationId)
         );
-        if (mortgages.length > 0 && me.cash < 260) {
+        if (mortgages.length > 0 && me.cash < (this.difficulty === 'strong' ? 260 : 200)) {
           mortgages.sort((a, b) => {
             const pa = this.map.stations[a.stationId].deed?.price ?? 0;
             const pb = this.map.stations[b.stationId].deed?.price ?? 0;
@@ -315,7 +319,7 @@ export class LocalAiAdapter implements PlayerPort {
       const redeems = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'REDEEM' }> => a.type === 'REDEEM'
       );
-      if (redeems.length > 0) {
+      if (redeems.length > 0 && !finalTurn) {
         const strongBuildingActive =
           this.difficulty === 'strong' &&
           view.rules.buildRule === 'monopoly' &&
@@ -374,6 +378,62 @@ export class LocalAiAdapter implements PlayerPort {
     if (endTurn) return endTurn;
 
     return legalActions[0];
+  }
+
+  /** The mortgage/redeem with the largest immediate net-worth gain, if any */
+  private findFinalTurnTuning(view: PlayerView, legalActions: PlayerAction[]): PlayerAction | null {
+    let best: PlayerAction | null = null;
+    let bestGain = 0;
+    for (const a of legalActions) {
+      if (a.type !== 'MORTGAGE' && a.type !== 'REDEEM') continue;
+      const mv = getMortgageValue(this.map, a.stationId);
+      const landValue = this.estimatePrice(view, a.stationId);
+      // Mortgaging trades market-priced land for mv cash + mv mortgaged land; redeeming reverses it
+      const gain =
+        a.type === 'MORTGAGE'
+          ? 2 * mv - landValue
+          : landValue - mv - getRedeemCost(this.map, a.stationId);
+      if (gain > bestGain) {
+        bestGain = gain;
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  /** Highest bid this AI is willing to make for `stationId` (option-aware cash buffer) */
+  private auctionCeiling(view: PlayerView, playerIndex: number, stId: string): number {
+    const me = view.players[playerIndex];
+    const basePrice = this.estimatePrice(view, stId);
+    const completes = this.completesZone(view, playerIndex, stId);
+    const tightCash = view.rules.startingCash <= 1100;
+    const mult =
+      this.difficulty === 'beginner'
+        ? 0.5
+        : this.difficulty === 'weak'
+        ? tightCash
+          ? 0.8
+          : 0.9
+        : completes
+        ? 1.35
+        : tightCash
+        ? 0.92
+        : 1.05;
+    const cashScale = Math.max(0.65, Math.min(1.4, view.rules.startingCash / 1500));
+    const minKeep =
+      this.difficulty === 'beginner'
+        ? 50
+        : this.difficulty === 'weak'
+        ? Math.round(110 * cashScale)
+        : completes
+        ? 80
+        : Math.round(170 * cashScale);
+    // Medium/strong count the won station's mortgage value as liquidity: a station bought
+    // below price is net-worth positive and can be mortgaged back at no net-worth cost
+    const liquidity =
+      this.difficulty === 'strong' ? 1 : this.difficulty === 'medium' ? 0.5 : 0;
+    const cashRoom = me.cash - minKeep + Math.round(liquidity * getMortgageValue(this.map, stId));
+    return Math.min(me.cash, cashRoom, Math.round(basePrice * mult));
   }
 
   private estimatePrice(view: PlayerView, stationId: string): number {
