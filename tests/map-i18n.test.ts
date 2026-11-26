@@ -119,3 +119,17 @@ describe('Generated operator names avoid real operator brands', () => {
     });
   }
 });
+
+describe('Three-act BGM styles cover every active locale', () => {
+  for (const map of CITY_MAPS) {
+    if (!map.bgm?.acts) continue;
+    it(`${map.id} names the style of every act in every locale (ko included)`, () => {
+      const missing = AVAILABLE_LOCALES.flatMap(({ code }) =>
+        (['A', 'B', 'C'] as const)
+          .filter((act) => !map.bgm?.actStyles?.[code]?.[act]?.trim())
+          .map((act) => `${code}.${act}`)
+      );
+      expect(missing).toEqual([]);
+    });
+  }
+});

@@ -6,8 +6,24 @@
  * - SFX: Zero-latency procedural Web Audio synthesis for dice, train steps, metro chimes,
  *   cash flow, building upgrades, auction gavel, trade deals, and alerts.
  */
+import { PercHit, PluckTimbre, ThemePattern, stepsToNextNote } from './bgmScore';
+import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tracks/tokyoActs';
+import { encodeWav } from './wav';
 
-export type BgmTheme = 'lobby' | 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'default';
+export type BgmTheme =
+  | 'lobby'
+  | 'seoul'
+  | 'tokyo'
+  | 'beijing'
+  | 'moscow'
+  | 'singapore'
+  | 'london'
+  | 'default'
+  // Three-act prototype tracks (P-009)
+  | 'tokyoA'
+  | 'tokyoB'
+  | 'tokyoC'
+  | 'tokyoA1';
 
 export interface BgmConfig {
   url?: string;
@@ -84,28 +100,11 @@ function savePrefs(prefs: AudioPrefs): void {
   }
 }
 
+/** Bars rendered per offline context (see renderThemeBuffer) */
+const BGM_RENDER_CHUNK_BARS = 2;
+
 function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
-}
-
-type PluckTimbre = 'lounge' | 'gayageum' | 'koto' | 'guzheng' | 'balalaika' | 'marimba' | 'harp';
-/**
- * Soft acoustic percussion codes:
- * - 'K': warm low drum (Janggu Kung / Taiko / Tanggu / Bodhran / open Kompang "tung")
- * - 'T': crisp stick/rim (Janggu Deok / Hyoshigi / Kompang slap "pak")
- * - 'D': combined low+rim downbeat (Janggu Deong)
- * - 'W': hollow woodblock (Chinese Muyu / Bangzi)
- * - 'H': soft brushed shaker/tick (Lounge)
- */
-type PercHit = 'K' | 'T' | 'D' | 'W' | 'H' | null;
-
-interface ThemePattern {
-  tempoMs: number;
-  timbre: PluckTimbre;
-  melody: (number | null)[];
-  harmony?: (number | null)[];
-  bass: (number | null)[];
-  perc?: PercHit[];
 }
 
 /**
@@ -343,6 +342,13 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     ],
     perc: ['K', null, 'H', null, null, null, 'H', null],
   },
+
+  // Tokyo three-act prototype (P-009): traditional → City Pop → finale fusion
+  tokyoA: TOKYO_ACT_A,
+  tokyoB: TOKYO_ACT_B,
+  tokyoC: TOKYO_ACT_C,
+  // First Act A prototype, kept for side-by-side listening in the BGM lab
+  tokyoA1: TOKYO_ACT_A_V1,
 };
 
 type PrefsListener = (prefs: AudioPrefs) => void;
@@ -358,8 +364,20 @@ class SoundEngine {
   private activeBgmConfig: BgmConfig | null = null;
   private bgmAudioEl: HTMLAudioElement | null = null;
   private bgmBufferSource: AudioBufferSourceNode | null = null;
+  /** Per-voice gain of the playing loop, so a crossfade can ramp it independently */
+  private bgmVoiceGain: GainNode | null = null;
+  /** Context time at which the playing loop started, its length and bar length (bar-aligned switches) */
+  private bgmVoiceStart = 0;
+  private bgmVoiceLoopSec = 0;
+  private bgmVoiceBarSec = 0;
+  /** Loops still fading out after a crossfade */
+  private bgmFadingVoices: Array<{ src: AudioBufferSourceNode; gain: GainNode }> = [];
   private bgmBufferCache = new Map<BgmTheme, AudioBuffer>();
+  private bgmRenderInFlight = new Map<BgmTheme, Promise<AudioBuffer>>();
+  private noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
   private bgmRenderSeq = 0;
+  /** Latest crossfade request; older ones are dropped when they finish rendering */
+  private bgmCrossfadeSeq = 0;
   private bgmTimer: number | null = null;
   private bgmStep = 0;
   private unlocked = false;
@@ -483,6 +501,18 @@ class SoundEngine {
       }
       this.bgmBufferSource = null;
     }
+    this.bgmVoiceGain?.disconnect();
+    this.bgmVoiceGain = null;
+    for (const v of this.bgmFadingVoices) {
+      try {
+        v.src.stop();
+        v.src.disconnect();
+        v.gain.disconnect();
+      } catch {
+        // ignore if already stopped
+      }
+    }
+    this.bgmFadingVoices = [];
     if (this.bgmTimer !== null) {
       window.clearInterval(this.bgmTimer);
       this.bgmTimer = null;
@@ -545,18 +575,17 @@ class SoundEngine {
 
     const cached = this.bgmBufferCache.get(theme);
     if (cached) {
-      this.playLoopBuffer(ctx, cached);
+      this.playLoopBuffer(ctx, cached, theme);
       return;
     }
 
     const seq = ++this.bgmRenderSeq;
-    void this.renderThemeBuffer(theme, ctx, OfflineCtx)
+    void this.getThemeBuffer(theme, ctx)
       .then((buf) => {
         if (seq !== this.bgmRenderSeq || !this.prefs.bgmEnabled || !this.ctx || !this.bgmGain) {
           return;
         }
-        this.bgmBufferCache.set(theme, buf);
-        this.playLoopBuffer(this.ctx, buf);
+        this.playLoopBuffer(this.ctx, buf, theme);
       })
       .catch(() => {
         if (seq === this.bgmRenderSeq && this.prefs.bgmEnabled && this.ctx) {
@@ -565,7 +594,33 @@ class SoundEngine {
       });
   }
 
-  private playLoopBuffer(ctx: AudioContext, buffer: AudioBuffer): void {
+  private getOfflineCtor(): typeof OfflineAudioContext | undefined {
+    return typeof window !== 'undefined'
+      ? window.OfflineAudioContext ||
+          (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext })
+            .webkitOfflineAudioContext
+      : undefined;
+  }
+
+  /** Rendered loop for a theme, from the cache or rendered offline once. */
+  private async getThemeBuffer(theme: BgmTheme, ctx: AudioContext): Promise<AudioBuffer> {
+    const cached = this.bgmBufferCache.get(theme);
+    if (cached) return cached;
+    const inFlight = this.bgmRenderInFlight.get(theme);
+    if (inFlight) return inFlight;
+    const OfflineCtx = this.getOfflineCtor();
+    if (!OfflineCtx) throw new Error('OfflineAudioContext unavailable');
+    const render = this.renderThemeBuffer(theme, ctx, OfflineCtx)
+      .then((buf) => {
+        this.bgmBufferCache.set(theme, buf);
+        return buf;
+      })
+      .finally(() => this.bgmRenderInFlight.delete(theme));
+    this.bgmRenderInFlight.set(theme, render);
+    return render;
+  }
+
+  private playLoopBuffer(ctx: AudioContext, buffer: AudioBuffer, theme: BgmTheme, at = 0, fadeInSec = 0): void {
     if (!this.bgmGain) return;
     if (this.bgmBufferSource) {
       try {
@@ -575,12 +630,162 @@ class SoundEngine {
         // ignore
       }
     }
+    this.bgmVoiceGain?.disconnect();
+
+    const startAt = Math.max(at, ctx.currentTime);
+    const gain = ctx.createGain();
+    if (fadeInSec > 0) {
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.linearRampToValueAtTime(1, startAt + fadeInSec);
+    }
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = true;
-    src.connect(this.bgmGain);
-    src.start(0);
+    src.connect(gain);
+    gain.connect(this.bgmGain);
+    src.start(startAt);
+
+    const pattern = THEME_PHRASES[theme] ?? THEME_PHRASES.default;
     this.bgmBufferSource = src;
+    this.bgmVoiceGain = gain;
+    this.bgmVoiceStart = startAt;
+    this.bgmVoiceLoopSec = buffer.duration;
+    this.bgmVoiceBarSec = ((pattern.barSteps ?? 16) * pattern.tempoMs) / 1000;
+  }
+
+  /**
+   * Switch to another procedural theme on the next bar line of the playing loop, crossfading over
+   * `fadeSec` (P-009 act changes). Falls back to a plain switch when nothing procedural is playing.
+   */
+  crossfadeBgm(config: BgmConfig, fadeSec = 2.0): void {
+    const active = this.activeBgmConfig;
+    if (active && active.theme === config.theme && active.url === config.url) {
+      return;
+    }
+    const ctx = this.ensureContext();
+    if (
+      config.url ||
+      active?.url ||
+      !ctx ||
+      !this.bgmGain ||
+      !this.prefs.bgmEnabled ||
+      !this.unlocked ||
+      !this.getOfflineCtor()
+    ) {
+      this.startBgm(config);
+      return;
+    }
+    // Whatever is playing (or still rendering) keeps going until the new theme is ready, so a slow
+    // first render never leaves a silent gap. A stop/start in the meantime bumps bgmRenderSeq.
+    this.activeBgmConfig = config;
+    const renderSeq = this.bgmRenderSeq;
+    const xseq = ++this.bgmCrossfadeSeq;
+    const stale = () =>
+      xseq !== this.bgmCrossfadeSeq || renderSeq !== this.bgmRenderSeq || !this.prefs.bgmEnabled || !this.bgmGain;
+    void this.getThemeBuffer(config.theme, ctx)
+      .then((buf) => {
+        if (stale()) return;
+        if (this.bgmBufferSource) {
+          this.fadeToBuffer(ctx, buf, config.theme, fadeSec);
+        } else {
+          // Nothing audible yet: cancel the pending first render and start this theme directly
+          this.bgmRenderSeq += 1;
+          this.playLoopBuffer(ctx, buf, config.theme, 0, fadeSec * 0.5);
+        }
+      })
+      .catch(() => {
+        if (stale()) return;
+        this.pauseBgmInternal();
+        this.beginBgmPlayback(config);
+      });
+  }
+
+  private fadeToBuffer(ctx: AudioContext, buffer: AudioBuffer, theme: BgmTheme, fadeSec: number): void {
+    const oldSrc = this.bgmBufferSource;
+    const oldGain = this.bgmVoiceGain;
+    const now = ctx.currentTime;
+    let at = now + 0.05;
+    if (oldSrc && this.bgmVoiceLoopSec > 0 && this.bgmVoiceBarSec > 0) {
+      // Next bar line of the playing loop, at least 80 ms ahead so the ramps are scheduled in time
+      const pos = Math.max(0, now - this.bgmVoiceStart) % this.bgmVoiceLoopSec;
+      const nextBar = Math.ceil((pos + 0.08) / this.bgmVoiceBarSec) * this.bgmVoiceBarSec;
+      at = now + (nextBar - pos);
+    }
+    if (oldSrc && oldGain) {
+      const fadeFrom = Math.max(now, at - 0.25);
+      oldGain.gain.cancelScheduledValues(now);
+      oldGain.gain.setValueAtTime(1, fadeFrom);
+      oldGain.gain.linearRampToValueAtTime(0.0001, at + fadeSec * 0.7);
+      try {
+        oldSrc.stop(at + fadeSec * 0.7 + 0.05);
+      } catch {
+        // ignore
+      }
+      const voice = { src: oldSrc, gain: oldGain };
+      this.bgmFadingVoices.push(voice);
+      oldSrc.onended = () => {
+        oldGain.disconnect();
+        this.bgmFadingVoices = this.bgmFadingVoices.filter((v) => v !== voice);
+      };
+    }
+    // Detach the old voice so playLoopBuffer does not cut it off
+    this.bgmBufferSource = null;
+    this.bgmVoiceGain = null;
+    this.playLoopBuffer(ctx, buffer, theme, at, fadeSec * 0.5);
+  }
+
+  /**
+   * Render themes into the cache in the background (one at a time) so a later act switch can
+   * crossfade on the next bar instead of waiting for an offline render.
+   */
+  prefetchBgm(themes: BgmTheme[]): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.getOfflineCtor()) return;
+    const pending = themes.filter((t) => !this.bgmBufferCache.has(t));
+    void pending.reduce<Promise<unknown>>(
+      (chain, theme) => chain.then(() => this.getThemeBuffer(theme, ctx).catch(() => null)),
+      Promise.resolve()
+    );
+  }
+
+  /** Resolve once a theme is rendered and ready to play (lobby sound room "preparing" state). */
+  async prepareBgm(theme: BgmTheme): Promise<boolean> {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.getOfflineCtor()) return true;
+    try {
+      await this.getThemeBuffer(theme, ctx);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Development aid (BGM lab): render a theme and report its length and level. */
+  async analyzeTheme(theme: BgmTheme): Promise<{ seconds: number; rms: number; peak: number } | null> {
+    const ctx = this.ensureContext();
+    if (!ctx) return null;
+    const buf = await this.getThemeBuffer(theme, ctx);
+    const data = buf.getChannelData(0);
+    let sum = 0;
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) {
+      sum += data[i] * data[i];
+      peak = Math.max(peak, Math.abs(data[i]));
+    }
+    return { seconds: buf.duration, rms: Math.sqrt(sum / data.length), peak };
+  }
+
+  /** Development aid (BGM lab): one rendered loop of a theme as a 16-bit WAV file. */
+  async renderThemeWav(theme: BgmTheme, loops = 2): Promise<Blob | null> {
+    const ctx = this.ensureContext();
+    if (!ctx) return null;
+    const buf = await this.getThemeBuffer(theme, ctx);
+    return encodeWav(buf.getChannelData(0), buf.sampleRate, loops);
+  }
+
+  /** Theme of the BGM that is playing or about to play (BGM lab display). */
+  getActiveBgmTheme(): BgmTheme | null {
+    return this.activeBgmConfig?.theme ?? null;
   }
 
   /**
@@ -599,17 +804,29 @@ class SoundEngine {
     const loopSteps = pattern.melody.length;
     const loopDur = loopSteps * stepSec;
     const tailSec = 1.8;
-    const totalFrames = Math.ceil((loopDur + tailSec) * sampleRate);
+    const src = new Float32Array(Math.ceil((loopDur + tailSec) * sampleRate));
 
-    const offline = new OfflineCtx(1, totalFrames, sampleRate);
-    for (let idx = 0; idx < loopSteps; idx++) {
-      this.schedulePatternStep(offline, offline.destination, pattern, idx, idx * stepSec);
+    // Render a few bars per offline context and mix the pieces (each with its decay tail) into
+    // one buffer. Every scheduled note keeps its nodes in the graph for the whole render, so cost
+    // grows faster than the loop length in one long context. Measured on 8 bars of Tokyo act A:
+    // 1.7 s in one context, 0.95 s in 4-bar chunks, 0.7 s in 2-bar chunks.
+    const chunkSteps = (pattern.barSteps ?? 16) * BGM_RENDER_CHUNK_BARS;
+    for (let first = 0; first < loopSteps; first += chunkSteps) {
+      const count = Math.min(chunkSteps, loopSteps - first);
+      const offline = new OfflineCtx(1, Math.ceil((count * stepSec + tailSec) * sampleRate), sampleRate);
+      for (let i = 0; i < count; i++) {
+        this.schedulePatternStep(offline, offline.destination, pattern, first + i, i * stepSec);
+      }
+      const piece = (await offline.startRendering()).getChannelData(0);
+      const offset = Math.round(first * stepSec * sampleRate);
+      const end = Math.min(piece.length, src.length - offset);
+      for (let i = 0; i < end; i++) {
+        src[offset + i] += piece[i];
+      }
     }
 
-    const rendered = await offline.startRendering();
     const loopFrames = Math.max(1, Math.round(loopDur * sampleRate));
     const loopBuf = liveCtx.createBuffer(1, loopFrames, sampleRate);
-    const src = rendered.getChannelData(0);
     const dst = loopBuf.getChannelData(0);
 
     // Copy primary loop body
@@ -619,6 +836,15 @@ class SoundEngine {
     // Wrap decay tail cleanly into the beginning so loop boundary has zero click/cut
     for (let i = loopFrames; i < src.length; i++) {
       dst[(i - loopFrames) % loopFrames] += src[i];
+    }
+    if (pattern.targetRms) {
+      let sum = 0;
+      for (let i = 0; i < dst.length; i++) sum += dst[i] * dst[i];
+      const rms = Math.sqrt(sum / dst.length);
+      if (rms > 0) {
+        const k = pattern.targetRms / rms;
+        for (let i = 0; i < dst.length; i++) dst[i] *= k;
+      }
     }
     return loopBuf;
   }
@@ -630,34 +856,67 @@ class SoundEngine {
     idx: number,
     startTime: number
   ): void {
+    const tr = pattern.transpose ?? 0;
+    const stepSec = pattern.tempoMs / 1000;
     const mNote = pattern.melody[idx];
     const hNote = pattern.harmony ? pattern.harmony[idx % pattern.harmony.length] : null;
-    const bNote = pattern.bass[idx % pattern.bass.length];
+    const bIdx = idx % pattern.bass.length;
+    const bNote = pattern.bass[bIdx];
     const pHit = pattern.perc ? pattern.perc[idx % pattern.perc.length] : null;
+    const chord = pattern.chords ? pattern.chords[idx % pattern.chords.length] : null;
 
     if (mNote !== null) {
-      this.playTraditionalPluck(
-        ctx,
-        dest,
-        midiToHz(mNote),
-        startTime,
-        0.34,
-        pattern.timbre === 'marimba'
-          ? 0.7
-          : pattern.timbre === 'koto' || pattern.timbre === 'guzheng'
-            ? 0.95
-            : 1.25,
-        pattern.timbre
-      );
+      const lead = pattern.lead ?? 'pluck';
+      const freq = midiToHz(mNote + tr);
+      if (lead === 'pluck') {
+        this.playTraditionalPluck(
+          ctx,
+          dest,
+          freq,
+          startTime,
+          pattern.leadGain ?? 0.34,
+          pattern.timbre === 'marimba'
+            ? 0.7
+            : pattern.timbre === 'koto' || pattern.timbre === 'guzheng'
+              ? 0.95
+              : 1.25,
+          pattern.timbre
+        );
+      } else {
+        const len = stepsToNextNote(pattern.melody, idx, 8) * stepSec;
+        if (lead === 'epiano') {
+          this.playEPiano(ctx, dest, freq, startTime, pattern.leadGain ?? 0.16, Math.max(0.5, len + 0.35));
+        } else {
+          this.playSynthLead(ctx, dest, freq, startTime, pattern.leadGain ?? 0.15, Math.max(0.12, len * 0.92));
+        }
+      }
     }
     if (hNote !== null) {
-      this.playTraditionalPluck(ctx, dest, midiToHz(hNote), startTime, 0.14, 0.72, pattern.timbre);
+      this.playTraditionalPluck(ctx, dest, midiToHz(hNote + tr), startTime, 0.14, 0.72, pattern.timbre);
     }
     if (bNote !== null) {
-      this.playWarmPad(ctx, dest, midiToHz(bNote), startTime, 0.21, 1.35);
+      if (pattern.bassVoice === 'synth') {
+        const len = stepsToNextNote(pattern.bass, bIdx, 8) * stepSec;
+        this.playSynthBass(ctx, dest, midiToHz(bNote + tr), startTime, 0.24, Math.min(0.42, len * 0.9));
+      } else {
+        this.playWarmPad(ctx, dest, midiToHz(bNote + tr), startTime, 0.21, 1.35);
+      }
+    }
+    if (chord) {
+      for (const n of chord) {
+        this.playEPiano(ctx, dest, midiToHz(n + tr), startTime, 0.055, 0.75);
+      }
     }
     if (pHit !== null) {
       this.playSoftPerc(ctx, dest, pHit, startTime);
+    }
+    if (pattern.kit) {
+      const at = (lane: string | undefined) => (lane ? lane[idx % lane.length] : '.');
+      if (at(pattern.kit.kick) === 'x') this.playKitHit(ctx, dest, 'kick', startTime);
+      if (at(pattern.kit.snare) === 'x') this.playKitHit(ctx, dest, 'snare', startTime);
+      const h = at(pattern.kit.hat);
+      if (h === 'x') this.playKitHit(ctx, dest, 'hat', startTime);
+      else if (h === 'o') this.playKitHit(ctx, dest, 'openHat', startTime);
     }
   }
 
@@ -799,6 +1058,230 @@ class SoundEngine {
       hitWood(760, 0.085, 0.065);
     } else if (kind === 'H') {
       hitWood(2600, 0.035, 0.03);
+    }
+  }
+
+  /** Rhodes-style electric piano: FM bell attack, short tine, gentle tremolo */
+  private playEPiano(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    gainPeak: number,
+    dur: number
+  ): void {
+    const car = ctx.createOscillator();
+    const mod = ctx.createOscillator();
+    const modGain = ctx.createGain();
+    const tine = ctx.createOscillator();
+    const tineGain = ctx.createGain();
+    const amp = ctx.createGain();
+    const trem = ctx.createGain();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+
+    car.type = 'sine';
+    car.frequency.setValueAtTime(freq, startTime);
+    mod.type = 'sine';
+    mod.frequency.setValueAtTime(freq, startTime);
+    modGain.gain.setValueAtTime(freq * 1.6, startTime);
+    modGain.gain.exponentialRampToValueAtTime(freq * 0.18, startTime + 0.4);
+    mod.connect(modGain);
+    modGain.connect(car.frequency);
+
+    tine.type = 'sine';
+    tine.frequency.setValueAtTime(freq * 7, startTime);
+    tineGain.gain.setValueAtTime(gainPeak * 0.25, startTime);
+    tineGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.07);
+
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainPeak, startTime + 0.006);
+    amp.gain.exponentialRampToValueAtTime(gainPeak * 0.4, startTime + Math.min(0.45, dur * 0.5));
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(4.6, startTime);
+    lfoGain.gain.setValueAtTime(0.12, startTime);
+    trem.gain.setValueAtTime(0.88, startTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(trem.gain);
+
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3800, startTime);
+
+    car.connect(amp);
+    tine.connect(tineGain);
+    tineGain.connect(amp);
+    amp.connect(trem);
+    trem.connect(lp);
+    lp.connect(dest);
+
+    const stopAt = startTime + dur + 0.05;
+    for (const o of [car, mod, tine, lfo]) {
+      o.start(startTime);
+      o.stop(stopAt);
+    }
+  }
+
+  /** Mellow detuned-saw lead with a delayed vibrato (City Pop synth line) */
+  private playSynthLead(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    gainPeak: number,
+    dur: number
+  ): void {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const vib = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+
+    o1.type = 'sawtooth';
+    o2.type = 'sawtooth';
+    o1.frequency.setValueAtTime(freq, startTime);
+    o2.frequency.setValueAtTime(freq, startTime);
+    o1.detune.setValueAtTime(-7, startTime);
+    o2.detune.setValueAtTime(7, startTime);
+
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(5.2, startTime);
+    vib.gain.setValueAtTime(0, startTime);
+    vib.gain.linearRampToValueAtTime(freq * 0.005, startTime + Math.min(0.4, dur));
+    lfo.connect(vib);
+    vib.connect(o1.frequency);
+    vib.connect(o2.frequency);
+
+    lp.type = 'lowpass';
+    lp.Q.setValueAtTime(0.8, startTime);
+    lp.frequency.setValueAtTime(Math.min(4200, freq * 6), startTime);
+    lp.frequency.exponentialRampToValueAtTime(Math.min(2600, freq * 3), startTime + 0.25);
+
+    const release = 0.12;
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainPeak, startTime + 0.025);
+    amp.gain.setValueAtTime(gainPeak * 0.85, startTime + Math.max(0.03, dur - 0.01));
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + release);
+
+    o1.connect(lp);
+    o2.connect(lp);
+    lp.connect(amp);
+    amp.connect(dest);
+
+    const stopAt = startTime + dur + release + 0.05;
+    for (const o of [o1, o2, lfo]) {
+      o.start(startTime);
+      o.stop(stopAt);
+    }
+  }
+
+  /** Plucky synth bass: saw through an enveloped low-pass plus a sine sub */
+  private playSynthBass(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    gainPeak: number,
+    dur: number
+  ): void {
+    const saw = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    const lp = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+
+    saw.type = 'sawtooth';
+    saw.frequency.setValueAtTime(freq, startTime);
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq, startTime);
+    subGain.gain.setValueAtTime(0.7, startTime);
+
+    lp.type = 'lowpass';
+    lp.Q.setValueAtTime(2, startTime);
+    lp.frequency.setValueAtTime(1500, startTime);
+    lp.frequency.exponentialRampToValueAtTime(320, startTime + 0.16);
+
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainPeak, startTime + 0.004);
+    amp.gain.exponentialRampToValueAtTime(gainPeak * 0.5, startTime + Math.min(0.12, dur));
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + 0.06);
+
+    saw.connect(lp);
+    sub.connect(subGain);
+    subGain.connect(lp);
+    lp.connect(amp);
+    amp.connect(dest);
+
+    const stopAt = startTime + dur + 0.1;
+    saw.start(startTime);
+    sub.start(startTime);
+    saw.stop(stopAt);
+    sub.stop(stopAt);
+  }
+
+  private getNoiseBuffer(ctx: BaseAudioContext): AudioBuffer {
+    let buf = this.noiseBuffers.get(ctx);
+    if (!buf) {
+      const len = Math.floor(ctx.sampleRate);
+      buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.noiseBuffers.set(ctx, buf);
+    }
+    return buf;
+  }
+
+  /** Light pop drum kit for the modern acts: kick, snare, closed / open hi-hat */
+  private playKitHit(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    kind: 'kick' | 'snare' | 'hat' | 'openHat',
+    startTime: number
+  ): void {
+    const noise = (filterType: BiquadFilterType, hz: number, peak: number, dur: number) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.getNoiseBuffer(ctx);
+      const f = ctx.createBiquadFilter();
+      f.type = filterType;
+      f.frequency.setValueAtTime(hz, startTime);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      src.connect(f);
+      f.connect(g);
+      g.connect(dest);
+      src.start(startTime, Math.random() * 0.5);
+      src.stop(startTime + dur + 0.02);
+    };
+    const body = (type: OscillatorType, fromHz: number, toHz: number, peak: number, dur: number) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(fromHz, startTime);
+      o.frequency.exponentialRampToValueAtTime(toHz, startTime + dur * 0.6);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(peak, startTime + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      o.connect(g);
+      g.connect(dest);
+      o.start(startTime);
+      o.stop(startTime + dur + 0.02);
+    };
+
+    if (kind === 'kick') {
+      body('sine', 150, 46, 0.42, 0.3);
+      body('triangle', 1100, 600, 0.03, 0.012);
+    } else if (kind === 'snare') {
+      noise('highpass', 1400, 0.13, 0.16);
+      body('triangle', 190, 160, 0.09, 0.09);
+    } else if (kind === 'hat') {
+      noise('highpass', 7200, 0.04, 0.035);
+    } else {
+      noise('highpass', 6800, 0.035, 0.22);
     }
   }
 

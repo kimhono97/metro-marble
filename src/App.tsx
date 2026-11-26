@@ -39,6 +39,7 @@ import { GameManualModal } from './ui/hud/GameManualModal';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { soundEngine } from './audio/soundEngine';
+import { pickBgmAct } from './audio/bgmFlow';
 import { saveReplayToHistory } from './storage/replayStorage';
 import { saveRecentRoomCode } from './storage/recentRoomStorage';
 import {
@@ -1330,6 +1331,27 @@ export function App() {
     if (screen !== 'replay' || !replayRecord || !activeMap) return null;
     return reconstructReplayState(replayRecord, activeMap, replayStep);
   }, [screen, replayRecord, activeMap, replayStep]);
+
+  // P-009 prototype: three-act BGM that follows the game (dev builds with ?bgmflow only)
+  const bgmFlowEnabled = useMemo(
+    () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('bgmflow'),
+    []
+  );
+  const flowState = screen === 'replay' ? replayState : screen === 'game' ? gameState : null;
+  const flowTheme = useMemo(() => {
+    if (!bgmFlowEnabled || !activeMap || !flowState || flowState.phase === 'CHOOSE_HQ') return null;
+    const acts = activeMap.bgm?.acts;
+    if (!acts) return null;
+    const alive = flowState.players.filter((p) => !p.bankrupt).length;
+    return acts[pickBgmAct(flowState.round, flowState.rules.maxRounds, alive, flowState.players.length)];
+  }, [bgmFlowEnabled, activeMap, flowState]);
+  useEffect(() => {
+    // Runs after the screen-level BGM effect above, so it also wins when the screen changes
+    if (!flowTheme || !activeMap) return;
+    soundEngine.crossfadeBgm({ theme: flowTheme });
+    const acts = activeMap.bgm?.acts;
+    if (acts) soundEngine.prefetchBgm([acts.A, acts.B, acts.C]);
+  }, [flowTheme, screen, activeMap]);
 
   const focusTarget = useMemo<[number, number] | null>(() => {
     if (!map) return null;
