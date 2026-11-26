@@ -1410,7 +1410,10 @@ export function App() {
                   <span className="player-name" style={{ color: p.color }}>
                     P{p.index + 1}. {p.name}
                   </span>
-                  <span className="turn-badge">
+                  <span
+                    className="turn-badge"
+                    title={p.bankrupt ? undefined : t('hud.settleInHelp', { turns: p.turnsUntilSettlement })}
+                  >
                     {p.bankrupt ? t('hud.bankrupt') : t('hud.settleIn', { turns: p.turnsUntilSettlement })}
                   </span>
                 </div>
@@ -1799,7 +1802,14 @@ export function App() {
                 <span className="player-name" style={{ color: p.color }}>
                   P{p.index + 1}. {p.name}
                 </span>
-                <span className="turn-badge">
+                <span
+                  className="turn-badge"
+                  title={
+                    p.bankrupt || p.suspended
+                      ? undefined
+                      : t('hud.settleInHelp', { turns: p.turnsUntilSettlement })
+                  }
+                >
                   {p.bankrupt
                     ? t('hud.bankrupt')
                     : p.suspended
@@ -1909,7 +1919,7 @@ export function App() {
                 </strong>
                 {mobileSheet === 'stations' &&
                   legalActions.filter((a) => a.type === 'BUILD_FACILITY').length > 0 && (
-                    <span className="mini-tag build">
+                    <span className="mini-tag build" title={t('hud.buildableHelp')}>
                       {t('hud.buildable', {
                         count: legalActions.filter((a) => a.type === 'BUILD_FACILITY').length,
                       })}

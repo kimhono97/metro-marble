@@ -42,6 +42,20 @@ export interface PlayerSlotConfig {
 export type MarketVolatility = 'fixed' | 'standard' | 'dynamic';
 export type RulePresetId = 'classic' | 'speed' | 'hyper' | 'custom';
 
+/** Rule settings that carry an inline explanation (`lobby.settingHelp.<id>`) */
+type SettingHelpId =
+  | 'rounds'
+  | 'turnTimeout'
+  | 'loopDirection'
+  | 'transferMode'
+  | 'marketVolatility'
+  | 'startingCash'
+  | 'buildRule'
+  | 'maxBuildsPerTurn'
+  | 'settlementInterval'
+  | 'takeover'
+  | 'trade';
+
 export interface GameLaunchConfig {
   map: CityMapSpec;
   maxRounds: number;
@@ -217,6 +231,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     hostSnapshot ? 'online' : 'single'
   );
   const [showRulesModal, setShowRulesModal] = useState(false);
+  const [openSettingHelp, setOpenSettingHelp] = useState<SettingHelpId | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
 
   const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
@@ -645,6 +660,35 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const isSpectateMode = slots.every((s) => s.kind === 'ai');
   const localHumanCount = slots.filter((s) => s.kind === 'human').length;
+
+  /** Setting name plus a "?" toggle that shows a one-line explanation under the row */
+  const renderSettingLabel = (id: SettingHelpId) => {
+    const label = t(`lobby.setting.${id}`);
+    const open = openSettingHelp === id;
+    return (
+      <span className="setting-label-row">
+        <span className="setting-label">{label}</span>
+        <button
+          type="button"
+          className="btn setting-help-btn"
+          aria-label={t('lobby.settingHelpAria', { setting: label })}
+          aria-expanded={open}
+          aria-controls={`setting-help-${id}`}
+          title={t(`lobby.settingHelp.${id}`)}
+          onClick={() => setOpenSettingHelp(open ? null : id)}
+        >
+          <UiIcon name="help" pos="solo" />
+        </button>
+      </span>
+    );
+  };
+
+  const renderSettingHelp = (id: SettingHelpId) =>
+    openSettingHelp === id ? (
+      <p id={`setting-help-${id}`} className="setting-help">
+        {t(`lobby.settingHelp.${id}`)}
+      </p>
+    ) : null;
 
   const buildRuleOptions = (): Partial<RuleOptions> => {
     const market =
@@ -1498,7 +1542,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
             <div className="settings-grid" style={{ marginTop: 14 }}>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.rounds')}</span>
+                {renderSettingLabel('rounds')}
                 <div className="picker-group">
                   {[20, 30, 40].map((r) => (
                     <button
@@ -1511,9 +1555,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('rounds')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.turnTimeout')}</span>
+                {renderSettingLabel('turnTimeout')}
                 <div className="picker-group">
                   {[0, 30, 60].map((sec) => (
                     <button
@@ -1526,9 +1571,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('turnTimeout')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.loopDirection')}</span>
+                {renderSettingLabel('loopDirection')}
                 <div className="picker-group">
                   {(['cw', 'ccw'] as LoopDirection[]).map((dir) => (
                     <button
@@ -1541,9 +1587,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('loopDirection')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.transferMode')}</span>
+                {renderSettingLabel('transferMode')}
                 <div className="picker-group">
                   {(['forced', 'choice', 'random'] as TransferMode[]).map((mode) => (
                     <button
@@ -1556,9 +1603,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('transferMode')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.marketVolatility')}</span>
+                {renderSettingLabel('marketVolatility')}
                 <div className="picker-group">
                   {(['fixed', 'standard', 'dynamic'] as MarketVolatility[]).map((vol) => (
                     <button
@@ -1571,9 +1619,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('marketVolatility')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.startingCash')}</span>
+                {renderSettingLabel('startingCash')}
                 <div className="picker-group">
                   {[1000, 1500, 2200].map((cash) => (
                     <button
@@ -1586,9 +1635,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('startingCash')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.buildRule')}</span>
+                {renderSettingLabel('buildRule')}
                 <div className="picker-group">
                   {(['monopoly', 'free'] as BuildRule[]).map((br) => (
                     <button
@@ -1601,9 +1651,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('buildRule')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.maxBuildsPerTurn')}</span>
+                {renderSettingLabel('maxBuildsPerTurn')}
                 <div className="picker-group">
                   {[0, 1, 2, 3].map((lim) => (
                     <button
@@ -1618,9 +1669,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('maxBuildsPerTurn')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.settlementInterval')}</span>
+                {renderSettingLabel('settlementInterval')}
                 <div className="picker-group">
                   {[5, 3].map((iv) => (
                     <button
@@ -1637,9 +1689,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('settlementInterval')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.takeover')}</span>
+                {renderSettingLabel('takeover')}
                 <div className="picker-group">
                   {[false, true].map((flag) => (
                     <button
@@ -1652,9 +1705,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('takeover')}
               </div>
               <div className="setting-item">
-                <span className="setting-label">{t('lobby.setting.trade')}</span>
+                {renderSettingLabel('trade')}
                 <div className="picker-group">
                   {[false, true].map((flag) => (
                     <button
@@ -1667,6 +1721,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     </button>
                   ))}
                 </div>
+                {renderSettingHelp('trade')}
               </div>
             </div>
 

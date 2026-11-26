@@ -843,6 +843,44 @@ body,
   white-space: nowrap;
 }
 
+.setting-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setting-item .setting-help-btn {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 2px 6px;
+  justify-content: center;
+  background: transparent;
+  border-color: transparent;
+  color: #94a3b8;
+}
+
+.setting-item .setting-help-btn:hover,
+.setting-item .setting-help-btn[aria-expanded='true'] {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+/* Inline explanation under a rule setting row (toggled by its "?" button) */
+.setting-help {
+  flex: 1 1 100%;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.55);
+  border-radius: 8px;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .spectate-pill {
   display: inline-flex;
   align-items: center;
@@ -2407,7 +2445,13 @@ body,
   .diff-btn,
   .lobby-tabs .btn,
   .recent-room-btn,
+  .setting-help-btn,
   .roster-input {
+    min-height: 40px;
+  }
+
+  .setting-item .setting-help-btn {
+    min-width: 40px;
     min-height: 40px;
   }
 

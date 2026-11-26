@@ -92,7 +92,11 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
           </div>
           <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
             {state.rules.maxBuildsPerTurn > 0 && state.activePlayerIndex === myPlayerIndex && (
-              <span className="mini-tag" style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}>
+              <span
+                className="mini-tag"
+                style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}
+                title={t('hud.buildsLeftHelp', { max: state.rules.maxBuildsPerTurn })}
+              >
                 {t('hud.buildsLeft', {
                   left: Math.max(0, state.rules.maxBuildsPerTurn - state.buildsUsedThisTurn),
                   max: state.rules.maxBuildsPerTurn,
@@ -100,7 +104,9 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
               </span>
             )}
             {buildableSet.size > 0 && (
-              <span className="mini-tag build">{t('hud.buildable', { count: buildableSet.size })}</span>
+              <span className="mini-tag build" title={t('hud.buildableHelp')}>
+                {t('hud.buildable', { count: buildableSet.size })}
+              </span>
             )}
           </div>
         </div>
