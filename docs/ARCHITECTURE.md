@@ -1,7 +1,7 @@
 # Metro Marble — Architecture & Design Specification
 
 ## 1. Concept & Vision
-**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Three city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), and **Beijing** (Line 10 + Line 2 double loop) — and the data-driven `CityMapSpec` format is designed for further expansion (Moscow Koltsevaya, London Circle, and the 3D Globe roadmap cities).
+**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Four city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), and **Moscow** (MCC + Koltsevaya double loop) — and the data-driven `CityMapSpec` format is designed for further expansion (London Circle and the 3D Globe roadmap cities).
 
 Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/bay/island silhouettes, and 3D miniature tracks & stations) while providing:
 - **Turn-Focus 3D Camera**: smoothly tracks the active train along curves, transfers, and station landings.
@@ -41,9 +41,9 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
    │        Outbound Adapters          │   │  src/maps/index.ts         │
    │  App.tsx sequential event player  │   │   ├── seoul/               │
    │  src/ui/ (R3F 3D + React HUD)     │   │   ├── tokyo/               │
-   │  src/audio/ (BGM + SFX)           │   │   └── beijing/             │
-   │  AblyHostRoom (event broadcast)   │   └────────────────────────────┘
-   │  src/storage/ (replay history)    │
+   │  src/audio/ (BGM + SFX)           │   │   ├── beijing/             │
+   │  AblyHostRoom (event broadcast)   │   │   └── moscow/              │
+   │  src/storage/ (replay history)    │   └────────────────────────────┘
    └───────────────────────────────────┘
 ```
 
@@ -69,7 +69,7 @@ Every city map is a self-contained data module conforming to `CityMapSpec` (`src
 - **Identity & locale**: `id`, `name`, `subtitle`, `currencyUnit`, `nativeLocale`, per-locale `i18n` overrides, and city-themed `operatorNames` for default player / guest / AI rosters.
 - **Currency** (`currency?: { code, symbol, unitValue }`): display-only city-native currency scaling; it never alters core game math or AI.
 - **Globe & audio**: `geoCenter` (lat/lng for the lobby 3D Globe pin and GPS nearest-city selection) and `bgm` (`{ url?, theme }` with procedural theme fallback).
-- **Lines**: `loopLineId` plus `lines[]`. One or more loop lines (`isLoop: true` — Beijing has two) and interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots).
+- **Lines**: `loopLineId` plus `lines[]`. One or more loop lines (`isLoop: true` — Beijing and Moscow have two) and interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots).
 - **Stations** (`Record<id, StationSpec>`): real `(lat, lng)` projected to world `(x, z)` with `minDist` overlap relaxation, `isCell` (playable cell vs. dot), localized names, and `deed` stats (`street` / `hub` / `landmark`, zone group).
 - **Geography**: `waterways` ribbons (e.g. Han River), optional `waterBodies` polygons (e.g. Tokyo Bay), and optional reclaimed `islands` (e.g. Odaiba, Toyosu). Vitest enforces that every station sits outside waterway ribbons and that any station inside a water body sits on an island.
 - **Gameplay**: `zones[]` (regional color groups), `hqCandidates[]` (starting HQ stations on the loop), and `cards[]` (city-themed News & Official Notice decks mapped to generic core card opcodes).
@@ -88,10 +88,12 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 - **External LLM agents**: protocol guide at `public/agent-help.md`; `scripts/agent-bridge.ts` (`npm run bridge`, `:5174`) is a local HTTP bridge that hosts Ably rooms (with optional `LocalAiAdapter` seats) and lets agents join and play over plain HTTP (`/help`, `/host-room`, `/room-status`, `/join`, `/wait`, `/act`).
 
 ### 4.2 AI (`src/ai/localAi.ts`)
-`LocalAiAdapter` implements `PlayerPort` with a 4-tier difficulty ladder (`beginner` / `weak` / `medium` / `strong`) mirroring the validated `marble/` benchmark. New city maps must pass the multi-scenario self-play balance gate (see `AGENTS.md`).
+`LocalAiAdapter` implements `PlayerPort` with a 4-tier difficulty ladder (`beginner` / `weak` / `medium` / `strong`) mirroring the validated `marble/` benchmark. New city maps must pass the multi-scenario self-play balance gate (see `AGENTS.md`), run with `scripts/balance-benchmark.ts`: Classic / Speed / Hyper / Trade / Takeover self-play reporting traffic CV over cells and zones, HQ win rates (HQs assigned round-robin so every candidate is played equally), and win-rate separation across the difficulty ladder, against Seoul as the reference.
 
 ### 4.3 Internationalization (`src/i18n/`)
-`I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map.
+`I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, `ru`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map (`ru` arrived with Moscow).
+- **Map completeness**: `LocalizedText` is a `Partial` record, so a forgotten locale would silently fall back to the Korean base text; `tests/map-i18n.test.ts` requires every localized map entry (stations, lines, zones, cards, waterways, operators) to cover every active locale.
+- **Currency display**: `en` uses `K` / `M` / `B`, `ru` uses Russian order (`250 млн ₽`), and the CJK locales use 万 / 億 units.
 - **Locale resolution**: `?lang=` query → saved preference (localStorage) → browser languages → `en`. An explicit language change rewrites `?lang=` with `history.replaceState` (other params such as `?room=` are kept); copied invite links deliberately omit `lang` so each recipient keeps their own language.
 - **No hardcoded UI language**: `<html lang>` and `document.title` (`app.documentTitle`) follow the active locale. The static `index.html` / `manifest.webmanifest` use neutral English as the pre-JS and crawler default. Clipboard text (result summaries, agent invite prompts) and fallback names are localized too.
 
@@ -121,6 +123,7 @@ metro-marble/
 │   ├── manifest.webmanifest, sw.js, icons
 ├── scripts/
 │   ├── agent-bridge.ts    # Local HTTP Agent Bridge (npm run bridge, :5174)
+│   ├── balance-benchmark.ts # Multi-scenario AI self-play balance gate for city maps
 │   ├── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
 │   └── qa-map-spots.mjs   # 3D close-ups of named map spots for before/after geometry checks
 ├── src/
@@ -129,12 +132,13 @@ metro-marble/
 │   │   ├── index.ts       # CITY_MAPS registry
 │   │   ├── seoul/         # Line 2 loop + interior lines (seoulMap.ts, seoulI18n.ts)
 │   │   ├── tokyo/         # Yamanote loop + 16 lines incl. bay water bodies & islands
-│   │   └── beijing/       # Line 10 + Line 2 double loop + 11 lines
+│   │   ├── beijing/       # Line 10 + Line 2 double loop + 11 lines
+│   │   └── moscow/        # MCC + Koltsevaya double loop + 9 radial lines, Moskva & Yauza rivers
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
 │   ├── multiplayer/       # Ably protocol, host/guest rooms, RemotePlayerAdapter
 │   ├── audio/             # Hybrid BGM + procedural SFX engine
 │   ├── storage/           # Replay history persistence & import/export
-│   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW}.ts
+│   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW,ru}.ts
 │   ├── ui/
 │   │   ├── icons.tsx      # UiIcon + semantic lucide-react SVG icon registry
 │   │   ├── adapters/      # HumanUiAdapter (PlayerPort → React state)
@@ -147,6 +151,7 @@ metro-marble/
 │   └── main.tsx
 ├── tests/
 │   ├── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
+│   ├── map-i18n.test.ts   # Every localized map entry covers every locale; ru currency format
 │   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
 │   └── i18n-share.test.ts # Shareable summaries follow the UI locale
 ├── index.html

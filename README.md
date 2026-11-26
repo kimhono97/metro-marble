@@ -10,17 +10,19 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 
 ## ✨ Key Features
 
-- **Real-Geography 3D Subway Boards (Seoul & Tokyo)**:
+- **Real-Geography 3D Subway Boards (Seoul · Tokyo · Beijing · Moscow)**:
   - **Seoul**: Line 2 Loop + 12 interior lines (**13 lines · 46 playable transfer stations · 12 color zones · 32 cards**) with Han River & Saetgang waterways.
   - **Tokyo**: JR Yamanote Loop + 15 Metro/Toei/Chuo-Sobu/Yurikamome/Rinkai lines (**16 lines · 56 playable transfer stations · 152 total stops · 15 color zones · 32 cards**) with Sumida River, Tokyo Bay, and 5 reclaimed islands (Odaiba, Ariake, Toyosu, Tsukishima, Tennozu Isle).
-- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Moscow, London coming soon).
+  - **Beijing**: Line 10 (outer) + Line 2 (inner) double loop + 10 radial/cross lines (**12 lines · 50 playable transfer stations · 133 total stops · 14 color zones · 32 cards**) with the Tonghui River and Beihai & Zhongnanhai lakes.
+  - **Moscow**: MCC (Line 14, outer) + Koltsevaya (Line 5, inner) double loop + 9 radial lines (**11 lines · 49 playable transfer stations · 85 total stops · 14 color zones · 32 cards**) with the Moskva and Yauza rivers.
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (London, Paris, Taipei and more coming soon).
 - **Rich Rule Presets & Custom Options**:
   - Presets: **Classic**, **Speed**, and **Hyper**
   - Customizable rules: Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
 - **1–4P Local Hot-Seat, Option-Aware AI (4 Tiers) & 4-AI Spectate**: Toggle Human/AI on all 4 seats for single-device pass-and-play, challenge `Novice` / `Easy` / `Normal` / `Hard` AIs, or spectate 4-AI matches.
 - **Online Multiplayer & External LLM Agent Support**: Create 6-character rooms over Ably Realtime (mixing human players, local AIs, and external LLM agents via [public/agent-help.md](./public/agent-help.md)).
 - **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays with variable playback speed (`0.5×`–`4×`), scrubber, export/share, and tabbed Net Worth & OHLC Candlestick charts.
-- **5-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
+- **6-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
 - **Hybrid Web Audio Engine**: Calm city-themed traditional pentatonic BGM (with drop-in real-instrument audio file support) and zero-latency procedural SFX for lobby and in-game events.
 
 ---
@@ -30,7 +32,7 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 Metro Marble follows a **Hexagonal Architecture** (see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Pure, deterministic TypeScript game engine with **zero UI/IO dependencies** (`PlayerPort` / `PresentationPort` boundaries). Runs identically in browsers and Node.js Vitest simulations.
-- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoulMap.ts`, `seoulI18n.ts`).
+- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/` — each a `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter` implementing `PlayerPort`.
 - `src/multiplayer/` — Ably Realtime host/guest rooms & `RemotePlayerAdapter`.
 - `src/ui/` — React Three Fiber 3D scene, 3D Globe lobby, responsive Mobile/Tablet/Desktop HUD, Trade/Chart/Manual modals.
