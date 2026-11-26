@@ -242,6 +242,7 @@ export const RU_MESSAGES: MessageDict = {
   'map.expand': 'Развернуть',
   'map.fullTitle': '{mapName} — стратегическая схема линий',
   'map.fullHint': 'Нажмите на станцию, чтобы навести 3D-камеру (колесо/+/- масштаб, перетаскивание — сдвиг)',
+  'credits.mapData': 'Картографические данные',
   'map.zoomIn': '+ Приблизить',
   'map.zoomOut': '- Отдалить',
 

@@ -3,6 +3,7 @@ import { CLASSIC_RULES, CityMapSpec, RuleOptions } from '../../core';
 import { LocaleCode, useI18n } from '../../i18n';
 import { UiIcon, UiIconName } from '../icons';
 import { resetFirstTimeHints } from './FirstTimeHints';
+import { MapAttribution } from './MapAttribution';
 
 type ManualTabId = 'basics' | 'economy' | 'options' | 'controls';
 
@@ -683,6 +684,7 @@ export const GameManualModal: React.FC<{
               </ul>
             </section>
           ))}
+          {tab === 'controls' && <MapAttribution map={map} />}
           {tab === 'controls' && (
             <div className="manual-footer">
               <button

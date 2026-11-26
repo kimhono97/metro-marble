@@ -1664,6 +1664,18 @@ body,
   border-radius: 8px;
 }
 
+.map-attribution {
+  margin: 8px 2px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.map-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .manual-footer {
   display: flex;
   justify-content: flex-end;

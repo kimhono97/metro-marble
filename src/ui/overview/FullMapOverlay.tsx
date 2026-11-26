@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor } from '../../core';
 import { useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
+import { MapAttribution } from '../hud/MapAttribution';
 
 /** Lv5 complex marker drawn as a nested SVG inside the 2D map's world-unit coordinate space. */
 const ComplexIcon = UI_ICONS.complex;
@@ -537,6 +538,7 @@ export const FullMapOverlay: React.FC<{
             isSmallScreen={isSmallScreen}
           />
         </div>
+        <MapAttribution map={map} />
       </div>
     </div>
   );

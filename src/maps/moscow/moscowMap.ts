@@ -668,5 +668,13 @@ export const MOSCOW_MAP: CityMapSpec = {
       width: YAUZA_WIDTH,
     },
   ],
+  // Moskva / Yauza centrelines are simplified from OpenStreetMap ways (see MOSKVA_WORLD).
+  attributions: [
+    {
+      text: '© OpenStreetMap contributors',
+      url: 'https://www.openstreetmap.org/copyright',
+      license: 'ODbL',
+    },
+  ],
   cards: CARDS.map((c) => ({ ...c, i18n: MOSCOW_CARD_I18N[c.id] })),
 };

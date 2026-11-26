@@ -242,6 +242,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'map.expand': '放大',
   'map.fullTitle': '{mapName} — 全局战略线路图',
   'map.fullHint': '点击车站可聚焦 3D 视角。(滚轮/+/- 缩放，拖动平移)',
+  'credits.mapData': '地图数据',
   'map.zoomIn': '+ 放大',
   'map.zoomOut': '- 缩小',
 

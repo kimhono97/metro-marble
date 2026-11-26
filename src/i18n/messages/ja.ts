@@ -242,6 +242,7 @@ export const JA_MESSAGES: MessageDict = {
   'map.expand': '拡大',
   'map.fullTitle': '{mapName} — 全体戦略路線図',
   'map.fullHint': '駅をクリックすると3Dカメラがフォーカスします。(ホイール/+/- 拡大縮小, ドラッグ移動)',
+  'credits.mapData': '地図データ',
   'map.zoomIn': '+ 拡大',
   'map.zoomOut': '- 縮小',
 

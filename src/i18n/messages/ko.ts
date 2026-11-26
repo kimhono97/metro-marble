@@ -243,6 +243,7 @@ export const KO_MESSAGES = {
   'map.expand': '확대',
   'map.fullTitle': '{mapName} — 전체 전략 노선도',
   'map.fullHint': '역을 클릭하면 3D 카메라가 포커스됩니다. (휠/+/- 확대, 드래그 이동)',
+  'credits.mapData': '지도 데이터',
   'map.zoomIn': '+ 확대',
   'map.zoomOut': '- 축소',
 

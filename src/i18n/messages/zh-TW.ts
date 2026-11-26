@@ -242,6 +242,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'map.expand': '放大',
   'map.fullTitle': '{mapName} — 全域戰略路線圖',
   'map.fullHint': '點擊車站可聚焦 3D 視角。(滾輪/+/- 縮放，拖曳平移)',
+  'credits.mapData': '地圖資料',
   'map.zoomIn': '+ 放大',
   'map.zoomOut': '- 縮小',
 

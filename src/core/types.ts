@@ -110,6 +110,16 @@ export interface CityCurrencySpec {
   unitValue: number;
 }
 
+/** Credit for third-party data used by a map (shown in-app where the map is viewed). */
+export interface MapAttribution {
+  /** Credit text exactly as the data licence asks for it (e.g. "© OpenStreetMap contributors") */
+  text: string;
+  /** Licence / copyright page for the data */
+  url: string;
+  /** Short licence name (e.g. "ODbL") */
+  license?: string;
+}
+
 export interface CityMapSpec {
   id: string;
   name: string;
@@ -139,6 +149,8 @@ export interface CityMapSpec {
   waterBodies?: WaterBodySpec[];
   /** Optional reclaimed land / islands rendered above waterBodies (e.g. Odaiba, Toyosu) */
   islands?: LandIslandSpec[];
+  /** Third-party data credits (e.g. OpenStreetMap-derived geometry); omit when all data is project-owned */
+  attributions?: MapAttribution[];
   cards: CardSpec[];
 }
 

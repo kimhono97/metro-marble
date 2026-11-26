@@ -242,6 +242,7 @@ export const EN_MESSAGES: MessageDict = {
   'map.expand': 'Expand',
   'map.fullTitle': '{mapName} — Strategy Transit Map',
   'map.fullHint': 'Click any station to focus 3D camera (Wheel/+/- zoom, drag to pan)',
+  'credits.mapData': 'Map data',
   'map.zoomIn': '+ Zoom In',
   'map.zoomOut': '- Zoom Out',
 
