@@ -2,8 +2,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
-const BASE_URL = process.env.QA_URL || 'http://localhost:5173/';
-const OUT_DIR = process.argv[2] || path.resolve(process.cwd(), 'docs/qa/before');
+// Usage: node scripts/qa-capture.mjs [output_dir] [--lang <code>] [--map <id>]
+// Selectors are structural (not label text), so captures work in every UI language.
+const flags = {};
+const positional = [];
+for (let i = 2; i < process.argv.length; i++) {
+  if (process.argv[i].startsWith('--')) flags[process.argv[i].slice(2)] = process.argv[++i];
+  else positional.push(process.argv[i]);
+}
+const BASE_URL = (() => {
+  const url = new URL(process.env.QA_URL || 'http://localhost:5173/');
+  url.searchParams.set('lang', flags.lang ?? 'ko');
+  return url.toString();
+})();
+const MAP_ID = flags.map;
+const OUT_DIR = positional[0] || path.resolve(process.cwd(), 'docs/qa/before');
 const CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -17,21 +30,21 @@ async function captureViewport(browser, name, width, height) {
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_hub.png`), fullPage: false });
 
   // Enter Unified New Game Setup
-  const newGameBtn = page.getByRole('button', { name: /새 게임 시작/ });
-  await newGameBtn.click();
+  await page.locator('.hub-hero-btn').click();
   await page.waitForTimeout(900);
+  if (MAP_ID) {
+    await page.locator(`.map-tile[data-map-id="${MAP_ID}"]`).click();
+    await page.waitForTimeout(400);
+  }
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_lobby.png`), fullPage: false });
 
   // Start single play game
-  const startBtn = page.getByRole('button', { name: /싱글 게임 시작하기/ });
-  await startBtn.click();
+  await page.locator('form button[type="submit"]').first().click();
   await page.waitForTimeout(1600);
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_ingame.png`), fullPage: false });
 
   // Open Full Map modal
-  // Match by accessible name: on small mobile the button is an icon-only SVG with aria-label.
-  const mapBtn = page.locator('header.top-bar').getByRole('button', { name: /전체 맵/ }).first();
-  await mapBtn.click();
+  await page.locator('[data-qa="open-full-map"]').first().click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_fullmap.png`), fullPage: false });
 

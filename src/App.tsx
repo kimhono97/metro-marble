@@ -1669,7 +1669,12 @@ export function App() {
               {t('topbar.overview3d')}
             </button>
           )}
-          <button className="btn" onClick={() => setShowFullMap(true)} aria-label={t('topbar.fullMap')}>
+          <button
+            className="btn"
+            data-qa="open-full-map"
+            onClick={() => setShowFullMap(true)}
+            aria-label={t('topbar.fullMap')}
+          >
             {isSmallMobile ? (
               <UiIcon name="fullMap" pos="solo" />
             ) : isMobile ? (
