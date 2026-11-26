@@ -1702,6 +1702,7 @@ export function App() {
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
+              data-qa="toggle-sidebars"
               onClick={() => setHideDesktopSidebars((v) => !v)}
             >
               {hideDesktopSidebars ? t('topbar.showPanels') : t('topbar.hidePanels')}

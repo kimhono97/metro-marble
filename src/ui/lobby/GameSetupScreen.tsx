@@ -889,6 +889,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     <button
                       type="button"
                       key={city.id}
+                      data-map-id={city.id}
                       className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
                         !city.available ? 'disabled' : ''
                       }`}

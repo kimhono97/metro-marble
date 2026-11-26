@@ -5,3 +5,9 @@ dist
 .env.*
 *.local
 .DS_Store
+
+# QA captures are review material, not source (see AGENTS.md §5)
+docs/qa/
+
+# Personal Claude Code settings (shared preview servers live in .claude/launch.json)
+.claude/settings.local.json
