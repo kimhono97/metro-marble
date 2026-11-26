@@ -32,6 +32,7 @@ import {
   HandCoins,
   Info,
   Handshake,
+  History,
   Hourglass,
   Landmark,
   Languages,
@@ -71,6 +72,7 @@ import {
 export const UI_ICONS = {
   newGame: TrainFront,
   link: Link,
+  recentRoom: History,
   history: ScrollText,
   back: ArrowLeft,
   online: Globe,

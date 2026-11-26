@@ -426,6 +426,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'lobby.join.nameLabel': '我的运营商名称',
   'lobby.join.submit': '加入房间',
   'lobby.join.status': '连接状态: {status}',
+  'lobby.join.recentRoom': '最近的房间: {code}',
   'lobby.seat.online': '在线',
   'lobby.seat.host': '房主',
   'lobby.seat.me': '我',

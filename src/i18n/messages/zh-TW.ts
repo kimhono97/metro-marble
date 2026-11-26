@@ -426,6 +426,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'lobby.join.nameLabel': '我的營運商名稱',
   'lobby.join.submit': '加入房間',
   'lobby.join.status': '連線狀態: {status}',
+  'lobby.join.recentRoom': '最近的房間: {code}',
   'lobby.seat.online': '線上',
   'lobby.seat.host': '房主',
   'lobby.seat.me': '我',

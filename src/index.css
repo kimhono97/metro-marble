@@ -566,6 +566,14 @@ body,
   color: #cbd5e1;
 }
 
+.recent-room-btn {
+  align-self: flex-start;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .room-code-banner {
   display: flex;
   justify-content: space-between;

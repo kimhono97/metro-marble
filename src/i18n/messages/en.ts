@@ -426,6 +426,7 @@ export const EN_MESSAGES: MessageDict = {
   'lobby.join.nameLabel': 'Your Operator Name',
   'lobby.join.submit': 'Join Room',
   'lobby.join.status': 'Status: {status}',
+  'lobby.join.recentRoom': 'Recent room: {code}',
   'lobby.seat.online': 'Online',
   'lobby.seat.host': 'Host',
   'lobby.seat.me': 'Me',

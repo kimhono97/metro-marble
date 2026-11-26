@@ -428,6 +428,7 @@ export const KO_MESSAGES = {
   'lobby.join.nameLabel': '내 운영사 이름',
   'lobby.join.submit': '방 참가하기',
   'lobby.join.status': '연결 상태: {status}',
+  'lobby.join.recentRoom': '최근 방: {code}',
   'lobby.seat.online': '온라인',
   'lobby.seat.host': '방장',
   'lobby.seat.me': '나',

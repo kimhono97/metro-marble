@@ -38,6 +38,7 @@ import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GameManualModal } from './ui/hud/GameManualModal';
 import { soundEngine } from './audio/soundEngine';
 import { saveReplayToHistory } from './storage/replayStorage';
+import { saveRecentRoomCode } from './storage/recentRoomStorage';
 import {
   GameLaunchConfig,
   GameSetupScreen,
@@ -1139,6 +1140,8 @@ export function App() {
       }
       if (generation !== roomGenerationRef.current) return; // left or replaced while loading
 
+      // Remembered only once the host answers, so a mistyped code never becomes the "recent room".
+      let recentRoomSaved = false;
       const guestRoom = new ablyRoom.AblyGuestRoom({
         roomId: roomCode,
         clientId,
@@ -1146,6 +1149,10 @@ export function App() {
         callbacks: {
           onStatusChange: (st) => setGuestConnStatus(st),
           onSnapshot: (snap) => {
+            if (!recentRoomSaved) {
+              recentRoomSaved = true;
+              saveRecentRoomCode(snap.roomId);
+            }
             setGuestSnapshot(snap);
             if (snap.status === 'playing' && snap.state) {
               const map = getCityMapById(snap.mapId);

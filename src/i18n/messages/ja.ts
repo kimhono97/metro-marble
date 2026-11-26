@@ -426,6 +426,7 @@ export const JA_MESSAGES: MessageDict = {
   'lobby.join.nameLabel': '自分の運営会社名',
   'lobby.join.submit': 'ルームに参加',
   'lobby.join.status': '接続状態: {status}',
+  'lobby.join.recentRoom': '最近の部屋: {code}',
   'lobby.seat.online': 'オンライン',
   'lobby.seat.host': 'ホスト',
   'lobby.seat.me': '自分',

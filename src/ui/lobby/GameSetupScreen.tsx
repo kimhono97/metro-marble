@@ -18,6 +18,7 @@ import {
   loadReplayHistory,
   parseReplayJson,
 } from '../../storage/replayStorage';
+import { loadRecentRoomCode } from '../../storage/recentRoomStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 import { UiIcon, UiIconName } from '../icons';
 
@@ -267,6 +268,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   // Guest join form state
   const [joinCode, setJoinCode] = useState(initialRoomCode ?? '');
+  const [recentRoomCode, setRecentRoomCode] = useState<string | null>(loadRecentRoomCode);
   const [guestName, setGuestName] = useState(getMapOperatorNames(initialMap, locale).defaultGuest);
   const [copied, setCopied] = useState(false);
   const [copiedAgent, setCopiedAgent] = useState(false);
@@ -297,6 +299,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setJoinCode(initialRoomCode);
     }
   }, [initialRoomCode]);
+
+  // Re-read whenever the join form is (re)shown: a room joined earlier in this visit counts too.
+  useEffect(() => {
+    if (view === 'join' && !guestSnapshot) setRecentRoomCode(loadRecentRoomCode());
+  }, [view, guestSnapshot]);
 
   const globeCities = useMemo<GlobeCityPin[]>(() => {
     const playableIds = new Set(CITY_MAPS.map((m) => m.id));
@@ -1283,6 +1290,16 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     />
                   </label>
                 </div>
+                {recentRoomCode && (
+                  <button
+                    type="button"
+                    className="btn recent-room-btn"
+                    onClick={() => setJoinCode(recentRoomCode)}
+                  >
+                    <UiIcon name="recentRoom" />
+                    {t('lobby.join.recentRoom', { code: recentRoomCode })}
+                  </button>
+                )}
                 <div style={{ marginTop: 18, display: 'flex', alignItems: 'center', gap: 12 }}>
                   <button
                     type="button"
