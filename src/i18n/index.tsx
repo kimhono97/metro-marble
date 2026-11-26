@@ -14,16 +14,18 @@ import { JA_MESSAGES } from './messages/ja';
 import { KO_MESSAGES, MessageDict, MessageKey } from './messages/ko';
 import { ZH_CN_MESSAGES } from './messages/zh-CN';
 import { ZH_TW_MESSAGES } from './messages/zh-TW';
+import { RU_MESSAGES } from './messages/ru';
 
 export type { LocaleCode, MessageKey };
 
-/** All 5 supported locales enabled in the UI selector */
+/** All 6 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
   { code: 'ja', label: '日本語' },
   { code: 'zh-CN', label: '简体中文' },
   { code: 'zh-TW', label: '繁體中文' },
+  { code: 'ru', label: 'Русский' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -32,6 +34,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   ja: JA_MESSAGES,
   'zh-CN': ZH_CN_MESSAGES,
   'zh-TW': ZH_TW_MESSAGES,
+  ru: RU_MESSAGES,
 };
 
 export function translate(
@@ -83,7 +86,7 @@ export function formatCurrency(
 
   const { symbol, unitValue } = map.currency;
   const absVal = absCore * unitValue;
-  if (absVal === 0) return `${sign}${symbol}0`;
+  if (absVal === 0) return locale === 'ru' ? `0 ${symbol}` : `${sign}${symbol}0`;
 
   if (locale === 'en') {
     if (absVal >= 1_000_000_000) {
@@ -99,6 +102,25 @@ export function formatCurrency(
       return `${sign}${symbol}${k.toLocaleString()}K`;
     }
     return `${sign}${symbol}${Math.round(absVal).toLocaleString()}`;
+  }
+
+  if (locale === 'ru') {
+    // Russian convention: grouped number, short scale word, symbol last (e.g. "1,5 млрд ₽")
+    const nbsp = ' ';
+    const fmt = (n: number) => n.toLocaleString('ru-RU');
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${sign}${fmt(b)}${nbsp}млрд${nbsp}${symbol}`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${fmt(m)}${nbsp}млн${nbsp}${symbol}`;
+    }
+    if (absVal >= 1_000) {
+      const k = Math.round(absVal / 1_000);
+      return `${sign}${fmt(k)}${nbsp}тыс.${nbsp}${symbol}`;
+    }
+    return `${sign}${fmt(Math.round(absVal))}${nbsp}${symbol}`;
   }
 
   const eokUnit =
@@ -221,6 +243,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('ko')) return 'ko';
   if (lower.startsWith('ja')) return 'ja';
   if (lower.startsWith('en')) return 'en';
+  if (lower.startsWith('ru')) return 'ru';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||
@@ -272,7 +295,7 @@ function loadInitialLocale(): LocaleCode {
       const hit = resolveAvailableLocale(normalizeLocaleTag(saved));
       if (hit) return hit;
     }
-    // 3. Browser language auto-detection (ko / ja / zh-CN / zh-TW, fallback en -> ko)
+    // 3. Browser language auto-detection (ko / ja / zh-CN / zh-TW / ru, fallback en -> ko)
     if (typeof navigator !== 'undefined') {
       const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
       for (const lang of langs) {

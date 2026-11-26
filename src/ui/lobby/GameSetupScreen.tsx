@@ -82,6 +82,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: '都市快軌',
     aiPool: ['中央地鐵', '都市快線', '環線捷運', '城市鐵道', '星光地鐵', '天際快軌'],
   },
+  ru: {
+    defaultHuman: 'Метро Транзит',
+    defaultGuest: 'Сити Рейл',
+    aiPool: ['Центральное метро', 'Метро Экспресс', 'Урбан Транзит', 'Сити Рейл', 'Кольцевая линия', 'Скай Метро'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
