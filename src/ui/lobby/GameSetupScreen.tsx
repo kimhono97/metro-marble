@@ -1682,7 +1682,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         </div>
       )}
-      {showManualModal && <GameManualModal onClose={() => setShowManualModal(false)} />}
+      {showManualModal && <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />}
     </div>
   );
 };

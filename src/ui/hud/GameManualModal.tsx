@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { CLASSIC_RULES, CityMapSpec, RuleOptions } from '../../core';
 import { LocaleCode, useI18n } from '../../i18n';
 import { UiIcon, UiIconName } from '../icons';
 
@@ -40,21 +41,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. 본사 설립 & 출발',
           items: [
-            '게임 시작 시 마지막 순서부터 역순으로 6개 본사 후보 역 중 1곳을 균일가(230억)로 매입해 본사로 삼습니다.',
-            '모든 열차는 각자의 본사 역에서 출발하며, 순환선(서울 2호선)과 내부 지선 노선망을 따라 주사위 2개의 합만큼 이동합니다.',
+            '게임 시작 시 마지막 순서부터 역순으로 {hqCount}개 본사 후보 역 중 1곳을 균일가({hqPrice})로 매입해 본사로 삼습니다.',
+            '모든 열차는 각자의 본사 역에서 출발하며, 순환선({loops})과 내부 지선 노선망을 따라 주사위 2개의 합만큼 이동합니다.',
           ],
         },
         {
           title: '2. 환승 & 정차 규칙',
           items: [
-            '플레이 가능한 46개 환승역뿐만 아니라 노선 위의 일반역(점)도 1칸으로 계산해 이동합니다. 단, 일반역에 떨어지면 다음 환승역까지 계속 진행합니다.',
+            '플레이 가능한 {cells}개 환승역뿐만 아니라 노선 위의 일반역(점)도 1칸으로 계산해 이동합니다. 단, 일반역에 떨어지면 다음 환승역까지 계속 진행합니다.',
             '기본(강제 환승) 규칙에서는 환승역 도착 시 진행 방향 기준 우회전(시계)으로 갈아탑니다.',
           ],
         },
         {
           title: '3. 정산일 & 승리 조건',
           items: [
-            '매 5턴(또는 설정된 정산 주기)마다 운임 정산(+200억)을 받고 뉴스/공문 카드를 뽑습니다. 미분양 역이 있으면 정산일 공모로 원하는 빈 역을 1곳 살 수 있습니다.',
+            '매 5턴(또는 설정된 정산 주기)마다 운임 정산(+{settlement})을 받고 뉴스/공문 카드를 뽑습니다. 미분양 역이 있으면 정산일 공모로 원하는 빈 역을 1곳 살 수 있습니다.',
             '지정된 라운드가 종료되거나 마지막 1명이 남으면 게임이 끝나며, 기업가치(현금 + 역 시세 + 시설 투자금) 1위가 우승합니다.',
           ],
         },
@@ -64,8 +65,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '역 종류 & 사용료',
           items: [
             '일반역(색상 구역): 같은 색 구역의 역을 모두 독점하면 기본 사용료가 2배가 되며, 시설 1~4단계 → 복합역사(Lv5 ★)까지 개발할 수 있습니다.',
-            '환승 허브(4곳): 보유한 허브 수에 따라 사용료가 25 → 50 → 100 → 200억으로 급증합니다.',
-            '명소(2곳): 1곳 보유 시 주사위 합 × 4억, 2곳 모두 보유 시 주사위 합 × 10억을 받습니다.',
+            '환승 허브({hubCount}곳): 보유한 허브 수에 따라 사용료가 {hubRents}으로 급증합니다.',
+            '명소({landmarkCount}곳): 1곳 보유 시 주사위 합 × {landmarkOne}, 2곳 모두 보유 시 주사위 합 × {landmarkTwo}을 받습니다.',
           ],
         },
         {
@@ -134,21 +135,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. HQ Founding & Departure',
           items: [
-            'At game start, operators pick 1 of 6 HQ candidate stations in reverse turn order at a flat price (230B).',
-            'Trains depart from their HQ and travel along the loop line and interior branches by the sum of 2 dice.',
+            'At game start, operators pick 1 of {hqCount} HQ candidate stations in reverse turn order at a flat price ({hqPrice}).',
+            'Trains depart from their HQ and travel along the loop line ({loops}) and interior branches by the sum of 2 dice.',
           ],
         },
         {
           title: '2. Transfers & Stops',
           items: [
-            'Both the 46 playable transfer stations and intermediate dots count as 1 step. Landing on a dot continues to the next playable station.',
+            'Both the {cells} playable transfer stations and intermediate dots count as 1 step. Landing on a dot continues to the next playable station.',
             'Under default Forced Transfer, trains switch lines clockwise (right turn) at transfer junctions.',
           ],
         },
         {
           title: '3. Settlement Day & Victory',
           items: [
-            'Every 5 turns (or configured interval), collect a 200B fare settlement and draw a News/Notice card. If unowned stations remain, you may buy 1 via Public Offering.',
+            'Every 5 turns (or configured interval), collect a {settlement} fare settlement and draw a News/Notice card. If unowned stations remain, you may buy 1 via Public Offering.',
             'The match ends when max rounds finish or only 1 operator survives. Highest Net Worth (Cash + Station Value + Facilities) wins.',
           ],
         },
@@ -158,8 +159,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: 'Station Types & Rent',
           items: [
             'Color Zones: Owning all stations in a color zone doubles base rent and unlocks Facility Lv1–4 up to a Complex (Lv5 ★).',
-            'Transfer Hubs (4): Rent scales sharply with hubs owned: 25 → 50 → 100 → 200B.',
-            'Landmarks (2): Rent is 4× dice sum (1 owned) or 10× dice sum (both owned).',
+            'Transfer Hubs ({hubCount}): Rent scales sharply with hubs owned: {hubRents}.',
+            'Landmarks ({landmarkCount}): Rent is dice sum × {landmarkOne} (1 owned) or dice sum × {landmarkTwo} (both owned).',
           ],
         },
         {
@@ -228,21 +229,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. 本社設立と出発',
           items: [
-            '開始時に逆順で6つの本社候補駅から1駅を一律価格(230億)で買収し本社にします。',
-            '各列車は本社駅から出発し、環状線と内部路線網をサイコロ2個の合計分進みます。',
+            '開始時に逆順で{hqCount}つの本社候補駅から1駅を一律価格({hqPrice})で買収し本社にします。',
+            '各列車は本社駅から出発し、環状線({loops})と内部路線網をサイコロ2個の合計分進みます。',
           ],
         },
         {
           title: '2. 乗換と停車ルール',
           items: [
-            '46の乗換駅だけでなく途中の一般駅(ドット)も1マスとして数えます。一般駅に止まった場合は次の乗換駅まで進みます。',
+            '{cells}の乗換駅だけでなく途中の一般駅(ドット)も1マスとして数えます。一般駅に止まった場合は次の乗換駅まで進みます。',
             '標準(強制乗換)では、乗換駅に到着すると進行方向基準で右折(時計回り)に乗り換えます。',
           ],
         },
         {
           title: '3. 精算日と勝利条件',
           items: [
-            '5ターンごと(または設定周期)に運賃精算(+200億)を受け取り、ニュース/通達カードを引きます。未所有駅があれば公募で1駅購入可能です。',
+            '5ターンごと(または設定周期)に運賃精算(+{settlement})を受け取り、ニュース/通達カードを引きます。未所有駅があれば公募で1駅購入可能です。',
             '規定ラウンド終了または最後の1社が残ると終了し、企業価値(現金+駅評価額+施設投資)1位が優勝します。',
           ],
         },
@@ -252,8 +253,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '駅の種類と使用料',
           items: [
             '一般駅(カラー区域): 同じ区域を独占すると基本使用料が2倍になり、施設1〜4段階→複合駅舎(Lv5 ★)まで開発できます。',
-            '乗換ハブ(4駅): 保有数に応じて使用料が 25 → 50 → 100 → 200億へ上昇します。',
-            '名所(2駅): 1駅保有でサイコロ合計×4億、2駅保有で×10億を受け取れます。',
+            '乗換ハブ({hubCount}駅): 保有数に応じて使用料が {hubRents} へ上昇します。',
+            '名所({landmarkCount}駅): 1駅保有でサイコロ合計×{landmarkOne}、2駅保有で×{landmarkTwo}を受け取れます。',
           ],
         },
         {
@@ -322,21 +323,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. 设立总部与出发',
           items: [
-            '开局按逆序从 6 座总部候选站中各以统一价（230亿）购入 1 座作为总部。',
-            '所有列车从总部出发，按两颗骰子点数之和沿环线与内部线路网行驶。',
+            '开局按逆序从 {hqCount} 座总部候选站中各以统一价（{hqPrice}）购入 1 座作为总部。',
+            '所有列车从总部出发，按两颗骰子点数之和沿环线（{loops}）与内部线路网行驶。',
           ],
         },
         {
           title: '2. 换乘与停靠规则',
           items: [
-            '46 座可交易换乘站及沿途普通站（圆点）均计为 1 步；若停在普通站则继续行驶至下一座换乘站。',
+            '{cells} 座可交易换乘站及沿途普通站（圆点）均计为 1 步；若停在普通站则继续行驶至下一座换乘站。',
             '默认（强制换乘）规则下，到达换乘站时按行进方向右转（顺时针）换乘。',
           ],
         },
         {
           title: '3. 结算日与胜利条件',
           items: [
-            '每 5 回合（或设定周期）领取票价结算（+200亿）并抽取新闻/公文卡；若仍有未认购车站，可通过公募直接购买 1 座。',
+            '每 5 回合（或设定周期）领取票价结算（+{settlement}）并抽取新闻/公文卡；若仍有未认购车站，可通过公募直接购买 1 座。',
             '达到回合上限或仅剩 1 家存活时结束，企业市值（现金 + 车站现价 + 设施投入）第 1 名获胜。',
           ],
         },
@@ -346,8 +347,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '车站类型与使用费',
           items: [
             '普通站（色块区域）：集齐同色区域全部车站后基础使用费翻倍，可建造 1~4 级设施直至综合站（Lv5 ★）。',
-            '换乘枢纽（4 座）：按持有数量递增使用费：25 → 50 → 100 → 200 亿。',
-            '地标站（2 座）：持有 1 座收骰子点数 × 4 亿，持有 2 座收 × 10 亿。',
+            '换乘枢纽（{hubCount} 座）：按持有数量递增使用费：{hubRents}。',
+            '地标站（{landmarkCount} 座）：持有 1 座收骰子点数 × {landmarkOne}，持有 2 座收 × {landmarkTwo}。',
           ],
         },
         {
@@ -416,21 +417,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. 設立總部與出發',
           items: [
-            '開局按逆序從 6 座總部候選站中各以統一價（230億）購入 1 座作為總部。',
-            '所有列車從總部出發，按兩顆骰子點數總和沿環線與內部路線網行駛。',
+            '開局按逆序從 {hqCount} 座總部候選站中各以統一價（{hqPrice}）購入 1 座作為總部。',
+            '所有列車從總部出發，按兩顆骰子點數總和沿環線（{loops}）與內部路線網行駛。',
           ],
         },
         {
           title: '2. 轉乘與停靠規則',
           items: [
-            '46 座可交易轉乘站及沿途普通站（圓點）均計為 1 步；若停在普通站則繼續行駛至下一座轉乘站。',
+            '{cells} 座可交易轉乘站及沿途普通站（圓點）均計為 1 步；若停在普通站則繼續行駛至下一座轉乘站。',
             '預設（強制轉乘）規則下，到達轉乘站時按行進方向右轉（順時針）轉乘。',
           ],
         },
         {
           title: '3. 結算日與勝利條件',
           items: [
-            '每 5 回合（或設定週期）領取票價結算（+200億）並抽取新聞/公文卡；若仍有未認購車站，可透過公募直接購買 1 座。',
+            '每 5 回合（或設定週期）領取票價結算（+{settlement}）並抽取新聞/公文卡；若仍有未認購車站，可透過公募直接購買 1 座。',
             '達到回合上限或僅剩 1 家存活時結束，企業市值（現金 + 車站現價 + 設施投入）第 1 名獲勝。',
           ],
         },
@@ -440,8 +441,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '車站類型與使用費',
           items: [
             '普通站（色塊區域）：集齊同色區域全部車站後基礎使用費翻倍，可建造 1~4 級設施直至綜合站（Lv5 ★）。',
-            '轉乘樞紐（4 座）：按持有數量遞增使用費：25 → 50 → 100 → 200 億。',
-            '地標站（2 座）：持有 1 座收骰子點數 × 4 億，持有 2 座收 × 10 億。',
+            '轉乘樞紐（{hubCount} 座）：按持有數量遞增使用費：{hubRents}。',
+            '地標站（{landmarkCount} 座）：持有 1 座收骰子點數 × {landmarkOne}，持有 2 座收 × {landmarkTwo}。',
           ],
         },
         {
@@ -510,21 +511,21 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
         {
           title: '1. Штаб-квартира и старт',
           items: [
-            'В начале игры операторы в обратном порядке ходов выбирают 1 из 6 станций-кандидатов для штаб-квартиры по единой цене (230 млрд).',
-            'Поезда отправляются от своих штаб-квартир и движутся по кольцевой линии и внутренним веткам на сумму двух кубиков.',
+            'В начале игры операторы в обратном порядке ходов выбирают 1 из {hqCount} станций-кандидатов для штаб-квартиры по единой цене ({hqPrice}).',
+            'Поезда отправляются от своих штаб-квартир и движутся по кольцевой линии ({loops}) и внутренним веткам на сумму двух кубиков.',
           ],
         },
         {
           title: '2. Пересадки и остановки',
           items: [
-            'Шагом считаются как 46 игровых пересадочных станций, так и промежуточные станции (точки). Остановившись на точке, поезд едет дальше до следующей игровой станции.',
+            'Шагом считаются как {cells} игровых пересадочных станций, так и промежуточные станции (точки). Остановившись на точке, поезд едет дальше до следующей игровой станции.',
             'По умолчанию (обязательная пересадка) поезд на пересадочной станции переходит на линию по часовой стрелке (поворот направо).',
           ],
         },
         {
           title: '3. Расчётный день и победа',
           items: [
-            'Каждые 5 ходов (или с заданной периодичностью) вы получаете расчёт выручки (200 млрд) и тянете карту «Новости» или «Приказ». Если остались свободные станции, одну из них можно купить по размещению.',
+            'Каждые 5 ходов (или с заданной периодичностью) вы получаете расчёт выручки ({settlement}) и тянете карту «Новости» или «Приказ». Если остались свободные станции, одну из них можно купить по размещению.',
             'Партия заканчивается после последнего раунда или когда остаётся 1 оператор. Побеждает наибольший капитал (наличные + стоимость станций + постройки).',
           ],
         },
@@ -534,8 +535,8 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: 'Типы станций и аренда',
           items: [
             'Цветовые зоны: монополия на все станции зоны удваивает базовую аренду и открывает постройки ур. 1–4 вплоть до комплекса (ур. 5 ★).',
-            'Пересадочные узлы (4): аренда резко растёт с их числом во владении: 25 → 50 → 100 → 200 млрд.',
-            'Достопримечательности (2): аренда равна сумме кубиков × 4 (во владении одна) или × 10 (обе).',
+            'Пересадочные узлы ({hubCount}): аренда резко растёт с их числом во владении: {hubRents}.',
+            'Достопримечательности ({landmarkCount}): аренда равна сумме кубиков × {landmarkOne} (во владении одна) или × {landmarkTwo} (обе).',
           ],
         },
         {
@@ -591,10 +592,41 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
   },
 };
 
-export const GameManualModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { locale } = useI18n();
+/**
+ * Manual text is shared by every city, so map-specific counts, loop names and amounts are
+ * `{placeholders}` filled from the map being played (or selected in the lobby) and the
+ * rules, with amounts in that city's display currency, like the rest of the UI.
+ */
+export const GameManualModal: React.FC<{
+  onClose: () => void;
+  map: CityMapSpec;
+  rules?: Pick<RuleOptions, 'hqPrice' | 'settlementAmount'>;
+}> = ({ onClose, map, rules = CLASSIC_RULES }) => {
+  const { locale, money, lineName } = useI18n();
   const content = MANUAL_CONTENT[locale] ?? MANUAL_CONTENT.ko;
   const [tab, setTab] = useState<ManualTabId>('basics');
+
+  const fill = useMemo(() => {
+    const deeds = Object.values(map.stations).flatMap((s) => (s.deed ? [s.deed] : []));
+    const hub = deeds.find((d) => d.kind === 'hub');
+    const landmark = deeds.find((d) => d.kind === 'landmark');
+    const values: Record<string, string> = {
+      hqCount: String(map.hqCandidates.length),
+      hqPrice: money(rules.hqPrice, map),
+      cells: String(Object.values(map.stations).filter((s) => s.isCell).length),
+      loops: map.lines
+        .filter((l) => l.isLoop)
+        .map((l) => lineName(l))
+        .join(' · '),
+      settlement: money(rules.settlementAmount, map),
+      hubCount: String(deeds.filter((d) => d.kind === 'hub').length),
+      hubRents: (hub?.rent ?? []).map((r) => money(r, map)).join(' → '),
+      landmarkCount: String(deeds.filter((d) => d.kind === 'landmark').length),
+      landmarkOne: money(landmark?.rent[0] ?? 0, map),
+      landmarkTwo: money(landmark?.rent[1] ?? 0, map),
+    };
+    return (line: string) => line.replace(/\{(\w+)\}/g, (m, key: string) => values[key] ?? m);
+  }, [map, rules, money, lineName]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -644,7 +676,7 @@ export const GameManualModal: React.FC<{ onClose: () => void }> = ({ onClose }) 
               <h4>{sec.title}</h4>
               <ul>
                 {sec.items.map((line, i) => (
-                  <li key={i}>{line}</li>
+                  <li key={i}>{fill(line)}</li>
                 ))}
               </ul>
             </section>

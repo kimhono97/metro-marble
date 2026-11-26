@@ -2380,7 +2380,9 @@ export function App() {
       {showChart && (
         <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
       )}
-      {showManual && <GameManualModal onClose={() => setShowManual(false)} />}
+      {showManual && (
+        <GameManualModal map={map} rules={gameState?.rules} onClose={() => setShowManual(false)} />
+      )}
       {showTradeModal && canOpenTrade && (
         <TradeProposeModal
           map={map}
