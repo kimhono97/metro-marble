@@ -1,4 +1,4 @@
-import { CityOperatorNames, LocalizedText } from '../../core/types';
+import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
 
 export const SINGAPORE_MAP_I18N: LocalizedText<{
   name: string;
@@ -35,6 +35,16 @@ export const SINGAPORE_MAP_I18N: LocalizedText<{
     subtitle: 'Кольцевая линия + 5 линий MRT · 42 станции',
     currencyUnit: 'млрд',
   },
+};
+
+/** Styles of Singapore's three BGM acts (lobby sound room) */
+export const SINGAPORE_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
+  ko: { A: '마림바 · 콤팡', B: '신요 포크', C: '마림바 × 신요' },
+  en: { A: 'Marimba · Kompang', B: 'Xinyao Folk', C: 'Marimba × Xinyao' },
+  ja: { A: 'マリンバ・コンパン', B: '新謠フォーク', C: 'マリンバ × 新謠' },
+  'zh-CN': { A: '马林巴 · 康邦鼓', B: '新谣民谣', C: '马林巴 × 新谣' },
+  'zh-TW': { A: '馬林巴 · 康邦鼓', B: '新謠民謠', C: '馬林巴 × 新謠' },
+  ru: { A: 'Маримба · компанг', B: 'Синьяо-фолк', C: 'Маримба × синьяо' },
 };
 
 export const SINGAPORE_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {

@@ -11,6 +11,7 @@ import {
   BEIJING_LINE_I18N,
   BEIJING_MAP_I18N,
   BEIJING_OPERATOR_NAMES,
+  BEIJING_BGM_ACT_STYLES,
   BEIJING_STATION_I18N,
   BEIJING_ZONE_I18N,
 } from './beijingI18n';
@@ -575,7 +576,12 @@ export const BEIJING_MAP: CityMapSpec = {
   i18n: BEIJING_MAP_I18N,
   operatorNames: BEIJING_OPERATOR_NAMES,
   geoCenter: { lat: 39.9042, lng: 116.4074 },
-  bgm: { theme: 'beijing' },
+  bgm: {
+    theme: 'beijing',
+    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    acts: { A: 'beijingA', B: 'beijingB', C: 'beijingC' },
+    actStyles: BEIJING_BGM_ACT_STYLES,
+  },
   loopLineId: '10',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: BEIJING_LINE_I18N[l.id] })),
   stations: buildBeijingStations(),

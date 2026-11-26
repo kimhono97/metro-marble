@@ -1,4 +1,14 @@
-import { CityOperatorNames, LocalizedText } from '../../core/types';
+import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
+
+/** Styles of Seoul's three BGM acts (lobby sound room) */
+export const SEOUL_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
+  ko: { A: '가야금 · 세마치장단', B: '90년대 가요 · 시티팝', C: '가야금 × 90년대 가요' },
+  en: { A: 'Gayageum · Semachi rhythm', B: '90s Gayo · City Pop', C: 'Gayageum × 90s Gayo' },
+  ja: { A: '伽耶琴・セマチ長短', B: '90年代歌謡・シティポップ', C: '伽耶琴 × 90年代歌謡' },
+  'zh-CN': { A: '伽倻琴 · 世麻其长短', B: '90年代韩国歌谣 · 城市流行乐', C: '伽倻琴 × 90年代韩国歌谣' },
+  'zh-TW': { A: '伽倻琴 · 世麻其長短', B: '90年代韓國歌謠 · 城市流行樂', C: '伽倻琴 × 90年代韓國歌謠' },
+  ru: { A: 'Каягым · ритм семачи', B: 'Каё 90-х · сити-поп', C: 'Каягым × каё 90-х' },
+};
 
 export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
   ko: {

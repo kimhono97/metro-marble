@@ -4,6 +4,7 @@ import {
   SEOUL_LINE_I18N,
   SEOUL_MAP_I18N,
   SEOUL_OPERATOR_NAMES,
+  SEOUL_BGM_ACT_STYLES,
   SEOUL_STATION_I18N,
   SEOUL_ZONE_I18N,
 } from './seoulI18n';
@@ -517,7 +518,12 @@ export const SEOUL_MAP: CityMapSpec = {
   operatorNames: SEOUL_OPERATOR_NAMES,
   geoCenter: { lat: 37.5665, lng: 126.978 },
   // Set url: '/audio/bgm-seoul.mp3' once a real-instrument loop file is placed in public/audio/
-  bgm: { theme: 'seoul' },
+  bgm: {
+    theme: 'seoul',
+    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    acts: { A: 'seoulA', B: 'seoulB', C: 'seoulC' },
+    actStyles: SEOUL_BGM_ACT_STYLES,
+  },
   loopLineId: '2',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: SEOUL_LINE_I18N[l.id] })),
   stations: buildSeoulStations(),

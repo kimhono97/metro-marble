@@ -1,4 +1,4 @@
-import { CityOperatorNames, LocalizedText } from '../../core/types';
+import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
 
 export const TOKYO_MAP_I18N: LocalizedText<{
   name: string;
@@ -35,6 +35,16 @@ export const TOKYO_MAP_I18N: LocalizedText<{
     subtitle: 'Кольцо Яманотэ + 16 линий метро, Тоэй и залива · 56 пересадочных станций',
     currencyUnit: 'млрд',
   },
+};
+
+/** Styles of Tokyo's three BGM acts (lobby sound room) */
+export const TOKYO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
+  ko: { A: '고토 · 미야코부시', B: '시티팝', C: '고토 × 시티팝' },
+  en: { A: 'Koto · Miyako-bushi', B: 'City Pop', C: 'Koto × City Pop' },
+  ja: { A: '箏・都節', B: 'シティポップ', C: '箏 × シティポップ' },
+  'zh-CN': { A: '筝 · 都节音阶', B: '城市流行乐', C: '筝 × 城市流行乐' },
+  'zh-TW': { A: '箏 · 都節音階', B: '城市流行樂', C: '箏 × 城市流行樂' },
+  ru: { A: 'Кото · мияко-буси', B: 'Сити-поп', C: 'Кото × сити-поп' },
 };
 
 export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {

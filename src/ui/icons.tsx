@@ -1,11 +1,13 @@
 import React from 'react';
 import {
   ArrowLeft,
+  AudioLines,
   ArrowLeftRight,
   BadgeMinus,
   Ban,
   Banknote,
   BookOpen,
+  Music,
   Bot,
   Building2,
   ChartCandlestick,
@@ -134,6 +136,8 @@ export const UI_ICONS = {
   trendUp: TrendingUp,
   trendDown: TrendingDown,
   complex: Star,
+  music: Music,
+  nowPlaying: AudioLines,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

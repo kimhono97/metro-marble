@@ -12,6 +12,15 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>
 );
 
+// P-009 BGM lab: development builds only, opened with ?bgmlab (dropped from production bundles)
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('bgmlab')) {
+  void import('./ui/dev/BgmLab').then(({ BgmLab }) => {
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    ReactDOM.createRoot(host).render(<BgmLab />);
+  });
+}
+
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/sw.js').catch(() => {

@@ -11,6 +11,7 @@ import {
   TOKYO_LINE_I18N,
   TOKYO_MAP_I18N,
   TOKYO_OPERATOR_NAMES,
+  TOKYO_BGM_ACT_STYLES,
   TOKYO_STATION_I18N,
   TOKYO_ZONE_I18N,
 } from './tokyoI18n';
@@ -727,7 +728,12 @@ export const TOKYO_MAP: CityMapSpec = {
   operatorNames: TOKYO_OPERATOR_NAMES,
   geoCenter: { lat: 35.6762, lng: 139.6503 },
   // Set url: '/audio/bgm-tokyo.mp3' once a real-instrument loop file is placed in public/audio/
-  bgm: { theme: 'tokyo' },
+  bgm: {
+    theme: 'tokyo',
+    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    acts: { A: 'tokyoA', B: 'tokyoB', C: 'tokyoC' },
+    actStyles: TOKYO_BGM_ACT_STYLES,
+  },
   loopLineId: 'JY',
   lines: LINES_RAW.map((l) => ({ ...l, i18n: TOKYO_LINE_I18N[l.id] })),
   stations: buildTokyoStations(),

@@ -1,4 +1,4 @@
-import { CityOperatorNames, LocalizedText } from '../../core/types';
+import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
 
 export const BEIJING_MAP_I18N: LocalizedText<{
   name: string;
@@ -35,6 +35,16 @@ export const BEIJING_MAP_I18N: LocalizedText<{
     subtitle: 'Двойное кольцо линий 10 и 2 + 11 радиальных линий · 50 пересадочных станций',
     currencyUnit: 'млрд',
   },
+};
+
+/** Styles of Beijing's three BGM acts (lobby sound room) */
+export const BEIJING_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
+  ko: { A: '구정 · 강남사죽', B: '궈펑 팝', C: '구정 × 궈펑 팝' },
+  en: { A: 'Guzheng · Jiangnan Sizhu', B: 'Guofeng Pop', C: 'Guzheng × Guofeng Pop' },
+  ja: { A: '古箏・江南絲竹', B: '国風ポップ', C: '古箏 × 国風ポップ' },
+  'zh-CN': { A: '古筝 · 江南丝竹', B: '国风流行', C: '古筝 × 国风流行' },
+  'zh-TW': { A: '古箏 · 江南絲竹', B: '國風流行', C: '古箏 × 國風流行' },
+  ru: { A: 'Гучжэн · цзяннань сычжу', B: 'Гофэн-поп', C: 'Гучжэн × гофэн-поп' },
 };
 
 export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
