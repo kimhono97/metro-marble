@@ -81,3 +81,8 @@ node scripts/qa-map-spots.mjs <output_dir> --map tokyo --lang ja 銀座 秋葉�
   - Playwright gotcha: the 2D full map captures the pointer for drag-panning, so a real `click()` on an SVG station label never reaches React — use `locator.dispatchEvent('click')`.
 - **Local Preview Config**: `.claude/launch.json` holds the shared `dev` (`:5173`) and `preview` (`:4173`, production build) server entries for agent browser previews; keep machine-specific entries out of it.
 - **Git Hygiene & Push Policy**: Keep commits scoped by logical unit (`feat:`, `fix:`, `balance:`, `docs:`). Confirm `.env.local` is untracked before pushing. **Never run `git push` without explicit user approval.**
+- **Release Tags**: Every push to `main` deploys on Vercel, so every push that changes the deployed app gets an annotated semver tag on the pushed commit (`git tag -a vX.Y.Z -m "vX.Y.Z: <one-line summary>"`). Pushes that touch only docs or scripts don't need one.
+  - Bump minor for a new city map or major feature, patch for fixes and tuning.
+  - Bump `package.json` / `package-lock.json` `version` to match in the same push (`npm version X.Y.Z --no-git-tag-version`).
+  - Push tags by name (`git push origin main vX.Y.Z`), never with `--tags`.
+  - Tags so far: v0.1.0 Seoul, v0.2.0 Tokyo, v0.3.0 Beijing, v0.4.0 Moscow + `ru`.
