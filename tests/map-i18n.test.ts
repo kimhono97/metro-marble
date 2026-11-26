@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -100,6 +100,8 @@ const REAL_OPERATOR_BRANDS = [
   // Moscow / Russia
   '모스크바메트로', 'Moscow Metro', 'モスクワ地下鉄', '莫斯科地铁', '莫斯科地鐵',
   'Московский метрополитен', 'Московское метро', 'РЖД', 'RZD',
+  // Singapore
+  'SMRT', 'SBS Transit', 'SBS트랜짓', 'SBS交通', 'SBSトランジット',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {

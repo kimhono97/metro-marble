@@ -15,6 +15,7 @@ import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
 import { TOKYO_MAP, TOKYO_READABILITY_NUDGES } from '../src/maps/tokyo/tokyoMap';
 import { BEIJING_MAP, BEIJING_READABILITY_NUDGES } from '../src/maps/beijing/beijingMap';
 import { MOSCOW_MAP, MOSCOW_READABILITY_NUDGES } from '../src/maps/moscow/moscowMap';
+import { SINGAPORE_MAP, SINGAPORE_READABILITY_NUDGES } from '../src/maps/singapore/singaporeMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -864,6 +865,172 @@ describe('Moscow Map (MCC & Koltsevaya Double Loop + 9 Radial Lines) Invariants 
       actions: session.getActionLog(),
     });
     const rebuilt = reconstructReplayState(replay, MOSCOW_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Singapore Map (Circle Line loop + 5 MRT Lines) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const pointInPoly = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+
+  it('has 42 playable cells, 58 dots, 12 zones, 32 cards, the Circle Line loop with HQs on it', () => {
+    const graph = new MapGraph(SINGAPORE_MAP);
+    expect(graph.cellIds).toHaveLength(42);
+    expect(Object.values(SINGAPORE_MAP.stations).filter((s) => !s.isCell)).toHaveLength(58);
+    expect(SINGAPORE_MAP.zones).toHaveLength(12);
+    expect(SINGAPORE_MAP.cards).toHaveLength(32);
+    expect(SINGAPORE_MAP.cards.filter((c) => c.deck === 'news')).toHaveLength(16);
+    expect(SINGAPORE_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['CC']);
+    expect(SINGAPORE_MAP.loopLineId).toBe('CC');
+
+    const cc = SINGAPORE_MAP.lines.find((l) => l.id === 'CC')!;
+    expect(cc.stations).toHaveLength(30);
+    expect(SINGAPORE_MAP.hqCandidates).toHaveLength(6);
+    for (const hq of SINGAPORE_MAP.hqCandidates) {
+      expect(cc.stations, `HQ ${hq} sits on the Circle Line`).toContain(hq);
+      expect(SINGAPORE_MAP.stations[hq]?.isCell).toBe(true);
+    }
+
+    for (const zone of SINGAPORE_MAP.zones) {
+      expect(zone.stations).toHaveLength(3);
+      for (const stId of zone.stations) {
+        const st = SINGAPORE_MAP.stations[stId];
+        expect(st?.isCell, `Singapore zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    for (const id of graph.cellIds) expect(SINGAPORE_MAP.stations[id].deed, `${id} has a deed`).toBeDefined();
+
+    // Every non-loop line ends on the loop or at an interchange — the engine has no dead-end turnback
+    for (const line of SINGAPORE_MAP.lines.filter((l) => !l.isLoop)) {
+      for (const end of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const servedBy = SINGAPORE_MAP.lines.filter((l) => l.stations.includes(end));
+        expect(servedBy.length, `${line.id} terminus ${end} is an interchange`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps every Singapore station out of the rivers, Marina Bay and the strait', () => {
+    for (const river of SINGAPORE_MAP.waterways) {
+      for (const st of Object.values(SINGAPORE_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Singapore station ${st.id} sits on ${river.id} (dist=${minDist.toFixed(2)})`).toBeGreaterThan(
+          river.width * 0.5
+        );
+      }
+    }
+    for (const st of Object.values(SINGAPORE_MAP.stations)) {
+      const body = (SINGAPORE_MAP.waterBodies ?? []).find((wb) => pointInPoly(st.x, st.z, wb.polygon));
+      if (body) {
+        const onIsland = (SINGAPORE_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
+        expect(onIsland, `Singapore station ${st.id} is submerged in ${body.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every Singapore node clear of other nodes and of foreign tracks (readability nudges)', () => {
+    const st = SINGAPORE_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(SINGAPORE_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays a small readability allowance`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of SINGAPORE_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of SINGAPORE_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 42 Singapore cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(SINGAPORE_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Singapore ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(SINGAPORE_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(SINGAPORE_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Singapore match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SINGAPORE_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SINGAPORE_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SINGAPORE_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SINGAPORE_MAP }),
+    ];
+    const session = new GameSession({
+      map: SINGAPORE_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261226,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: SINGAPORE_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, SINGAPORE_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
