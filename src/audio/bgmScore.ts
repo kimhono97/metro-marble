@@ -44,8 +44,12 @@ export interface ThemePattern {
   lead?: 'pluck' | 'epiano' | 'synthLead';
   /** Peak gain of the melody voice (default 0.34 for the pluck) */
   leadGain?: number;
-  /** Electric-piano comp: one chord (MIDI notes) per step, cycled */
+  /** Chord lane: one chord (MIDI notes) per step, cycled */
   chords?: (number[] | null)[];
+  /** Voice for the chord lane: electric-piano stabs (default) or a sustained pad held until the next chord */
+  chordVoice?: 'epiano' | 'pad';
+  /** Peak gain per chord note (default 0.055 electric piano / 0.05 pad) */
+  chordGain?: number;
   /** Bass voice: the soft drone pad (default) or a plucky synth bass */
   bassVoice?: 'pad' | 'synth';
   kit?: DrumKit;
@@ -90,6 +94,14 @@ export function chordSeq(text: string, voicings: Record<string, number[]>): (num
       if (!v) throw new Error(`Unknown chord voicing: ${t}`);
       return v;
     });
+}
+
+/** Steps from `idx` to the next chord in a cyclic chord lane, capped at `max`. */
+export function stepsToNextChord(lane: (number[] | null)[], idx: number, max: number): number {
+  for (let d = 1; d <= max; d++) {
+    if (lane[(idx + d) % lane.length] !== null) return d;
+  }
+  return max;
 }
 
 /** Steps from `idx` to the next note in a cyclic lane (1 = next step), capped at `max`. */

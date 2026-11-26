@@ -4,13 +4,19 @@
  */
 import React, { useEffect, useState } from 'react';
 import { BgmTheme, soundEngine } from '../../audio/soundEngine';
+import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from '../../audio/tracks';
 
+/** Every city's current theme followed by its acts, then lab-only versions and the lobby */
+const CITY_THEMES: BgmTheme[] = ['seoul', 'tokyo', 'beijing', 'moscow', 'singapore'];
+const ACT_NAMES: Record<string, string> = { A: 'A · traditional', B: 'B · modern', C: 'C · finale' };
 const TRACKS: Array<{ theme: BgmTheme; label: string }> = [
-  { theme: 'tokyo', label: 'Tokyo (current)' },
-  { theme: 'tokyoA', label: 'A · traditional' },
-  { theme: 'tokyoA1', label: 'A (v1, before re-timing)' },
-  { theme: 'tokyoB', label: 'B · City Pop' },
-  { theme: 'tokyoC', label: 'C · finale' },
+  ...CITY_THEMES.flatMap((city) => [
+    { theme: city, label: `${city} (current)` },
+    ...(Object.keys(CITY_ACT_PATTERNS) as BgmTheme[])
+      .filter((id) => id.startsWith(city) && id !== city)
+      .map((id) => ({ theme: id, label: `${city} ${ACT_NAMES[id.slice(city.length)] ?? id}` })),
+  ]),
+  ...(Object.keys(LAB_ONLY_PATTERNS) as BgmTheme[]).map((id) => ({ theme: id, label: `${id} (earlier version)` })),
   { theme: 'lobby', label: 'Lobby' },
 ];
 
@@ -19,7 +25,9 @@ const box: React.CSSProperties = {
   left: 12,
   bottom: 12,
   zIndex: 9999,
-  width: 280,
+  width: 300,
+  maxHeight: 'calc(100vh - 24px)',
+  overflowY: 'auto',
   padding: 12,
   borderRadius: 10,
   background: 'rgba(15, 23, 42, 0.94)',

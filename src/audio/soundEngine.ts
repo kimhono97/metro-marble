@@ -6,24 +6,13 @@
  * - SFX: Zero-latency procedural Web Audio synthesis for dice, train steps, metro chimes,
  *   cash flow, building upgrades, auction gavel, trade deals, and alerts.
  */
-import { PercHit, PluckTimbre, ThemePattern, stepsToNextNote } from './bgmScore';
-import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tracks/tokyoActs';
+import { PercHit, PluckTimbre, ThemePattern, stepsToNextChord, stepsToNextNote } from './bgmScore';
+import type { BgmThemeId } from '../core/types';
+import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
 import { encodeWav } from './wav';
 
-export type BgmTheme =
-  | 'lobby'
-  | 'seoul'
-  | 'tokyo'
-  | 'beijing'
-  | 'moscow'
-  | 'singapore'
-  | 'london'
-  | 'default'
-  // Three-act prototype tracks (P-009)
-  | 'tokyoA'
-  | 'tokyoB'
-  | 'tokyoC'
-  | 'tokyoA1';
+/** Map themes (incl. three-act tracks), the lobby, and lab-only comparison tracks */
+export type BgmTheme = BgmThemeId | 'lobby' | keyof typeof LAB_ONLY_PATTERNS;
 
 export interface BgmConfig {
   url?: string;
@@ -343,12 +332,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     perc: ['K', null, 'H', null, null, null, 'H', null],
   },
 
-  // Tokyo three-act prototype (P-009): traditional → City Pop → finale fusion
-  tokyoA: TOKYO_ACT_A,
-  tokyoB: TOKYO_ACT_B,
-  tokyoC: TOKYO_ACT_C,
-  // First Act A prototype, kept for side-by-side listening in the BGM lab
-  tokyoA1: TOKYO_ACT_A_V1,
+  // Three-act city scores (P-009) and lab-only comparison versions
+  ...CITY_ACT_PATTERNS,
+  ...LAB_ONLY_PATTERNS,
 };
 
 type PrefsListener = (prefs: AudioPrefs) => void;
@@ -903,8 +889,16 @@ class SoundEngine {
       }
     }
     if (chord) {
-      for (const n of chord) {
-        this.playEPiano(ctx, dest, midiToHz(n + tr), startTime, 0.055, 0.75);
+      if (pattern.chordVoice === 'pad') {
+        const cIdx = idx % pattern.chords!.length;
+        const len = stepsToNextChord(pattern.chords!, cIdx, 64) * stepSec;
+        for (const n of chord) {
+          this.playSynthPad(ctx, dest, midiToHz(n + tr), startTime, pattern.chordGain ?? 0.05, len);
+        }
+      } else {
+        for (const n of chord) {
+          this.playEPiano(ctx, dest, midiToHz(n + tr), startTime, pattern.chordGain ?? 0.055, 0.75);
+        }
       }
     }
     if (pHit !== null) {
@@ -1176,6 +1170,50 @@ class SoundEngine {
       o.start(startTime);
       o.stop(stopAt);
     }
+  }
+
+  /** Warm sustained synth pad for held chords: detuned saws, slow attack, soft low-pass */
+  private playSynthPad(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    gainPeak: number,
+    holdSec: number
+  ): void {
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+
+    o1.type = 'sawtooth';
+    o2.type = 'sawtooth';
+    o1.frequency.setValueAtTime(freq, startTime);
+    o2.frequency.setValueAtTime(freq, startTime);
+    o1.detune.setValueAtTime(-9, startTime);
+    o2.detune.setValueAtTime(9, startTime);
+
+    lp.type = 'lowpass';
+    lp.Q.setValueAtTime(0.5, startTime);
+    lp.frequency.setValueAtTime(Math.min(1800, freq * 4), startTime);
+
+    const attack = Math.min(0.35, holdSec * 0.4);
+    const release = 0.5;
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainPeak, startTime + attack);
+    amp.gain.setValueAtTime(gainPeak, startTime + Math.max(attack, holdSec - 0.05));
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + holdSec + release);
+
+    o1.connect(lp);
+    o2.connect(lp);
+    lp.connect(amp);
+    amp.connect(dest);
+
+    const stopAt = startTime + holdSec + release + 0.05;
+    o1.start(startTime);
+    o2.start(startTime);
+    o1.stop(stopAt);
+    o2.stop(stopAt);
   }
 
   /** Plucky synth bass: saw through an enveloped low-pass plus a sine sub */

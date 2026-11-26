@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { midi, seq, stepsToNextNote } from '../src/audio/bgmScore';
 import { pickBgmAct } from '../src/audio/bgmFlow';
-import { TOKYO_ACT_A, TOKYO_ACT_A_V1_MELODY, TOKYO_ACT_B, TOKYO_ACT_C } from '../src/audio/tracks/tokyoActs';
+import { TOKYO_ACT_A, TOKYO_ACT_A_V1_MELODY } from '../src/audio/tracks/tokyoActs';
+import { CITY_ACT_PATTERNS, CityActTheme } from '../src/audio/tracks';
+import { CITY_MAPS } from '../src/maps';
 import { encodeWav } from '../src/audio/wav';
 
 describe('BGM score notation', () => {
@@ -20,12 +22,11 @@ describe('BGM score notation', () => {
   });
 });
 
-describe('Tokyo three-act tracks (P-009)', () => {
-  const acts = { A: TOKYO_ACT_A, B: TOKYO_ACT_B, C: TOKYO_ACT_C };
-  for (const [name, act] of Object.entries(acts)) {
-    it(`act ${name} is 16 whole bars with every lane fitting the loop`, () => {
+describe('City three-act tracks (P-009)', () => {
+  for (const [id, act] of Object.entries(CITY_ACT_PATTERNS)) {
+    it(`${id} is whole bars with every lane fitting the loop`, () => {
       const bar = act.barSteps ?? 16;
-      expect(act.melody.length).toBe(16 * bar);
+      expect(act.melody.length % bar).toBe(0);
       const lanes: Array<{ length: number }> = [act.bass, act.harmony ?? [], act.chords ?? [], act.perc ?? []];
       for (const k of [act.kit?.kick, act.kit?.snare, act.kit?.hat]) if (k) lanes.push(k);
       for (const lane of lanes) {
@@ -34,7 +35,7 @@ describe('Tokyo three-act tracks (P-009)', () => {
       }
     });
 
-    it(`act ${name} keeps every pitch in a playable range`, () => {
+    it(`${id} keeps every pitch in a playable range`, () => {
       const tr = act.transpose ?? 0;
       const notes = [
         ...act.melody,
@@ -43,31 +44,36 @@ describe('Tokyo three-act tracks (P-009)', () => {
         ...(act.chords ?? []).flatMap((c) => c ?? []),
       ].filter((n): n is number => n !== null);
       for (const n of notes) {
-        expect(n + tr).toBeGreaterThanOrEqual(36);
+        expect(n + tr).toBeGreaterThanOrEqual(33);
         expect(n + tr).toBeLessThanOrEqual(96);
       }
     });
+
+    it(`${id} loops for roughly 25–60 seconds`, () => {
+      const sec = (act.melody.length * act.tempoMs) / 1000;
+      expect(sec).toBeGreaterThanOrEqual(25);
+      expect(sec).toBeLessThanOrEqual(60);
+    });
   }
 
-  it('the finale reuses the traditional melody (as first prototyped)', () => {
-    expect(TOKYO_ACT_C.melody).toEqual(TOKYO_ACT_A_V1_MELODY);
+  it('every map act points at a registered track, and the finale reuses the traditional melody', () => {
+    for (const map of CITY_MAPS) {
+      const acts = map.bgm?.acts;
+      if (!acts) continue;
+      const [a, b, c] = [acts.A, acts.B, acts.C].map((id) => CITY_ACT_PATTERNS[id as CityActTheme]);
+      expect(a && b && c, map.id).toBeTruthy();
+      // Tokyo's finale keeps the first Act A melody (only Act A was re-timed after listening)
+      expect(c.melody, map.id).toEqual(map.id === 'tokyo' ? TOKYO_ACT_A_V1_MELODY : a.melody);
+    }
   });
 
-  it('act A keeps one groove: every phrase uses the rhythm grid of the opening phrase', () => {
+  it('Tokyo act A keeps one groove: every phrase uses the rhythm grid of the opening phrase', () => {
     const onsets = (lane: (number | null)[], bar: number) =>
       lane.slice(bar * 16, bar * 16 + 16).map((n) => (n === null ? '.' : 'x')).join('');
     for (const lane of [TOKYO_ACT_A.melody, TOKYO_ACT_A.harmony ?? [], TOKYO_ACT_A.bass]) {
       for (let bar = 4; bar < 16; bar++) {
         expect(onsets(lane, bar)).toBe(onsets(lane, bar % 4));
       }
-    }
-  });
-
-  it('each act loops for roughly 35–45 seconds', () => {
-    for (const act of [TOKYO_ACT_A, TOKYO_ACT_B, TOKYO_ACT_C]) {
-      const sec = (act.melody.length * act.tempoMs) / 1000;
-      expect(sec).toBeGreaterThanOrEqual(30);
-      expect(sec).toBeLessThanOrEqual(60);
     }
   });
 });

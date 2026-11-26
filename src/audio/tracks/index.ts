@@ -1,0 +1,24 @@
+/**
+ * Registry of the three-act city scores (P-009), keyed by the theme ids maps reference in
+ * `CityMapSpec.bgm.acts`.
+ */
+import type { BgmThemeId } from '../../core/types';
+import type { ThemePattern } from '../bgmScore';
+import { SEOUL_ACT_A, SEOUL_ACT_B, SEOUL_ACT_C } from './seoulActs';
+import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tokyoActs';
+
+export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'default'>;
+
+export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
+  tokyoA: TOKYO_ACT_A,
+  tokyoB: TOKYO_ACT_B,
+  tokyoC: TOKYO_ACT_C,
+  seoulA: SEOUL_ACT_A,
+  seoulB: SEOUL_ACT_B,
+  seoulC: SEOUL_ACT_C,
+};
+
+/** Earlier versions kept only for side-by-side listening in the development BGM lab */
+export const LAB_ONLY_PATTERNS = {
+  tokyoA1: TOKYO_ACT_A_V1,
+} satisfies Record<string, ThemePattern>;
