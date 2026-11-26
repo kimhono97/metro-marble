@@ -285,14 +285,14 @@ const DEEDS: Record<string, DeedSpec> = {
   tulskaya: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
   dobryninskaya: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
   // Zone E (4-station zone)
-  botanichesky_sad: { kind: 'street', groupId: 'E', price: 145, rent: [12, 60, 180, 540, 760, 940], houseCost: 100 },
-  vladykino: { kind: 'street', groupId: 'E', price: 150, rent: [13, 65, 190, 565, 785, 970], houseCost: 100 },
-  okruzhnaya: { kind: 'street', groupId: 'E', price: 160, rent: [14, 70, 215, 600, 840, 1080], houseCost: 100 },
-  petrovsko_razumovskaya: { kind: 'street', groupId: 'E', price: 170, rent: [16, 80, 230, 635, 875, 1115], houseCost: 100 },
+  botanichesky_sad: { kind: 'street', groupId: 'E', price: 145, rent: [12, 60, 145, 430, 610, 750], houseCost: 150 },
+  vladykino: { kind: 'street', groupId: 'E', price: 150, rent: [13, 65, 150, 450, 630, 775], houseCost: 150 },
+  okruzhnaya: { kind: 'street', groupId: 'E', price: 160, rent: [14, 70, 170, 480, 670, 865], houseCost: 150 },
+  petrovsko_razumovskaya: { kind: 'street', groupId: 'E', price: 170, rent: [16, 80, 185, 510, 700, 890], houseCost: 150 },
   // Zone F
-  baltiyskaya: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
-  streshnevo: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
-  khoroshyovo: { kind: 'street', groupId: 'F', price: 190, rent: [20, 100, 265, 735, 995, 1255], houseCost: 100 },
+  baltiyskaya: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 210, 570, 780, 990], houseCost: 150 },
+  streshnevo: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 210, 570, 780, 990], houseCost: 150 },
+  khoroshyovo: { kind: 'street', groupId: 'F', price: 190, rent: [20, 100, 210, 590, 795, 1005], houseCost: 150 },
   // Zone G
   elektrozavodskaya: { kind: 'street', groupId: 'G', price: 200, rent: [24, 120, 330, 900, 1200, 1500], houseCost: 150 },
   ploshchad_ilyicha: { kind: 'street', groupId: 'G', price: 210, rent: [26, 130, 355, 960, 1280, 1600], houseCost: 150 },
