@@ -80,3 +80,40 @@ describe('Russian currency formatting', () => {
     expect(formatCurrency(0, moscow, 'ru')).toBe(`0${nb}₽`);
   });
 });
+
+/**
+ * Generated player names (default human/guest and the AI pool) are fictional operators.
+ * They must not borrow a real transit operator's brand: the in-game operator is fined,
+ * suspended and taken over, which must not read as something the real company did.
+ * Line names that contain an operator (e.g. Tokyo Metro Ginza Line) are not checked here.
+ */
+const REAL_OPERATOR_BRANDS = [
+  // Seoul / Korea
+  '서울메트로', 'Seoul Metro', 'ソウルメトロ', '首尔地铁', '首爾地鐵', 'Сеульское метро',
+  '서울교통공사', '코레일', 'KORAIL', 'Korail',
+  // Tokyo / Japan
+  '도쿄메트로', 'Tokyo Metro', '東京メトロ', '东京地铁', '東京地鐵', 'Токио Метро',
+  '도에이', 'Toei', '都営', 'JR東日本', 'JR East',
+  // Beijing / China
+  '베이징지하철', 'Beijing Subway', '北京地下鉄', '北京地铁', '北京地鐵', 'Пекинское метро',
+  'BJMTR', 'MTR', '京港', '징강',
+  // Moscow / Russia
+  '모스크바메트로', 'Moscow Metro', 'モスクワ地下鉄', '莫斯科地铁', '莫斯科地鐵',
+  'Московский метрополитен', 'Московское метро', 'РЖД', 'RZD',
+];
+
+describe('Generated operator names avoid real operator brands', () => {
+  for (const map of CITY_MAPS) {
+    it(`${map.id} operator names are fictional`, () => {
+      const hits: string[] = [];
+      for (const [loc, names] of Object.entries(map.operatorNames ?? {})) {
+        if (!names) continue;
+        for (const name of [names.defaultHuman, names.defaultGuest, ...names.aiPool]) {
+          const brand = REAL_OPERATOR_BRANDS.find((b) => name.includes(b));
+          if (brand) hits.push(`[${loc}] ${name} (${brand})`);
+        }
+      }
+      expect(hits).toEqual([]);
+    });
+  }
+});

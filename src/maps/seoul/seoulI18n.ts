@@ -2,7 +2,7 @@ import { CityOperatorNames, LocalizedText } from '../../core/types';
 
 export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
   ko: {
-    defaultHuman: '서울메트로',
+    defaultHuman: '종로메트로',
     defaultGuest: '한강철도',
     aiPool: [
       '한강레일',
@@ -15,12 +15,12 @@ export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       '동대문운수',
       '청계라인',
       '성수트램',
-      '용산코레일',
+      '용산레일',
       '강남익스프레스',
     ],
   },
   en: {
-    defaultHuman: 'Seoul Metro',
+    defaultHuman: 'Jongno Metro',
     defaultGuest: 'Han River Rail',
     aiPool: [
       'Han River Line',
@@ -38,7 +38,7 @@ export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ja: {
-    defaultHuman: 'ソウルメトロ',
+    defaultHuman: '鍾路メトロ',
     defaultGuest: '漢江鉄道',
     aiPool: [
       '漢江レール',
@@ -56,7 +56,7 @@ export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-CN': {
-    defaultHuman: '首尔地铁',
+    defaultHuman: '钟路地铁',
     defaultGuest: '汉江铁路',
     aiPool: [
       '汉江快轨',
@@ -74,7 +74,7 @@ export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-TW': {
-    defaultHuman: '首爾地鐵',
+    defaultHuman: '鍾路地鐵',
     defaultGuest: '漢江鐵路',
     aiPool: [
       '漢江快軌',
@@ -92,7 +92,7 @@ export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ru: {
-    defaultHuman: 'Сеульское метро',
+    defaultHuman: 'Чонно Метро',
     defaultGuest: 'Ханган Рейл',
     aiPool: [
       'Линия Ханган',

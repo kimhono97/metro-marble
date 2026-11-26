@@ -39,10 +39,10 @@ export const BEIJING_MAP_I18N: LocalizedText<{
 
 export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
   ko: {
-    defaultHuman: '베이징지하철',
-    defaultGuest: '징강메트로',
+    defaultHuman: '첸먼메트로',
+    defaultGuest: '허우하이레일',
     aiPool: [
-      '징강메트로',
+      '허우하이레일',
       '창안철도',
       '중관춘레일',
       '궈마오트랜짓',
@@ -57,10 +57,10 @@ export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   en: {
-    defaultHuman: 'Beijing Subway',
-    defaultGuest: 'BJMTR',
+    defaultHuman: 'Qianmen Metro',
+    defaultGuest: 'Houhai Rail',
     aiPool: [
-      'BJMTR',
+      'Houhai Rail',
       'ChangAn Rail',
       'Zhongguancun Line',
       'Guomao Transit',
@@ -75,10 +75,10 @@ export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ja: {
-    defaultHuman: '北京地下鉄',
-    defaultGuest: '京港メトロ',
+    defaultHuman: '前門メトロ',
+    defaultGuest: '后海レール',
     aiPool: [
-      '京港メトロ',
+      '后海レール',
       '長安鉄道',
       '中関村レール',
       '国貿トランジット',
@@ -93,10 +93,10 @@ export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-CN': {
-    defaultHuman: '北京地铁',
-    defaultGuest: '京港地铁',
+    defaultHuman: '前门地铁',
+    defaultGuest: '后海轨道',
     aiPool: [
-      '京港地铁',
+      '后海轨道',
       '长安轨道',
       '中关村快线',
       '国贸捷运',
@@ -111,10 +111,10 @@ export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-TW': {
-    defaultHuman: '北京地鐵',
-    defaultGuest: '京港地鐵',
+    defaultHuman: '前門地鐵',
+    defaultGuest: '後海軌道',
     aiPool: [
-      '京港地鐵',
+      '後海軌道',
       '長安軌道',
       '中關村快線',
       '國貿捷運',
@@ -129,10 +129,10 @@ export const BEIJING_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ru: {
-    defaultHuman: 'Пекинское метро',
-    defaultGuest: 'Цзинган Метро',
+    defaultHuman: 'Цяньмэнь Метро',
+    defaultGuest: 'Хоухай Рейл',
     aiPool: [
-      'Цзинган Метро',
+      'Хоухай Рейл',
       'Чанъань Транс',
       'Линия Чжунгуаньцунь',
       'Гомао Транзит',

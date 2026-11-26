@@ -39,7 +39,7 @@ export const MOSCOW_MAP_I18N: LocalizedText<{
 
 export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
   ko: {
-    defaultHuman: '모스크바메트로',
+    defaultHuman: '네글린카메트로',
     defaultGuest: '크렘린레일',
     aiPool: [
       '크렘린레일',
@@ -57,7 +57,7 @@ export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   en: {
-    defaultHuman: 'Moscow Metro',
+    defaultHuman: 'Neglinka Metro',
     defaultGuest: 'Kremlin Rail',
     aiPool: [
       'Kremlin Rail',
@@ -75,7 +75,7 @@ export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ja: {
-    defaultHuman: 'モスクワ地下鉄',
+    defaultHuman: 'ネグリンカ・メトロ',
     defaultGuest: 'クレムリン・レール',
     aiPool: [
       'クレムリン・レール',
@@ -93,7 +93,7 @@ export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-CN': {
-    defaultHuman: '莫斯科地铁',
+    defaultHuman: '涅格林卡地铁',
     defaultGuest: '克里姆林轨道',
     aiPool: [
       '克里姆林轨道',
@@ -111,7 +111,7 @@ export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-TW': {
-    defaultHuman: '莫斯科地鐵',
+    defaultHuman: '涅格林卡地鐵',
     defaultGuest: '克里姆林軌道',
     aiPool: [
       '克里姆林軌道',
@@ -129,7 +129,7 @@ export const MOSCOW_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ru: {
-    defaultHuman: 'Московский метрополитен',
+    defaultHuman: 'Неглинка Метро',
     defaultGuest: 'Кремль Рейл',
     aiPool: [
       'Кремль Рейл',

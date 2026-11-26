@@ -39,7 +39,7 @@ export const TOKYO_MAP_I18N: LocalizedText<{
 
 export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
   ko: {
-    defaultHuman: '도쿄메트로',
+    defaultHuman: '니혼바시메트로',
     defaultGuest: '야마노테레일',
     aiPool: [
       '야마노테레일',
@@ -50,14 +50,14 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       '아키바전철',
       '롯폰기모빌리티',
       '우에노운수',
-      '시나가와코레일',
+      '시나가와레일',
       '마루노우치메트로',
       '이케부쿠로레일',
       '오다이바트램',
     ],
   },
   en: {
-    defaultHuman: 'Tokyo Metro',
+    defaultHuman: 'Nihonbashi Metro',
     defaultGuest: 'Yamanote Rail',
     aiPool: [
       'Yamanote Rail',
@@ -75,7 +75,7 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ja: {
-    defaultHuman: '東京メトロ',
+    defaultHuman: '日本橋メトロ',
     defaultGuest: '山手レール',
     aiPool: [
       '山手レール',
@@ -93,7 +93,7 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-CN': {
-    defaultHuman: '东京地铁',
+    defaultHuman: '日本桥地铁',
     defaultGuest: '山手铁道',
     aiPool: [
       '山手铁道',
@@ -111,7 +111,7 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   'zh-TW': {
-    defaultHuman: '東京地鐵',
+    defaultHuman: '日本橋地鐵',
     defaultGuest: '山手鐵道',
     aiPool: [
       '山手鐵道',
@@ -129,7 +129,7 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     ],
   },
   ru: {
-    defaultHuman: 'Токио Метро',
+    defaultHuman: 'Нихомбаси Метро',
     defaultGuest: 'Яманотэ Рейл',
     aiPool: [
       'Яманотэ Рейл',
