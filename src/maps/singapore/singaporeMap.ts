@@ -231,77 +231,83 @@ const LINES_RAW: SubwayLineSpec[] = [
 const ZONES: ZoneSpec[] = [
   { id: 'A', name: '탬피니스·베독', color: '#8B5A2B', stations: ['tampines', 'sungei_bedok', 'bedok'] },
   { id: 'B', name: '칼랑·게일랑', color: '#5BA4CF', stations: ['macpherson', 'kallang', 'tanjong_rhu'] },
-  { id: 'C', name: '비샨·세랑군', color: '#E06D94', stations: ['tai_seng', 'serangoon', 'bishan'] },
-  { id: 'D', name: '토아파요·톰슨', color: '#F08C2E', stations: ['marymount', 'caldecott', 'toa_payoh'] },
+  { id: 'C', name: '세랑군·파야레바', color: '#E06D94', stations: ['tai_seng', 'paya_lebar', 'serangoon'] },
+  { id: 'D', name: '비샨·토아파요', color: '#F08C2E', stations: ['marymount', 'toa_payoh', 'bishan'] },
   { id: 'E', name: '서던 리지스·케펠', color: '#D94343', stations: ['labrador_park', 'kent_ridge', 'keppel'] },
   { id: 'F', name: '홀랜드·원노스', color: '#E8C53A', stations: ['one_north', 'buona_vista', 'holland_village'] },
-  { id: 'G', name: '노베나·뉴턴', color: '#3FA36C', stations: ['stevens', 'novena', 'newton'] },
+  { id: 'G', name: '톰슨·노베나', color: '#3FA36C', stations: ['caldecott', 'stevens', 'novena'] },
   { id: 'H', name: '차이나타운·탄종파가', color: '#8E5AD1', stations: ['tiong_bahru', 'tanjong_pagar', 'chinatown'] },
-  { id: 'I', name: '리틀 인디아·부기스', color: '#2F8F9D', stations: ['farrer_park', 'little_india', 'bugis'] },
+  { id: 'I', name: '리틀 인디아·뉴턴', color: '#2F8F9D', stations: ['farrer_park', 'newton', 'little_india'] },
   { id: 'J', name: '오차드·탱글린', color: '#4A7BD0', stations: ['somerset', 'botanic_gardens', 'orchard'] },
-  { id: 'K', name: '시빅 디스트릭트', color: '#3949AB', stations: ['clarke_quay', 'city_hall', 'raffles_place'] },
-  { id: 'L', name: '마리나 베이', color: '#1E2A78', stations: ['promenade', 'marina_bay', 'bayfront'] },
+  { id: 'K', name: '시빅 디스트릭트·부기스', color: '#3949AB', stations: ['bugis', 'promenade', 'city_hall'] },
+  { id: 'L', name: '마리나 베이·래플스', color: '#1E2A78', stations: ['clarke_quay', 'raffles_place', 'bayfront'] },
 ];
 
 /**
- * Deed ladder: Seoul's 3-station zones A–G, Moscow's H–J, Seoul's K (trimmed to 3) and
- * Moscow's top zone N as L. Tuned by scripts/balance-benchmark.ts.
+ * Deed ladder: prices follow Seoul's 3-station zones A–G, Moscow's H–J, Seoul's K (trimmed to 3)
+ * and Moscow's top zone N as L. Tuned by scripts/balance-benchmark.ts (v1 → v2):
+ * - all twelve zones have three stations, so monopolies complete early; every developed rent
+ *   (1 facility and up) is scaled to 80% of the source ladder.
+ * - the busiest Circle Line zones C (Serangoon · Paya Lebar) and E (Southern Ridges · Keppel)
+ *   are softened a further 40%, the way Seoul softens its busy zones H and J.
+ * - the top zones sit off the loop's busiest arc: Marina Bay is an interchange hub and L is
+ *   Raffles Place · Bayfront · Clarke Quay.
  */
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  tampines: { kind: 'street', groupId: 'A', price: 60, rent: [1, 5, 20, 65, 110, 175], houseCost: 50 },
-  sungei_bedok: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 35, 100, 180, 255], houseCost: 50 },
-  bedok: { kind: 'street', groupId: 'A', price: 70, rent: [3, 15, 45, 135, 235, 325], houseCost: 50 },
+  tampines: { kind: 'street', groupId: 'A', price: 60, rent: [1, 5, 15, 50, 90, 140], houseCost: 50 },
+  sungei_bedok: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 30, 80, 145, 205], houseCost: 50 },
+  bedok: { kind: 'street', groupId: 'A', price: 70, rent: [3, 10, 35, 110, 190, 260], houseCost: 50 },
   // Zone B
-  macpherson: { kind: 'street', groupId: 'B', price: 90, rent: [4, 20, 55, 175, 265, 370], houseCost: 50 },
-  kallang: { kind: 'street', groupId: 'B', price: 100, rent: [4, 20, 65, 190, 280, 385], houseCost: 50 },
-  tanjong_rhu: { kind: 'street', groupId: 'B', price: 100, rent: [4, 20, 65, 190, 280, 385], houseCost: 50 },
+  macpherson: { kind: 'street', groupId: 'B', price: 90, rent: [4, 15, 45, 140, 210, 295], houseCost: 50 },
+  kallang: { kind: 'street', groupId: 'B', price: 100, rent: [4, 15, 50, 150, 225, 310], houseCost: 50 },
+  tanjong_rhu: { kind: 'street', groupId: 'B', price: 100, rent: [4, 15, 50, 150, 225, 310], houseCost: 50 },
   // Zone C
-  tai_seng: { kind: 'street', groupId: 'C', price: 110, rent: [6, 30, 85, 255, 380, 520], houseCost: 50 },
-  serangoon: { kind: 'street', groupId: 'C', price: 120, rent: [7, 35, 95, 280, 420, 550], houseCost: 50 },
-  bishan: { kind: 'street', groupId: 'C', price: 130, rent: [8, 40, 120, 360, 510, 630], houseCost: 50 },
+  tai_seng: { kind: 'street', groupId: 'C', price: 110, rent: [4, 15, 40, 120, 180, 250], houseCost: 50 },
+  paya_lebar: { kind: 'street', groupId: 'C', price: 120, rent: [4, 15, 45, 135, 200, 265], houseCost: 50 },
+  serangoon: { kind: 'street', groupId: 'C', price: 130, rent: [5, 20, 60, 175, 245, 300], houseCost: 50 },
   // Zone D
-  marymount: { kind: 'street', groupId: 'D', price: 130, rent: [12, 60, 180, 540, 760, 920], houseCost: 100 },
-  caldecott: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
-  toa_payoh: { kind: 'street', groupId: 'D', price: 140, rent: [13, 65, 195, 585, 810, 975], houseCost: 100 },
+  marymount: { kind: 'street', groupId: 'D', price: 130, rent: [12, 50, 145, 430, 610, 735], houseCost: 100 },
+  toa_payoh: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
+  bishan: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
   // Zone E
-  labrador_park: { kind: 'street', groupId: 'E', price: 150, rent: [13, 65, 190, 565, 785, 970], houseCost: 100 },
-  kent_ridge: { kind: 'street', groupId: 'E', price: 160, rent: [14, 70, 215, 600, 840, 1080], houseCost: 100 },
-  keppel: { kind: 'street', groupId: 'E', price: 170, rent: [16, 80, 230, 635, 875, 1115], houseCost: 100 },
+  labrador_park: { kind: 'street', groupId: 'E', price: 150, rent: [8, 30, 90, 270, 375, 465], houseCost: 100 },
+  kent_ridge: { kind: 'street', groupId: 'E', price: 160, rent: [8, 35, 105, 290, 405, 520], houseCost: 100 },
+  keppel: { kind: 'street', groupId: 'E', price: 170, rent: [10, 40, 110, 305, 420, 535], houseCost: 100 },
   // Zone F
-  one_north: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
-  buona_vista: { kind: 'street', groupId: 'F', price: 180, rent: [18, 90, 260, 715, 975, 1235], houseCost: 100 },
-  holland_village: { kind: 'street', groupId: 'F', price: 190, rent: [20, 100, 265, 735, 995, 1255], houseCost: 100 },
+  one_north: { kind: 'street', groupId: 'F', price: 180, rent: [18, 70, 210, 570, 780, 990], houseCost: 100 },
+  buona_vista: { kind: 'street', groupId: 'F', price: 180, rent: [18, 70, 210, 570, 780, 990], houseCost: 100 },
+  holland_village: { kind: 'street', groupId: 'F', price: 190, rent: [20, 80, 210, 590, 795, 1005], houseCost: 100 },
   // Zone G
-  stevens: { kind: 'street', groupId: 'G', price: 200, rent: [26, 130, 350, 950, 1270, 1590], houseCost: 150 },
-  novena: { kind: 'street', groupId: 'G', price: 210, rent: [27, 135, 375, 1040, 1345, 1640], houseCost: 150 },
-  newton: { kind: 'street', groupId: 'G', price: 220, rent: [29, 145, 400, 1120, 1400, 1680], houseCost: 150 },
+  caldecott: { kind: 'street', groupId: 'G', price: 200, rent: [26, 105, 280, 760, 1015, 1270], houseCost: 150 },
+  stevens: { kind: 'street', groupId: 'G', price: 210, rent: [27, 110, 300, 830, 1075, 1310], houseCost: 150 },
+  novena: { kind: 'street', groupId: 'G', price: 220, rent: [29, 115, 320, 895, 1120, 1345], houseCost: 150 },
   // Zone H
-  tiong_bahru: { kind: 'street', groupId: 'H', price: 220, rent: [26, 130, 360, 980, 1300, 1610], houseCost: 150 },
-  tanjong_pagar: { kind: 'street', groupId: 'H', price: 230, rent: [28, 140, 390, 1060, 1370, 1660], houseCost: 150 },
-  chinatown: { kind: 'street', groupId: 'H', price: 240, rent: [30, 150, 420, 1130, 1420, 1700], houseCost: 150 },
+  tiong_bahru: { kind: 'street', groupId: 'H', price: 220, rent: [26, 105, 290, 785, 1040, 1290], houseCost: 150 },
+  tanjong_pagar: { kind: 'street', groupId: 'H', price: 230, rent: [28, 110, 310, 850, 1095, 1330], houseCost: 150 },
+  chinatown: { kind: 'street', groupId: 'H', price: 240, rent: [30, 120, 335, 905, 1135, 1360], houseCost: 150 },
   // Zone I
-  farrer_park: { kind: 'street', groupId: 'I', price: 250, rent: [34, 170, 495, 1230, 1510, 1790], houseCost: 150 },
-  little_india: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 530, 1280, 1560, 1840], houseCost: 150 },
-  bugis: { kind: 'street', groupId: 'I', price: 260, rent: [35, 175, 535, 1295, 1575, 1855], houseCost: 150 },
+  farrer_park: { kind: 'street', groupId: 'I', price: 250, rent: [34, 135, 395, 985, 1210, 1430], houseCost: 150 },
+  newton: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 425, 1025, 1250, 1470], houseCost: 150 },
+  little_india: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 430, 1035, 1260, 1485], houseCost: 150 },
   // Zone J
-  somerset: { kind: 'street', groupId: 'J', price: 280, rent: [38, 190, 560, 1350, 1650, 1950], houseCost: 200 },
-  botanic_gardens: { kind: 'street', groupId: 'J', price: 290, rent: [40, 200, 590, 1400, 1700, 2000], houseCost: 200 },
-  orchard: { kind: 'street', groupId: 'J', price: 300, rent: [42, 210, 625, 1440, 1760, 2040], houseCost: 200 },
+  somerset: { kind: 'street', groupId: 'J', price: 280, rent: [38, 150, 450, 1080, 1320, 1560], houseCost: 200 },
+  botanic_gardens: { kind: 'street', groupId: 'J', price: 290, rent: [40, 160, 470, 1120, 1360, 1600], houseCost: 200 },
+  orchard: { kind: 'street', groupId: 'J', price: 300, rent: [42, 170, 500, 1150, 1410, 1630], houseCost: 200 },
   // Zone K
-  clarke_quay: { kind: 'street', groupId: 'K', price: 300, rent: [42, 210, 625, 1440, 1760, 2040], houseCost: 200 },
-  city_hall: { kind: 'street', groupId: 'K', price: 310, rent: [43, 230, 690, 1545, 1865, 2175], houseCost: 200 },
-  raffles_place: { kind: 'street', groupId: 'K', price: 330, rent: [48, 250, 735, 1640, 1960, 2280], houseCost: 200 },
+  bugis: { kind: 'street', groupId: 'K', price: 300, rent: [42, 170, 500, 1150, 1410, 1630], houseCost: 200 },
+  promenade: { kind: 'street', groupId: 'K', price: 310, rent: [43, 185, 550, 1235, 1490, 1740], houseCost: 200 },
+  city_hall: { kind: 'street', groupId: 'K', price: 330, rent: [48, 200, 590, 1310, 1570, 1825], houseCost: 200 },
   // Zone L
-  promenade: { kind: 'street', groupId: 'L', price: 350, rent: [56, 275, 800, 1780, 2120, 2460], houseCost: 200 },
-  marina_bay: { kind: 'street', groupId: 'L', price: 370, rent: [66, 295, 865, 1960, 2345, 2735], houseCost: 200 },
-  bayfront: { kind: 'street', groupId: 'L', price: 400, rent: [80, 320, 960, 2240, 2720, 3200], houseCost: 200 },
+  clarke_quay: { kind: 'street', groupId: 'L', price: 350, rent: [56, 220, 640, 1425, 1695, 1970], houseCost: 200 },
+  raffles_place: { kind: 'street', groupId: 'L', price: 370, rent: [66, 235, 690, 1570, 1875, 2190], houseCost: 200 },
+  bayfront: { kind: 'street', groupId: 'L', price: 400, rent: [80, 255, 770, 1790, 2175, 2560], houseCost: 200 },
 
-  // 4 interchange hubs
+  // 4 interchange hubs: the three-line interchanges and the Sentosa / cruise gateway
   dhoby_ghaut: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
   outram_park: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
   harbourfront: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
-  paya_lebar: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
+  marina_bay: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] },
 
   // 2 landmarks
   stadium: { kind: 'landmark', price: 150, rent: [4, 10] },
@@ -759,7 +765,7 @@ export const SINGAPORE_MAP: CityMapSpec = {
   lines: LINES_RAW.map((l) => ({ ...l, i18n: SINGAPORE_LINE_I18N[l.id] })),
   stations: buildSingaporeStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: SINGAPORE_ZONE_I18N[z.id] })),
-  hqCandidates: ['bishan', 'macpherson', 'promenade', 'keppel', 'kent_ridge', 'holland_village'],
+  hqCandidates: ['serangoon', 'keppel', 'labrador_park', 'one_north', 'holland_village', 'marymount'],
   waterways: [
     {
       id: 'singapore-river',

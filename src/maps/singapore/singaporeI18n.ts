@@ -161,16 +161,16 @@ export const SINGAPORE_LINE_I18N: Record<string, LocalizedText<string>> = {
 export const SINGAPORE_ZONE_I18N: Record<string, LocalizedText<string>> = {
   A: { ko: '탬피니스·베독', en: 'Tampines · Bedok', ja: 'タンピネス・ベドック', 'zh-CN': '淡滨尼·勿洛', 'zh-TW': '淡濱尼·勿洛', ru: 'Тампинс · Бедок' },
   B: { ko: '칼랑·게일랑', en: 'Kallang · Geylang', ja: 'カラン・ゲイラン', 'zh-CN': '加冷·芽笼', 'zh-TW': '加冷·芽籠', ru: 'Каланг · Гейланг' },
-  C: { ko: '비샨·세랑군', en: 'Bishan · Serangoon', ja: 'ビシャン・セラングーン', 'zh-CN': '碧山·实龙岗', 'zh-TW': '碧山·實龍崗', ru: 'Бишан · Серангун' },
-  D: { ko: '토아파요·톰슨', en: 'Toa Payoh · Thomson', ja: 'トア・パヨ/トムソン', 'zh-CN': '大巴窑·汤申', 'zh-TW': '大巴窯·湯申', ru: 'Тоа-Пайо · Томсон' },
+  C: { ko: '세랑군·파야레바', en: 'Serangoon · Paya Lebar', ja: 'セラングーン/パヤ・レバー', 'zh-CN': '实龙岗·巴耶利峇', 'zh-TW': '實龍崗·巴耶利峇', ru: 'Серангун · Пая-Лебар' },
+  D: { ko: '비샨·토아파요', en: 'Bishan · Toa Payoh', ja: 'ビシャン/トア・パヨ', 'zh-CN': '碧山·大巴窑', 'zh-TW': '碧山·大巴窯', ru: 'Бишан · Тоа-Пайо' },
   E: { ko: '서던 리지스·케펠', en: 'Southern Ridges · Keppel', ja: 'サザン・リッジズ/ケッペル', 'zh-CN': '南部山脊·吉宝', 'zh-TW': '南部山脊·吉寶', ru: 'Саутерн-Риджес · Кеппел' },
   F: { ko: '홀랜드·원노스', en: 'Holland · one-north', ja: 'ホランド/ワン・ノース', 'zh-CN': '荷兰·纬壹', 'zh-TW': '荷蘭·緯壹', ru: 'Холланд · Уан-Норт' },
-  G: { ko: '노베나·뉴턴', en: 'Novena · Newton', ja: 'ノベナ・ニュートン', 'zh-CN': '诺维娜·纽顿', 'zh-TW': '諾維娜·紐頓', ru: 'Новена · Ньютон' },
+  G: { ko: '톰슨·노베나', en: 'Thomson · Novena', ja: 'トムソン・ノベナ', 'zh-CN': '汤申·诺维娜', 'zh-TW': '湯申·諾維娜', ru: 'Томсон · Новена' },
   H: { ko: '차이나타운·탄종파가', en: 'Chinatown · Tanjong Pagar', ja: 'チャイナタウン/タンジョン・パガー', 'zh-CN': '牛车水·丹戎巴葛', 'zh-TW': '牛車水·丹戎巴葛', ru: 'Чайнатаун · Танджонг-Пагар' },
-  I: { ko: '리틀 인디아·부기스', en: 'Little India · Bugis', ja: 'リトル・インディア/ブギス', 'zh-CN': '小印度·武吉士', 'zh-TW': '小印度·武吉士', ru: 'Литл-Индия · Бугис' },
+  I: { ko: '리틀 인디아·뉴턴', en: 'Little India · Newton', ja: 'リトル・インディア/ニュートン', 'zh-CN': '小印度·纽顿', 'zh-TW': '小印度·紐頓', ru: 'Литл-Индия · Ньютон' },
   J: { ko: '오차드·탱글린', en: 'Orchard · Tanglin', ja: 'オーチャード・タングリン', 'zh-CN': '乌节·东陵', 'zh-TW': '烏節·東陵', ru: 'Орчард · Танглин' },
-  K: { ko: '시빅 디스트릭트', en: 'Civic District', ja: 'シビック・ディストリクト', 'zh-CN': '市政区', 'zh-TW': '市政區', ru: 'Сивик-Дистрикт' },
-  L: { ko: '마리나 베이', en: 'Marina Bay', ja: 'マリーナ・ベイ', 'zh-CN': '滨海湾', 'zh-TW': '濱海灣', ru: 'Марина-Бей' },
+  K: { ko: '시빅 디스트릭트·부기스', en: 'Civic District · Bugis', ja: 'シビック・ディストリクト/ブギス', 'zh-CN': '市政区·武吉士', 'zh-TW': '市政區·武吉士', ru: 'Сивик-Дистрикт · Бугис' },
+  L: { ko: '마리나 베이·래플스', en: 'Marina Bay · Raffles', ja: 'マリーナ・ベイ/ラッフルズ', 'zh-CN': '滨海湾·莱佛士', 'zh-TW': '濱海灣·萊佛士', ru: 'Марина-Бей · Раффлз' },
 };
 
 export const SINGAPORE_WATER_I18N: Record<string, LocalizedText<string>> = {
