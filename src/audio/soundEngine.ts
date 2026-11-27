@@ -403,6 +403,35 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     targetRms: 0.1,
   },
 
+  // Delhi: a sitar-style gat in raga Yaman with Sa = D (D E F# G# A B C#), original material.
+  // Opens on the raga's pakad (N R G R S, P M G R G M P), climbs D P M P N D P M and cadences
+  // G R N R S. Bright plucked lead, tanpura plucks (Pa - upper Sa - upper Sa - low Sa) every bar
+  // over a soft Sa drone, and the tabla's teentaal theka (16 beats over the 4 bars:
+  // dha dhin dhin dha | dha dhin dhin dha | dha tin tin ta | ta dhin dhin dha).
+  delhi: {
+    tempoMs: 160,
+    timbre: 'koto',
+    melody: [
+      // Bar 1: N R G . R S (pakad)
+      61, null, 64, null, 66, null, null, null, 64, null, null, 62, null, null, null, null,
+      // Bar 2: P M G R G M P
+      69, null, 68, null, 66, null, 64, null, 66, null, 68, null, 69, null, null, null,
+      // Bar 3: D P M P N D P M
+      71, null, 69, null, 68, null, 69, null, 73, null, 71, null, 69, null, 68, null,
+      // Bar 4: G R . N R . S
+      66, null, 64, null, null, null, 61, null, 64, null, null, null, 62, null, null, null,
+    ],
+    harmony: [57, null, null, null, 62, null, null, null, 62, null, null, null, 50, null, null, null],
+    bass: [38, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    perc: [
+      'D', null, 'H', null, 'K', null, null, null, 'K', null, 'H', null, 'D', null, null, null,
+      'D', null, 'H', null, 'K', null, null, null, 'K', null, 'H', null, 'D', null, null, null,
+      'D', null, 'H', null, 'T', null, null, null, 'T', null, 'H', null, 'T', null, null, null,
+      'T', null, 'H', null, 'K', null, null, null, 'K', null, 'H', null, 'D', null, 'H', null,
+    ],
+    targetRms: 0.1,
+  },
+
   default: {
     tempoMs: 185,
     timbre: 'lounge',

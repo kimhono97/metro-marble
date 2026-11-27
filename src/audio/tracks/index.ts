@@ -6,13 +6,14 @@ import type { BgmThemeId } from '../../core/types';
 import type { ThemePattern } from '../bgmScore';
 import { BEIJING_ACT_A, BEIJING_ACT_B, BEIJING_ACT_C } from './beijingActs';
 import { BERLIN_ACT_A, BERLIN_ACT_B, BERLIN_ACT_C } from './berlinActs';
+import { DELHI_ACT_A, DELHI_ACT_B, DELHI_ACT_C } from './delhiActs';
 import { LONDON_ACT_A, LONDON_ACT_B, LONDON_ACT_C } from './londonActs';
 import { MOSCOW_ACT_A, MOSCOW_ACT_B, MOSCOW_ACT_C } from './moscowActs';
 import { SEOUL_ACT_A, SEOUL_ACT_B, SEOUL_ACT_C } from './seoulActs';
 import { SINGAPORE_ACT_A, SINGAPORE_ACT_B, SINGAPORE_ACT_C } from './singaporeActs';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tokyoActs';
 
-export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'berlin' | 'default'>;
+export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'berlin' | 'delhi' | 'default'>;
 
 export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   tokyoA: TOKYO_ACT_A,
@@ -36,6 +37,9 @@ export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   berlinA: BERLIN_ACT_A,
   berlinB: BERLIN_ACT_B,
   berlinC: BERLIN_ACT_C,
+  delhiA: DELHI_ACT_A,
+  delhiB: DELHI_ACT_B,
+  delhiC: DELHI_ACT_C,
 };
 
 /** Earlier versions kept only for side-by-side listening in the development BGM lab */

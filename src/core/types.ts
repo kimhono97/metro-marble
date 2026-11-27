@@ -131,6 +131,7 @@ export type BgmThemeId =
   | 'singapore'
   | 'london'
   | 'berlin'
+  | 'delhi'
   | 'default'
   | 'tokyoA'
   | 'tokyoB'
@@ -152,7 +153,10 @@ export type BgmThemeId =
   | 'londonC'
   | 'berlinA'
   | 'berlinB'
-  | 'berlinC';
+  | 'berlinC'
+  | 'delhiA'
+  | 'delhiB'
+  | 'delhiC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';
