@@ -264,7 +264,10 @@ const ZONES: ZoneSpec[] = [
 /**
  * Deed ladder: Berlin's thirteen-zone ladder (one four-station zone, J). Every developed rent
  * starts at 80% of the base ladder because twelve zones have three stations, so monopolies
- * complete early. Tuned by scripts/balance-benchmark.ts.
+ * complete early. The two dear ring zones J and L sit on the busiest stretch of the ring in
+ * Hyper (counter-clockwise with choice transfers: 3.3 stops per station against Seoul's top
+ * zones' 1.5–1.9), so their developed rents are a further 65%; E, F, K and M are at 80%.
+ * Tuned by scripts/balance-benchmark.ts: Hyper bankruptcy 18.4% → 4.3–5.1% (four seeds).
  */
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
@@ -284,13 +287,13 @@ const DEEDS: Record<string, DeedSpec> = {
   ip_extension: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
   laxmi_nagar: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
   // Zone E
-  trilokpuri_sanjay_lake: { kind: 'street', groupId: 'E', price: 150, rent: [13, 50, 150, 450, 630, 775], houseCost: 100 },
-  mayur_vihar_i: { kind: 'street', groupId: 'E', price: 160, rent: [14, 55, 170, 480, 670, 865], houseCost: 100 },
-  yamuna_bank: { kind: 'street', groupId: 'E', price: 170, rent: [16, 65, 185, 510, 700, 890], houseCost: 100 },
+  trilokpuri_sanjay_lake: { kind: 'street', groupId: 'E', price: 150, rent: [13, 40, 120, 360, 505, 620], houseCost: 100 },
+  mayur_vihar_i: { kind: 'street', groupId: 'E', price: 160, rent: [14, 45, 135, 385, 535, 690], houseCost: 100 },
+  yamuna_bank: { kind: 'street', groupId: 'E', price: 170, rent: [16, 50, 150, 410, 560, 710], houseCost: 100 },
   // Zone F
-  netaji_subhash_place: { kind: 'street', groupId: 'F', price: 180, rent: [18, 70, 210, 570, 780, 990], houseCost: 100 },
-  azadpur: { kind: 'street', groupId: 'F', price: 180, rent: [18, 70, 210, 570, 780, 990], houseCost: 100 },
-  vishwa_vidyalaya: { kind: 'street', groupId: 'F', price: 190, rent: [20, 80, 210, 590, 795, 1005], houseCost: 100 },
+  netaji_subhash_place: { kind: 'street', groupId: 'F', price: 180, rent: [18, 55, 170, 455, 625, 790], houseCost: 100 },
+  azadpur: { kind: 'street', groupId: 'F', price: 180, rent: [18, 55, 170, 455, 625, 790], houseCost: 100 },
+  vishwa_vidyalaya: { kind: 'street', groupId: 'F', price: 190, rent: [20, 65, 170, 470, 635, 805], houseCost: 100 },
   // Zone G
   punjabi_bagh_west: { kind: 'street', groupId: 'G', price: 200, rent: [26, 105, 280, 760, 1015, 1270], houseCost: 150 },
   ashok_park_main: { kind: 'street', groupId: 'G', price: 210, rent: [27, 110, 300, 830, 1075, 1310], houseCost: 150 },
@@ -304,22 +307,22 @@ const DEEDS: Record<string, DeedSpec> = {
   patel_nagar: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 425, 1025, 1250, 1470], houseCost: 150 },
   karol_bagh: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 430, 1035, 1260, 1485], houseCost: 150 },
   // Zone J (four stations)
-  durgabai_deshmukh_south_campus: { kind: 'street', groupId: 'J', price: 280, rent: [38, 150, 450, 1080, 1320, 1560], houseCost: 200 },
-  bhikaji_cama_place: { kind: 'street', groupId: 'J', price: 280, rent: [38, 150, 450, 1080, 1320, 1560], houseCost: 200 },
-  sarojini_nagar: { kind: 'street', groupId: 'J', price: 290, rent: [40, 160, 470, 1120, 1360, 1600], houseCost: 200 },
-  dilli_haat_ina: { kind: 'street', groupId: 'J', price: 300, rent: [42, 170, 500, 1150, 1410, 1630], houseCost: 200 },
+  durgabai_deshmukh_south_campus: { kind: 'street', groupId: 'J', price: 280, rent: [38, 100, 290, 700, 860, 1015], houseCost: 200 },
+  bhikaji_cama_place: { kind: 'street', groupId: 'J', price: 280, rent: [38, 100, 290, 700, 860, 1015], houseCost: 200 },
+  sarojini_nagar: { kind: 'street', groupId: 'J', price: 290, rent: [40, 105, 305, 730, 885, 1040], houseCost: 200 },
+  dilli_haat_ina: { kind: 'street', groupId: 'J', price: 300, rent: [42, 110, 325, 750, 915, 1060], houseCost: 200 },
   // Zone K
-  ito: { kind: 'street', groupId: 'K', price: 300, rent: [42, 170, 500, 1150, 1410, 1630], houseCost: 200 },
-  chandni_chowk: { kind: 'street', groupId: 'K', price: 310, rent: [43, 185, 550, 1235, 1490, 1740], houseCost: 200 },
-  mandi_house: { kind: 'street', groupId: 'K', price: 330, rent: [48, 200, 590, 1310, 1570, 1825], houseCost: 200 },
+  ito: { kind: 'street', groupId: 'K', price: 300, rent: [42, 135, 400, 920, 1130, 1305], houseCost: 200 },
+  chandni_chowk: { kind: 'street', groupId: 'K', price: 310, rent: [43, 150, 440, 990, 1190, 1390], houseCost: 200 },
+  mandi_house: { kind: 'street', groupId: 'K', price: 330, rent: [48, 160, 470, 1050, 1255, 1460], houseCost: 200 },
   // Zone L
-  ashram: { kind: 'street', groupId: 'L', price: 330, rent: [48, 200, 590, 1310, 1570, 1825], houseCost: 200 },
-  lajpat_nagar: { kind: 'street', groupId: 'L', price: 340, rent: [52, 210, 610, 1360, 1620, 1880], houseCost: 200 },
-  south_extension: { kind: 'street', groupId: 'L', price: 350, rent: [56, 220, 640, 1425, 1695, 1970], houseCost: 200 },
+  ashram: { kind: 'street', groupId: 'L', price: 330, rent: [48, 130, 385, 850, 1020, 1185], houseCost: 200 },
+  lajpat_nagar: { kind: 'street', groupId: 'L', price: 340, rent: [52, 135, 395, 885, 1055, 1220], houseCost: 200 },
+  south_extension: { kind: 'street', groupId: 'L', price: 350, rent: [56, 145, 415, 925, 1100, 1280], houseCost: 200 },
   // Zone M
-  khan_market: { kind: 'street', groupId: 'M', price: 360, rent: [60, 228, 665, 1500, 1785, 2080], houseCost: 200 },
-  central_secretariat: { kind: 'street', groupId: 'M', price: 380, rent: [66, 235, 690, 1570, 1875, 2190], houseCost: 200 },
-  rajiv_chowk: { kind: 'street', groupId: 'M', price: 400, rent: [80, 255, 770, 1790, 2175, 2560], houseCost: 200 },
+  khan_market: { kind: 'street', groupId: 'M', price: 360, rent: [60, 180, 530, 1200, 1430, 1665], houseCost: 200 },
+  central_secretariat: { kind: 'street', groupId: 'M', price: 380, rent: [66, 190, 550, 1255, 1500, 1750], houseCost: 200 },
+  rajiv_chowk: { kind: 'street', groupId: 'M', price: 400, rent: [80, 205, 615, 1430, 1740, 2050], houseCost: 200 },
 
   // 4 interchange hubs — Delhi's long-distance gateways: Kashmere Gate ISBT, New Delhi railway
   // station, Anand Vihar (ISBT and railway terminal) and Sarai Kale Khan – Nizamuddin (ISBT,
@@ -620,8 +623,9 @@ export const DELHI_MAP: CityMapSpec = {
   lines: LINES_RAW.map((l) => ({ ...l, i18n: DELHI_LINE_I18N[l.id] })),
   stations: buildDelhiStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: DELHI_ZONE_I18N[z.id] })),
-  // Provisional HQs spread round the ring (to be fixed by the HQ scan)
-  hqCandidates: ['azadpur', 'rajouri_garden', 'bhikaji_cama_place', 'lajpat_nagar', 'ip_extension', 'maujpur_babarpur'],
+  // HQ scan (all 25 ordinary ring stations, then candidate sets on seeds 1–3, docs/qa): six spread round
+  // the ring whose largest deviation from 25% stays at or below Seoul's in every scenario
+  hqCandidates: ['nanaksar_sonia_vihar', 'mayapuri', 'bhikaji_cama_place', 'south_extension', 'ip_extension', 'krishna_nagar'],
   waterways: [
     {
       id: 'yamuna',
