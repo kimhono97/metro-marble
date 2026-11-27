@@ -3,6 +3,13 @@ import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor }
 import { useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
+import {
+  Box,
+  computeLabelPlacements,
+  LABEL_LINE_HEIGHT_EM,
+  LabelPlacement,
+  LabelText,
+} from './labelPlacement';
 
 /**
  * Solid water colour shared by bays and rivers (the former bay fill #0d3b66 at 68 % over the map
@@ -23,117 +30,6 @@ interface MapSvgProps {
   zoom?: number;
   pan?: [number, number];
   isSmallScreen?: boolean;
-}
-
-interface LabelPlacement {
-  x: number;
-  y: number;
-  anchor: 'middle' | 'start' | 'end';
-}
-
-interface Box {
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-
-function boxesOverlapArea(a: Box, b: Box): number {
-  const ox = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0));
-  const oy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
-  return ox * oy;
-}
-
-/**
- * Greedy 10-candidate label placement solver avoiding station circles,
- * active player badges, neighbor labels, and the edges of the fitted map frame
- * (so labels of the outermost stations are not clipped at zoom 1).
- */
-function computeLabelPlacements(
-  stations: StationSpec[],
-  labelTextById: Record<string, string>,
-  playerMarkerBoxes: Box[],
-  frame: Box
-): Record<string, LabelPlacement> {
-  const result: Record<string, LabelPlacement> = {};
-  const placedBoxes: Box[] = [];
-  const circleBoxes: Box[] = stations.map((s) => ({
-    x0: s.x - 0.62,
-    y0: s.z - 0.62,
-    x1: s.x + 0.62,
-    y1: s.z + 0.62,
-  }));
-
-  const ordered = [...stations].sort((a, b) => {
-    const minDist = (s: StationSpec) =>
-      Math.min(
-        ...stations
-          .filter((o) => o.id !== s.id)
-          .map((o) => Math.hypot(o.x - s.x, o.z - s.z))
-      );
-    return minDist(a) - minDist(b);
-  });
-
-  const candidates: Array<{ dx: number; dy: number; anchor: 'middle' | 'start' | 'end'; bias: number }> = [
-    { dx: 0, dy: 1.24, anchor: 'middle', bias: 0 },
-    { dx: 0, dy: -0.96, anchor: 'middle', bias: 0.05 },
-    { dx: 0.9, dy: 0.24, anchor: 'start', bias: 0.1 },
-    { dx: -0.9, dy: 0.24, anchor: 'end', bias: 0.1 },
-    { dx: 0.76, dy: 1.14, anchor: 'start', bias: 0.18 },
-    { dx: -0.76, dy: 1.14, anchor: 'end', bias: 0.18 },
-    { dx: 0.76, dy: -0.88, anchor: 'start', bias: 0.2 },
-    { dx: -0.76, dy: -0.88, anchor: 'end', bias: 0.2 },
-    { dx: 0, dy: 1.85, anchor: 'middle', bias: 0.35 },
-    { dx: 0, dy: -1.55, anchor: 'middle', bias: 0.35 },
-  ];
-
-  const charW = 0.48;
-  const labelH = 0.8;
-
-  for (const st of ordered) {
-    const text = labelTextById[st.id] ?? st.name;
-    const w = Math.max(1.8, text.length * charW);
-
-    let bestCand = candidates[0];
-    let bestCost = Infinity;
-    let bestBox: Box = { x0: 0, y0: 0, x1: 0, y1: 0 };
-
-    for (const c of candidates) {
-      const lx = st.x + c.dx;
-      const ly = st.z + c.dy;
-      const x0 = c.anchor === 'middle' ? lx - w / 2 : c.anchor === 'start' ? lx : lx - w;
-      const box: Box = { x0, y0: ly - labelH * 0.8, x1: x0 + w, y1: ly + labelH * 0.2 };
-
-      let cost = c.bias;
-      for (const pb of placedBoxes) {
-        cost += boxesOverlapArea(box, pb) * 14;
-      }
-      for (let i = 0; i < circleBoxes.length; i++) {
-        if (stations[i].id === st.id) continue;
-        cost += boxesOverlapArea(box, circleBoxes[i]) * 8;
-      }
-      for (const mb of playerMarkerBoxes) {
-        cost += boxesOverlapArea(box, mb) * 12;
-      }
-      const boxArea = (box.x1 - box.x0) * (box.y1 - box.y0);
-      cost += (boxArea - boxesOverlapArea(box, frame)) * 10;
-
-      if (cost < bestCost) {
-        bestCost = cost;
-        bestCand = c;
-        bestBox = box;
-      }
-    }
-
-    placedBoxes.push(bestBox);
-    result[st.id] = {
-      x: st.x + bestCand.dx,
-      y: st.z + bestCand.dy,
-      anchor: bestCand.anchor,
-    };
-  }
-
-  return result;
 }
 
 const StrategicMapSvg: React.FC<MapSvgProps> = ({
@@ -174,7 +70,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   );
 
   const labelTextById = useMemo(() => {
-    const m: Record<string, string> = {};
+    const m: Record<string, LabelText> = {};
     for (const st of cellStations) {
       const price = getCurrentPrice(state, map, st.id);
       const factor = getMarketFactor(state, st.id);
@@ -182,7 +78,10 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
       // Avoid clipping station names on desktop or when zoomed in
       const displayName =
         isSmallScreen && zoom < 1.5 && localName.length > 8 ? `${localName.slice(0, 7)}…` : localName;
-      m[st.id] = `${displayName} ${money(price, map)}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`;
+      m[st.id] = {
+        name: displayName,
+        price: `${money(price, map)}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`,
+      };
     }
     return m;
   }, [cellStations, state, map, isSmallScreen, zoom, stationName, money]);
@@ -200,24 +99,42 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
     return boxes;
   }, [state.players, map.stations]);
 
-  const placements = useMemo(
-    () =>
-      compact
-        ? {}
-        : computeLabelPlacements(cellStations, labelTextById, playerMarkerBoxes, {
-            x0: bounds.minX,
-            y0: bounds.minZ,
-            x1: bounds.minX + bounds.width,
-            y1: bounds.minZ + bounds.height,
-          }),
-    [compact, cellStations, labelTextById, playerMarkerBoxes, bounds]
+  // Phone labels shrink a little as you zoom in; snap to 0.04 steps so a pinch re-lays labels
+  // at most a handful of times, and reuse each step's layout until the labels themselves change
+  const labelFontSize = isSmallScreen
+    ? Math.round(Math.max(0.56, 0.72 / Math.pow(zoom, 0.2)) / 0.04) * 0.04
+    : 0.6;
+
+  const layoutCache = useMemo(
+    () => new Map<number, Record<string, LabelPlacement>>(),
+    [cellStations, labelTextById, playerMarkerBoxes, bounds]
   );
+  const placements = useMemo(() => {
+    if (compact) return {};
+    const cached = layoutCache.get(labelFontSize);
+    if (cached) return cached;
+    const layout = computeLabelPlacements(
+      cellStations.map((s) => ({ id: s.id, x: s.x, z: s.z })),
+      labelTextById,
+      {
+        fontSize: labelFontSize,
+        playerMarkerBoxes,
+        frame: {
+          x0: bounds.minX,
+          y0: bounds.minZ,
+          x1: bounds.minX + bounds.width,
+          y1: bounds.minZ + bounds.height,
+        },
+      }
+    );
+    layoutCache.set(labelFontSize, layout);
+    return layout;
+  }, [compact, layoutCache, labelFontSize, cellStations, labelTextById, playerMarkerBoxes, bounds]);
 
   const vw = bounds.width / zoom;
   const vh = bounds.height / zoom;
   const vx = bounds.cx - vw / 2 - pan[0];
   const vy = bounds.cy - vh / 2 - pan[1];
-  const labelFontSize = isSmallScreen ? Math.max(0.56, 0.72 / Math.pow(zoom, 0.2)) : 0.6;
 
   return (
     <svg
@@ -366,7 +283,16 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
               style={{ cursor: 'pointer' }}
               onClick={() => onSelectStation(st.id)}
             >
-              {labelTextById[st.id]}
+              {p.twoLine ? (
+                <>
+                  <tspan x={p.x}>{labelTextById[st.id].name}</tspan>
+                  <tspan x={p.x} dy={labelFontSize * LABEL_LINE_HEIGHT_EM}>
+                    {labelTextById[st.id].price}
+                  </tspan>
+                </>
+              ) : (
+                `${labelTextById[st.id].name} ${labelTextById[st.id].price}`
+              )}
             </text>
           );
         })}
