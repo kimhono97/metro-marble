@@ -5,6 +5,7 @@ import { UiIcon } from '../icons';
 import {
   downloadReplayJson,
   formatDailyShareSummary,
+  rankingHqLabel,
   formatShareableSummary,
 } from '../../storage/replayStorage';
 
@@ -38,7 +39,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   onBackToLobby,
   onClose,
 }) => {
-  const { t, locale, mapName, money, currencyUnit } = useI18n();
+  const { t, locale, mapName, money, currencyUnit, stationName } = useI18n();
+  const stationLabel = (stationId: string) => stationName(map, stationId);
   const [copied, setCopied] = useState(false);
   const mName = mapName(map);
   const unit = currencyUnit(map);
@@ -50,10 +52,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           currencyUnit: unit,
           formatWorth: (amount) => money(amount, map),
           locale,
+          stationLabel,
           streak: dailyOutcome?.streak ?? 0,
           appVersion: __APP_VERSION__,
         })
-      : formatShareableSummary(replay, mName, unit, locale);
+      : formatShareableSummary(replay, mName, unit, locale, stationLabel);
     void navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
@@ -105,7 +108,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                 </div>
                 <div className="muted" style={{ fontSize: 12 }}>
                   {t('gameover.hqRow', {
-                    hq: entry.hq ?? t('trade.none'),
+                    hq: rankingHqLabel(entry, stationLabel) ?? t('trade.none'),
                     count: entry.ownedCount,
                     cash: money(entry.cash, map),
                     unit: '',

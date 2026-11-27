@@ -18,7 +18,10 @@ export interface ReplayRankingEntry {
   worth: number;
   cash: number;
   bankrupt: boolean;
+  /** HQ station name in the map's base language, as recorded (kept for older records) */
   hq: string | null;
+  /** HQ station id, so viewers see the HQ in their own language (absent in records saved before v0.7.1) */
+  hqStationId?: string;
   ownedCount: number;
 }
 
@@ -71,6 +74,7 @@ export function buildReplayRecord(params: {
       cash: p.cash,
       bankrupt: p.bankrupt,
       hq: p.hqStationId ? map.stations[p.hqStationId]?.name ?? p.hqStationId : null,
+      ...(p.hqStationId ? { hqStationId: p.hqStationId } : {}),
       ownedCount: Object.values(state.cells).filter((c) => c.ownerIndex === idx).length,
     };
   });

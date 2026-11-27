@@ -1,4 +1,4 @@
-import { DailyRuleVariant, ReplayRecord } from '../core';
+import { DailyRuleVariant, ReplayRankingEntry, ReplayRecord } from '../core';
 import { LocaleCode, MessageKey, translate } from '../i18n';
 
 const STORAGE_KEY = 'metro-marble:history:v1';
@@ -51,11 +51,24 @@ export function downloadReplayJson(record: ReplayRecord): void {
 export const SHARE_APP_URL = 'metro-marble.vercel.app';
 
 /** Plain-text result summary for clipboard sharing (medal emoji are kept: this is text, not UI). */
+/**
+ * A ranking entry's HQ in the reader's language: localized from the station id when the record has
+ * one and a `stationLabel` is given, otherwise the name stored in the record (ISS-051).
+ */
+export function rankingHqLabel(
+  entry: ReplayRankingEntry,
+  stationLabel?: (stationId: string) => string
+): string | null {
+  if (entry.hqStationId && stationLabel) return stationLabel(entry.hqStationId);
+  return entry.hq;
+}
+
 export function formatShareableSummary(
   record: ReplayRecord,
   mapName: string,
   currencyUnit: string,
-  locale: LocaleCode
+  locale: LocaleCode,
+  stationLabel?: (stationId: string) => string
 ): string {
   const medals = ['🥇', '🥈', '🥉'];
   const lines = [
@@ -64,7 +77,7 @@ export function formatShareableSummary(
     '',
     ...record.ranking.map((r, idx) => {
       const extra =
-        (r.hq ? translate(locale, 'share.summaryHq', { hq: r.hq }) : '') +
+        (r.hq ? translate(locale, 'share.summaryHq', { hq: rankingHqLabel(r, stationLabel) ?? r.hq }) : '') +
         (r.bankrupt ? ` · ${translate(locale, 'hud.bankrupt')}` : '');
       const row = translate(locale, 'share.summaryRow', {
         name: r.name,
@@ -105,6 +118,8 @@ export function formatDailyShareSummary(
     /** Formats a net worth with its currency, like the result screen; defaults to `1,234` + unit */
     formatWorth?: (amount: number) => string;
     locale: LocaleCode;
+    /** Localizes a station id (HQ names in the non-daily fallback summary) */
+    stationLabel?: (stationId: string) => string;
     streak: number;
     appVersion: string;
     playerIndex?: number;
@@ -113,7 +128,7 @@ export function formatDailyShareSummary(
   const { mapName, currencyUnit, locale, streak, appVersion, playerIndex = 0 } = params;
   const formatWorth = params.formatWorth ?? ((n: number) => `${n.toLocaleString()}${currencyUnit}`);
   const daily = record.daily;
-  if (!daily) return formatShareableSummary(record, mapName, currencyUnit, locale);
+  if (!daily) return formatShareableSummary(record, mapName, currencyUnit, locale, params.stationLabel);
   const medals = ['🥇', '🥈', '🥉'];
   const me = record.ranking.find((r) => r.playerIndex === playerIndex) ?? record.ranking[0];
   const lines = [

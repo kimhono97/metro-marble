@@ -257,7 +257,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onLeaveGuestRoom,
   onPlayReplay,
 }) => {
-  const { t, locale, setLocale, mapName, mapSubtitle, money } = useI18n();
+  const { t, locale, setLocale, mapName, mapSubtitle, money, stationName } = useI18n();
   const [view, setView] = useState<LobbyView>(() =>
     initialRoomCode ? 'join' : hostSnapshot ? 'setup' : 'hub'
   );
@@ -1625,7 +1625,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                             className="btn"
                             onClick={() => {
                               void navigator.clipboard?.writeText(
-                                formatShareableSummary(rec, mName, m.currency?.symbol ?? m.currencyUnit, locale)
+                                formatShareableSummary(rec, mName, m.currency?.symbol ?? m.currencyUnit, locale, (id) =>
+                                  stationName(m, id)
+                                )
                               );
                               setCopiedReplayId(rec.id);
                               setTimeout(() => setCopiedReplayId(null), 1500);

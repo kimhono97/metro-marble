@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CLASSIC_RULES, ReplayRecord } from '../src/core';
-import { formatShareableSummary, parseReplayJson } from '../src/storage/replayStorage';
+import { getLocalizedStationName } from '../src/i18n';
+import { SINGAPORE_MAP } from '../src/maps/singapore/singaporeMap';
+import { formatShareableSummary, parseReplayJson, rankingHqLabel } from '../src/storage/replayStorage';
 
 const HANGUL = /[가-힣]/;
 
@@ -38,6 +40,26 @@ describe('Shareable replay summary follows the UI locale', () => {
     expect(text).toContain('🥇 Alpha');
     expect(text).toContain('4위 Delta');
     expect(text.split('\n').pop()).toBe('한 판 더? metro-marble.vercel.app');
+  });
+
+  // ISS-051: the record keeps the HQ station id, so the HQ follows the reader's language
+  it('shows the HQ station in the reader language when the record has its id', () => {
+    const hqRecord: ReplayRecord = {
+      ...record,
+      mapId: 'singapore',
+      ranking: record.ranking.map((r, i) =>
+        i === 0 ? { ...r, hq: SINGAPORE_MAP.stations.holland_village.name, hqStationId: 'holland_village' } : r
+      ),
+    };
+    for (const locale of ['en', 'de'] as const) {
+      const label = (id: string) => getLocalizedStationName(SINGAPORE_MAP.stations[id], locale);
+      expect(rankingHqLabel(hqRecord.ranking[0], label)).toBe('Holland Village');
+      const text = formatShareableSummary(hqRecord, 'Singapore', 'S$', locale, label);
+      expect(text).toContain('Holland Village');
+      expect(text).not.toMatch(HANGUL);
+    }
+    // Older records without the id keep the stored name
+    expect(rankingHqLabel(record.ranking[0], () => 'unused')).toBe('Gangnam');
   });
 
   it('invalid replay JSON is rejected', () => {

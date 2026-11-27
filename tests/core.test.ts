@@ -1364,6 +1364,11 @@ describe('Berlin Map (Ringbahn loop + 13 Lines) Invariants & Simulation', () => 
       state: finalState,
       actions: session.getActionLog(),
     });
+    // ISS-051: the ranking keeps each HQ's station id so result screens can localize it
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
     const rebuilt = reconstructReplayState(replay, BERLIN_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
