@@ -7,7 +7,7 @@ import { BgmTheme, soundEngine } from '../../audio/soundEngine';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from '../../audio/tracks';
 
 /** Every city's current theme followed by its acts, then lab-only versions and the lobby */
-const CITY_THEMES: BgmTheme[] = ['seoul', 'tokyo', 'beijing', 'moscow', 'singapore', 'london'];
+const CITY_THEMES: BgmTheme[] = ['seoul', 'tokyo', 'beijing', 'moscow', 'singapore', 'london', 'berlin'];
 const ACT_NAMES: Record<string, string> = { A: 'A · traditional', B: 'B · modern', C: 'C · finale' };
 const TRACKS: Array<{ theme: BgmTheme; label: string }> = [
   ...CITY_THEMES.flatMap((city) => [
