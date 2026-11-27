@@ -22,6 +22,13 @@ export interface SessionConfig {
   /** Optional per-decision timeout in seconds (0 or undefined = unlimited) */
   turnTimeoutSec?: number;
   onTimeout?: (playerIndex: number, fallback: PlayerAction) => void;
+  /**
+   * Continue an existing game instead of starting at move 0 (P-006 host handover).
+   * `actions`: the moves played so far — replayed silently to rebuild the state.
+   * `state`: optional state to continue from when the move list may be incomplete; when given
+   * it is trusted as the current state and `actions` only seeds the replay log.
+   */
+  resume?: { actions: ReplayActionEntry[]; state?: GameState };
 }
 
 /**
@@ -51,6 +58,11 @@ export class GameSession {
 
     const { state, events } = createGame(config.map, config.players, config.seed, config.rules);
     this.state = state;
+    if (config.resume) {
+      this.actionLog = config.resume.actions.map((e) => ({ ...e }));
+      this.state = config.resume.state ?? replayActions(state, config.resume.actions, config.map);
+      return;
+    }
     if (this.presentation) {
       void this.presentation.onEvents(events, this.state);
     }
@@ -118,4 +130,27 @@ export class GameSession {
     }
     return this.state;
   }
+}
+
+/** Apply recorded moves to a freshly created game (no presentation, no ports) */
+export function replayActions(initial: GameState, actions: ReplayActionEntry[], map: CityMapSpec): GameState {
+  let state = initial;
+  for (const entry of actions) {
+    state = applyAction(state, entry.a, map).state;
+  }
+  return state;
+}
+
+/**
+ * Stable fingerprint of a game state (FNV-1a over its JSON). Two clients running the same build on
+ * the same moves get the same fingerprint, which lets a new host check the state it rebuilt.
+ */
+export function stateFingerprint(state: GameState): string {
+  const json = JSON.stringify(state);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < json.length; i++) {
+    h ^= json.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0') + ':' + json.length.toString(16);
 }
