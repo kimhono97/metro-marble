@@ -432,6 +432,13 @@ export const EN_MESSAGES: MessageDict = {
   // Audio controls
   'audio.label': 'Audio Settings',
   'audio.bgm': 'Music (BGM)',
+  'audio.bgmStyle': 'Music style',
+  'audio.bgmStyle.flow': 'Flow',
+  'audio.bgmStyle.traditional': 'Traditional',
+  'audio.bgmStyle.modern': 'Modern',
+  'audio.bgmStyleHint.flow': 'Moves from traditional to modern to a finale as the game goes on.',
+  'audio.bgmStyleHint.traditional': 'Plays the city\'s traditional piece all game.',
+  'audio.bgmStyleHint.modern': 'Plays the city\'s modern piece all game.',
   'audio.sfx': 'Effects (SFX)',
 
   // Station Inspector

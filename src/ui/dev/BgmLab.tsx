@@ -126,7 +126,7 @@ export const BgmLab: React.FC = () => {
       </div>
       {info && <div style={{ marginTop: 8, color: '#94a3b8' }}>{info}</div>}
       <div style={{ marginTop: 8, color: '#64748b' }}>
-        Add <code>?bgmflow</code> to the URL to let a Tokyo game switch acts by round (A → B → C).
+        In games, acts follow the music style chosen in the audio settings (flow: A → B → C by round).
       </div>
     </div>
   );

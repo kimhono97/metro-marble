@@ -432,6 +432,13 @@ export const RU_MESSAGES: MessageDict = {
   // Audio controls
   'audio.label': 'Настройки звука',
   'audio.bgm': 'Музыка (BGM)',
+  'audio.bgmStyle': 'Стиль музыки',
+  'audio.bgmStyle.flow': 'По ходу игры',
+  'audio.bgmStyle.traditional': 'Традиционный',
+  'audio.bgmStyle.modern': 'Современный',
+  'audio.bgmStyleHint.flow': 'По ходу партии музыка меняется: традиционная → современная → финал.',
+  'audio.bgmStyleHint.traditional': 'Всю партию звучит традиционная тема города.',
+  'audio.bgmStyleHint.modern': 'Всю партию звучит современная тема города.',
   'audio.sfx': 'Эффекты (SFX)',
 
   // Station Inspector

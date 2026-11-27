@@ -39,8 +39,8 @@ import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GameManualModal } from './ui/hud/GameManualModal';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
-import { soundEngine } from './audio/soundEngine';
-import { pickBgmAct } from './audio/bgmFlow';
+import { BgmStyle, soundEngine } from './audio/soundEngine';
+import { bgmThemesToPrefetch, selectBgmTheme } from './audio/bgmFlow';
 import { saveReplayToHistory } from './storage/replayStorage';
 import {
   dailyResultFromReplay,
@@ -555,12 +555,24 @@ export function App() {
   const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
   const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
 
+  // In-game music style (P-009): flow follows the game through three acts, or one act is held
+  const [bgmStyle, setBgmStyle] = useState<BgmStyle>(() => soundEngine.getPrefs().bgmStyle);
+  const bgmStyleRef = useRef(bgmStyle);
+  bgmStyleRef.current = bgmStyle;
+  useEffect(() => soundEngine.subscribe((p) => setBgmStyle(p.bgmStyle)), []);
+
   // Manage lobby & city-themed BGM lifecycle cleanly across screens
   useEffect(() => {
     if (screen === 'lobby') {
       soundEngine.startBgm({ theme: 'lobby' });
     } else if ((screen === 'game' || screen === 'replay') && activeMap) {
-      soundEngine.startBgm(activeMap.bgm ?? { theme: 'default' });
+      // Start on the act the style begins with (act A for flow) so HQ choice already has the score;
+      // the act-flow effect below then crossfades as the game moves on
+      const opening = activeMap.bgm?.url ? null : selectBgmTheme(activeMap.bgm, bgmStyleRef.current, null);
+      soundEngine.startBgm(opening ? { theme: opening } : activeMap.bgm ?? { theme: 'default' });
+      // Keep only this city's rendered loops (and the lobby's) to bound memory
+      const bgm = activeMap.bgm;
+      soundEngine.retainBgmCache(['lobby', ...(bgm ? [bgm.theme, ...Object.values(bgm.acts ?? {})] : [])]);
     } else {
       soundEngine.stopBgm();
     }
@@ -1356,26 +1368,28 @@ export function App() {
     return reconstructReplayState(replayRecord, activeMap, replayStep);
   }, [screen, replayRecord, activeMap, replayStep]);
 
-  // P-009 prototype: three-act BGM that follows the game (dev builds with ?bgmflow only)
-  const bgmFlowEnabled = useMemo(
-    () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('bgmflow'),
-    []
-  );
+  // P-009: three-act BGM that follows the game (or holds one act, per the audio settings)
   const flowState = screen === 'replay' ? replayState : screen === 'game' ? gameState : null;
+  const flowActive = !!flowState;
+  const flowStarted = flowActive && flowState.phase !== 'CHOOSE_HQ';
+  const flowRound = flowState?.round ?? 0;
+  const flowMaxRounds = flowState?.rules.maxRounds ?? 0;
+  const flowAlive = flowState ? flowState.players.filter((p) => !p.bankrupt).length : 0;
+  const flowTotal = flowState?.players.length ?? 0;
   const flowTheme = useMemo(() => {
-    if (!bgmFlowEnabled || !activeMap || !flowState || flowState.phase === 'CHOOSE_HQ') return null;
-    const acts = activeMap.bgm?.acts;
-    if (!acts) return null;
-    const alive = flowState.players.filter((p) => !p.bankrupt).length;
-    return acts[pickBgmAct(flowState.round, flowState.rules.maxRounds, alive, flowState.players.length)];
-  }, [bgmFlowEnabled, activeMap, flowState]);
+    if (!activeMap || !flowActive || activeMap.bgm?.url) return null;
+    const progress = flowStarted
+      ? { round: flowRound, maxRounds: flowMaxRounds, alivePlayers: flowAlive, totalPlayers: flowTotal }
+      : null;
+    return selectBgmTheme(activeMap.bgm, bgmStyle, progress);
+    // flowState only matters through the primitives listed here (it changes on every event)
+  }, [activeMap, flowActive, bgmStyle, flowStarted, flowRound, flowMaxRounds, flowAlive, flowTotal]);
   useEffect(() => {
     // Runs after the screen-level BGM effect above, so it also wins when the screen changes
     if (!flowTheme || !activeMap) return;
     soundEngine.crossfadeBgm({ theme: flowTheme });
-    const acts = activeMap.bgm?.acts;
-    if (acts) soundEngine.prefetchBgm([acts.A, acts.B, acts.C]);
-  }, [flowTheme, screen, activeMap]);
+    soundEngine.prefetchBgm(bgmThemesToPrefetch(activeMap.bgm, bgmStyle));
+  }, [flowTheme, screen, activeMap, bgmStyle]);
 
   const focusTarget = useMemo<[number, number] | null>(() => {
     if (!map) return null;

@@ -680,7 +680,7 @@ export const TOKYO_MAP: CityMapSpec = {
   // Set url: '/audio/bgm-tokyo.mp3' once a real-instrument loop file is placed in public/audio/
   bgm: {
     theme: 'tokyo',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'tokyoA', B: 'tokyoB', C: 'tokyoC' },
     actStyles: TOKYO_BGM_ACT_STYLES,
   },

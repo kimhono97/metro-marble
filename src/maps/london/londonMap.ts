@@ -710,7 +710,7 @@ export const LONDON_MAP: CityMapSpec = {
   geoCenter: { lat: 51.5074, lng: -0.1278 },
   bgm: {
     theme: 'london',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'londonA', B: 'londonB', C: 'londonC' },
     actStyles: LONDON_BGM_ACT_STYLES,
   },

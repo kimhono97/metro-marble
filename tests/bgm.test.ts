@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { midi, seq, stepsToNextNote } from '../src/audio/bgmScore';
-import { pickBgmAct } from '../src/audio/bgmFlow';
+import { bgmThemesToPrefetch, pickBgmAct, selectBgmAct, selectBgmTheme } from '../src/audio/bgmFlow';
+import { parseAudioPrefs } from '../src/audio/soundEngine';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1_MELODY } from '../src/audio/tracks/tokyoActs';
 import { CITY_ACT_PATTERNS, CityActTheme } from '../src/audio/tracks';
 import { CITY_MAPS } from '../src/maps';
@@ -97,6 +98,50 @@ describe('Three-act flow', () => {
   it('jumps to the finale when two operators remain, but not in a two-player game', () => {
     expect(pickBgmAct(3, 30, 2, 4)).toBe('C');
     expect(pickBgmAct(3, 30, 2, 2)).toBe('A');
+  });
+});
+
+describe('Music style setting (P-009)', () => {
+  const late = { round: 26, maxRounds: 30, alivePlayers: 4, totalPlayers: 4 };
+  const middle = { round: 12, maxRounds: 30, alivePlayers: 4, totalPlayers: 4 };
+
+  it('flow follows the game and opens on act A during HQ choice', () => {
+    expect(selectBgmAct('flow', null)).toBe('A');
+    expect(selectBgmAct('flow', middle)).toBe('B');
+    expect(selectBgmAct('flow', late)).toBe('C');
+  });
+
+  it('traditional and modern hold one act for the whole game', () => {
+    for (const progress of [null, middle, late]) {
+      expect(selectBgmAct('traditional', progress)).toBe('A');
+      expect(selectBgmAct('modern', progress)).toBe('B');
+    }
+  });
+
+  it('every map resolves a registered act theme, and maps without acts keep their single theme', () => {
+    for (const map of CITY_MAPS) {
+      const acts = map.bgm?.acts;
+      expect(acts, map.id).toBeDefined();
+      expect(selectBgmTheme(map.bgm, 'flow', late)).toBe(acts!.C);
+      expect(selectBgmTheme(map.bgm, 'modern', null)).toBe(acts!.B);
+    }
+    expect(selectBgmTheme({ theme: 'seoul' }, 'flow', late)).toBe('seoul');
+    expect(selectBgmTheme(undefined, 'flow', late)).toBeNull();
+  });
+
+  it('only flow pre-renders the later acts', () => {
+    const tokyo = CITY_MAPS.find((m) => m.id === 'tokyo')!;
+    expect(bgmThemesToPrefetch(tokyo.bgm, 'flow')).toEqual([tokyo.bgm!.acts!.B, tokyo.bgm!.acts!.C]);
+    expect(bgmThemesToPrefetch(tokyo.bgm, 'traditional')).toEqual([]);
+    expect(bgmThemesToPrefetch(tokyo.bgm, 'modern')).toEqual([]);
+  });
+
+  it('saved prefs default to flow and reject unknown styles', () => {
+    expect(parseAudioPrefs(null).bgmStyle).toBe('flow');
+    expect(parseAudioPrefs('{"bgmVolume":0.5}')).toMatchObject({ bgmStyle: 'flow', bgmVolume: 0.5 });
+    expect(parseAudioPrefs('{"bgmStyle":"modern"}').bgmStyle).toBe('modern');
+    expect(parseAudioPrefs('{"bgmStyle":"jazz"}').bgmStyle).toBe('flow');
+    expect(parseAudioPrefs('not json').bgmStyle).toBe('flow');
   });
 });
 

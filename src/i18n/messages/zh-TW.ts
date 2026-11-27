@@ -432,6 +432,13 @@ export const ZH_TW_MESSAGES: MessageDict = {
   // Audio controls
   'audio.label': '聲音設定',
   'audio.bgm': '背景音樂 (BGM)',
+  'audio.bgmStyle': '音樂風格',
+  'audio.bgmStyle.flow': '隨局變化',
+  'audio.bgmStyle.traditional': '傳統',
+  'audio.bgmStyle.modern': '現代',
+  'audio.bgmStyleHint.flow': '隨著對局推進，從傳統 → 現代 → 融合曲目切換。',
+  'audio.bgmStyleHint.traditional': '整局播放該城市的傳統曲目。',
+  'audio.bgmStyleHint.modern': '整局播放該城市的現代曲目。',
   'audio.sfx': '音效 (SFX)',
 
   // Station Inspector

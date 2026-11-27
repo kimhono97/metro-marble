@@ -43,11 +43,19 @@ export type SfxKind =
   | 'bankrupt'
   | 'victory';
 
+/**
+ * In-game music style (P-009): `flow` follows the game through the three acts
+ * (traditional → modern → finale); the others hold one act for the whole game.
+ */
+export type BgmStyle = 'flow' | 'traditional' | 'modern';
+export const BGM_STYLES: readonly BgmStyle[] = ['flow', 'traditional', 'modern'];
+
 export interface AudioPrefs {
   bgmEnabled: boolean;
   sfxEnabled: boolean;
   bgmVolume: number; // 0..1
   sfxVolume: number; // 0..1
+  bgmStyle: BgmStyle;
 }
 
 const PREFS_KEY = 'metro-marble-audio-prefs-v1';
@@ -57,14 +65,18 @@ const DEFAULT_PREFS: AudioPrefs = {
   sfxEnabled: true,
   bgmVolume: 0.34,
   sfxVolume: 0.6,
+  bgmStyle: 'flow',
 };
 
-function loadPrefs(): AudioPrefs {
+/** Saved prefs JSON → valid prefs (unknown or missing fields fall back to the defaults) */
+export function parseAudioPrefs(raw: string | null): AudioPrefs {
   try {
-    const raw = localStorage.getItem(PREFS_KEY);
     if (!raw) return { ...DEFAULT_PREFS };
     const parsed = JSON.parse(raw) as Partial<AudioPrefs>;
     return {
+      bgmStyle: BGM_STYLES.includes(parsed.bgmStyle as BgmStyle)
+        ? (parsed.bgmStyle as BgmStyle)
+        : DEFAULT_PREFS.bgmStyle,
       bgmEnabled: typeof parsed.bgmEnabled === 'boolean' ? parsed.bgmEnabled : DEFAULT_PREFS.bgmEnabled,
       sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : DEFAULT_PREFS.sfxEnabled,
       bgmVolume:
@@ -76,6 +88,14 @@ function loadPrefs(): AudioPrefs {
           ? Math.max(0, Math.min(1, parsed.sfxVolume))
           : DEFAULT_PREFS.sfxVolume,
     };
+  } catch {
+    return { ...DEFAULT_PREFS };
+  }
+}
+
+function loadPrefs(): AudioPrefs {
+  try {
+    return parseAudioPrefs(localStorage.getItem(PREFS_KEY));
   } catch {
     return { ...DEFAULT_PREFS };
   }
@@ -755,6 +775,28 @@ class SoundEngine {
       (chain, theme) => chain.then(() => this.getThemeBuffer(theme, ctx).catch(() => null)),
       Promise.resolve()
     );
+  }
+
+  /**
+   * Drop rendered loops that are not in `keep` (and not playing) to bound memory: each act is a
+   * few MB, so a session that visits several cities would otherwise hold every city's acts.
+   */
+  retainBgmCache(keep: BgmTheme[]): void {
+    const keepSet = new Set<BgmTheme>(keep);
+    if (this.activeBgmConfig) keepSet.add(this.activeBgmConfig.theme);
+    for (const theme of [...this.bgmBufferCache.keys()]) {
+      if (!keepSet.has(theme)) this.bgmBufferCache.delete(theme);
+    }
+  }
+
+  /** Themes currently held in the render cache (diagnostics and tests) */
+  cachedBgmThemes(): BgmTheme[] {
+    return [...this.bgmBufferCache.keys()];
+  }
+
+  /** Theme of the BGM that is playing or about to play (diagnostics) */
+  activeBgmTheme(): BgmTheme | null {
+    return this.activeBgmConfig?.theme ?? null;
   }
 
   /** Resolve once a theme is rendered and ready to play (lobby sound room "preparing" state). */

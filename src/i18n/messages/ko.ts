@@ -434,6 +434,13 @@ export const KO_MESSAGES = {
   // Audio controls
   'audio.label': '사운드 설정',
   'audio.bgm': '배경음악 (BGM)',
+  'audio.bgmStyle': '음악 흐름',
+  'audio.bgmStyle.flow': '흐름형',
+  'audio.bgmStyle.traditional': '전통',
+  'audio.bgmStyle.modern': '현대',
+  'audio.bgmStyleHint.flow': '판이 진행되면 전통 → 현대 → 융합 곡으로 바뀌어요.',
+  'audio.bgmStyleHint.traditional': '판 내내 그 도시의 전통 곡을 틀어요.',
+  'audio.bgmStyleHint.modern': '판 내내 그 도시의 현대 곡을 틀어요.',
   'audio.sfx': '효과음 (SFX)',
 
   // Station Inspector

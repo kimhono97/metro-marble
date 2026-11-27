@@ -432,6 +432,13 @@ export const JA_MESSAGES: MessageDict = {
   // Audio controls
   'audio.label': 'サウンド設定',
   'audio.bgm': 'BGM',
+  'audio.bgmStyle': '音楽の流れ',
+  'audio.bgmStyle.flow': '展開型',
+  'audio.bgmStyle.traditional': '伝統',
+  'audio.bgmStyle.modern': '現代',
+  'audio.bgmStyleHint.flow': '対局の進行に合わせて伝統 → 現代 → 融合の曲に変わります。',
+  'audio.bgmStyleHint.traditional': '対局中ずっとその都市の伝統曲を流します。',
+  'audio.bgmStyleHint.modern': '対局中ずっとその都市の現代曲を流します。',
   'audio.sfx': '効果音 (SFX)',
 
   // Station Inspector
