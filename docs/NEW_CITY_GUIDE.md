@@ -34,9 +34,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin |
-|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi |
+|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -49,8 +49,10 @@ add dots but widen the board.
 - Zones (12–15, four-station zones allowed), 4 hubs, 2 landmarks, provisional HQs (fixed by scan).
 - 32 cards (16 News, 16 Notice) whose effects mirror the existing decks 1:1.
 - Data sources, line colours (with substitutes), BGM direction (base theme + three acts).
-- Daily challenge: the schedule is fixed by the city list at deploy time, so adding a city
-  reshuffles it. Decide whether this release bumps `DAILY_CHALLENGE_VERSION`.
+- Daily challenge: give the new map a `dailySince` date (the first UTC day after the release),
+  so the city joins the rotation in a new era and earlier dates keep their games
+  (`src/core/daily.ts`). `DAILY_CHALLENGE_VERSION` only changes when the rules mapping or seed
+  formula changes. Set the final date when the push date is known.
 
 ## 4. Map data (`CityMapSpec`)
 
@@ -111,13 +113,17 @@ Peking; local transliteration rules such as Duden for Russian).
 ## 7. Balance and AI gate
 
 - Price order: do not put the top zone on a crowded loop segment (Singapore v1 reached 19.6% Hyper
-  bankruptcy). With all-three-station zones monopolies complete early — start developed rents at
+  bankruptcy, Delhi v1 18.4% with its two dear ring zones; counting stops per zone in a Hyper self-play run
+  shows which zones to soften). With all-three-station zones monopolies complete early — start developed rents at
   80% and lower them further for busy zones.
 - **HQs**: scan every ordinary loop street, then pick six near a 25% win rate, spread round the
   loop. Very connected stations (five-line interchanges) get strong under choice transfers.
   - `npx tsx scripts/hq-scan.ts --map <id> --games <multiple of candidates>` (all loop streets),
     `--hqs a,b,…` to try a set; neither edits the map.
   - ~80 games per candidate carries about ±5 pp of noise; confirm a choice with seeds 1–3.
+  - Six HQs interact: a station that scans near 25% among all candidates can win far more in the
+    final six (Delhi's Punjabi Bagh West: 35% in the scan, 48–59% in Speed in two sets). Compare
+    two or three candidate sets with `--hqs` before settling.
 - **Benchmark** (always in the background; answer progress questions from
   `docs/qa/balance-progress.txt`):
   `npx tsx scripts/balance-benchmark.ts --maps seoul,beijing,moscow,singapore,london,berlin,<city> --games 200 --json docs/qa/balance-<city>-v1.json`
@@ -134,7 +140,7 @@ Peking; local transliteration rules such as Duden for Russian).
   replay (and each ranking entry's `hqStationId`), whole-map readability.
 - `tests/map-i18n.test.ts`: the city in the "localized in full" list, real brands, currency format
   for a new locale. `tests/bgm.test.ts` covers the acts once the map points at them.
-- `npm test` and `npm run build`. The build must not warn: the app chunk is ~420 kB, `maps` ~415 kB
+- `npm test` and `npm run build`. The build must not warn: the app chunk is ~450 kB, `maps` ~530 kB
   and the manual loads on demand. Split, do not raise the limit (AGENTS.md §2.7).
 - User-visible text includes `aria-label` and `title` (ISS-048 was a hardcoded manual button).
 - QA, kept under `docs/qa/` and never committed:
@@ -174,11 +180,8 @@ Peking; local transliteration rules such as Duden for Russian).
 
 ## 11. Candidate notes (as of 2026-11-27)
 
-- **Delhi**: the Pink Line ring closed on 2026-03-08 (42–43 loop stations; Soorghat not yet open;
-  the three-station Shiv Vihar branch is a dead end). The inner lines (Yellow, Blue, Red, Violet,
-  Green, Airport Express) all end on the ring or at interchanges. Near-square board, light
-  readability work. Needs `hi` (Devanagari, lakh/crore money format); Phase 4 openings (Magenta
-  extension, Golden Line) need checking. About six crossing lines, so fewer route choices.
+- **Delhi** (shipped in v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the
+  Magenta Line's inner Phase 4 section are still to open (ISS-052).
 - **Paris**: Lines 2 and 6 only form a ring together; 200+ nodes inside; Seine islands; needs `fr`;
   the French edition of the original board game uses Paris streets.
 - **Taipei**: `zh-TW` exists, but the Circular Line's north and south sections are due 2029–2031.
