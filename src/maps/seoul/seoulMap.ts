@@ -597,14 +597,14 @@ export const SEOUL_MAP: CityMapSpec = {
     {
       id: 'jungnangcheon',
       name: '중랑천',
-      i18n: { en: 'Jungnangcheon Stream', ja: '中浪川', 'zh-CN': '中浪川', 'zh-TW': '中浪川', ru: 'Чуннанчхон' },
+      i18n: { en: 'Jungnangcheon Stream', ja: '中浪川', 'zh-CN': '中浪川', 'zh-TW': '中浪川', ru: 'Чуннанчхон', de: 'Jungnangcheon-Bach' },
       points: JUNGNANGCHEON_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
       width: JUNGNANGCHEON_WIDTH,
     },
     {
       id: 'tancheon',
       name: '탄천',
-      i18n: { en: 'Tancheon Stream', ja: '炭川', 'zh-CN': '炭川', 'zh-TW': '炭川', ru: 'Танчхон' },
+      i18n: { en: 'Tancheon Stream', ja: '炭川', 'zh-CN': '炭川', 'zh-TW': '炭川', ru: 'Танчхон', de: 'Tancheon-Bach' },
       points: TANCHEON_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
       width: TANCHEON_WIDTH,
     },
@@ -613,7 +613,7 @@ export const SEOUL_MAP: CityMapSpec = {
     {
       id: 'seokchon-lake',
       name: '석촌호수',
-      i18n: { en: 'Seokchon Lake', ja: '石村湖', 'zh-CN': '石村湖', 'zh-TW': '石村湖', ru: 'Озеро Сокчхон' },
+      i18n: { en: 'Seokchon Lake', ja: '石村湖', 'zh-CN': '石村湖', 'zh-TW': '石村湖', ru: 'Озеро Сокчхон', de: 'Seokchon-See' },
       polygon: SEOKCHON_LAKE_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
     },
   ],
