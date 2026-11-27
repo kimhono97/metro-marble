@@ -125,6 +125,7 @@ metro-marble/
 │   └── ably-token.ts      # Vercel serverless Ably TokenRequest endpoint
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── NEW_CITY_GUIDE.md  # Working guide for adding a city map
 │   └── ISSUES.md          # ISS-### issue board
 ├── public/
 │   ├── agent-help.md      # External LLM agent protocol guide
@@ -132,6 +133,8 @@ metro-marble/
 ├── scripts/
 │   ├── agent-bridge.ts    # Local HTTP Agent Bridge (npm run bridge, :5174)
 │   ├── balance-benchmark.ts # Multi-scenario AI self-play balance gate for city maps
+│   ├── hq-scan.ts         # Benchmark one map with another HQ candidate set (no map edit)
+│   ├── map-readability-check.ts # Whole-map node/track/water readability check for one city
 │   ├── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
 │   └── qa-map-spots.mjs   # 3D close-ups of named map spots for before/after geometry checks
 ├── src/
