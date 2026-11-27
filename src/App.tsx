@@ -54,7 +54,10 @@ import {
   GameSetupScreen,
   pickRandomAiNames,
 } from './ui/lobby/GameSetupScreen';
-import type { AblyGuestRoom, AblyHostRoom } from './multiplayer/ablyRoom';
+import type { OnlineRole, OnlineRoom, OnlineRoomDeps } from './multiplayer/onlineRoom';
+import type { RoomTransport } from './multiplayer/transport';
+import { diffRoomSnapshots } from './multiplayer/roomEvents';
+import { getRoomClientId } from './storage/roomClientStorage';
 import {
   LocaleCode,
   formatCurrency,
@@ -66,14 +69,7 @@ import {
   translate,
   useI18n,
 } from './i18n';
-import {
-  DecisionRequestMsg,
-  RoomSeat,
-  RoomSnapshot,
-  generateClientId,
-  generateRoomCode,
-} from './multiplayer/protocol';
-import { RemotePlayerAdapter } from './multiplayer/remotePlayerAdapter';
+import { RoomSeat, RoomSnapshot, generateClientId, generateRoomCode } from './multiplayer/protocol';
 
 // The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
 const GameManualModal = React.lazy(() =>
@@ -598,16 +594,18 @@ export function App() {
   // Online Host state
   const [hostSnapshot, setHostSnapshot] = useState<RoomSnapshot | null>(null);
   const [hostConnStatus, setHostConnStatus] = useState<string>('');
-  const hostRoomRef = useRef<AblyHostRoom | null>(null);
   const roomGenerationRef = useRef(0);
-  const remoteAdaptersRef = useRef<RemotePlayerAdapter[]>([]);
 
   // Online Guest state
   const [guestSnapshot, setGuestSnapshot] = useState<RoomSnapshot | null>(null);
   const [guestConnStatus, setGuestConnStatus] = useState<string>('');
-  const [guestClientId, setGuestClientId] = useState<string | null>(null);
-  const guestRoomRef = useRef<AblyGuestRoom | null>(null);
-  const guestPlaybackQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  // Shared online room (host or guest; a guest may take over as host, P-006)
+  const onlineRoomRef = useRef<OnlineRoom | null>(null);
+  const onlineSnapshotRef = useRef<RoomSnapshot | null>(null);
+  const onlineInGameRef = useRef(false);
+  const [onlineSnapshot, setOnlineSnapshot] = useState<RoomSnapshot | null>(null);
+  const [onlineClientId, setOnlineClientId] = useState<string | null>(null);
 
   // Mobile & Tablet responsive state
   const [isMobile, setIsMobile] = useState<boolean>(() =>
@@ -804,27 +802,24 @@ export function App() {
     sessionRef.current?.abort();
     for (const h of humanAdaptersRef.current) h.cancel();
     humanAdaptersRef.current = [];
-    for (const r of remoteAdaptersRef.current) r.cancel();
-    remoteAdaptersRef.current = [];
     sessionRef.current = null;
     setPendingDecision(null);
     if (feedbackTimerRef.current !== null) {
       window.clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = null;
     }
-    if (hostRoomRef.current) {
-      void hostRoomRef.current.close();
-      hostRoomRef.current = null;
-      setHostSnapshot(null);
-      setHostConnStatus('');
+    if (onlineRoomRef.current) {
+      void onlineRoomRef.current.close();
+      onlineRoomRef.current = null;
     }
-    if (guestRoomRef.current) {
-      void guestRoomRef.current.close();
-      guestRoomRef.current = null;
-      setGuestSnapshot(null);
-      setGuestConnStatus('');
-      setGuestClientId(null);
-    }
+    onlineSnapshotRef.current = null;
+    onlineInGameRef.current = false;
+    setOnlineSnapshot(null);
+    setOnlineClientId(null);
+    setHostSnapshot(null);
+    setHostConnStatus('');
+    setGuestSnapshot(null);
+    setGuestConnStatus('');
   }, []);
 
   useEffect(() => {
@@ -983,7 +978,116 @@ export function App() {
     [teardownAll, resetBoardUi, playEventsSequentially]
   );
 
-  // ================= MODE 2: ONLINE HOST =================
+  // ================= ONLINE ROOMS (host and guests share one controller, P-006) =================
+  /** Adds a connection message to the live log, and to the banner when everyone should notice */
+  const announceOnline = useCallback((text: string, banner: boolean) => {
+    setLogs((prev) => [text, ...prev].slice(0, 80));
+    if (banner) setBanner(text);
+  }, []);
+
+  const buildOnlineDeps = useCallback(
+    (transport: RoomTransport, roomId: string, playerName: string, initialRole: OnlineRole): OnlineRoomDeps => {
+      // Remembered only once the host answers, so a mistyped code never becomes the "recent room".
+      let recentRoomSaved = initialRole === 'host';
+      return {
+        transport,
+        roomId,
+        appVersion: __APP_VERSION__,
+        playerName,
+        getMap: getCityMapById,
+        makeLocalPort: (seat) => {
+          const human = new HumanUiAdapter(seat.id, seat.name, (dec) => setPendingDecision(dec));
+          humanAdaptersRef.current = [human];
+          return human;
+        },
+        makeAiPort: (seat, map, difficulty) =>
+          new LocalAiAdapter({ id: seat.id, name: seat.name, difficulty, map, thinkDelayMs: 320 }),
+        presentEvents: (events, state, map) => playEventsSequentially(events, state, map),
+        formatRemoteName: (seatIndex) =>
+          translate(localeRef.current, 'lobby.seat.remoteFallback', { n: seatIndex + 1 }),
+        callbacks: {
+          onSnapshot: (snap, role) => {
+            if (!recentRoomSaved) {
+              recentRoomSaved = true;
+              saveRecentRoomCode(snap.roomId);
+            }
+            const prev = onlineSnapshotRef.current;
+            onlineSnapshotRef.current = snap;
+            setOnlineSnapshot(snap);
+            for (const change of diffRoomSnapshots(prev, snap)) {
+              // Our own takeover is announced by the becameHost notice instead
+              if (change.code === 'hostChanged' && snap.hostClientId === transport.clientId) continue;
+              announceOnline(
+                translate(localeRef.current, `online.change.${change.code}`, { name: change.name }),
+                change.code === 'hostChanged'
+              );
+            }
+            if (role === 'host') setHostSnapshot(snap);
+            else setGuestSnapshot(snap);
+            if (role === 'guest' && snap.status === 'playing' && snap.state && !onlineInGameRef.current) {
+              onlineInGameRef.current = true;
+              setSessionMode('guest');
+              setActiveMap(getCityMapById(snap.mapId));
+              setActiveRoomCode(snap.roomId);
+              setActiveTimeoutSec(snap.turnTimeoutSec ?? 0);
+              resetBoardUi();
+              setGameState(snap.state);
+              setScreen('game');
+            }
+          },
+          onDecisionRequest: (msg, submit) => {
+            setPendingDecision({
+              view: msg.view,
+              legalActions: msg.legalActions,
+              submit: (action: PlayerAction) => {
+                setPendingDecision(null);
+                submit(action);
+              },
+            });
+          },
+          onRoleChange: (role) => {
+            setSessionMode(role);
+            // A request from the previous host (or our own session's) is void after a handover
+            setPendingDecision(null);
+            if (role === 'guest') {
+              for (const h of humanAdaptersRef.current) h.cancel();
+              humanAdaptersRef.current = [];
+            }
+          },
+          onNotice: (notice) => {
+            if (notice.code === 'stateRebuildMismatch') {
+              console.warn('[P-006] Rebuilt state differs from the last received state; continuing from the move list.');
+              return;
+            }
+            announceOnline(translate(localeRef.current, `online.notice.${notice.code}`), true);
+            if (notice.code === 'gameEndedNoHost') {
+              const record = onlineRoomRef.current?.buildReplay();
+              if (record) {
+                saveReplayToHistory(record);
+                setCompletedReplay(record);
+                setShowResultModal(true);
+              }
+            }
+          },
+          onGameOver: (record) => {
+            saveReplayToHistory(record);
+            setCompletedReplay(record);
+            setShowResultModal(true);
+          },
+          onStatusChange: (st) => (initialRole === 'host' ? setHostConnStatus(st) : setGuestConnStatus(st)),
+          onTimeout: (pIdx) => {
+            const msg = translate(localeRef.current, 'event.timeoutAuto', {
+              player: onlineSnapshotRef.current?.seats[pIdx]?.name ?? `P${pIdx + 1}`,
+            });
+            setBanner(msg);
+            setLogs((prev) => [msg, ...prev].slice(0, 80));
+          },
+        },
+      };
+    },
+    [announceOnline, playEventsSequentially, resetBoardUi]
+  );
+
   const handleCreateHostRoom = useCallback(
     async (params: {
       hostName: string;
@@ -995,7 +1099,8 @@ export function App() {
       teardownAll();
       hostTimeoutSecRef.current = params.turnTimeoutSec;
       const roomId = generateRoomCode();
-      const clientId = generateClientId('host');
+      const clientId = getRoomClientId(roomId, () => generateClientId('host'));
+      setOnlineClientId(clientId);
       const aiNames = pickRandomAiNames(2, localeRef.current, getCityMapById(params.mapId));
       const seats: RoomSeat[] = [
         {
@@ -1050,132 +1155,45 @@ export function App() {
       }
       if (generation !== roomGenerationRef.current) return; // closed or replaced while loading
 
-      const hostRoom = new ablyRoom.AblyHostRoom({
-        roomId,
-        clientId,
+      const transport = new ablyRoom.AblyTransport(roomId, clientId);
+      const room = ablyRoom.OnlineRoom.host(buildOnlineDeps(transport, roomId, params.hostName, 'host'), {
         mapId: params.mapId,
         maxRounds: params.maxRounds,
         rules: params.rules,
+        turnTimeoutSec: params.turnTimeoutSec,
         seats,
-        formatRemoteName: (seatIndex) =>
-          translate(localeRef.current, 'lobby.seat.remoteFallback', { n: seatIndex + 1 }),
-        callbacks: {
-          onSnapshot: (snap) => setHostSnapshot(snap),
-          onStatusChange: (st) => setHostConnStatus(st),
-          onPlayerAction: (msg) => {
-            for (const adapter of remoteAdaptersRef.current) {
-              if (adapter.handleIncomingAction(msg)) break;
-            }
-          },
-        },
       });
-
-      hostRoomRef.current = hostRoom;
-      await hostRoom.connect();
+      onlineRoomRef.current = room;
+      await room.connect();
     },
-    [teardownAll]
+    [teardownAll, buildOnlineDeps]
   );
 
   const handleUpdateHostSeats = useCallback((seats: RoomSeat[], mapId: string, maxRounds: number) => {
-    hostRoomRef.current?.updateLobbyConfig({ seats, mapId, maxRounds });
+    onlineRoomRef.current?.updateLobbyConfig({ seats, mapId, maxRounds });
   }, []);
 
   const handleStartHostGame = useCallback(() => {
-    const hostRoom = hostRoomRef.current;
-    if (!hostRoom) return;
-    const snap = hostRoom.getSnapshot();
-    const map = getCityMapById(snap.mapId);
-
+    const room = onlineRoomRef.current;
+    const snap = room?.getSnapshot();
+    if (!room || !snap || room.getRole() !== 'host') return;
     setSessionMode('host');
-    setActiveMap(map);
+    setActiveMap(getCityMapById(snap.mapId));
     setActiveRoomCode(snap.roomId);
     setActiveTimeoutSec(hostTimeoutSecRef.current);
     setScreen('game');
     resetBoardUi();
+    onlineInGameRef.current = true;
+    setGameState(room.startGame());
+  }, [resetBoardUi]);
 
-    const seed = Math.floor(Math.random() * 9000000) + 100000;
-    const playerInits: PlayerInit[] = snap.seats.map((s) => ({
-      id: s.id,
-      name: s.name,
-      color: s.color,
-    }));
-
-    const remoteAdapters: RemotePlayerAdapter[] = [];
-    const humanAdapters: HumanUiAdapter[] = [];
-    const ports: PlayerPort[] = snap.seats.map((seat) => {
-      if (seat.kind === 'host') {
-        const human = new HumanUiAdapter(seat.id, seat.name, (dec) => setPendingDecision(dec));
-        humanAdapters.push(human);
-        return human;
-      }
-      if (seat.kind === 'remote' && seat.clientId) {
-        const remote = new RemotePlayerAdapter({
-          id: seat.id,
-          name: seat.name,
-          seatIndex: seat.index,
-          targetClientId: seat.clientId,
-          sendDecisionRequest: (msg) => hostRoom.sendDecisionRequest(msg),
-        });
-        remoteAdapters.push(remote);
-        return remote;
-      }
-      return new LocalAiAdapter({
-        id: seat.id,
-        name: seat.name,
-        difficulty: seat.difficulty,
-        map,
-        thinkDelayMs: 320,
-      });
-    });
-    humanAdaptersRef.current = humanAdapters;
-    remoteAdaptersRef.current = remoteAdapters;
-
-    const session = new GameSession({
-      map,
-      players: playerInits,
-      ports,
-      seed,
-      rules: { ...snap.rules, maxRounds: snap.maxRounds },
-      turnTimeoutSec: hostTimeoutSecRef.current,
-      onTimeout: (pIdx) => {
-        const msg = translate(localeRef.current, 'event.timeoutAuto', {
-          player: playerInits[pIdx]?.name ?? `P${pIdx + 1}`,
-        });
-        setBanner(msg);
-        setLogs((prev) => [msg, ...prev].slice(0, 80));
-      },
-      presentation: {
-        onEvents: async (events, nextState) => {
-          // Broadcast immediately so guests animate in parallel with host!
-          void hostRoom.broadcastEvents(events, nextState);
-          await playEventsSequentially(events, nextState, map);
-        },
-      },
-    });
-
-    sessionRef.current = session;
-    const initState = session.getState();
-    setGameState(initState);
-    hostRoom.markGameStarted(initState);
-    void session
-      .runToEnd()
-      .then((finalState) => {
-        if (finalState.phase === 'GAME_OVER') {
-          const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog() });
-          saveReplayToHistory(rep);
-          setCompletedReplay(rep);
-          setShowResultModal(true);
-        }
-      })
-      .catch(() => {});
-  }, [resetBoardUi, playEventsSequentially]);
-
-  // ================= MODE 3: ONLINE GUEST =================
   const handleJoinRoom = useCallback(
     async (roomCode: string, playerName: string) => {
       teardownAll();
-      const clientId = generateClientId('guest');
-      setGuestClientId(clientId);
+      const code = roomCode.trim().toUpperCase();
+      // Same device + same room code → same clientId, so a reload gets the seat back
+      const clientId = getRoomClientId(code, () => generateClientId('guest'));
+      setOnlineClientId(clientId);
 
       const generation = roomGenerationRef.current;
       let ablyRoom: AblyRoomModule;
@@ -1187,52 +1205,12 @@ export function App() {
       }
       if (generation !== roomGenerationRef.current) return; // left or replaced while loading
 
-      // Remembered only once the host answers, so a mistyped code never becomes the "recent room".
-      let recentRoomSaved = false;
-      const guestRoom = new ablyRoom.AblyGuestRoom({
-        roomId: roomCode,
-        clientId,
-        playerName,
-        callbacks: {
-          onStatusChange: (st) => setGuestConnStatus(st),
-          onSnapshot: (snap) => {
-            if (!recentRoomSaved) {
-              recentRoomSaved = true;
-              saveRecentRoomCode(snap.roomId);
-            }
-            setGuestSnapshot(snap);
-            if (snap.status === 'playing' && snap.state) {
-              const map = getCityMapById(snap.mapId);
-              setSessionMode('guest');
-              setActiveMap(map);
-              setActiveRoomCode(snap.roomId);
-              setGameState(snap.state);
-              setScreen('game');
-            }
-          },
-          onGameEvents: (msg) => {
-            guestPlaybackQueueRef.current = guestPlaybackQueueRef.current.then(async () => {
-              const map = getCityMapById(msg.state.mapId);
-              await playEventsSequentially(msg.events, msg.state, map);
-            });
-          },
-          onDecisionRequest: (req: DecisionRequestMsg) => {
-            setPendingDecision({
-              view: req.view,
-              legalActions: req.legalActions,
-              submit: (action: PlayerAction) => {
-                setPendingDecision(null);
-                void guestRoom.submitAction(req.reqId, req.seatIndex, action);
-              },
-            });
-          },
-        },
-      });
-
-      guestRoomRef.current = guestRoom;
-      await guestRoom.connect();
+      const transport = new ablyRoom.AblyTransport(code, clientId);
+      const room = ablyRoom.OnlineRoom.guest(buildOnlineDeps(transport, code, playerName, 'guest'));
+      onlineRoomRef.current = room;
+      await room.connect();
     },
-    [teardownAll, playEventsSequentially]
+    [teardownAll, buildOnlineDeps]
   );
 
   // Keyboard shortcuts
@@ -1303,8 +1281,8 @@ export function App() {
 
   const myPlayerIndex = useMemo(() => {
     if (isSpectatingSingle) return -1;
-    if (sessionMode === 'guest' && guestSnapshot && guestClientId) {
-      const seat = guestSnapshot.seats.find((s) => s.clientId === guestClientId);
+    if ((sessionMode === 'guest' || sessionMode === 'host') && onlineSnapshot && onlineClientId) {
+      const seat = onlineSnapshot.seats.find((s) => s.clientId === onlineClientId);
       return seat ? seat.index : 0;
     }
     if (sessionMode === 'single') {
@@ -1319,13 +1297,33 @@ export function App() {
   }, [
     isSpectatingSingle,
     sessionMode,
-    guestSnapshot,
-    guestClientId,
+    onlineSnapshot,
+    onlineClientId,
     pendingDecision,
     gameState,
     localHumanIndices,
     lastLocalHumanIndex,
   ]);
+
+  /** Online seat state next to a player's name: dropped, or played by the stand-in AI (P-006) */
+  const renderSeatNetBadge = (seatIndex: number, compact = false) => {
+    if (sessionMode === 'single' || !onlineSnapshot || onlineSnapshot.status !== 'playing') return null;
+    const seat = onlineSnapshot.seats[seatIndex];
+    if (!seat || seat.kind === 'local_ai') return null;
+    const delegated = !!seat.delegated;
+    if (seat.connected && !delegated) return null;
+    const label = t(delegated ? 'online.badge.delegated' : 'online.badge.disconnected');
+    return (
+      <span
+        className={`seat-net-badge ${delegated ? 'delegated' : 'offline'}`}
+        title={label}
+        aria-label={compact ? label : undefined}
+      >
+        <UiIcon name={delegated ? 'standIn' : 'offline'} pos={compact ? 'solo' : 'lead'} />
+        {!compact && label}
+      </span>
+    );
+  };
 
   // First-time hints: events that involve the viewer (any seat while spectating)...
   const isViewerSeat = (p: number) =>
@@ -1666,7 +1664,7 @@ export function App() {
         onCloseHostRoom={teardownAll}
         guestSnapshot={guestSnapshot}
         guestConnStatus={guestConnStatus}
-        guestClientId={guestClientId}
+        guestClientId={onlineClientId}
         onJoinRoom={handleJoinRoom}
         onLeaveGuestRoom={teardownAll}
         onPlayReplay={handleOpenReplay}
@@ -1871,6 +1869,7 @@ export function App() {
                 }}
               >
                 <div className="ms-name" style={{ color: p.color }}>
+                  {renderSeatNetBadge(p.index, true)}
                   {p.name}
                 </div>
                 <div className="ms-cash">{money(p.cash, map)}</div>
@@ -1912,6 +1911,7 @@ export function App() {
                 <span className="player-name" style={{ color: p.color }}>
                   P{p.index + 1}. {p.name}
                 </span>
+                {renderSeatNetBadge(p.index, true)}
                 <span
                   className="turn-badge"
                   title={
@@ -2559,10 +2559,16 @@ export function App() {
               <div>
                 <h3>{t('exitConfirm.title')}</h3>
                 <p className="muted" style={{ wordBreak: 'keep-all' }}>
-                  {t('exitConfirm.desc', {
-                    round: gameState.round,
-                    maxRounds: gameState.rules.maxRounds,
-                  })}
+                  {sessionMode === 'single' || !onlineSnapshot
+                    ? t('exitConfirm.desc', {
+                        round: gameState.round,
+                        maxRounds: gameState.rules.maxRounds,
+                      })
+                    : sessionMode === 'guest'
+                    ? t('online.exitGuest')
+                    : onlineSnapshot.seats.some((s) => s.kind === 'remote' && s.connected && s.clientId)
+                    ? t('online.exitHostHandover')
+                    : t('online.exitHostEnds')}
                 </p>
               </div>
             </div>

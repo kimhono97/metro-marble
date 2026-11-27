@@ -8,6 +8,7 @@ import {
   Banknote,
   BookOpen,
   CalendarCheck,
+  Cpu,
   CalendarDays,
   Music,
   Bot,
@@ -67,6 +68,7 @@ import {
   X,
   Zap,
   type LucideIcon,
+  WifiOff,
 } from 'lucide-react';
 
 /**
@@ -141,6 +143,8 @@ export const UI_ICONS = {
   music: Music,
   nowPlaying: AudioLines,
   daily: CalendarDays,
+  offline: WifiOff,
+  standIn: Cpu,
   streak: CalendarCheck,
 } satisfies Record<string, LucideIcon>;
 

@@ -511,6 +511,46 @@ body,
   color: #94a3b8;
 }
 
+/* Online seat state badges (P-006) */
+.seat-net-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.seat-net-badge.offline {
+  background: rgba(248, 113, 113, 0.18);
+  color: #fca5a5;
+}
+
+.seat-net-badge.delegated {
+  background: rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+}
+
+.player-head .seat-net-badge {
+  flex-shrink: 0;
+  margin-left: 0;
+  padding: 2px 5px;
+}
+
+.player-head .player-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.ms-name .seat-net-badge {
+  margin: 0 3px 0 0;
+  padding: 1px 3px;
+}
+
 /* Daily seed challenge card (P-004) */
 .hub-daily {
   display: flex;

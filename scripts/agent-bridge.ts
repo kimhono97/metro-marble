@@ -411,6 +411,7 @@ async function createHeadlessHostRoom(params: {
     snapshot: {
       roomId,
       hostClientId,
+      hostEpoch: 1,
       status: 'lobby',
       mapId,
       maxRounds,
