@@ -339,8 +339,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const todayKey = toUtcDateKey(Date.now());
   const [dailyDate, setDailyDate] = useState(initialDailyDate);
   const [dailyStore] = useState(loadDailyStore);
-  const dailyMapIds = useMemo(() => CITY_MAPS.map((m) => m.id), []);
-  const dailyChallenge = useMemo(() => getDailyChallenge(dailyDate, dailyMapIds), [dailyDate, dailyMapIds]);
+  const dailyCities = useMemo(() => CITY_MAPS.map((m) => ({ id: m.id, dailySince: m.dailySince })), []);
+  const dailyChallenge = useMemo(() => getDailyChallenge(dailyDate, dailyCities), [dailyDate, dailyCities]);
   const dailyMap = dailyChallenge ? getCityMapById(dailyChallenge.mapId) : null;
   const dailyPractice = dailyDate !== todayKey;
   const dailyEntry = dailyPractice ? undefined : dailyStore[dailyDate];
