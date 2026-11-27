@@ -103,6 +103,8 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 ### 4.4 Audio (`src/audio/soundEngine.ts`)
 Hybrid Web Audio engine: city-themed BGM (real-instrument URL with crossfade, or regional procedural loops pre-rendered via `OfflineAudioContext`) and zero-latency procedural SFX. Fully offline-safe for the PWA.
 
+**Three-act BGM (P-009)**: each map's `bgm.acts` holds a traditional (A), modern (B) and finale (C) track. `src/audio/bgmFlow.ts` picks the act from the audio setting `AudioPrefs.bgmStyle` — `flow` (default: A until a third of the rounds, B, then C for the last 20 % or once two operators remain), `traditional` (A) or `modern` (B) — and `App.tsx` crossfades on the next bar line. Act choice is presentation-only and never touches `src/core/` state. Only `flow` pre-renders later acts, and entering a game keeps just the lobby and current city's loops in the render cache.
+
 ### 4.5 Persistence (`src/storage/replayStorage.ts`)
 Local replay history (save / delete / load), JSON download & import, and shareable text summaries for `metro-marble-replay/v1` records. `App.tsx` hosts the replay viewer screen (`lobby` / `game` / `replay`).
 

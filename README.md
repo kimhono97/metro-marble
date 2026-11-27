@@ -26,7 +26,7 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 - **Daily Challenge**: One shared game per UTC day — a rotating city, Speed-centred rules and a fixed seed and AI line-up — with a device record, streak, and a copyable result plus link so friends can play the same game.
 - **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays with variable playback speed (`0.5×`–`4×`), scrubber, export/share, and tabbed Net Worth & OHLC Candlestick charts.
 - **6-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
-- **Hybrid Web Audio Engine**: Calm city-themed traditional pentatonic BGM (with drop-in real-instrument audio file support) and zero-latency procedural SFX for lobby and in-game events.
+- **Hybrid Web Audio Engine**: Three-act city scores (traditional → modern → finale) that follow the game, or a fixed traditional or modern piece by choice, with drop-in real-instrument audio file support and zero-latency procedural SFX for lobby and in-game events.
 
 ---
 
