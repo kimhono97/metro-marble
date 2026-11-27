@@ -159,7 +159,7 @@ metro-marble/
 │   │   ├── lobby/         # GameSetupScreen, CityGlobePicker (3D Globe city roadmap)
 │   │   ├── scene/         # Three.js / R3F 3D map, tracks, trains, buildings, camera
 │   │   ├── hud/           # Station inspector, my stations, trade, value chart, manual, game over, audio
-│   │   └── overview/      # Full-map 2D strategic overlay + corner minimap
+│   │   └── overview/      # Full-map 2D strategic overlay + corner minimap, label placement solver
 │   ├── App.tsx            # Screen router, session wiring, sequential event playback, replay viewer
 │   ├── index.css
 │   └── main.tsx
@@ -168,7 +168,8 @@ metro-marble/
 │   ├── map-i18n.test.ts   # Every localized map entry covers every locale; ru / de currency format
 │   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
 │   ├── i18n-share.test.ts # Shareable summaries follow the UI locale
-│   └── daily.test.ts      # Daily challenge schedule, determinism, device records, share text
+│   ├── daily.test.ts      # Daily challenge schedule, determinism, device records, share text
+│   └── label-placement.test.ts # 2D map labels stay clear of each other in every map × locale
 ├── index.html
 ├── package.json
 ├── tsconfig.json
