@@ -28,11 +28,14 @@ const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
   hyper: 'presetHyper',
 };
 import { AudioControlButton } from '../hud/AudioControlButton';
-import { GameManualModal } from '../hud/GameManualModal';
 import { soundEngine } from '../../audio/soundEngine';
 
 /** Lobby sound room (music button on the globe); loaded only when opened */
 const SoundRoom = React.lazy(() => import('./SoundRoom'));
+// The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
+const GameManualModal = React.lazy(() =>
+  import('../hud/GameManualModal').then((m) => ({ default: m.GameManualModal }))
+);
 
 export interface PlayerSlotConfig {
   id: string;
@@ -1750,7 +1753,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         </div>
       )}
-      {showManualModal && <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />}
+      {showManualModal && (
+        <React.Suspense fallback={null}>
+          <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />
+        </React.Suspense>
+      )}
     </div>
   );
 };

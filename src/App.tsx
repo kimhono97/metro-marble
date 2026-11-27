@@ -35,7 +35,6 @@ import { GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
-import { GameManualModal } from './ui/hud/GameManualModal';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { soundEngine } from './audio/soundEngine';
@@ -67,6 +66,11 @@ import {
   generateRoomCode,
 } from './multiplayer/protocol';
 import { RemotePlayerAdapter } from './multiplayer/remotePlayerAdapter';
+
+// The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
+const GameManualModal = React.lazy(() =>
+  import('./ui/hud/GameManualModal').then((m) => ({ default: m.GameManualModal }))
+);
 
 type AblyRoomModule = typeof import('./multiplayer/ablyRoom');
 let ablyRoomModulePromise: Promise<AblyRoomModule> | null = null;
@@ -2471,7 +2475,9 @@ export function App() {
         <ValueChartModal map={map} state={gameState} onClose={() => setShowChart(false)} />
       )}
       {showManual && (
-        <GameManualModal map={map} rules={gameState?.rules} onClose={() => setShowManual(false)} />
+        <React.Suspense fallback={null}>
+          <GameManualModal map={map} rules={gameState?.rules} onClose={() => setShowManual(false)} />
+        </React.Suspense>
       )}
       {showTradeModal && canOpenTrade && (
         <TradeProposeModal

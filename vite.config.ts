@@ -45,11 +45,13 @@ function ablyDevTokenPlugin(): Plugin {
  * the (small, frequently changing) app chunk for returning PWA users.
  * `ably` is deliberately left out: it is only reached via a dynamic import of
  * `src/multiplayer/ablyRoom.ts`, so it stays in its own on-demand chunk.
+ * City map data (`src/maps/`, every city's geometry and seven-locale names) gets its own
+ * `maps` chunk: it is the bulk of the app's own code and changes on a different rhythm.
  */
 function vendorChunk(id: string): string | undefined {
   const normalized = id.replace(/\\/g, '/');
   const idx = normalized.lastIndexOf('/node_modules/');
-  if (idx < 0) return undefined;
+  if (idx < 0) return normalized.includes('/src/maps/') ? 'maps' : undefined;
   const parts = normalized.slice(idx + '/node_modules/'.length).split('/');
   const pkg = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
   if (pkg === 'ably') return undefined;
