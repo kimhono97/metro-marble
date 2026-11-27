@@ -521,7 +521,13 @@ function pushOffRivers(x: number, z: number, factor: number): [number, number] {
  * LINES_RAW, the projection, the river or relaxation change; `tests/core.test.ts` checks every
  * Delhi node stays clear.
  */
-export const DELHI_READABILITY_NUDGES: Record<string, [number, number]> = {};
+export const DELHI_READABILITY_NUDGES: Record<string, [number, number]> = {
+  // Green Line: Punjabi Bagh sat halfway between the Punjabi Bagh West and Ashok Park Main cells
+  // (3.25 apart), so both cell labels covered its name. Ashok Park Main moves east towards
+  // Inderlok and the dot rises above the cell labels, which hang below their markers.
+  ashok_park_main: [0.45, 0],
+  punjabi_bagh: [0, -0.9],
+};
 
 function applyReadabilityNudges(stations: Record<string, StationSpec>): void {
   for (const [id, [dx, dz]] of Object.entries(DELHI_READABILITY_NUDGES)) {
