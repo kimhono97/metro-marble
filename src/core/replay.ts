@@ -1,3 +1,4 @@
+import type { DailyRuleVariant } from './daily';
 import { applyAction, createGame } from './engine';
 import { getMortgageValue, getPlayerNetWorth } from './rules';
 import { CityMapSpec, GameState, PlayerAction, PlayerInit, RuleOptions } from './types';
@@ -10,6 +11,8 @@ export interface ReplayActionEntry {
 
 export interface ReplayRankingEntry {
   rank: number;
+  /** Seat index in `players` (absent in records saved before v0.7) */
+  playerIndex?: number;
   name: string;
   color: string;
   worth: number;
@@ -29,14 +32,26 @@ export interface ReplayRecord {
   players: PlayerInit[];
   actions: ReplayActionEntry[];
   ranking: ReplayRankingEntry[];
+  /** Set when the game was a daily seed challenge (P-004) */
+  daily?: ReplayDailyInfo;
+}
+
+export interface ReplayDailyInfo {
+  /** UTC date key of the challenge, `YYYY-MM-DD` */
+  date: string;
+  version: string;
+  variant: DailyRuleVariant;
+  /** Played on a later day (from a link): not an official record */
+  practice: boolean;
 }
 
 export function buildReplayRecord(params: {
   map: CityMapSpec;
   state: GameState;
   actions: ReplayActionEntry[];
+  daily?: ReplayDailyInfo;
 }): ReplayRecord {
-  const { map, state, actions } = params;
+  const { map, state, actions, daily } = params;
   const players: PlayerInit[] = state.players.map((p) => ({
     id: p.id,
     name: p.name,
@@ -49,6 +64,7 @@ export function buildReplayRecord(params: {
     const p = state.players[idx];
     return {
       rank: rankIdx + 1,
+      playerIndex: idx,
       name: p.name,
       color: p.color,
       worth: getPlayerNetWorth(state, map, idx),
@@ -69,6 +85,7 @@ export function buildReplayRecord(params: {
     players,
     actions,
     ranking,
+    ...(daily ? { daily } : {}),
   };
 }
 

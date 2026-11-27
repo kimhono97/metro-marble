@@ -7,6 +7,8 @@ import {
   Ban,
   Banknote,
   BookOpen,
+  CalendarCheck,
+  CalendarDays,
   Music,
   Bot,
   Building2,
@@ -138,6 +140,8 @@ export const UI_ICONS = {
   complex: Star,
   music: Music,
   nowPlaying: AudioLines,
+  daily: CalendarDays,
+  streak: CalendarCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

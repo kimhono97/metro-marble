@@ -578,7 +578,7 @@ export const BEIJING_MAP: CityMapSpec = {
   geoCenter: { lat: 39.9042, lng: 116.4074 },
   bgm: {
     theme: 'beijing',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'beijingA', B: 'beijingB', C: 'beijingC' },
     actStyles: BEIJING_BGM_ACT_STYLES,
   },

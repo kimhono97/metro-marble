@@ -33,6 +33,7 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
 │  • engine.ts      — Pure state machine: applyAction → {state, events[]} │
 │  • session.ts     — GameSession orchestrator using PlayerPort[]         │
 │  • replay.ts      — metro-marble-replay/v1 record & reconstruction      │
+│  • daily.ts       — Daily challenge: UTC date → city, rules, seed       │
 │  • index.ts       — Public barrel export                                │
 └──────────────────┬───────────────────────────────────┬──────────────────┘
                    │ PresentationPort (Event Stream)   │ Map registry
@@ -103,8 +104,12 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 ### 4.4 Audio (`src/audio/soundEngine.ts`)
 Hybrid Web Audio engine: city-themed BGM (real-instrument URL with crossfade, or regional procedural loops pre-rendered via `OfflineAudioContext`) and zero-latency procedural SFX. Fully offline-safe for the PWA.
 
+**Three-act BGM (P-009)**: each map's `bgm.acts` holds a traditional (A), modern (B) and finale (C) track. `src/audio/bgmFlow.ts` picks the act from the audio setting `AudioPrefs.bgmStyle` — `flow` (default: A until a third of the rounds, B, then C for the last 20 % or once two operators remain), `traditional` (A) or `modern` (B) — and `App.tsx` crossfades on the next bar line. Act choice is presentation-only and never touches `src/core/` state. Only `flow` pre-renders later acts, and entering a game keeps just the lobby and current city's loops in the render cache.
+
 ### 4.5 Persistence (`src/storage/replayStorage.ts`)
 Local replay history (save / delete / load), JSON download & import, and shareable text summaries for `metro-marble-replay/v1` records. `App.tsx` hosts the replay viewer screen (`lobby` / `game` / `replay`).
+
+**Daily challenge (P-004)**: `src/core/daily.ts` turns a UTC date into one city (seeded rotation over `CITY_MAPS`, never the same city two days running), one rule set (Mon–Fri Speed, Sat Speed + Trade, Sun Hyper) and one seed; with the fixed AI trio (weak / medium / strong) every player of that date gets the same game. The lobby hub card starts it, `?daily=YYYY-MM-DD` opens a past date as practice, and the record carries `daily: { date, version, variant, practice }`. `src/storage/dailyStorage.ts` keeps per-date records on the device (first finished game = official, best, attempts, streak; 90 days). Changing the schedule, rules mapping or seed formula changes which game a date produces — bump `DAILY_CHALLENGE_VERSION`.
 
 ### 4.6 PWA & Deployment
 `public/manifest.webmanifest`, `public/sw.js`, and app icons make the build installable; `vercel.json` rewrites `/api/*` to serverless functions and everything else to the SPA.
@@ -130,7 +135,7 @@ metro-marble/
 │   ├── qa-capture.mjs     # Playwright responsive captures (390x844, 768x1024, 1280x800)
 │   └── qa-map-spots.mjs   # 3D close-ups of named map spots for before/after geometry checks
 ├── src/
-│   ├── core/              # Pure TS hexagonal domain + ports (types, rng, mapGraph, rules, engine, session, replay)
+│   ├── core/              # Pure TS hexagonal domain + ports (types, rng, mapGraph, rules, engine, session, replay, daily)
 │   ├── maps/
 │   │   ├── index.ts       # CITY_MAPS registry
 │   │   ├── seoul/         # Line 2 loop + interior lines (seoulMap.ts, seoulI18n.ts)
@@ -143,7 +148,7 @@ metro-marble/
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
 │   ├── multiplayer/       # Ably protocol, host/guest rooms, RemotePlayerAdapter
 │   ├── audio/             # Hybrid BGM + procedural SFX engine
-│   ├── storage/           # Replay history persistence & import/export
+│   ├── storage/           # Replay history & daily challenge records, import/export
 │   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW,ru,de}.ts
 │   ├── ui/
 │   │   ├── icons.tsx      # UiIcon + semantic lucide-react SVG icon registry
@@ -159,7 +164,8 @@ metro-marble/
 │   ├── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
 │   ├── map-i18n.test.ts   # Every localized map entry covers every locale; ru / de currency format
 │   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
-│   └── i18n-share.test.ts # Shareable summaries follow the UI locale
+│   ├── i18n-share.test.ts # Shareable summaries follow the UI locale
+│   └── daily.test.ts      # Daily challenge schedule, determinism, device records, share text
 ├── index.html
 ├── package.json
 ├── tsconfig.json

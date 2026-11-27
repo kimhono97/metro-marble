@@ -16,6 +16,7 @@ import {
   getPlayerNetWorth,
   getTakeoverCost,
   reconstructReplayState,
+  toUtcDateKey,
 } from './core';
 import { LocalAiAdapter } from './ai/localAi';
 import { getCityMapById } from './maps';
@@ -37,9 +38,16 @@ import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
-import { soundEngine } from './audio/soundEngine';
-import { pickBgmAct } from './audio/bgmFlow';
+import { BgmStyle, soundEngine } from './audio/soundEngine';
+import { bgmThemesToPrefetch, selectBgmTheme } from './audio/bgmFlow';
 import { saveReplayToHistory } from './storage/replayStorage';
+import {
+  dailyResultFromReplay,
+  getDailyStreak,
+  loadDailyStore,
+  recordDailyResult,
+} from './storage/dailyStorage';
+import type { DailyOutcome } from './ui/hud/GameOverModal';
 import { saveRecentRoomCode } from './storage/recentRoomStorage';
 import {
   GameLaunchConfig,
@@ -551,12 +559,24 @@ export function App() {
   const [launchConfig, setLaunchConfig] = useState<GameLaunchConfig | null>(null);
   const [activeMap, setActiveMap] = useState<CityMapSpec | null>(null);
 
+  // In-game music style (P-009): flow follows the game through three acts, or one act is held
+  const [bgmStyle, setBgmStyle] = useState<BgmStyle>(() => soundEngine.getPrefs().bgmStyle);
+  const bgmStyleRef = useRef(bgmStyle);
+  bgmStyleRef.current = bgmStyle;
+  useEffect(() => soundEngine.subscribe((p) => setBgmStyle(p.bgmStyle)), []);
+
   // Manage lobby & city-themed BGM lifecycle cleanly across screens
   useEffect(() => {
     if (screen === 'lobby') {
       soundEngine.startBgm({ theme: 'lobby' });
     } else if ((screen === 'game' || screen === 'replay') && activeMap) {
-      soundEngine.startBgm(activeMap.bgm ?? { theme: 'default' });
+      // Start on the act the style begins with (act A for flow) so HQ choice already has the score;
+      // the act-flow effect below then crossfades as the game moves on
+      const opening = activeMap.bgm?.url ? null : selectBgmTheme(activeMap.bgm, bgmStyleRef.current, null);
+      soundEngine.startBgm(opening ? { theme: opening } : activeMap.bgm ?? { theme: 'default' });
+      // Keep only this city's rendered loops (and the lobby's) to bound memory
+      const bgm = activeMap.bgm;
+      soundEngine.retainBgmCache(['lobby', ...(bgm ? [bgm.theme, ...Object.values(bgm.acts ?? {})] : [])]);
     } else {
       soundEngine.stopBgm();
     }
@@ -565,6 +585,7 @@ export function App() {
   const [activeTimeoutSec, setActiveTimeoutSec] = useState<number>(0);
   const [timeLeftSec, setTimeLeftSec] = useState<number | null>(null);
   const [completedReplay, setCompletedReplay] = useState<ReplayRecord | null>(null);
+  const [dailyOutcome, setDailyOutcome] = useState<DailyOutcome | null>(null);
   const [showResultModal, setShowResultModal] = useState<boolean>(false);
 
   // 3D Replay viewer state
@@ -879,7 +900,12 @@ export function App() {
       resetBoardUi();
 
       const map = config.map;
-      const seed = Math.floor(Math.random() * 9000000) + 100000;
+      const seed = config.seed ?? Math.floor(Math.random() * 9000000) + 100000;
+      // Daily challenge (P-004): official only when started on its own UTC date
+      const daily = config.daily
+        ? { ...config.daily, practice: config.daily.date !== toUtcDateKey(Date.now()) }
+        : undefined;
+      setDailyOutcome(null);
       const playerInits: PlayerInit[] = config.slots.map((s) => ({
         id: s.id,
         name: s.name,
@@ -936,8 +962,18 @@ export function App() {
         .runToEnd()
         .then((finalState) => {
           if (finalState.phase === 'GAME_OVER') {
-            const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog() });
+            const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog(), daily });
             saveReplayToHistory(rep);
+            if (daily) {
+              const result = dailyResultFromReplay(rep, 0);
+              if (!daily.practice && result) {
+                const first = !loadDailyStore()[daily.date];
+                const store = recordDailyResult(daily.date, result);
+                setDailyOutcome({ official: true, first, streak: getDailyStreak(store, daily.date) });
+              } else {
+                setDailyOutcome({ official: false, first: false, streak: 0 });
+              }
+            }
             setCompletedReplay(rep);
             setShowResultModal(true);
           }
@@ -1336,26 +1372,28 @@ export function App() {
     return reconstructReplayState(replayRecord, activeMap, replayStep);
   }, [screen, replayRecord, activeMap, replayStep]);
 
-  // P-009 prototype: three-act BGM that follows the game (dev builds with ?bgmflow only)
-  const bgmFlowEnabled = useMemo(
-    () => import.meta.env.DEV && new URLSearchParams(window.location.search).has('bgmflow'),
-    []
-  );
+  // P-009: three-act BGM that follows the game (or holds one act, per the audio settings)
   const flowState = screen === 'replay' ? replayState : screen === 'game' ? gameState : null;
+  const flowActive = !!flowState;
+  const flowStarted = flowActive && flowState.phase !== 'CHOOSE_HQ';
+  const flowRound = flowState?.round ?? 0;
+  const flowMaxRounds = flowState?.rules.maxRounds ?? 0;
+  const flowAlive = flowState ? flowState.players.filter((p) => !p.bankrupt).length : 0;
+  const flowTotal = flowState?.players.length ?? 0;
   const flowTheme = useMemo(() => {
-    if (!bgmFlowEnabled || !activeMap || !flowState || flowState.phase === 'CHOOSE_HQ') return null;
-    const acts = activeMap.bgm?.acts;
-    if (!acts) return null;
-    const alive = flowState.players.filter((p) => !p.bankrupt).length;
-    return acts[pickBgmAct(flowState.round, flowState.rules.maxRounds, alive, flowState.players.length)];
-  }, [bgmFlowEnabled, activeMap, flowState]);
+    if (!activeMap || !flowActive || activeMap.bgm?.url) return null;
+    const progress = flowStarted
+      ? { round: flowRound, maxRounds: flowMaxRounds, alivePlayers: flowAlive, totalPlayers: flowTotal }
+      : null;
+    return selectBgmTheme(activeMap.bgm, bgmStyle, progress);
+    // flowState only matters through the primitives listed here (it changes on every event)
+  }, [activeMap, flowActive, bgmStyle, flowStarted, flowRound, flowMaxRounds, flowAlive, flowTotal]);
   useEffect(() => {
     // Runs after the screen-level BGM effect above, so it also wins when the screen changes
     if (!flowTheme || !activeMap) return;
     soundEngine.crossfadeBgm({ theme: flowTheme });
-    const acts = activeMap.bgm?.acts;
-    if (acts) soundEngine.prefetchBgm([acts.A, acts.B, acts.C]);
-  }, [flowTheme, screen, activeMap]);
+    soundEngine.prefetchBgm(bgmThemesToPrefetch(activeMap.bgm, bgmStyle));
+  }, [flowTheme, screen, activeMap, bgmStyle]);
 
   const focusTarget = useMemo<[number, number] | null>(() => {
     if (!map) return null;
@@ -2501,6 +2539,7 @@ export function App() {
         <GameOverModal
           map={map}
           replay={completedReplay}
+          dailyOutcome={completedReplay.daily ? dailyOutcome : null}
           onOpenChart={() => {
             setShowResultModal(false);
             setShowChart(true);

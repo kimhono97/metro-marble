@@ -642,7 +642,7 @@ export const MOSCOW_MAP: CityMapSpec = {
   geoCenter: { lat: 55.752, lng: 37.6175 },
   bgm: {
     theme: 'moscow',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'moscowA', B: 'moscowB', C: 'moscowC' },
     actStyles: MOSCOW_BGM_ACT_STYLES,
   },

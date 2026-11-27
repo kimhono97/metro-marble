@@ -24,9 +24,10 @@ Ein **3D-U-Bahn-Brettspiel auf realer Stadtgeografie**, entwickelt mit **TypeScr
   - Anpassbare Regeln: Ringrichtung (`Uhrzeigersinn` / `Gegenläufig`), Umstiegsmodus (`Pflicht` / `Wahl` / `Zufall`), Marktschwankung (`0%` / `±20%` / `±40%`), Startkapital, Bauregel (`Nur Monopol` / `Freier Bau`) & Baulimit pro Zug, Abrechnungsintervall, **Feindliche Übernahme** und **1:1-Stationstausch-Verhandlungen**.
 - **Lokales Hot-Seat-Spiel für 1–4 Personen, regelbewusste KI (4 Stufen) & Zuschauen bei 4 KIs**: Mensch oder KI für alle 4 Plätze umschaltbar, um reihum an einem Gerät zu spielen; KI-Gegner der Stufen `Anfänger` / `Leicht` / `Normal` / `Schwer` herausfordern oder einer Partie mit 4 KIs zuschauen.
 - **Online-Mehrspieler & Unterstützung externer LLM-Agenten**: Räume mit 6-stelligem Code über Ably Realtime erstellen (Menschen, lokale KIs und externe LLM-Agenten gemeinsam, siehe [public/agent-help.md](./public/agent-help.md)).
+- **Tagesaufgabe**: Eine gemeinsame Partie pro UTC-Tag – wechselnde Stadt, Regeln auf Basis von „Schnell“, fester Seed und feste KI-Besetzung – mit Bestwert auf dem Gerät, Serie und kopierbarem Ergebnis samt Link, damit Freunde dieselbe Partie spielen können.
 - **Deterministische 3D-Replays (`metro-marble-replay/v1`)**: Replays mit Seed-basiertem PRNG, variabler Wiedergabegeschwindigkeit (`0.5×`–`4×`), Zeitleiste, Export/Teilen sowie Gesamtwert- und OHLC-Kerzencharts in Tabs.
 - **i18n in 7 Sprachen**: Vollständige Unterstützung für **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch** – Benutzeroberfläche, 3D-Stationsbeschriftungen, Karten, stadtbezogene Betreibernamen und Spielanleitung.
-- **Hybride Web-Audio-Engine**: Ruhige pentatonische Hintergrundmusik im traditionellen Stil der jeweiligen Stadt (eigene Aufnahmen echter Instrumente lassen sich einfach einbinden) und latenzfreie prozedurale Soundeffekte für Lobby und Spielereignisse.
+- **Hybride Web-Audio-Engine**: Stadtmusik in drei Akten (traditionell → modern → Finale), die dem Spielverlauf folgt, oder wahlweise ein festes traditionelles oder modernes Stück; eigene Aufnahmen echter Instrumente lassen sich einbinden, prozedurale Soundeffekte für Lobby und Spiel klingen ohne Verzögerung.
 
 ---
 

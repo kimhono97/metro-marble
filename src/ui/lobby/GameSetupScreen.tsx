@@ -2,9 +2,16 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BuildRule,
   CityMapSpec,
+  DAILY_AI_DIFFICULTIES,
+  DailyChallenge,
+  getDailyChallenge,
+  isPlayableDailyDate,
   LoopDirection,
+  ReplayDailyInfo,
   ReplayRecord,
   RuleOptions,
+  shuffleArray,
+  toUtcDateKey,
   TransferMode,
 } from '../../core';
 import { AiDifficulty } from '../../ai/localAi';
@@ -12,6 +19,7 @@ import { AVAILABLE_LOCALES, LocaleCode, useI18n } from '../../i18n';
 import { CITY_MAPS, getCityMapById } from '../../maps';
 import { RoomSeat, RoomSnapshot } from '../../multiplayer/protocol';
 import {
+  dailyVariantLabelKey,
   deleteReplayFromHistory,
   downloadReplayJson,
   formatShareableSummary,
@@ -19,6 +27,7 @@ import {
   parseReplayJson,
 } from '../../storage/replayStorage';
 import { loadRecentRoomCode } from '../../storage/recentRoomStorage';
+import { getDailyStreak, loadDailyStore } from '../../storage/dailyStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 import { UiIcon, UiIconName } from '../icons';
 
@@ -68,6 +77,20 @@ export interface GameLaunchConfig {
   turnTimeoutSec: number;
   rules: Partial<RuleOptions>;
   slots: PlayerSlotConfig[];
+  /** Fixed seed (daily challenge); a random one otherwise */
+  seed?: number;
+  /** Daily seed challenge (P-004); App decides at start whether it is practice */
+  daily?: Omit<ReplayDailyInfo, 'practice'>;
+}
+
+/** Seat colours shared by the default single-play slots and the daily challenge */
+const SLOT_COLORS = ['#ef4444', '#f59e0b', '#22c55e', '#a855f7'];
+
+/** Daily challenge date from `?daily=YYYY-MM-DD` when it is playable, otherwise today (UTC) */
+function initialDailyDate(): string {
+  const today = toUtcDateKey(Date.now());
+  const requested = new URLSearchParams(window.location.search).get('daily');
+  return requested && isPlayableDailyDate(requested, today) ? requested : today;
 }
 
 export type LobbyView = 'hub' | 'setup' | 'join' | 'history';
@@ -175,10 +198,10 @@ function createInitialSlots(map: CityMapSpec, locale: LocaleCode): PlayerSlotCon
   const names = getMapOperatorNames(map, locale);
   const aiNames = pickRandomAiNames(3, locale, map);
   return [
-    { id: 'human', name: names.defaultHuman, color: '#ef4444', kind: 'human', difficulty: 'medium' },
-    { id: 'ai-1', name: aiNames[0], color: '#f59e0b', kind: 'ai', difficulty: 'weak' },
-    { id: 'ai-2', name: aiNames[1], color: '#22c55e', kind: 'ai', difficulty: 'medium' },
-    { id: 'ai-3', name: aiNames[2], color: '#a855f7', kind: 'ai', difficulty: 'strong' },
+    { id: 'human', name: names.defaultHuman, color: SLOT_COLORS[0], kind: 'human', difficulty: 'medium' },
+    { id: 'ai-1', name: aiNames[0], color: SLOT_COLORS[1], kind: 'ai', difficulty: 'weak' },
+    { id: 'ai-2', name: aiNames[1], color: SLOT_COLORS[2], kind: 'ai', difficulty: 'medium' },
+    { id: 'ai-3', name: aiNames[2], color: SLOT_COLORS[3], kind: 'ai', difficulty: 'strong' },
   ];
 }
 
@@ -306,6 +329,49 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [copiedAgent, setCopiedAgent] = useState(false);
 
   const selectedMap = CITY_MAPS.find((m) => m.id === selectedMapId) ?? CITY_MAPS[0];
+
+  // Daily seed challenge (P-004)
+  const todayKey = toUtcDateKey(Date.now());
+  const [dailyDate, setDailyDate] = useState(initialDailyDate);
+  const [dailyStore] = useState(loadDailyStore);
+  const dailyMapIds = useMemo(() => CITY_MAPS.map((m) => m.id), []);
+  const dailyChallenge = useMemo(() => getDailyChallenge(dailyDate, dailyMapIds), [dailyDate, dailyMapIds]);
+  const dailyMap = dailyChallenge ? getCityMapById(dailyChallenge.mapId) : null;
+  const dailyPractice = dailyDate !== todayKey;
+  const dailyEntry = dailyPractice ? undefined : dailyStore[dailyDate];
+  const dailyStreak = getDailyStreak(dailyStore, todayKey);
+
+  const buildDailyLaunchConfig = (challenge: DailyChallenge): GameLaunchConfig => {
+    const map = getCityMapById(challenge.mapId);
+    const names = getMapOperatorNames(map, locale);
+    const [aiNames] = shuffleArray(names.aiPool, challenge.seed);
+    const typed = savedHumanName.trim();
+    const humanName = typed && !isKnownDefaultHumanName(typed) ? typed : names.defaultHuman;
+    return {
+      map,
+      maxRounds: challenge.rules.maxRounds ?? 20,
+      turnTimeoutSec: 0,
+      rules: challenge.rules,
+      slots: [
+        { id: 'human', name: humanName, color: SLOT_COLORS[0], kind: 'human', difficulty: 'medium' },
+        ...DAILY_AI_DIFFICULTIES.map((difficulty, i) => ({
+          id: `ai-${i + 1}`,
+          name: aiNames[i] ?? t('lobby.slot.fallbackAi', { n: i + 1 }),
+          color: SLOT_COLORS[i + 1],
+          kind: 'ai' as const,
+          difficulty,
+        })),
+      ],
+      seed: challenge.seed,
+      daily: { date: challenge.date, version: challenge.version, variant: challenge.variant },
+    };
+  };
+
+  const handleStartDaily = () => {
+    if (!dailyChallenge) return;
+    soundEngine.playSfx('gameStart');
+    onStartSingle(buildDailyLaunchConfig(dailyChallenge));
+  };
 
   // Sync city-themed AI & default operator names when map or UI language changes
   useEffect(() => {
@@ -881,6 +947,61 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <span className="hub-btn-title"><UiIcon name="newGame" />{t('lobby.hub.newGame')}</span>
                 <span className="hub-btn-sub">{t('lobby.hub.newGameDesc')}</span>
               </button>
+
+              {dailyChallenge && dailyMap && (
+                <div className="hub-daily">
+                  <button type="button" className="hub-card-btn hub-daily-btn" onClick={handleStartDaily}>
+                    <span className="hub-btn-title">
+                      <UiIcon name="daily" />
+                      {t('daily.hubTitle')}
+                      {dailyPractice && <span className="hub-daily-tag">{t('daily.practiceTag')}</span>}
+                    </span>
+                    <span className="hub-btn-sub">
+                      {t('daily.hubMeta', {
+                        date: dailyChallenge.date,
+                        map: mapName(dailyMap),
+                        rules: `${t(dailyVariantLabelKey(dailyChallenge.variant))} ${t('common.roundsShort', {
+                          rounds: dailyChallenge.rules.maxRounds ?? 20,
+                        })}`,
+                      })}
+                    </span>
+                    <span className="hub-daily-record">
+                      {dailyPractice
+                        ? t('daily.practiceNote')
+                        : dailyEntry
+                        ? t('daily.todayRecord', {
+                            rank: dailyEntry.first.rank,
+                            players: dailyEntry.first.players,
+                            worth: money(dailyEntry.first.worth, dailyMap),
+                            unit: '',
+                          })
+                        : t('daily.notPlayed')}
+                    </span>
+                    {dailyEntry && dailyEntry.attempts > 1 && (
+                      <span className="hub-daily-record">
+                        {t('daily.bestRecord', {
+                          rank: dailyEntry.best.rank,
+                          worth: money(dailyEntry.best.worth, dailyMap),
+                          unit: '',
+                          attempts: dailyEntry.attempts,
+                        })}
+                      </span>
+                    )}
+                    {dailyStreak > 0 && (
+                      <span className="hub-daily-streak">
+                        <UiIcon name="streak" />
+                        {t('daily.streak', { days: dailyStreak })}
+                      </span>
+                    )}
+                  </button>
+                  {dailyPractice && (
+                    <button type="button" className="btn hub-daily-today" onClick={() => setDailyDate(todayKey)}>
+                      <UiIcon name="daily" />
+                      {t('daily.backToToday')}
+                    </button>
+                  )}
+                </div>
+              )}
 
               <div className="hub-secondary-grid">
                 <button

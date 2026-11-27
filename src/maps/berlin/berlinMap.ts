@@ -758,7 +758,7 @@ export const BERLIN_MAP: CityMapSpec = {
   geoCenter: { lat: 52.52, lng: 13.405 },
   bgm: {
     theme: 'berlin',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'berlinA', B: 'berlinB', C: 'berlinC' },
     actStyles: BERLIN_BGM_ACT_STYLES,
   },

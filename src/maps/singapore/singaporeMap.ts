@@ -763,7 +763,7 @@ export const SINGAPORE_MAP: CityMapSpec = {
   geoCenter: { lat: 1.3, lng: 103.85 },
   bgm: {
     theme: 'singapore',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'singaporeA', B: 'singaporeB', C: 'singaporeC' },
     actStyles: SINGAPORE_BGM_ACT_STYLES,
   },

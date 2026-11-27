@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AudioPrefs, soundEngine } from '../../audio/soundEngine';
+import { AudioPrefs, BGM_STYLES, soundEngine } from '../../audio/soundEngine';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 
@@ -62,6 +62,26 @@ export const AudioControlButton: React.FC = () => {
               disabled={!prefs.bgmEnabled}
               onChange={(e) => soundEngine.updatePrefs({ bgmVolume: Number(e.target.value) / 100 })}
             />
+          </div>
+
+          <div className="audio-row" role="radiogroup" aria-label={t('audio.bgmStyle')}>
+            <span className="audio-row-label">{t('audio.bgmStyle')}</span>
+            <div className="audio-style-group">
+              {BGM_STYLES.map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.bgmStyle === style}
+                  className={`btn audio-style-btn ${prefs.bgmStyle === style ? 'btn-primary' : ''}`}
+                  disabled={!prefs.bgmEnabled}
+                  onClick={() => soundEngine.updatePrefs({ bgmStyle: style })}
+                >
+                  {t(`audio.bgmStyle.${style}`)}
+                </button>
+              ))}
+            </div>
+            <span className="audio-style-hint muted">{t(`audio.bgmStyleHint.${prefs.bgmStyle}`)}</span>
           </div>
 
           <div className="audio-row">

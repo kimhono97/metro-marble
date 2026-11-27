@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { loadEnv, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
+
+/** App version shown in daily challenge share text (P-004) */
+const APP_VERSION = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }).version;
 
 function ablyDevTokenPlugin(): Plugin {
   return {
@@ -61,6 +65,9 @@ function vendorChunk(id: string): string | undefined {
 
 export default defineConfig({
   plugins: [react(), ablyDevTokenPlugin()],
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   build: {
     // three.js alone is ~660 KB minified and is required on the first (globe) screen.
     chunkSizeWarningLimit: 800,

@@ -572,7 +572,7 @@ export const SEOUL_MAP: CityMapSpec = {
   // Set url: '/audio/bgm-seoul.mp3' once a real-instrument loop file is placed in public/audio/
   bgm: {
     theme: 'seoul',
-    // Three-act score (P-009); in-game act switching is still a development flag (?bgmflow)
+    // Three-act score (P-009): in-game acts follow the music style in the audio settings
     acts: { A: 'seoulA', B: 'seoulB', C: 'seoulC' },
     actStyles: SEOUL_BGM_ACT_STYLES,
   },
