@@ -18,6 +18,7 @@ import { MOSCOW_MAP, MOSCOW_READABILITY_NUDGES } from '../src/maps/moscow/moscow
 import { SINGAPORE_MAP, SINGAPORE_READABILITY_NUDGES } from '../src/maps/singapore/singaporeMap';
 import { LONDON_MAP, LONDON_READABILITY_NUDGES } from '../src/maps/london/londonMap';
 import { BERLIN_MAP, BERLIN_READABILITY_NUDGES } from '../src/maps/berlin/berlinMap';
+import { DELHI_MAP, DELHI_READABILITY_NUDGES } from '../src/maps/delhi/delhiMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -1370,6 +1371,177 @@ describe('Berlin Map (Ringbahn loop + 13 Lines) Invariants & Simulation', () => 
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, BERLIN_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Delhi Map (Pink Line ring + 6 Lines) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const pointInPoly = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+
+  it('has 46 playable cells, 50 dots, 13 zones, 32 cards, the Pink Line ring with HQs on it', () => {
+    const graph = new MapGraph(DELHI_MAP);
+    expect(graph.cellIds).toHaveLength(46);
+    expect(Object.values(DELHI_MAP.stations).filter((s) => !s.isCell)).toHaveLength(50);
+    expect(DELHI_MAP.zones).toHaveLength(13);
+    expect(DELHI_MAP.cards).toHaveLength(32);
+    expect(DELHI_MAP.cards.filter((c) => c.deck === 'news')).toHaveLength(16);
+    expect(DELHI_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['PINK']);
+    expect(DELHI_MAP.loopLineId).toBe('PINK');
+
+    const cc = DELHI_MAP.lines.find((l) => l.id === 'PINK')!;
+    expect(cc.stations).toHaveLength(42);
+    expect(DELHI_MAP.hqCandidates).toHaveLength(6);
+    for (const hq of DELHI_MAP.hqCandidates) {
+      expect(cc.stations, `HQ ${hq} sits on the Pink Line ring`).toContain(hq);
+      expect(DELHI_MAP.stations[hq]?.isCell).toBe(true);
+    }
+
+    for (const zone of DELHI_MAP.zones) {
+      expect([3, 4]).toContain(zone.stations.length);
+      for (const stId of zone.stations) {
+        const st = DELHI_MAP.stations[stId];
+        expect(st?.isCell, `Delhi zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    for (const id of graph.cellIds) expect(DELHI_MAP.stations[id].deed, `${id} has a deed`).toBeDefined();
+
+    // Every non-loop line ends on the loop or at an interchange — the engine has no dead-end turnback
+    for (const line of DELHI_MAP.lines.filter((l) => !l.isLoop)) {
+      for (const end of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const servedBy = DELHI_MAP.lines.filter((l) => l.stations.includes(end));
+        expect(servedBy.length, `${line.id} terminus ${end} is an interchange`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps every Delhi station out of the Yamuna', () => {
+    for (const river of DELHI_MAP.waterways) {
+      for (const st of Object.values(DELHI_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Delhi station ${st.id} sits on ${river.id} (dist=${minDist.toFixed(2)})`).toBeGreaterThan(
+          river.width * 0.5
+        );
+      }
+    }
+    for (const st of Object.values(DELHI_MAP.stations)) {
+      const body = (DELHI_MAP.waterBodies ?? []).find((wb) => pointInPoly(st.x, st.z, wb.polygon));
+      if (body) {
+        const onIsland = (DELHI_MAP.islands ?? []).some((isl) => pointInPoly(st.x, st.z, isl.polygon));
+        expect(onIsland, `Delhi station ${st.id} is submerged in ${body.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps every Delhi node clear of other nodes and of foreign tracks (readability nudges)', () => {
+    const st = DELHI_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(DELHI_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays a small readability allowance`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of DELHI_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of DELHI_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 46 Delhi cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(DELHI_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Delhi ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(DELHI_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(DELHI_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Delhi match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: DELHI_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: DELHI_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: DELHI_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: DELHI_MAP }),
+    ];
+    const session = new GameSession({
+      map: DELHI_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20260308,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: DELHI_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    // ISS-051: the ranking keeps each HQ's station id so result screens can localize it
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, DELHI_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

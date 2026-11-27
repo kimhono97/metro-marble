@@ -6,8 +6,9 @@ import { MOSCOW_MAP } from './moscow/moscowMap';
 import { SINGAPORE_MAP } from './singapore/singaporeMap';
 import { LONDON_MAP } from './london/londonMap';
 import { BERLIN_MAP } from './berlin/berlinMap';
+import { DELHI_MAP } from './delhi/delhiMap';
 
-export const CITY_MAPS: CityMapSpec[] = [SEOUL_MAP, TOKYO_MAP, BEIJING_MAP, MOSCOW_MAP, SINGAPORE_MAP, LONDON_MAP, BERLIN_MAP];
+export const CITY_MAPS: CityMapSpec[] = [SEOUL_MAP, TOKYO_MAP, BEIJING_MAP, MOSCOW_MAP, SINGAPORE_MAP, LONDON_MAP, BERLIN_MAP, DELHI_MAP];
 
 export function getCityMapById(id: string): CityMapSpec {
   const found = CITY_MAPS.find((m) => m.id === id);
