@@ -12,6 +12,7 @@ export const EN_MESSAGES: MessageDict = {
   'common.seconds': '{sec}s',
   'common.roundsShort': '{rounds}R',
   'common.copied': 'Copied!',
+  'common.manual': 'Game Manual',
 
   // Lobby header & hub
   'lobby.subtitle': '3D Real-Geography Subway Transit Board Game',

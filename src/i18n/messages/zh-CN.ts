@@ -12,6 +12,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'common.seconds': '{sec}秒',
   'common.roundsShort': '{rounds}R',
   'common.copied': '已复制!',
+  'common.manual': '游戏手册',
 
   // Lobby header & hub
   'lobby.subtitle': '基于真实城市环线的 3D 地铁大富翁桌游',

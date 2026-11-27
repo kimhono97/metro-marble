@@ -753,8 +753,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       <button
         type="button"
         className="btn audio-toggle-btn"
-        aria-label="Game Manual"
-        title="Manual"
+        aria-label={t('common.manual')}
+        title={t('common.manual')}
         onClick={() => setShowManualModal(true)}
       >
         <UiIcon name="help" pos="solo" />

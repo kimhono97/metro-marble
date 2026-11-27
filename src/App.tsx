@@ -1779,8 +1779,8 @@ export function App() {
           <button
             type="button"
             className="btn audio-toggle-btn"
-            aria-label="Game Manual"
-            title="Manual"
+            aria-label={t('common.manual')}
+            title={t('common.manual')}
             onClick={() => setShowManual(true)}
           >
             <UiIcon name="help" pos="solo" />

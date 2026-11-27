@@ -14,6 +14,7 @@ export const KO_MESSAGES = {
   'common.seconds': '{sec}초',
   'common.roundsShort': '{rounds}R',
   'common.copied': '복사됨!',
+  'common.manual': '게임 매뉴얼',
 
   // Lobby header & hub
   'lobby.subtitle': '실제 도시 순환선 기반 3D 지하철 역세권 보드게임',

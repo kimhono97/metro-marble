@@ -12,6 +12,7 @@ export const JA_MESSAGES: MessageDict = {
   'common.seconds': '{sec}秒',
   'common.roundsShort': '{rounds}R',
   'common.copied': 'コピー完了!',
+  'common.manual': 'ゲームマニュアル',
 
   // Lobby header & hub
   'lobby.subtitle': '実在都市の環状線ベース 3D地下鉄ボードゲーム',

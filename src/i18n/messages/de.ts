@@ -12,6 +12,7 @@ export const DE_MESSAGES: MessageDict = {
   'common.seconds': '{sec} s',
   'common.roundsShort': '{rounds}R',
   'common.copied': 'Kopiert!',
+  'common.manual': 'Spielanleitung',
 
   // Lobby header & hub
   'lobby.subtitle': '3D-U-Bahn-Brettspiel mit echter Geografie',
