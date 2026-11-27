@@ -22,7 +22,15 @@
  *     cancels out. Measures win-rate separation between difficulty tiers.
  * The first map listed is the reference (Seoul by default); others are reported against it.
  */
-import { GameSession, PlayerAction, PlayerPort, PlayerView, RuleOptions } from '../src/core';
+import {
+  GameSession,
+  HYPER_RULE_OVERRIDES,
+  PlayerAction,
+  PlayerPort,
+  PlayerView,
+  RuleOptions,
+  SPEED_RULE_OVERRIDES,
+} from '../src/core';
 import { AiDifficulty, LocalAiAdapter } from '../src/ai/localAi';
 import { CITY_MAPS, getCityMapById } from '../src/maps';
 import type { CityMapSpec, GameState } from '../src/core';
@@ -31,35 +39,11 @@ import { dirname } from 'node:path';
 
 type ScenarioId = 'classic' | 'speed' | 'hyper' | 'trade' | 'takeover';
 
-const STANDARD_MARKET = { marketBeta: 0.1, marketMinFactor: 0.8, marketMaxFactor: 1.2 };
-const DYNAMIC_MARKET = { marketBeta: 0.2, marketMinFactor: 0.6, marketMaxFactor: 1.4 };
-
 /** Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes) */
 const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
   classic: { preset: 'classic' },
-  speed: {
-    preset: 'custom',
-    maxRounds: 20,
-    loopDirection: 'cw',
-    transferMode: 'choice',
-    buildRule: 'free',
-    maxBuildsPerTurn: 2,
-    settlementInterval: 3,
-    ...STANDARD_MARKET,
-  },
-  hyper: {
-    preset: 'custom',
-    maxRounds: 30,
-    loopDirection: 'ccw',
-    transferMode: 'choice',
-    startingCash: 2200,
-    buildRule: 'free',
-    maxBuildsPerTurn: 3,
-    settlementInterval: 3,
-    enableTakeover: true,
-    enableTrade: true,
-    ...DYNAMIC_MARKET,
-  },
+  speed: SPEED_RULE_OVERRIDES,
+  hyper: HYPER_RULE_OVERRIDES,
   trade: { preset: 'custom', enableTrade: true },
   takeover: { preset: 'custom', enableTakeover: true },
 };

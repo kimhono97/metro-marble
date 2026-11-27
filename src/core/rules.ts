@@ -22,6 +22,48 @@ export const CLASSIC_RULES: RuleOptions = {
   marketMaxFactor: 1.2,
 };
 
+/** Market volatility levels offered in the lobby (standard = classic defaults, dynamic = hyper) */
+export const STANDARD_MARKET_RULES: Partial<RuleOptions> = {
+  marketBeta: 0.1,
+  marketMinFactor: 0.8,
+  marketMaxFactor: 1.2,
+};
+export const DYNAMIC_MARKET_RULES: Partial<RuleOptions> = {
+  marketBeta: 0.2,
+  marketMinFactor: 0.6,
+  marketMaxFactor: 1.4,
+};
+
+/** Speed preset as rule overrides on top of CLASSIC_RULES (mirrors GameSetupScreen.applyPreset) */
+export const SPEED_RULE_OVERRIDES: Partial<RuleOptions> = {
+  preset: 'custom',
+  maxRounds: 20,
+  loopDirection: 'cw',
+  transferMode: 'choice',
+  startingCash: 1500,
+  buildRule: 'free',
+  maxBuildsPerTurn: 2,
+  settlementInterval: 3,
+  enableTakeover: false,
+  enableTrade: false,
+  ...STANDARD_MARKET_RULES,
+};
+
+/** Hyper preset as rule overrides on top of CLASSIC_RULES (mirrors GameSetupScreen.applyPreset) */
+export const HYPER_RULE_OVERRIDES: Partial<RuleOptions> = {
+  preset: 'custom',
+  maxRounds: 30,
+  loopDirection: 'ccw',
+  transferMode: 'choice',
+  startingCash: 2200,
+  buildRule: 'free',
+  maxBuildsPerTurn: 3,
+  settlementInterval: 3,
+  enableTakeover: true,
+  enableTrade: true,
+  ...DYNAMIC_MARKET_RULES,
+};
+
 /**
  * Rule I37: Dynamic market factor from cumulative stops.
  * factor = clamp(1 + beta * ln((stops + A) / (avgStops + A)), minFactor, maxFactor)
