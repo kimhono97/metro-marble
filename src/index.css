@@ -507,6 +507,78 @@ body,
   color: #94a3b8;
 }
 
+/* Daily seed challenge card (P-004) */
+.hub-daily {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hub-daily-btn {
+  width: 100%;
+  border-color: rgba(250, 204, 21, 0.45);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(66, 52, 12, 0.72) 100%);
+}
+
+.hub-daily-btn:hover {
+  border-color: rgba(250, 204, 21, 0.8);
+}
+
+.hub-daily-btn .hub-btn-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hub-daily-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
+}
+
+.hub-daily-record {
+  font-size: 12px;
+  color: #fde68a;
+  word-break: keep-all;
+}
+
+.hub-daily-streak,
+.result-daily-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #facc15;
+}
+
+.hub-daily-today {
+  align-self: flex-start;
+}
+
+.result-daily-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-weight: 700;
+  color: #facc15;
+}
+
+.result-daily-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
 .mode-switch-bar {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2699,6 +2771,7 @@ body,
   .setting-help-btn,
   .first-hint-actions .btn,
   .sound-room .btn,
+  .hub-daily-today,
   .roster-input {
     min-height: 40px;
   }

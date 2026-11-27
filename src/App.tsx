@@ -16,6 +16,7 @@ import {
   getPlayerNetWorth,
   getTakeoverCost,
   reconstructReplayState,
+  toUtcDateKey,
 } from './core';
 import { LocalAiAdapter } from './ai/localAi';
 import { getCityMapById } from './maps';
@@ -41,6 +42,13 @@ import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { soundEngine } from './audio/soundEngine';
 import { pickBgmAct } from './audio/bgmFlow';
 import { saveReplayToHistory } from './storage/replayStorage';
+import {
+  dailyResultFromReplay,
+  getDailyStreak,
+  loadDailyStore,
+  recordDailyResult,
+} from './storage/dailyStorage';
+import type { DailyOutcome } from './ui/hud/GameOverModal';
 import { saveRecentRoomCode } from './storage/recentRoomStorage';
 import {
   GameLaunchConfig,
@@ -561,6 +569,7 @@ export function App() {
   const [activeTimeoutSec, setActiveTimeoutSec] = useState<number>(0);
   const [timeLeftSec, setTimeLeftSec] = useState<number | null>(null);
   const [completedReplay, setCompletedReplay] = useState<ReplayRecord | null>(null);
+  const [dailyOutcome, setDailyOutcome] = useState<DailyOutcome | null>(null);
   const [showResultModal, setShowResultModal] = useState<boolean>(false);
 
   // 3D Replay viewer state
@@ -875,7 +884,12 @@ export function App() {
       resetBoardUi();
 
       const map = config.map;
-      const seed = Math.floor(Math.random() * 9000000) + 100000;
+      const seed = config.seed ?? Math.floor(Math.random() * 9000000) + 100000;
+      // Daily challenge (P-004): official only when started on its own UTC date
+      const daily = config.daily
+        ? { ...config.daily, practice: config.daily.date !== toUtcDateKey(Date.now()) }
+        : undefined;
+      setDailyOutcome(null);
       const playerInits: PlayerInit[] = config.slots.map((s) => ({
         id: s.id,
         name: s.name,
@@ -932,8 +946,18 @@ export function App() {
         .runToEnd()
         .then((finalState) => {
           if (finalState.phase === 'GAME_OVER') {
-            const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog() });
+            const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog(), daily });
             saveReplayToHistory(rep);
+            if (daily) {
+              const result = dailyResultFromReplay(rep, 0);
+              if (!daily.practice && result) {
+                const first = !loadDailyStore()[daily.date];
+                const store = recordDailyResult(daily.date, result);
+                setDailyOutcome({ official: true, first, streak: getDailyStreak(store, daily.date) });
+              } else {
+                setDailyOutcome({ official: false, first: false, streak: 0 });
+              }
+            }
             setCompletedReplay(rep);
             setShowResultModal(true);
           }
@@ -2495,6 +2519,7 @@ export function App() {
         <GameOverModal
           map={map}
           replay={completedReplay}
+          dailyOutcome={completedReplay.daily ? dailyOutcome : null}
           onOpenChart={() => {
             setShowResultModal(false);
             setShowChart(true);

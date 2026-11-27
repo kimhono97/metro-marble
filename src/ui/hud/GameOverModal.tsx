@@ -2,11 +2,25 @@ import React, { useState } from 'react';
 import { CityMapSpec, ReplayRecord } from '../../core';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
-import { downloadReplayJson, formatShareableSummary } from '../../storage/replayStorage';
+import {
+  downloadReplayJson,
+  formatDailyShareSummary,
+  formatShareableSummary,
+} from '../../storage/replayStorage';
+
+/** How a finished daily challenge (P-004) was recorded on this device */
+export interface DailyOutcome {
+  /** Counted as the day's record (false for practice runs of past dates) */
+  official: boolean;
+  /** First finished game of the day (the official record) */
+  first: boolean;
+  streak: number;
+}
 
 interface GameOverModalProps {
   map: CityMapSpec;
   replay: ReplayRecord;
+  dailyOutcome?: DailyOutcome | null;
   onOpenChart: () => void;
   onStartReplay: (replay: ReplayRecord) => void;
   onBackToLobby: () => void;
@@ -18,6 +32,7 @@ const MEDAL_ICONS = ['🥇', '🥈', '🥉', ''];
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   map,
   replay,
+  dailyOutcome,
   onOpenChart,
   onStartReplay,
   onBackToLobby,
@@ -29,7 +44,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   const unit = currencyUnit(map);
 
   const handleCopy = () => {
-    const text = formatShareableSummary(replay, mName, unit, locale);
+    const text = replay.daily
+      ? formatDailyShareSummary(replay, {
+          mapName: mName,
+          currencyUnit: unit,
+          formatWorth: (amount) => money(amount, map),
+          locale,
+          streak: dailyOutcome?.streak ?? 0,
+          appVersion: __APP_VERSION__,
+        })
+      : formatShareableSummary(replay, mName, unit, locale);
     void navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
@@ -41,6 +65,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         <div className="modal-header">
           <div>
             <h3><UiIcon name="trophy" />{t('gameover.title')}</h3>
+            {replay.daily && (
+              <p className="result-daily-title">
+                <UiIcon name="daily" />
+                {t(replay.daily.practice ? 'daily.resultPracticeTitle' : 'daily.resultTitle', {
+                  date: replay.daily.date,
+                })}
+              </p>
+            )}
             <p className="muted">
               {t('gameover.meta', {
                 mapName: mName,
@@ -90,9 +122,29 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           ))}
         </div>
 
+        {replay.daily && (
+          <p className="result-daily-note">
+            {replay.daily.practice || !dailyOutcome?.official
+              ? t('daily.practiceNote')
+              : dailyOutcome.first
+              ? t('daily.officialFirst')
+              : t('daily.officialRetry')}
+            {dailyOutcome?.official && dailyOutcome.streak > 0 && (
+              <span className="result-daily-streak">
+                <UiIcon name="streak" />
+                {t('daily.streak', { days: dailyOutcome.streak })}
+              </span>
+            )}
+          </p>
+        )}
+
         <div className="result-actions">
           <button className="btn btn-primary" onClick={handleCopy}>
-            {copied ? <><UiIcon name="check" />{t('gameover.copiedSummary')}</> : <><UiIcon name="copy" />{t('gameover.copySummary')}</>}
+            {copied ? (
+              <><UiIcon name="check" />{t(replay.daily ? 'daily.copiedResult' : 'gameover.copiedSummary')}</>
+            ) : (
+              <><UiIcon name="copy" />{t(replay.daily ? 'daily.copyResult' : 'gameover.copySummary')}</>
+            )}
           </button>
           <button className="btn btn-success" onClick={() => downloadReplayJson(replay)}>
             <UiIcon name="save" />{t('gameover.saveReplay')}

@@ -1,5 +1,5 @@
-import { ReplayRecord } from '../core';
-import { LocaleCode, translate } from '../i18n';
+import { DailyRuleVariant, ReplayRecord } from '../core';
+import { LocaleCode, MessageKey, translate } from '../i18n';
 
 const STORAGE_KEY = 'metro-marble:history:v1';
 const MAX_HISTORY = 20;
@@ -78,6 +78,66 @@ export function formatShareableSummary(
     }),
     translate(locale, 'share.summaryPlayAgain', { url: SHARE_APP_URL }),
   ];
+  return lines.join('\n');
+}
+
+/** i18n key of a daily challenge rule variant's name */
+export function dailyVariantLabelKey(variant: DailyRuleVariant): MessageKey {
+  if (variant === 'hyper') return 'lobby.preset.hyper';
+  if (variant === 'speedTrade') return 'daily.variant.speedTrade';
+  return 'lobby.preset.speed';
+}
+
+/** Link that opens a date's daily challenge (no `lang`, so each recipient keeps their language) */
+export function dailyChallengeUrl(date: string): string {
+  return `${SHARE_APP_URL}/?daily=${date}`;
+}
+
+/**
+ * Plain-text daily challenge result (P-004): date, city and rules, the player's rank and net worth,
+ * the streak, and a link to the same game. `playerIndex` is the player's seat (always 0 today).
+ */
+export function formatDailyShareSummary(
+  record: ReplayRecord,
+  params: {
+    mapName: string;
+    currencyUnit: string;
+    /** Formats a net worth with its currency, like the result screen; defaults to `1,234` + unit */
+    formatWorth?: (amount: number) => string;
+    locale: LocaleCode;
+    streak: number;
+    appVersion: string;
+    playerIndex?: number;
+  }
+): string {
+  const { mapName, currencyUnit, locale, streak, appVersion, playerIndex = 0 } = params;
+  const formatWorth = params.formatWorth ?? ((n: number) => `${n.toLocaleString()}${currencyUnit}`);
+  const daily = record.daily;
+  if (!daily) return formatShareableSummary(record, mapName, currencyUnit, locale);
+  const medals = ['🥇', '🥈', '🥉'];
+  const me = record.ranking.find((r) => r.playerIndex === playerIndex) ?? record.ranking[0];
+  const lines = [
+    `🚇 ${translate(locale, 'share.dailyHeader', { date: daily.date })}`,
+    translate(locale, 'share.dailyMeta', {
+      map: mapName,
+      rules: translate(locale, dailyVariantLabelKey(daily.variant)),
+      rounds: record.rules.maxRounds,
+    }),
+  ];
+  if (me) {
+    lines.push(
+      `${medals[me.rank - 1] ?? '🚉'} ${translate(locale, 'share.dailyResult', {
+        rank: me.rank,
+        players: record.players.length || record.ranking.length,
+        worth: formatWorth(me.worth),
+        unit: '',
+      })}${me.bankrupt ? ` · ${translate(locale, 'hud.bankrupt')}` : ''}`
+    );
+  }
+  if (daily.practice) lines.push(translate(locale, 'share.dailyPractice'));
+  else if (streak > 1) lines.push(translate(locale, 'share.dailyStreak', { days: streak }));
+  lines.push(translate(locale, 'share.dailyPlayLink', { url: dailyChallengeUrl(daily.date) }));
+  lines.push(`v${appVersion}`);
   return lines.join('\n');
 }
 
