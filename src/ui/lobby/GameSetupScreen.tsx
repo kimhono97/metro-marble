@@ -104,6 +104,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'Сити Рейл',
     aiPool: ['Центральное метро', 'Метро Экспресс', 'Урбан Транзит', 'Сити Рейл', 'Кольцевая линия', 'Скай Метро'],
   },
+  de: {
+    defaultHuman: 'Metro Transit',
+    defaultGuest: 'City Rail',
+    aiPool: ['Zentralmetro', 'Metro Express', 'Urban Transit', 'City Rail', 'Ringlinie', 'Sky Metro'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
