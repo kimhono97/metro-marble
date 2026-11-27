@@ -700,6 +700,7 @@ export const TOKYO_MAP: CityMapSpec = {
         'zh-TW': '隅田川',
         ru: 'Река Сумида',
         de: 'Sumida-Fluss',
+        hi: 'सुमिदा नदी',
       },
       points: SUMIDA_WORLD,
       width: SUMIDA_WIDTH,
@@ -714,6 +715,7 @@ export const TOKYO_MAP: CityMapSpec = {
         'zh-TW': '皇居護城河',
         ru: 'Ров Императорского дворца',
         de: 'Graben des Kaiserpalasts',
+        hi: 'शाही महल की खाई',
       },
       points: PALACE_MOAT,
       width: PALACE_MOAT_WIDTH,
@@ -731,6 +733,7 @@ export const TOKYO_MAP: CityMapSpec = {
         'zh-TW': '東京灣',
         ru: 'Токийский залив',
         de: 'Bucht von Tokio',
+        hi: 'टोक्यो खाड़ी',
       },
       // Tokyo Port shoreline from OpenStreetMap, fitted to the station layout (see tokyoBayOsm.ts)
       polygon: TOKYO_BAY_OSM_WATER,
@@ -740,7 +743,7 @@ export const TOKYO_MAP: CityMapSpec = {
     {
       id: 'shinobazu-pond',
       name: '시노바즈 연못',
-      i18n: { en: 'Shinobazu Pond', ja: '不忍池', 'zh-CN': '不忍池', 'zh-TW': '不忍池', ru: 'Пруд Синобадзу', de: 'Shinobazu-Teich' },
+      i18n: { en: 'Shinobazu Pond', ja: '不忍池', 'zh-CN': '不忍池', 'zh-TW': '不忍池', ru: 'Пруд Синобадзу', de: 'Shinobazu-Teich', hi: 'शिनोबाज़ु तालाब' },
       polygon: SHINOBAZU_POND,
     },
   ],
