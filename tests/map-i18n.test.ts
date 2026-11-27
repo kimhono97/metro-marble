@@ -95,6 +95,23 @@ describe('German currency formatting', () => {
   });
 });
 
+describe('Hindi currency formatting', () => {
+  // A rupee board at ₹6,000,000 (60 lakh) per core unit
+  const base = CITY_MAPS.find((m) => m.id === 'berlin')!;
+  const rupee = { ...base, currency: { code: 'INR', symbol: '₹', unitValue: 6_000_000 } };
+
+  it('uses lakh and crore with Indian digit grouping and the symbol first', () => {
+    expect(formatCurrency(1, rupee, 'hi')).toBe('₹60 लाख');
+    expect(formatCurrency(2, rupee, 'hi')).toBe('₹1.2 करोड़');
+    expect(formatCurrency(1500, rupee, 'hi')).toBe('₹900 करोड़');
+    expect(formatCurrency(-50, rupee, 'hi')).toBe('-₹30 करोड़');
+    expect(formatCurrency(0, rupee, 'hi')).toBe('₹0');
+    // Other cities keep their own symbol; large amounts group the Indian way
+    expect(formatCurrency(1500, CITY_MAPS.find((m) => m.id === 'seoul')!, 'hi')).toBe('₩15,000 करोड़');
+    expect(formatCurrency(250_000, rupee, 'hi')).toBe('₹1,50,000 करोड़');
+  });
+});
+
 /**
  * Generated player names (default human/guest and the AI pool) are fictional operators.
  * They must not borrow a real transit operator's brand: the in-game operator is fined,

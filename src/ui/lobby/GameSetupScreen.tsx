@@ -135,6 +135,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'City Rail',
     aiPool: ['Zentralmetro', 'Metro Express', 'Urban Transit', 'City Rail', 'Ringlinie', 'Sky Metro'],
   },
+  hi: {
+    defaultHuman: 'मेट्रो ट्रांज़िट',
+    defaultGuest: 'सिटी रेल',
+    aiPool: ['सेंट्रल मेट्रो', 'मेट्रो एक्सप्रेस', 'अर्बन ट्रांज़िट', 'सिटी रेल', 'लूप लाइन', 'स्काई मेट्रो'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {

@@ -16,10 +16,11 @@ import { ZH_CN_MESSAGES } from './messages/zh-CN';
 import { ZH_TW_MESSAGES } from './messages/zh-TW';
 import { RU_MESSAGES } from './messages/ru';
 import { DE_MESSAGES } from './messages/de';
+import { HI_MESSAGES } from './messages/hi';
 
 export type { LocaleCode, MessageKey };
 
-/** All 7 supported locales enabled in the UI selector */
+/** All 8 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -28,6 +29,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'zh-TW', label: '繁體中文' },
   { code: 'ru', label: 'Русский' },
   { code: 'de', label: 'Deutsch' },
+  { code: 'hi', label: 'हिन्दी' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -38,6 +40,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   'zh-TW': ZH_TW_MESSAGES,
   ru: RU_MESSAGES,
   de: DE_MESSAGES,
+  hi: HI_MESSAGES,
 };
 
 export function translate(
@@ -140,6 +143,21 @@ export function formatCurrency(
       return `${sign}${fmt(m)}${nbsp}Mio.${nbsp}${symbol}`;
     }
     return `${sign}${fmt(Math.round(absVal))}${nbsp}${symbol}`;
+  }
+
+  if (locale === 'hi') {
+    // Indian convention: symbol first, lakh (10^5) and crore (10^7) with Indian digit grouping
+    // (e.g. "₹60 लाख", "₹1.2 करोड़", "₹1,50,000 करोड़")
+    const fmt = (n: number) => n.toLocaleString('en-IN');
+    if (absVal >= 10_000_000) {
+      const crore = Number((absVal / 10_000_000).toFixed(2));
+      return `${sign}${symbol}${fmt(crore)} करोड़`;
+    }
+    if (absVal >= 100_000) {
+      const lakh = Number((absVal / 100_000).toFixed(2));
+      return `${sign}${symbol}${fmt(lakh)} लाख`;
+    }
+    return `${sign}${symbol}${fmt(Math.round(absVal))}`;
   }
 
   const eokUnit =
@@ -264,6 +282,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('en')) return 'en';
   if (lower.startsWith('ru')) return 'ru';
   if (lower.startsWith('de')) return 'de';
+  if (lower.startsWith('hi')) return 'hi';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||
@@ -315,7 +334,7 @@ function loadInitialLocale(): LocaleCode {
       const hit = resolveAvailableLocale(normalizeLocaleTag(saved));
       if (hit) return hit;
     }
-    // 3. Browser language auto-detection (ko / ja / zh-CN / zh-TW / ru / de, fallback en -> ko)
+    // 3. Browser language auto-detection (ko / ja / zh-CN / zh-TW / ru / de / hi, fallback en -> ko)
     if (typeof navigator !== 'undefined') {
       const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
       for (const lang of langs) {
