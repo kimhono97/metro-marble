@@ -175,6 +175,12 @@ export interface CityMapSpec {
   operatorNames?: LocalizedText<CityOperatorNames>;
   /** Real-world lat/lng center for 3D Globe pin placement & GPS nearest-city selection */
   geoCenter?: { lat: number; lng: number };
+  /**
+   * First UTC date (`YYYY-MM-DD`) on which the daily challenge may pick this city. Leave unset for
+   * cities that were in the rotation at the daily epoch; a city added later sets it to a date
+   * after its release so the challenges of earlier dates stay the same (src/core/daily.ts).
+   */
+  dailySince?: string;
   /** Optional city-themed BGM spec (real-instrument audio URL with procedural theme fallback) */
   bgm?: {
     url?: string;

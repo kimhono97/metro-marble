@@ -126,6 +126,43 @@ function result(rank: number, worth: number): DailyResult {
   return { rank, players: 4, worth, bankrupt: false, mapId: 'seoul', seed: 1, replayId: 'r', playedAt: '' };
 }
 
+describe('daily challenge eras: a city added later (dailySince)', () => {
+  const SEVEN = ['seoul', 'tokyo', 'beijing', 'moscow', 'singapore', 'london', 'berlin'];
+  const SINCE = '2026-12-01';
+  const cities = [...SEVEN, { id: 'delhi', dailySince: SINCE }];
+  const sinceDay = dateKeyToDayNumber(SINCE)!;
+  const before = DATES.filter((d) => dateKeyToDayNumber(d)! < sinceDay);
+  const after = DATES.filter((d) => dateKeyToDayNumber(d)! >= sinceDay);
+
+  it('keeps the seven-city schedule published before the new city joined', () => {
+    // The first two weeks as deployed with seven cities (v0.7.x)
+    expect(DATES.slice(0, 14).map((d) => getDailyChallenge(d, SEVEN)!.mapId)).toEqual([
+      'london', 'tokyo', 'singapore', 'beijing', 'moscow', 'seoul', 'berlin',
+      'singapore', 'london', 'tokyo', 'berlin', 'seoul', 'beijing', 'moscow',
+    ]);
+    for (const d of before) expect(getDailyChallenge(d, cities)).toEqual(getDailyChallenge(d, SEVEN));
+  });
+
+  it('rotates all eight cities from dailySince without a repeat across the boundary', () => {
+    const seq = [...before.slice(-1), ...after].map((d) => getDailyChallenge(d, cities)!.mapId);
+    for (let i = 1; i < seq.length; i++) expect(seq[i]).not.toBe(seq[i - 1]);
+    const eight = after.map((d) => getDailyChallenge(d, cities)!.mapId);
+    for (let b = 0; b + 8 <= eight.length; b += 8) expect(new Set(eight.slice(b, b + 8)).size).toBe(8);
+    // Seeds and rules depend on the date only
+    for (const d of after.slice(0, 30)) {
+      const a = getDailyChallenge(d, cities)!;
+      const b = getDailyChallenge(d, SEVEN)!;
+      expect([a.seed, a.variant, a.version]).toEqual([b.seed, b.variant, b.version]);
+    }
+  });
+
+  it('the shipped maps put every city with a dailySince after the epoch', () => {
+    for (const m of CITY_MAPS) {
+      if (m.dailySince) expect(dateKeyToDayNumber(m.dailySince)! > EPOCH_DAY, m.id).toBe(true);
+    }
+  });
+});
+
 describe('daily challenge records on this device', () => {
   afterEach(() => vi.unstubAllGlobals());
 

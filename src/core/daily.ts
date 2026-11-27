@@ -5,10 +5,14 @@
  * - City: rotation in blocks of N days (N = number of cities); each block is a seeded shuffle of
  *   all cities and never starts with the city that ended the previous block (no city two days
  *   in a row). City ids come from the caller (`CITY_MAPS`), never from this module.
+ * - Eras: a city added later joins the rotation on its `dailySince` date. Each such date starts
+ *   a new era with its own block rotation over the cities present by then, so adding a city
+ *   never changes the game of an earlier date; the first era keeps the original rotation.
  * - Rules (by UTC weekday): Mon–Fri Speed, Sat Speed + Trade, Sun Hyper.
  * - Seed: hash of the version tag and the date.
  *
  * Changing any of this changes which game a date produces: bump `DAILY_CHALLENGE_VERSION`.
+ * Adding a city with a future `dailySince` does not.
  */
 import { shuffleArray } from './rng';
 import { HYPER_RULE_OVERRIDES, SPEED_RULE_OVERRIDES } from './rules';
@@ -87,14 +91,50 @@ export function dailyRulesForVariant(variant: DailyRuleVariant): Partial<RuleOpt
   return { ...SPEED_RULE_OVERRIDES };
 }
 
-/** City order of every rotation block from block 0 up to `lastBlock` */
-function cityBlocks(mapIds: readonly string[], lastBlock: number): string[][] {
-  const ids = [...mapIds].sort();
+/** A city in the daily rotation: a bare id plays from the epoch, `dailySince` delays its entry */
+export type DailyCity = string | { id: string; dailySince?: string };
+
+interface DailyEra {
+  /** First day of the era (days since 1970-01-01) */
+  start: number;
+  /** Cities in the era's rotation, sorted */
+  ids: string[];
+  /** Salt of the era's block shuffle: empty for the first era, so its rotation never changes */
+  salt: string;
+}
+
+/** Eras from the epoch: a new one starts on every later `dailySince` date */
+function dailyEras(cities: readonly DailyCity[]): DailyEra[] {
+  const epoch = dateKeyToDayNumber(DAILY_EPOCH)!;
+  const entries = cities.map((c) => {
+    const id = typeof c === 'string' ? c : c.id;
+    const since = typeof c === 'string' || !c.dailySince ? epoch : dateKeyToDayNumber(c.dailySince);
+    if (since === null) throw new Error(`Bad dailySince for ${id}`);
+    return { id, since: Math.max(since, epoch) };
+  });
+  const starts = [...new Set(entries.map((e) => e.since))].sort((a, b) => a - b);
+  if (starts[0] !== epoch) starts.unshift(epoch);
+  return starts.map((start, i) => ({
+    start,
+    ids: entries.filter((e) => e.since <= start).map((e) => e.id).sort(),
+    salt: i === 0 ? '' : `|era ${dayNumberToDateKey(start)}`,
+  }));
+}
+
+/**
+ * City order of every rotation block of an era from block 0 up to `lastBlock`. A block never
+ * starts with the city that ended the one before it; the era's first block never starts with
+ * `before`, the city of the day before the era.
+ */
+function cityBlocks(era: DailyEra, lastBlock: number, before: string | null): string[][] {
   const blocks: string[][] = [];
   for (let b = 0; b <= lastBlock; b++) {
-    const [order] = shuffleArray(ids, hashString(`metro-marble-daily/${DAILY_CHALLENGE_VERSION}|cities|${b}`) || 1);
-    const prev = blocks[b - 1];
-    if (prev && order.length > 1 && order[0] === prev[prev.length - 1]) {
+    const [order] = shuffleArray(
+      era.ids,
+      hashString(`metro-marble-daily/${DAILY_CHALLENGE_VERSION}${era.salt}|cities|${b}`) || 1
+    );
+    const prevCity = b === 0 ? before : blocks[b - 1][blocks[b - 1].length - 1];
+    if (prevCity && order.length > 1 && order[0] === prevCity) {
       [order[0], order[1]] = [order[1], order[0]];
     }
     blocks.push(order);
@@ -102,15 +142,28 @@ function cityBlocks(mapIds: readonly string[], lastBlock: number): string[][] {
   return blocks;
 }
 
-/** The challenge of a UTC date (`YYYY-MM-DD`); null for malformed dates or dates before the epoch */
-export function getDailyChallenge(date: string, mapIds: readonly string[]): DailyChallenge | null {
+function dailyCity(day: number, eras: DailyEra[]): string | null {
+  let k = eras.length - 1;
+  while (k > 0 && eras[k].start > day) k--;
+  const era = eras[k];
+  if (era.ids.length === 0) return null;
+  const offset = day - era.start;
+  const n = era.ids.length;
+  const before = k > 0 ? dailyCity(era.start - 1, eras) : null;
+  const blocks = cityBlocks(era, Math.floor(offset / n), before);
+  return blocks[blocks.length - 1][offset % n];
+}
+
+/**
+ * The challenge of a UTC date (`YYYY-MM-DD`); null for malformed dates, dates before the epoch
+ * or an empty rotation
+ */
+export function getDailyChallenge(date: string, cities: readonly DailyCity[]): DailyChallenge | null {
   const day = dateKeyToDayNumber(date);
   const epoch = dateKeyToDayNumber(DAILY_EPOCH)!;
-  if (day === null || day < epoch || mapIds.length === 0) return null;
-  const offset = day - epoch;
-  const n = mapIds.length;
-  const blocks = cityBlocks(mapIds, Math.floor(offset / n));
-  const mapId = blocks[blocks.length - 1][offset % n];
+  if (day === null || day < epoch || cities.length === 0) return null;
+  const mapId = dailyCity(day, dailyEras(cities));
+  if (!mapId) return null;
   const variant = variantForDay(day);
   const seed = 100_000 + (hashString(`metro-marble-daily/${DAILY_CHALLENGE_VERSION}|seed|${date}`) % 9_000_000);
   return {
