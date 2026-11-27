@@ -62,7 +62,7 @@ export const ValueChartModal: React.FC<{
         <div className="modal-header">
           <div>
             <h3>{t('chart.title', { round: maxRound })}</h3>
-            <p className="muted" style={{ wordBreak: 'keep-all', margin: '4px 0 0', fontSize: 13 }}>
+            <p className="muted keep-words" style={{ margin: '4px 0 0', fontSize: 13 }}>
               {viewMode === 'compare' ? t('chart.descCompare') : t('chart.descCandle')}
             </p>
           </div>

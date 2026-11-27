@@ -2099,7 +2099,26 @@ body,
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: 12px;
   margin-bottom: 14px;
+}
+
+/* The title column may shrink so the header never pushes its buttons out of the card */
+.modal-header > div:first-child {
+  min-width: 0;
+}
+
+/*
+ * Korean keeps words whole (keep-all); Japanese and Chinese have no spaces, so keep-all would
+ * make a whole sentence unbreakable and overflow its box. Every language may still break a
+ * word that is longer than the line.
+ */
+.keep-words {
+  overflow-wrap: anywhere;
+}
+
+html:lang(ko) .keep-words {
+  word-break: keep-all;
 }
 
 .modal-header h3 {
@@ -2738,6 +2757,25 @@ body,
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.fullmap-header .modal-controls-row {
+  flex: 0 1 auto;
+  justify-content: flex-end;
+}
+
+/* Phones: the title takes the full width and the zoom / close buttons form one row below it */
+@media (max-width: 639px) {
+  .fullmap-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .fullmap-header .modal-controls-row {
+    justify-content: flex-start;
+  }
 }
 
 .fullmap-stage {

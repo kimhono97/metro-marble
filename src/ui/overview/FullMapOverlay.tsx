@@ -376,10 +376,10 @@ export const FullMapOverlay: React.FC<{
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
+        <div className="modal-header fullmap-header">
           <div>
             <h3>{t('map.fullTitle', { mapName: mapName(map) })}</h3>
-            <p className="muted" style={{ wordBreak: 'keep-all' }}>
+            <p className="muted keep-words">
               {t('map.fullHint')}
             </p>
           </div>

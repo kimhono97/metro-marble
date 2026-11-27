@@ -2558,7 +2558,7 @@ export function App() {
             <div className="modal-header">
               <div>
                 <h3>{t('exitConfirm.title')}</h3>
-                <p className="muted" style={{ wordBreak: 'keep-all' }}>
+                <p className="muted keep-words">
                   {sessionMode === 'single' || !onlineSnapshot
                     ? t('exitConfirm.desc', {
                         round: gameState.round,
