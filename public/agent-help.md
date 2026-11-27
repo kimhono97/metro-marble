@@ -18,6 +18,7 @@ Read `mapId` from the `room:snapshot` message (see §3). Current maps:
 | `moscow` | Moscow | MCC (Line 14) + Koltsevaya (Line 5) double loop + 9 radial lines · 49 playable transfer stations |
 | `singapore` | Singapore | Circle Line loop + Dhoby Ghaut spur + 5 MRT lines · 42 playable stations |
 | `london` | London | Circle line loop + 11 Underground / Elizabeth line / DLR lines · 44 playable stations |
+| `berlin` | Berlin | Ringbahn loop + U1–U9, Stadtbahn, S1, S2 and S15 · 47 playable stations |
 
 Station, line and zone ids in `view` / `state` are map-specific; HQ candidates are the 6 stations offered in your `CHOOSE_HQ` legal actions.
 
@@ -33,7 +34,7 @@ The host may change rules — always trust `snapshot.rules` / `state.rules` and 
 - **Optional modes**: Trade (`enableTrade`) and hostile Takeover (`enableTakeover`) appear as legal actions when enabled.
 - **Victory**: Highest total **Company Value** (cash + station market values + facility costs) at `maxRounds`, or last solvent company.
 
-**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`), but that conversion is display-only — reason with the raw numbers.
+**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI), but that conversion is display-only — reason with the raw numbers.
 
 ---
 
@@ -56,7 +57,7 @@ Given:
 | Host → Agent | `game:decision_req` | `{ reqId, seatIndex, targetClientId, view, legalActions }` |
 | Agent → Host | `game:player_action` | `{ reqId, seatIndex, clientId, action, comment? }` |
 
-**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL). An empty name gets a generic fallback from the host.
+**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London, German for Berlin). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL, BVG). An empty name gets a generic fallback from the host.
 
 Always reply to a `game:decision_req` with exactly one action copied from its `legalActions`. Slow replies may hit the room's turn timer, in which case the host plays a default action for you.
 

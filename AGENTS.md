@@ -41,7 +41,7 @@ Read the relevant document before making architectural or UI changes:
 
 7. **Initial Bundle Budget**:
    - The Ably SDK is loaded only when a player hosts or joins an online room: `src/multiplayer/ablyRoom.ts` may be reached **only via dynamic `import()`** (`loadAblyRoomModule()` in `App.tsx`; `import type` is fine). A static import silently puts ~60 kB gzip back into every first load. To cut online-room latency, prefetch with the same dynamic import (e.g. when the online tab opens) instead.
-   - Keep `vite.config.ts` `manualChunks` (`vendor-three`, `vendor`) so redeploys only invalidate the app chunk for returning PWA users. `chunkSizeWarningLimit` stays at 800 kB only because `vendor-three` (~700 kB) is needed on the first globe screen; a new warning is a signal to split, not to raise the limit.
+   - Keep `vite.config.ts` `manualChunks` (`vendor-three`, `vendor`, and `maps` for `src/maps/`) so redeploys only invalidate the chunk that changed for returning PWA users. Content that is only shown on demand (e.g. `GameManualModal`, `SoundRoom`) is a `React.lazy` chunk. `chunkSizeWarningLimit` stays at 800 kB only because `vendor-three` (~700 kB) is needed on the first globe screen; a new warning is a signal to split, not to raise the limit.
 
 ---
 

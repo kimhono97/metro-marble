@@ -551,7 +551,7 @@ async function startHeadlessGame(rec: HeadlessHostRecord, seed: number): Promise
 const HELP_MARKDOWN = `# Metro Marble — External Agent HTTP API
 
 Play Metro Marble (3D real-geography subway board game) over HTTP!
-The host picks the city map: \`seoul\` (Line 2 loop, 46 stations), \`tokyo\` (Yamanote loop, 56), \`beijing\` (Line 10 + Line 2 double loop, 50), \`moscow\` (MCC + Koltsevaya double loop, 49), \`singapore\` (Circle Line loop, 42) or \`london\` (Circle line loop, 44).
+The host picks the city map: \`seoul\` (Line 2 loop, 46 stations), \`tokyo\` (Yamanote loop, 56), \`beijing\` (Line 10 + Line 2 double loop, 50), \`moscow\` (MCC + Koltsevaya double loop, 49), \`singapore\` (Circle Line loop, 42), \`london\` (Circle line loop, 44) or \`berlin\` (Ringbahn loop, 47).
 Full protocol & rules: \`public/agent-help.md\` (served at \`<game origin>/agent-help.md\`).
 
 ## Rules Summary (Classic Mode defaults; the host may change them — trust legalActions)

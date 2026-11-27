@@ -1,6 +1,6 @@
 # 🚇 Metro Marble
 
-**English** | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md)
+**English** | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md)
 
 A **3D real-geography subway transit board game** built with **TypeScript, React, Three.js (React Three Fiber), and Ably Realtime**, deployed as an installable PWA.
 
@@ -10,21 +10,22 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 
 ## ✨ Key Features
 
-- **Real-Geography 3D Subway Boards (Seoul · Tokyo · Beijing · Moscow · Singapore · London)**:
+- **Real-Geography 3D Subway Boards (Seoul · Tokyo · Beijing · Moscow · Singapore · London · Berlin)**:
   - **Seoul**: Line 2 Loop + 12 interior lines (**13 lines · 46 playable transfer stations · 12 color zones · 32 cards**) with Han River & Saetgang waterways.
   - **Tokyo**: JR Yamanote Loop + 15 Metro/Toei/Chuo-Sobu/Yurikamome/Rinkai lines (**16 lines · 56 playable transfer stations · 152 total stops · 15 color zones · 32 cards**) with Sumida River, Tokyo Bay, and 5 reclaimed islands (Odaiba, Ariake, Toyosu, Tsukishima, Tennozu Isle).
   - **Beijing**: Line 10 (outer) + Line 2 (inner) double loop + 10 radial/cross lines (**12 lines · 50 playable transfer stations · 133 total stops · 14 color zones · 32 cards**) with the Tonghui River and Beihai & Zhongnanhai lakes.
   - **Moscow**: MCC (Line 14, outer) + Koltsevaya (Line 5, inner) double loop + 9 radial lines (**11 lines · 49 playable transfer stations · 85 total stops · 14 color zones · 32 cards**) with the Moskva and Yauza rivers.
   - **Singapore**: Circle Line loop (closed in 2026) with its Dhoby Ghaut spur + North–South, East–West, North East, Downtown and Thomson–East Coast lines (**6 lines · 42 playable stations · 100 total stops · 12 color zones · 32 cards**) with the Singapore and Kallang rivers, Marina Bay, the Singapore Strait, Sentosa and Pulau Brani.
   - **London**: Circle line loop + Central, Bakerloo, Victoria, Northern (both branches), Piccadilly, Jubilee, Elizabeth, Waterloo & City, District, DLR and Hammersmith & City lines (**12 lines · 44 playable stations · 97 total stops · 12 color zones · 32 cards**) with the River Thames and Regent's Canal.
-- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Paris, Taipei, Berlin and more coming soon).
+  - **Berlin**: S-Bahn Ringbahn loop + U1–U9, the Stadtbahn, the north–south S1/S2 tunnel and the S15 (opened 2026) (**14 lines · 47 playable stations · 123 total stops · 13 color zones · 32 cards**) with the Spree, the Landwehrkanal and the Berlin-Spandau Ship Canal.
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Paris, Taipei, Delhi and more coming soon).
 - **Rich Rule Presets & Custom Options**:
   - Presets: **Classic**, **Speed**, and **Hyper**
   - Customizable rules: Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
 - **1–4P Local Hot-Seat, Option-Aware AI (4 Tiers) & 4-AI Spectate**: Toggle Human/AI on all 4 seats for single-device pass-and-play, challenge `Novice` / `Easy` / `Normal` / `Hard` AIs, or spectate 4-AI matches.
 - **Online Multiplayer & External LLM Agent Support**: Create 6-character rooms over Ably Realtime (mixing human players, local AIs, and external LLM agents via [public/agent-help.md](./public/agent-help.md)).
 - **Deterministic 3D Replays (`metro-marble-replay/v1`)**: Seeded PRNG replays with variable playback speed (`0.5×`–`4×`), scrubber, export/share, and tabbed Net Worth & OHLC Candlestick charts.
-- **6-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
+- **7-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch** across UI, 3D station labels, cards, city-themed operator names, and in-game manual.
 - **Hybrid Web Audio Engine**: Calm city-themed traditional pentatonic BGM (with drop-in real-instrument audio file support) and zero-latency procedural SFX for lobby and in-game events.
 
 ---
@@ -34,7 +35,7 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
 Metro Marble follows a **Hexagonal Architecture** (see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Pure, deterministic TypeScript game engine with **zero UI/IO dependencies** (`PlayerPort` / `PresentationPort` boundaries). Runs identically in browsers and Node.js Vitest simulations.
-- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/` — each a `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/` — each a `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter` implementing `PlayerPort`.
 - `src/multiplayer/` — Ably Realtime host/guest rooms & `RemotePlayerAdapter`.
 - `src/ui/` — React Three Fiber 3D scene, 3D Globe lobby, responsive Mobile/Tablet/Desktop HUD, Trade/Chart/Manual modals.
@@ -74,7 +75,7 @@ npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
 
 ## 🗺️ Data & Credits
 
-- **Moscow river lines** (Moskva, Yauza), **London waterways** (River Thames, Regent's Canal) and **Singapore water geometry** (Singapore and Kallang rivers, Marina Reservoir, the southern coastline, Sentosa and Pulau Brani) and the **Tokyo Port shoreline** (canals, Tsukishima to Wakasu, Central Breakwater; fitted to the station layout) are derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) data — © OpenStreetMap contributors, available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game shows this credit under the full map and in the manual whenever one of these maps is used.
+- **Moscow river lines** (Moskva, Yauza), **London waterways** (River Thames, Regent's Canal), **Berlin waterways** (Spree, Landwehrkanal, Berlin-Spandau Ship Canal) and **Singapore water geometry** (Singapore and Kallang rivers, Marina Reservoir, the southern coastline, Sentosa and Pulau Brani) and the **Tokyo Port shoreline** (canals, Tsukishima to Wakasu, Central Breakwater; fitted to the station layout) are derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) data — © OpenStreetMap contributors, available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game shows this credit under the full map and in the manual whenever one of these maps is used.
 - **Globe landmasses** come from [Natural Earth](https://www.naturalearthdata.com/) (public domain) via the `world-atlas` package (ISC).
 - **Fonts**: Noto Sans family (SIL Open Font License), loaded from Google Fonts.
 - Station names, line names and line colours refer to the real networks for orientation only. Metro Marble is an independent project and is not affiliated with or endorsed by any transit operator; player operator names are fictional.
