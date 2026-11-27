@@ -1,4 +1,4 @@
-export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru';
+export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'de';
 
 export type LocalizedText<T = string> = Partial<Record<LocaleCode, T>>;
 
@@ -130,6 +130,7 @@ export type BgmThemeId =
   | 'moscow'
   | 'singapore'
   | 'london'
+  | 'berlin'
   | 'default'
   | 'tokyoA'
   | 'tokyoB'
@@ -148,7 +149,10 @@ export type BgmThemeId =
   | 'singaporeC'
   | 'londonA'
   | 'londonB'
-  | 'londonC';
+  | 'londonC'
+  | 'berlinA'
+  | 'berlinB'
+  | 'berlinC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

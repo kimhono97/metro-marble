@@ -12,6 +12,7 @@ export const RU_MESSAGES: MessageDict = {
   'common.seconds': '{sec} с',
   'common.roundsShort': '{rounds}R',
   'common.copied': 'Скопировано!',
+  'common.manual': 'Руководство по игре',
 
   // Lobby header & hub
   'lobby.subtitle': 'Настольная 3D-игра о метро на реальных картах городов',

@@ -37,11 +37,14 @@ const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
   hyper: 'presetHyper',
 };
 import { AudioControlButton } from '../hud/AudioControlButton';
-import { GameManualModal } from '../hud/GameManualModal';
 import { soundEngine } from '../../audio/soundEngine';
 
 /** Lobby sound room (music button on the globe); loaded only when opened */
 const SoundRoom = React.lazy(() => import('./SoundRoom'));
+// The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
+const GameManualModal = React.lazy(() =>
+  import('../hud/GameManualModal').then((m) => ({ default: m.GameManualModal }))
+);
 
 export interface PlayerSlotConfig {
   id: string;
@@ -126,6 +129,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultHuman: 'Метро Транзит',
     defaultGuest: 'Сити Рейл',
     aiPool: ['Центральное метро', 'Метро Экспресс', 'Урбан Транзит', 'Сити Рейл', 'Кольцевая линия', 'Скай Метро'],
+  },
+  de: {
+    defaultHuman: 'Metro Transit',
+    defaultGuest: 'City Rail',
+    aiPool: ['Zentralmetro', 'Metro Express', 'Urban Transit', 'City Rail', 'Ringlinie', 'Sky Metro'],
   },
 };
 
@@ -428,14 +436,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.parisSub'),
         lat: 48.8566,
         lng: 2.3522,
-        available: false,
-      },
-      {
-        id: 'berlin',
-        name: t('city.berlin'),
-        subtitle: t('city.berlinSub'),
-        lat: 52.52,
-        lng: 13.405,
         available: false,
       },
       {
@@ -819,8 +819,8 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       <button
         type="button"
         className="btn audio-toggle-btn"
-        aria-label="Game Manual"
-        title="Manual"
+        aria-label={t('common.manual')}
+        title={t('common.manual')}
         onClick={() => setShowManualModal(true)}
       >
         <UiIcon name="help" pos="solo" />
@@ -1874,7 +1874,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         </div>
       )}
-      {showManualModal && <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />}
+      {showManualModal && (
+        <React.Suspense fallback={null}>
+          <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />
+        </React.Suspense>
+      )}
     </div>
   );
 };

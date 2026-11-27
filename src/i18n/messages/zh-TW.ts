@@ -12,6 +12,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'common.seconds': '{sec}秒',
   'common.roundsShort': '{rounds}R',
   'common.copied': '已複製!',
+  'common.manual': '遊戲手冊',
 
   // Lobby header & hub
   'lobby.subtitle': '基於真實城市環線的 3D 地鐵大富翁桌遊',

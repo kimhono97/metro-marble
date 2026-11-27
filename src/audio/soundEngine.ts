@@ -363,6 +363,46 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     ],
   },
 
+  // Berlin: Weimar-cabaret foxtrot in D minor (64 steps = 4 bars of 16), original material.
+  // Charleston-rhythm melody (onsets on 1, the "a" of 1, 2 and the "and" of 2) over a minor line
+  // cliché (Dm - DmM7 - Dm7 - Dm6 | Gm6 - E7 | A7 - Dm) with chromatic passing tones (G#, Eb).
+  // Bandoneon-like reed lead (detuned saws + vibrato), banjo-like after-beat chord plucks, two-beat
+  // bass with chromatic approach notes, and brushes accenting the Charleston "and" of beat 2.
+  berlin: {
+    tempoMs: 150,
+    timbre: 'koto',
+    lead: 'synthLead',
+    leadGain: 0.13,
+    melody: [
+      // Bar 1 (Dm | DmM7)
+      65, null, null, 64, 65, null, 69, null, 74, null, null, null, 73, null, null, null,
+      // Bar 2 (Dm7 | Dm6): chromatic lower neighbour G# on the way back to A
+      72, null, null, 71, 72, null, 69, null, 71, null, 69, 68, 69, null, null, null,
+      // Bar 3 (Gm6 | E7): climb to the flat-nine F over E7
+      70, null, null, 69, 70, null, 74, null, 68, null, 71, null, 74, null, 77, null,
+      // Bar 4 (A7 | Dm): chromatic descent E-Eb-D-C# home to D
+      76, null, null, 75, 74, null, 73, null, 74, null, null, null, 69, null, null, null,
+    ],
+    // After-beat stabs on beats 2 and 4: the inner line cliché (D-C#-C-B) under a held F
+    harmony: [
+      null, null, null, null, 62, null, 65, null, null, null, null, null, 61, null, 65, null,
+      null, null, null, null, 60, null, 65, null, null, null, null, null, 59, null, 65, null,
+      null, null, null, null, 58, null, 64, null, null, null, null, null, 56, null, 62, null,
+      null, null, null, null, 61, null, 67, null, null, null, null, null, 62, null, 65, null,
+    ],
+    bass: [
+      50, null, null, null, null, null, null, null, 45, null, null, null, null, null, null, null,
+      50, null, null, null, null, null, null, null, 45, null, null, null, null, null, 42, null,
+      43, null, null, null, null, null, null, null, 40, null, null, null, null, null, 44, null,
+      45, null, null, null, null, null, null, null, 50, null, null, null, 45, null, null, null,
+    ],
+    perc: [
+      'K', null, 'H', null, 'T', null, 'K', 'H', 'K', null, 'H', null, 'T', null, 'H', 'H',
+    ],
+    // The sustained reed lead reads louder than the other cities' plucks; match their loudness
+    targetRms: 0.1,
+  },
+
   default: {
     tempoMs: 185,
     timbre: 'lounge',

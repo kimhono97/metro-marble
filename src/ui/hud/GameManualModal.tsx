@@ -592,6 +592,100 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
       ],
     },
   },
+  de: {
+    modalTitle: 'Metro Marble – Spielanleitung',
+    modalSubtitle: '3D-U-Bahn-Strategiebrettspiel mit echter Geografie',
+    closeLabel: 'Schließen',
+    tabs: {
+      basics: 'Grundlagen',
+      economy: 'Wirtschaft',
+      options: 'Regeloptionen',
+      controls: 'Steuerung & Online',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. Zentrale gründen & Abfahrt',
+          items: [
+            'Zu Spielbeginn wählen die Betreiber in umgekehrter Zugreihenfolge 1 von {hqCount} Kandidatenstationen als Zentrale zum Einheitspreis ({hqPrice}).',
+            'Die Bahnen starten an ihrer Zentrale und fahren auf der Ringlinie ({loops}) und den inneren Linien so viele Felder, wie die Summe von 2 Würfeln zeigt.',
+          ],
+        },
+        {
+          title: '2. Umstiege & Halte',
+          items: [
+            'Sowohl die {cells} spielbaren Umsteigestationen als auch die Zwischenhalte (Punkte) zählen je 1 Feld. Landest du auf einem Punkt, fährst du bis zur nächsten spielbaren Station weiter.',
+            'Beim Standard-Pflichtumstieg wechseln die Bahnen an Umsteigestationen im Uhrzeigersinn (nach rechts) die Linie.',
+          ],
+        },
+        {
+          title: '3. Abrechnungstag & Sieg',
+          items: [
+            'Alle 5 Züge (oder im eingestellten Abstand) kassierst du eine Fahrgeldabrechnung von {settlement} und ziehst eine Nachrichten-/Bekanntmachungskarte. Sind noch freie Stationen übrig, darfst du 1 davon per Ausschreibung kaufen.',
+            'Die Partie endet nach der letzten Runde oder wenn nur noch 1 Betreiber übrig ist. Der höchste Gesamtwert (Bargeld + Stationswert + Anlagen) gewinnt.',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Stationsarten & Nutzungsgebühr',
+          items: [
+            'Farbzonen: Besitzt du alle Stationen einer Farbzone, verdoppelt sich die Grundgebühr und du kannst Anlagen der Stufen 1–4 bis zum Großbahnhof (Stufe 5 ★) bauen.',
+            'Umsteigeknoten ({hubCount}): Die Gebühr steigt stark mit der Zahl deiner Knoten: {hubRents}.',
+            'Sehenswürdigkeiten ({landmarkCount}): Die Gebühr beträgt Augensumme × {landmarkOne} (1 im Besitz) oder Augensumme × {landmarkTwo} (beide im Besitz).',
+          ],
+        },
+        {
+          title: 'Dynamischer Markt & Auktionen',
+          items: [
+            'Häufig angefahrene Stationen erhalten höhere Marktfaktoren, ruhige Stationen fallen (Standard ±20%, Dynamisch ±40%, Fest 0%).',
+            'Lehnst du den Kauf einer freien Station ab, startet sofort eine offene Auktion unter allen aktiven Betreibern.',
+          ],
+        },
+        {
+          title: 'Hypothek, Verkauf & Bankrott',
+          items: [
+            'Fehlt dir Bargeld, kannst du Anlagen für 50% verkaufen oder unbebaute Stationen für 50% des Grundpreises beleihen.',
+            'Beliehene Stationen bringen keine Nutzungsgebühr und lassen sich für 110% des Hypothekenwerts auslösen. Kannst du deine Schulden nicht decken, bist du bankrott.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Fahrt- & Umstiegsoptionen',
+          items: [
+            'Ringrichtung: Spiele im Uhrzeigersinn (Wechsel nach rechts) oder gegen den Uhrzeigersinn (Wechsel nach links).',
+            'Umstiegsmodus: Pflichtumstieg (Standard), Wahlumstieg (Abfahrtslinie vor dem Würfeln wählen) oder Zufallsumstieg (deterministische Linienwahl).',
+          ],
+        },
+        {
+          title: 'Bau- & Verhandlungsoptionen',
+          items: [
+            'Bauregel & Limit: Wähle Nur Monopol oder Freier Bau sowie ein Baulimit pro Zug (unbegrenzt oder 1–3 pro Zug).',
+            'Feindliche Übernahme: Nach Zahlung der Nutzungsgebühr auf einer normalen Station eines Gegners (unter Großbahnhof-Stufe 5, nicht beliehen) kannst du sie für 2× (Marktpreis + Anlagenkosten) übernehmen.',
+            'Stationstausch: Schlage in deinem Zug einen 1:1-Tausch aus unbebauten Stationen und Bargeld vor (einmal pro Gegner und Zug).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: '3D-Kamera & Tastenkürzel',
+          items: [
+            'Maus: Links ziehen (drehen) · Mausrad (zoomen) · Rechts ziehen (verschieben) · Station anklicken (Details & Fokus).',
+            'Touch: Mit 1 Finger ziehen (drehen) · Zwei Finger (zoomen) · Station antippen (Detailansicht öffnen).',
+            'Tastatur: Leertaste (Würfeln / Zug beenden) · M (Strategiekarte) · Esc (Fenster schließen).',
+          ],
+        },
+        {
+          title: 'KI zuschauen & Online-Mehrspieler',
+          items: [
+            'Stell P1 in der Einzelspiel-Einrichtung auf [Lokale KI], um einer Partie mit 4 KIs zuzuschauen.',
+            'Erstelle einen Online-Raum, um einen 6-stelligen Code oder Einladungslink mit Freunden zu teilen, oder lade externe LLM-Agenten über den Agenten-Prompt ein.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 /**

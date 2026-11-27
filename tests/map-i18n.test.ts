@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -78,6 +78,20 @@ describe('Russian currency formatting', () => {
     expect(formatCurrency(50, moscow, 'ru')).toBe(`250${nb}млн${nb}₽`);
     expect(formatCurrency(-50, moscow, 'ru')).toBe(`-250${nb}млн${nb}₽`);
     expect(formatCurrency(0, moscow, 'ru')).toBe(`0${nb}₽`);
+  });
+});
+
+describe('German currency formatting', () => {
+  const berlin = CITY_MAPS.find((m) => m.id === 'berlin')!;
+  const nb = ' ';
+
+  it('uses a decimal comma, Mio./Mrd. and the symbol after the number', () => {
+    expect(formatCurrency(1500, berlin, 'de')).toBe(`90${nb}Mio.${nb}€`);
+    expect(formatCurrency(25, berlin, 'de')).toBe(`1,5${nb}Mio.${nb}€`);
+    expect(formatCurrency(20000, berlin, 'de')).toBe(`1,2${nb}Mrd.${nb}€`);
+    expect(formatCurrency(1, berlin, 'de')).toBe(`60.000${nb}€`);
+    expect(formatCurrency(-50, berlin, 'de')).toBe(`-3${nb}Mio.${nb}€`);
+    expect(formatCurrency(0, berlin, 'de')).toBe(`0${nb}€`);
   });
 });
 
@@ -105,6 +119,9 @@ const REAL_OPERATOR_BRANDS = [
   // London
   'TfL', 'Transport for London', 'London Underground', '런던 지하철', 'ロンドン地下鉄', '伦敦地铁', '倫敦地鐵',
   'Лондонское метро', 'Arriva', 'Go-Ahead', 'Network Rail',
+  // Berlin / Germany
+  'BVG', 'Berliner Verkehrsbetriebe', 'S-Bahn Berlin', 'Deutsche Bahn', 'DB Regio', 'VBB', 'ODEG',
+  '베를린 교통공사', 'ベルリン交通局', '柏林交通公司', '柏林交通公司', 'Берлинские транспортные предприятия',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {
