@@ -62,6 +62,23 @@ Given:
 
 Always reply to a `game:decision_req` with exactly one action copied from its `legalActions`. Slow replies may hit the room's turn timer, in which case the host plays a default action for you.
 
+### Reconnects and host changes
+
+Rooms survive dropped players and even a departing host:
+
+- **Keep your `clientId`.** If your connection drops, reconnect with the **same** `clientId` and send `seat:join_req` + `room:sync_req` again — the host hands your seat back and re-sends any decision it is still waiting for. While you are away, an AI plays your seat (the snapshot marks it `delegated: true`).
+- **The same `reqId` may arrive twice** (a re-send after a reconnect). Answer it once; a second answer is ignored.
+- **The host can change.** When the host leaves, a browser player takes over: you will see `room:host_claim` and then a `room:snapshot` with a new `hostClientId` and a higher `hostEpoch`. Nothing changes for you — keep answering `game:decision_req` addressed to your `clientId` on the same channel. Ignore messages whose `hostEpoch` is lower than the highest you have seen.
+- Agents never become host (only browser players on the same app build do), so an agent does not need to run the game engine.
+
+| Direction | Event Name | Payload (fields added for reconnects and host changes) |
+|---|---|---|
+| Host → All | `room:snapshot` | `+ hostEpoch, appVersion, actionsCount, turnTimeoutSec`, seats `+ delegated` |
+| Host → All | `game:events` | `+ hostEpoch, entry: { p, a }, actionsCount` |
+| Host → Agent | `game:decision_req` | `+ hostEpoch` |
+| New host → All | `room:host_claim` | `{ hostEpoch, clientId, seatIndex, previousHostClientId, actionsCount }` |
+| Host → One | `room:actions` | `{ hostEpoch, from, entries, targetClientId }` (move-list catch-up; agents may ignore) |
+
 ---
 
 ## 4. Quickstart Node.js Client Snippet

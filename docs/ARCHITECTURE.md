@@ -87,8 +87,10 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 
 ### 4.1 Online Multiplayer & External Agents (`src/multiplayer/`, `api/`, `scripts/`)
 - `protocol.ts` — room seats (`host` / `local_ai` / `remote`), snapshots, and message types (`SeatJoinRequest`, `GameEvents`, `DecisionRequest`, `PlayerAction`) on channel `metro-marble:room:<ROOM_CODE>`.
-- `ablyRoom.ts` — `AblyHostRoom` runs the authoritative `GameSession` and broadcasts events; `AblyGuestRoom` mirrors state for joined browsers.
-- `remotePlayerAdapter.ts` — `RemotePlayerAdapter` implements `PlayerPort` by forwarding decision requests over Ably.
+- `onlineRoom.ts` — `OnlineRoom`, one controller for host and guests: the host runs the authoritative `GameSession` and broadcasts every move with the resulting state; guests mirror the state **and the move list**. When the host disappears, the lowest-seat browser guest on the same build takes over (P-006): it rebuilds the session from seed + moves (`GameSession` `resume`, checked with `stateFingerprint`), bumps `hostEpoch`, and everyone ignores messages from an older epoch. A returning old host rejoins as a regular player. Free of UI/i18n — it reports notice codes and snapshots; `roomEvents.ts` (pure) picks the successor and turns snapshot changes into log lines.
+- `transport.ts` — `RoomTransport` port. `ablyRoom.ts` (`AblyTransport`, reached only via dynamic `import()`) is the production adapter; `memoryTransport.ts` is an in-memory bus (drops, partitions, delayed presence leave) used by `tests/online-room.test.ts`.
+- `remotePlayerAdapter.ts` / `delegatingPort.ts` — a remote seat is a `PlayerPort` that forwards decision requests (re-sent after a reconnect) and, while its player is away, lets a stand-in `LocalAiAdapter` play (`delegated` in the snapshot).
+- **Reconnects**: a device reuses its `clientId` per room code (`src/storage/roomClientStorage.ts`, 24 h), so a reload gets the seat back. Connection changes go to every client's live log and the banner.
 - **Auth**: clients only ever use `/api/ably-token` (Vercel function `api/ably-token.ts`, mirrored by dev middleware in `vite.config.ts`), which issues short-lived TokenRequests scoped to `metro-marble:*`. `ABLY_API_KEY` never reaches the client bundle.
 - **External LLM agents**: protocol guide at `public/agent-help.md`; `scripts/agent-bridge.ts` (`npm run bridge`, `:5174`) is a local HTTP bridge that hosts Ably rooms (with optional `LocalAiAdapter` seats) and lets agents join and play over plain HTTP (`/help`, `/host-room`, `/room-status`, `/join`, `/wait`, `/act`).
 
@@ -151,7 +153,7 @@ metro-marble/
 │   │   ├── berlin/        # Ringbahn loop + U1–U9, Stadtbahn, S1, S2, S15, Spree, Landwehrkanal & ship canal
 │   │   └── delhi/         # Pink Line ring + Yellow, Blue, Red, Violet, Green lines & Airport Express, Yamuna
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
-│   ├── multiplayer/       # Ably protocol, host/guest rooms, RemotePlayerAdapter
+│   ├── multiplayer/       # Room protocol, OnlineRoom (host/guest + handover), transport port + Ably/in-memory adapters
 │   ├── audio/             # Hybrid BGM + procedural SFX engine
 │   ├── storage/           # Replay history & daily challenge records, import/export
 │   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW,ru,de,hi}.ts
@@ -171,7 +173,8 @@ metro-marble/
 │   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
 │   ├── i18n-share.test.ts # Shareable summaries follow the UI locale
 │   ├── daily.test.ts      # Daily challenge schedule, determinism, device records, share text
-│   └── label-placement.test.ts # 2D map labels stay clear of each other in every map × locale
+│   ├── label-placement.test.ts # 2D map labels stay clear of each other in every map × locale
+│   └── online-room.test.ts # Online rooms over the in-memory bus: drops, stand-in AI, host handover, partitions
 ├── index.html
 ├── package.json
 ├── tsconfig.json
