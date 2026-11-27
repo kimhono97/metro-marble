@@ -616,9 +616,9 @@ export const DELHI_MAP: CityMapSpec = {
   i18n: DELHI_MAP_I18N,
   operatorNames: DELHI_OPERATOR_NAMES,
   geoCenter: { lat: 28.6139, lng: 77.209 },
-  // Joins the daily challenge rotation on the first UTC day after the v0.8.0 deploy, so the
-  // challenges of earlier dates keep their seven-city schedule (set at release time)
-  dailySince: '2026-12-01',
+  // Joins the daily challenge rotation on the first UTC day after the v0.8.0 deploy
+  // (2026-11-27), so the challenges of earlier dates keep their seven-city schedule
+  dailySince: '2026-11-28',
   bgm: {
     theme: 'delhi',
     // Three-act score (P-009): in-game acts follow the music style in the audio settings
