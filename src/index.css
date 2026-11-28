@@ -1989,10 +1989,12 @@ body,
 }
 
 /* Graphics Settings Popover & FPS / Low-FPS Banner (P-015) */
-.gfx-popover {
-  width: min(300px, calc(100vw - 24px));
-  max-height: min(76dvh, 520px);
+.audio-popover.gfx-popover {
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(84dvh, 640px);
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
 }
 
 .gfx-warn-btn {
@@ -2100,9 +2102,18 @@ body,
 }
 
 .gfx-seg-btn {
-  padding: 4px 6px;
+  min-width: 0;
+  padding: 5px 4px;
   font-size: 11px;
   justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gfx-preset-group .audio-style-btn {
+  min-width: 0;
+  padding: 5px 4px;
 }
 
 .gfx-check-row {
