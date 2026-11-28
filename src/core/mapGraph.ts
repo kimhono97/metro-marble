@@ -265,38 +265,119 @@ export class MapGraph {
     return { lineId: this.map.loopLineId, dir: this.loopForwardDir };
   }
 
-  /** Walk forward along current departure line until landing on a cell of target kind */
+  /**
+   * Shortest-path (BFS) walk along valid track directions to the nearest cell of `kind`
+   * (ISS-057: staying on a single line spins forever on a loop line when no station of `kind`
+   * lies on the loop). Transfers happen only at playable cells; omitted dots continue straight.
+   * Ties in station step count prefer continuing along the current line.
+   */
   walkToNearestKind(
     startStationId: string,
     departLineId: string,
     departDir: 1 | -1,
     kind: StationKind
   ): WalkResult {
-    let curStation = startStationId;
-    let curLine = departLineId;
-    let curDir = departDir;
-    let arrivedLine = departLineId;
-    let arrivedDir = departDir;
-    const path: string[] = [startStationId];
+    interface BfsNode {
+      stationId: string;
+      lineId: string;
+      dir: 1 | -1;
+      arrivedLine: string;
+      arrivedDir: 1 | -1;
+      parent: BfsNode | null;
+    }
 
-    for (let safety = 0; safety < 200; safety++) {
-      const res = this.stepOne(curStation, curLine, curDir);
-      curStation = res.stationId;
-      curLine = res.lineId;
-      curDir = res.dir;
-      arrivedLine = res.endedBranch ? res.oldLineId : res.lineId;
-      arrivedDir = res.endedBranch ? res.oldDir : res.dir;
-      path.push(curStation);
-      const st = this.map.stations[curStation];
-      if (st.isCell && st.deed?.kind === kind) {
-        break;
+    const root: BfsNode = {
+      stationId: startStationId,
+      lineId: departLineId,
+      dir: departDir,
+      arrivedLine: departLineId,
+      arrivedDir: departDir,
+      parent: null,
+    };
+
+    const visitedCells = new Set<string>([startStationId]);
+    const visitedDots = new Set<string>();
+    const queue: BfsNode[] = [root];
+
+    const outgoingMoves = (node: BfsNode): Array<{ lineId: string; dir: 1 | -1 }> => {
+      const st = this.map.stations[node.stationId];
+      if (!st?.isCell) {
+        return [{ lineId: node.lineId, dir: node.dir }];
+      }
+      const arms = this.getValidOutgoingArms(node.stationId);
+      const preferred = arms.find((a) => a.lineId === node.lineId && a.dir === node.dir);
+      const moves: Array<{ lineId: string; dir: 1 | -1 }> = [];
+      if (preferred) moves.push({ lineId: preferred.lineId, dir: preferred.dir });
+      for (const a of arms) {
+        if (preferred && a.lineId === preferred.lineId && a.dir === preferred.dir) continue;
+        moves.push({ lineId: a.lineId, dir: a.dir });
+      }
+      return moves;
+    };
+
+    let head = 0;
+    let found: BfsNode | null = null;
+    while (head < queue.length && !found) {
+      const cur = queue[head++];
+      for (const move of outgoingMoves(cur)) {
+        const res = this.stepOne(cur.stationId, move.lineId, move.dir);
+        const arrivedLine = res.endedBranch ? res.oldLineId : res.lineId;
+        const arrivedDir = res.endedBranch ? res.oldDir : res.dir;
+        const nextSt = this.map.stations[res.stationId];
+        if (!nextSt) continue;
+
+        const nextNode: BfsNode = {
+          stationId: res.stationId,
+          lineId: res.lineId,
+          dir: res.dir,
+          arrivedLine,
+          arrivedDir,
+          parent: cur,
+        };
+
+        if (nextSt.isCell && nextSt.deed?.kind === kind) {
+          found = nextNode;
+          break;
+        }
+
+        if (nextSt.isCell) {
+          if (visitedCells.has(res.stationId)) continue;
+          visitedCells.add(res.stationId);
+          queue.push(nextNode);
+        } else {
+          const dotKey = `${res.stationId}:${res.lineId}:${res.dir}`;
+          if (visitedDots.has(dotKey)) continue;
+          visitedDots.add(dotKey);
+          queue.push(nextNode);
+        }
       }
     }
-    const next = this.getExit(curStation, arrivedLine, arrivedDir);
+
+    if (!found) {
+      const next = this.getExit(startStationId, departLineId, departDir);
+      return {
+        stopStationId: startStationId,
+        arrivedLineId: departLineId,
+        arrivedDir: departDir,
+        nextLineId: next.lineId,
+        nextDir: next.dir,
+        path: [startStationId],
+      };
+    }
+
+    const path: string[] = [];
+    let cursor: BfsNode | null = found;
+    while (cursor) {
+      path.push(cursor.stationId);
+      cursor = cursor.parent;
+    }
+    path.reverse();
+
+    const next = this.getExit(found.stationId, found.arrivedLine, found.arrivedDir);
     return {
-      stopStationId: curStation,
-      arrivedLineId: arrivedLine,
-      arrivedDir,
+      stopStationId: found.stationId,
+      arrivedLineId: found.arrivedLine,
+      arrivedDir: found.arrivedDir,
       nextLineId: next.lineId,
       nextDir: next.dir,
       path,

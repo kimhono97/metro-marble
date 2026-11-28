@@ -1742,3 +1742,40 @@ describe('Madrid Map (Línea 6 Circular + 9 Lines) Invariants & Simulation', () 
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
 });
+
+describe('walkToNearestKind reaches target kind without spinning on loops (ISS-057)', () => {
+  const ALL_MAPS = [
+    SEOUL_MAP,
+    TOKYO_MAP,
+    BEIJING_MAP,
+    MOSCOW_MAP,
+    SINGAPORE_MAP,
+    LONDON_MAP,
+    BERLIN_MAP,
+    DELHI_MAP,
+    MADRID_MAP,
+  ];
+
+  for (const map of ALL_MAPS) {
+    it(`${map.id}: reaches a hub and a landmark from every cell in both CW and CCW`, () => {
+      for (const dir of ['cw', 'ccw'] as const) {
+        const graph = new MapGraph(map, dir);
+        for (const cellId of graph.cellIds) {
+          const arms = graph.getValidOutgoingArms(cellId);
+          const arm = arms[0];
+          for (const kind of ['hub', 'landmark'] as const) {
+            const res = graph.walkToNearestKind(cellId, arm.lineId, arm.dir, kind);
+            expect(
+              map.stations[res.stopStationId]?.deed?.kind,
+              `${map.id} (${dir}) ${cellId} -> nearest ${kind} landed on ${res.stopStationId}`
+            ).toBe(kind);
+            expect(res.path.length, `${map.id} (${dir}) ${cellId} -> ${kind} should not loop`).toBeGreaterThan(1);
+            expect(res.path.length, `${map.id} (${dir}) ${cellId} -> ${kind} path too long`).toBeLessThan(80);
+            expect(res.path[0]).toBe(cellId);
+            expect(res.path[res.path.length - 1]).toBe(res.stopStationId);
+          }
+        }
+      }
+    });
+  }
+});
