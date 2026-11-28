@@ -7,6 +7,7 @@ import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
+import { CityLandmarks } from './CityLandmarks';
 
 export type CameraMode = 'focus' | 'overview';
 
@@ -653,6 +654,13 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       {map.waterways.map((w) => (
         <RiverMesh key={w.id} points={w.points} width={w.width} closed={w.closed} />
       ))}
+
+      {/* Decorative 3D City Landmarks (P-013) */}
+      <CityLandmarks
+        mapId={map.id}
+        nightGlow={atmosphere.buildingGlow}
+        crownGlow={atmosphere.crownGlow}
+      />
 
       {/* Subway Lines */}
       {map.lines.map((line) => {

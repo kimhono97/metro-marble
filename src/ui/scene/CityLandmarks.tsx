@@ -1,0 +1,532 @@
+/**
+ * Decorative low-poly 3D city landmarks (P-013).
+ * Placed near each landmark's real geographic position on open ground clear of station cells.
+ * Purely procedural Three.js primitives (0 external models, 0 core gameplay impact), with subtle
+ * night-time illumination synced to P-012's three-act atmosphere.
+ */
+import React from 'react';
+
+export type LandmarkKind =
+  | 'namsan_tower'
+  | 'lotte_tower'
+  | 'gwanghwamun'
+  | 'kokyo'
+  | 'tokyo_tower'
+  | 'skytree'
+  | 'forbidden_city'
+  | 'temple_of_heaven'
+  | 'st_basils'
+  | 'msu_tower'
+  | 'marina_bay_sands'
+  | 'supertrees'
+  | 'big_ben'
+  | 'london_eye'
+  | 'brandenburg_gate'
+  | 'fernsehturm'
+  | 'india_gate'
+  | 'red_fort';
+
+export interface CityLandmarkSpec {
+  id: LandmarkKind;
+  x: number;
+  z: number;
+  rotationY?: number;
+}
+
+export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]>> = {
+  seoul: [
+    { id: 'namsan_tower', x: 0.45, z: -4.55 },
+    { id: 'lotte_tower', x: 20.4, z: 3.7 },
+    { id: 'gwanghwamun', x: -2.0, z: -10.7 },
+  ],
+  tokyo: [
+    { id: 'kokyo', x: -0.63, z: -1.31 },
+    { id: 'tokyo_tower', x: -1.75, z: 7.65 },
+    { id: 'skytree', x: 19.5, z: -7.4 },
+  ],
+  beijing: [
+    { id: 'forbidden_city', x: 1.2, z: -2.3 },
+    { id: 'temple_of_heaven', x: 4.5, z: 7.8 },
+  ],
+  moscow: [
+    { id: 'st_basils', x: -0.45, z: 3.45 },
+    { id: 'msu_tower', x: -10.9, z: 12.2 },
+  ],
+  singapore: [
+    { id: 'marina_bay_sands', x: -2.95, z: 6.55, rotationY: 0.35 },
+    { id: 'supertrees', x: 0.9, z: 9.65 },
+  ],
+  london: [
+    { id: 'big_ben', x: -3.4, z: 6.45 },
+    { id: 'london_eye', x: -1.85, z: 5.75, rotationY: 0.3 },
+  ],
+  berlin: [
+    { id: 'brandenburg_gate', x: -1.85, z: -3.1 },
+    { id: 'fernsehturm', x: 6.1, z: -3.35 },
+  ],
+  delhi: [
+    { id: 'india_gate', x: 1.65, z: 8.25 },
+    { id: 'red_fort', x: 6.65, z: -2.05 },
+  ],
+};
+
+const LandmarkMesh: React.FC<{
+  kind: LandmarkKind;
+  nightGlow: number;
+  crownGlow: number;
+}> = ({ kind, nightGlow, crownGlow }) => {
+  const lamp = Math.max(0.15, nightGlow * 1.4);
+  const beacon = Math.max(0.35, crownGlow * 1.1);
+
+  switch (kind) {
+    case 'namsan_tower':
+      return (
+        <group>
+          {/* Green Namsan hill base */}
+          <mesh position={[0, 0.16, 0]} castShadow>
+            <cylinderGeometry args={[0.55, 0.85, 0.32, 8]} />
+            <meshStandardMaterial color="#15803d" roughness={0.85} />
+          </mesh>
+          {/* Tower shaft */}
+          <mesh position={[0, 1.05, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.14, 1.5, 10]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.35} />
+          </mesh>
+          {/* Observation pod */}
+          <mesh position={[0, 1.85, 0]} castShadow>
+            <cylinderGeometry args={[0.3, 0.24, 0.28, 12]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={lamp} />
+          </mesh>
+          {/* Needle spire */}
+          <mesh position={[0, 2.35, 0]}>
+            <cylinderGeometry args={[0.02, 0.05, 0.75, 8]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#f43f5e" emissiveIntensity={beacon * 0.6} />
+          </mesh>
+        </group>
+      );
+
+    case 'lotte_tower':
+      return (
+        <group>
+          <mesh position={[0, 1.45, 0]} castShadow>
+            <cylinderGeometry args={[0.12, 0.38, 2.9, 8]} />
+            <meshStandardMaterial
+              color="#bae6fd"
+              emissive="#38bdf8"
+              emissiveIntensity={lamp * 0.7}
+              metalness={0.55}
+              roughness={0.2}
+            />
+          </mesh>
+          <mesh position={[0, 2.96, 0]}>
+            <cylinderGeometry args={[0.06, 0.11, 0.16, 8]} />
+            <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'gwanghwamun':
+      return (
+        <group>
+          {/* Stone wall base */}
+          <mesh position={[0, 0.22, 0]} castShadow>
+            <boxGeometry args={[1.25, 0.44, 0.48]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
+          </mesh>
+          {/* Crimson pavilion */}
+          <mesh position={[0, 0.6, 0]} castShadow>
+            <boxGeometry args={[0.88, 0.32, 0.36]} />
+            <meshStandardMaterial color="#b91c1c" emissive="#f59e0b" emissiveIntensity={lamp * 0.35} />
+          </mesh>
+          {/* Double traditional roof */}
+          <mesh position={[0, 0.88, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.76, 0.3, 4]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+        </group>
+      );
+
+    case 'kokyo':
+      return (
+        <group>
+          {/* Palace garden lawn inside moat */}
+          <mesh position={[0, 0.08, 0]}>
+            <cylinderGeometry args={[0.78, 0.85, 0.16, 10]} />
+            <meshStandardMaterial color="#166534" roughness={0.9} />
+          </mesh>
+          {/* White stone castle base */}
+          <mesh position={[0, 0.34, 0]} castShadow>
+            <boxGeometry args={[0.78, 0.36, 0.68]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.65} />
+          </mesh>
+          {/* Lower copper-green roof */}
+          <mesh position={[0, 0.64, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.64, 0.26, 4]} />
+            <meshStandardMaterial color="#0f766e" roughness={0.45} />
+          </mesh>
+          {/* Upper turret & roof */}
+          <mesh position={[0, 0.86, 0]} castShadow>
+            <boxGeometry args={[0.42, 0.24, 0.38]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#fef08a" emissiveIntensity={lamp * 0.4} />
+          </mesh>
+          <mesh position={[0, 1.1, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.38, 0.24, 4]} />
+            <meshStandardMaterial color="#0d9488" roughness={0.4} />
+          </mesh>
+        </group>
+      );
+
+    case 'tokyo_tower':
+      return (
+        <group>
+          <mesh position={[0, 0.75, 0]} castShadow>
+            <coneGeometry args={[0.45, 1.5, 4]} />
+            <meshStandardMaterial color="#ef4444" emissive="#f97316" emissiveIntensity={lamp * 0.55} />
+          </mesh>
+          <mesh position={[0, 1.35, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.16, 0.34]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#fef08a" emissiveIntensity={beacon * 0.7} />
+          </mesh>
+          <mesh position={[0, 2.0, 0]} castShadow>
+            <coneGeometry args={[0.16, 1.25, 4]} />
+            <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={lamp * 0.65} />
+          </mesh>
+        </group>
+      );
+
+    case 'skytree':
+      return (
+        <group>
+          <mesh position={[0, 1.35, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.3, 2.7, 6]} />
+            <meshStandardMaterial color="#e0f2fe" emissive="#38bdf8" emissiveIntensity={lamp * 0.6} />
+          </mesh>
+          <mesh position={[0, 1.85, 0]}>
+            <cylinderGeometry args={[0.24, 0.22, 0.18, 12]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={beacon} />
+          </mesh>
+          <mesh position={[0, 2.85, 0]}>
+            <cylinderGeometry args={[0.02, 0.05, 0.5, 6]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#e879f9" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'forbidden_city':
+      return (
+        <group>
+          <mesh position={[0, 0.14, 0]} castShadow>
+            <boxGeometry args={[1.35, 0.28, 0.78]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 0.46, 0]} castShadow>
+            <boxGeometry args={[1.05, 0.36, 0.54]} />
+            <meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={lamp * 0.35} />
+          </mesh>
+          <mesh position={[0, 0.82, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.88, 0.38, 4]} />
+            <meshStandardMaterial color="#eab308" emissive="#f59e0b" emissiveIntensity={lamp * 0.55} />
+          </mesh>
+        </group>
+      );
+
+    case 'temple_of_heaven':
+      return (
+        <group>
+          <mesh position={[0, 0.12, 0]} castShadow>
+            <cylinderGeometry args={[0.68, 0.78, 0.24, 16]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.65} />
+          </mesh>
+          <mesh position={[0, 0.42, 0]} castShadow>
+            <cylinderGeometry args={[0.42, 0.46, 0.36, 16]} />
+            <meshStandardMaterial color="#dc2626" />
+          </mesh>
+          {/* Triple circular royal-blue roof */}
+          <mesh position={[0, 0.72, 0]} castShadow>
+            <coneGeometry args={[0.62, 0.24, 16]} />
+            <meshStandardMaterial color="#1d4ed8" emissive="#2563eb" emissiveIntensity={lamp * 0.5} />
+          </mesh>
+          <mesh position={[0, 0.94, 0]} castShadow>
+            <coneGeometry args={[0.46, 0.22, 16]} />
+            <meshStandardMaterial color="#2563eb" emissive="#3b82f6" emissiveIntensity={lamp * 0.55} />
+          </mesh>
+          <mesh position={[0, 1.15, 0]} castShadow>
+            <coneGeometry args={[0.3, 0.24, 16]} />
+            <meshStandardMaterial color="#1e40af" emissive="#60a5fa" emissiveIntensity={lamp * 0.55} />
+          </mesh>
+          <mesh position={[0, 1.32, 0]}>
+            <sphereGeometry args={[0.07, 10, 10]} />
+            <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'st_basils':
+      return (
+        <group>
+          <mesh position={[0, 0.28, 0]} castShadow>
+            <boxGeometry args={[0.82, 0.56, 0.82]} />
+            <meshStandardMaterial color="#b91c1c" roughness={0.6} />
+          </mesh>
+          {/* Central gold spire */}
+          <mesh position={[0, 0.92, 0]} castShadow>
+            <coneGeometry args={[0.2, 0.78, 8]} />
+            <meshStandardMaterial color="#f8fafc" />
+          </mesh>
+          <mesh position={[0, 1.38, 0]}>
+            <sphereGeometry args={[0.11, 10, 10]} />
+            <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={beacon} />
+          </mesh>
+          {/* Four colorful onion domes */}
+          {[
+            [-0.32, -0.32, '#ef4444'],
+            [0.32, -0.32, '#22c55e'],
+            [-0.32, 0.32, '#3b82f6'],
+            [0.32, 0.32, '#f59e0b'],
+          ].map(([ox, oz, col], idx) => (
+            <group key={idx} position={[ox as number, 0.68, oz as number]}>
+              <mesh castShadow>
+                <sphereGeometry args={[0.18, 10, 10]} />
+                <meshStandardMaterial
+                  color={col as string}
+                  emissive={col as string}
+                  emissiveIntensity={lamp * 0.45}
+                />
+              </mesh>
+              <mesh position={[0, 0.2, 0]}>
+                <coneGeometry args={[0.08, 0.16, 8]} />
+                <meshStandardMaterial color="#facc15" />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
+
+    case 'msu_tower':
+      return (
+        <group>
+          <mesh position={[0, 0.28, 0]} castShadow>
+            <boxGeometry args={[1.15, 0.56, 0.64]} />
+            <meshStandardMaterial color="#e7e5e4" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.85, 0]} castShadow>
+            <boxGeometry args={[0.62, 0.72, 0.56]} />
+            <meshStandardMaterial color="#f5f5f4" emissive="#fef08a" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          <mesh position={[0, 1.45, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.52, 0.36]} />
+            <meshStandardMaterial color="#e7e5e4" />
+          </mesh>
+          <mesh position={[0, 2.0, 0]}>
+            <coneGeometry args={[0.1, 0.65, 6]} />
+            <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'marina_bay_sands':
+      return (
+        <group>
+          {[-0.44, 0, 0.44].map((ox, i) => (
+            <mesh key={i} position={[ox, 0.72, 0]} castShadow>
+              <boxGeometry args={[0.26, 1.44, 0.32]} />
+              <meshStandardMaterial
+                color="#cbd5e1"
+                emissive="#38bdf8"
+                emissiveIntensity={lamp * 0.5}
+                metalness={0.4}
+                roughness={0.25}
+              />
+            </mesh>
+          ))}
+          {/* Iconic SkyPark boat deck */}
+          <mesh position={[0.04, 1.5, 0]} castShadow>
+            <boxGeometry args={[1.55, 0.14, 0.42]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#2dd4bf" emissiveIntensity={beacon * 0.65} />
+          </mesh>
+        </group>
+      );
+
+    case 'supertrees':
+      return (
+        <group>
+          {[
+            [-0.36, 0.1, 1.05, '#e879f9'],
+            [0.08, -0.22, 1.4, '#2dd4bf'],
+            [0.42, 0.18, 0.95, '#38bdf8'],
+          ].map(([ox, oz, h, glow], idx) => (
+            <group key={idx} position={[ox as number, 0, oz as number]}>
+              <mesh position={[0, (h as number) / 2, 0]} castShadow>
+                <cylinderGeometry args={[0.08, 0.14, h as number, 8]} />
+                <meshStandardMaterial color="#9d174d" />
+              </mesh>
+              <mesh position={[0, h as number, 0]} castShadow>
+                <cylinderGeometry args={[0.34, 0.1, 0.18, 10]} />
+                <meshStandardMaterial
+                  color="#15803d"
+                  emissive={glow as string}
+                  emissiveIntensity={beacon * 0.85}
+                />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
+
+    case 'big_ben':
+      return (
+        <group>
+          <mesh position={[0, 0.85, 0]} castShadow>
+            <boxGeometry args={[0.42, 1.7, 0.42]} />
+            <meshStandardMaterial color="#d6b98c" roughness={0.65} />
+          </mesh>
+          {/* Glowing clock face band */}
+          <mesh position={[0, 1.48, 0]}>
+            <boxGeometry args={[0.46, 0.28, 0.46]} />
+            <meshStandardMaterial color="#fef9c3" emissive="#facc15" emissiveIntensity={beacon} />
+          </mesh>
+          {/* Spire roof */}
+          <mesh position={[0, 2.05, 0]} castShadow>
+            <coneGeometry args={[0.28, 0.72, 4]} />
+            <meshStandardMaterial color="#334155" roughness={0.45} />
+          </mesh>
+        </group>
+      );
+
+    case 'london_eye':
+      return (
+        <group>
+          <mesh position={[0, 1.05, 0]} castShadow>
+            <torusGeometry args={[0.78, 0.07, 10, 24]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#60a5fa" emissiveIntensity={beacon * 0.75} />
+          </mesh>
+          {/* Support A-frame legs */}
+          <mesh position={[-0.25, 0.52, 0]} rotation={[0, 0, -0.25]} castShadow>
+            <cylinderGeometry args={[0.04, 0.05, 1.1, 6]} />
+            <meshStandardMaterial color="#cbd5e1" />
+          </mesh>
+          <mesh position={[0.25, 0.52, 0]} rotation={[0, 0, 0.25]} castShadow>
+            <cylinderGeometry args={[0.04, 0.05, 1.1, 6]} />
+            <meshStandardMaterial color="#cbd5e1" />
+          </mesh>
+        </group>
+      );
+
+    case 'brandenburg_gate':
+      return (
+        <group>
+          {/* Base plinth */}
+          <mesh position={[0, 0.08, 0]}>
+            <boxGeometry args={[1.3, 0.16, 0.46]} />
+            <meshStandardMaterial color="#d6c7ae" roughness={0.75} />
+          </mesh>
+          {/* 5 sandstone columns */}
+          {[-0.48, -0.24, 0, 0.24, 0.48].map((ox, i) => (
+            <mesh key={i} position={[ox, 0.46, 0]} castShadow>
+              <cylinderGeometry args={[0.055, 0.06, 0.62, 8]} />
+              <meshStandardMaterial color="#e5d5b7" emissive="#fde68a" emissiveIntensity={lamp * 0.28} />
+            </mesh>
+          ))}
+          {/* Entablature & Quadriga crest */}
+          <mesh position={[0, 0.84, 0]} castShadow>
+            <boxGeometry args={[1.22, 0.2, 0.4]} />
+            <meshStandardMaterial color="#d6c7ae" />
+          </mesh>
+          <mesh position={[0, 1.04, 0]}>
+            <boxGeometry args={[0.36, 0.2, 0.2]} />
+            <meshStandardMaterial color="#14b8a6" emissive="#2dd4bf" emissiveIntensity={lamp * 0.5} />
+          </mesh>
+        </group>
+      );
+
+    case 'fernsehturm':
+      return (
+        <group>
+          <mesh position={[0, 1.2, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.16, 2.4, 10]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.4} />
+          </mesh>
+          {/* Iconic silver sphere */}
+          <mesh position={[0, 1.85, 0]} castShadow>
+            <sphereGeometry args={[0.28, 14, 14]} />
+            <meshStandardMaterial
+              color="#cbd5e1"
+              emissive="#60a5fa"
+              emissiveIntensity={lamp * 0.7}
+              metalness={0.7}
+              roughness={0.2}
+            />
+          </mesh>
+          <mesh position={[0, 2.65, 0]}>
+            <cylinderGeometry args={[0.02, 0.04, 0.65, 6]} />
+            <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'india_gate':
+      return (
+        <group>
+          {/* Two sandstone piers */}
+          <mesh position={[-0.36, 0.52, 0]} castShadow>
+            <boxGeometry args={[0.28, 1.04, 0.36]} />
+            <meshStandardMaterial color="#d97706" emissive="#fb923c" emissiveIntensity={lamp * 0.35} />
+          </mesh>
+          <mesh position={[0.36, 0.52, 0]} castShadow>
+            <boxGeometry args={[0.28, 1.04, 0.36]} />
+            <meshStandardMaterial color="#d97706" emissive="#fb923c" emissiveIntensity={lamp * 0.35} />
+          </mesh>
+          {/* Arch crown */}
+          <mesh position={[0, 1.12, 0]} castShadow>
+            <boxGeometry args={[1.08, 0.28, 0.42]} />
+            <meshStandardMaterial color="#f59e0b" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
+          </mesh>
+        </group>
+      );
+
+    case 'red_fort':
+      return (
+        <group>
+          <mesh position={[0, 0.34, 0]} castShadow>
+            <boxGeometry args={[1.28, 0.68, 0.52]} />
+            <meshStandardMaterial color="#b91c1c" emissive="#dc2626" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          {[-0.45, 0, 0.45].map((ox, i) => (
+            <group key={i} position={[ox, 0.78, 0]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.14, 0.16, 0.22, 10]} />
+                <meshStandardMaterial color="#991b1b" />
+              </mesh>
+              <mesh position={[0, 0.18, 0]}>
+                <sphereGeometry args={[0.14, 10, 10]} />
+                <meshStandardMaterial color="#f8fafc" emissive="#fef08a" emissiveIntensity={lamp * 0.5} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
+  }
+};
+
+export const CityLandmarks: React.FC<{
+  mapId: string;
+  nightGlow: number;
+  crownGlow: number;
+}> = ({ mapId, nightGlow, crownGlow }) => {
+  const landmarks = CITY_LANDMARKS[mapId];
+  if (!landmarks || landmarks.length === 0) return null;
+
+  return (
+    <group>
+      {landmarks.map((lm) => (
+        <group
+          key={lm.id}
+          position={[lm.x, 0, lm.z]}
+          rotation={[0, lm.rotationY ?? 0, 0]}
+        >
+          <LandmarkMesh kind={lm.id} nightGlow={nightGlow} crownGlow={crownGlow} />
+        </group>
+      ))}
+    </group>
+  );
+};
