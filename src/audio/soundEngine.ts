@@ -432,6 +432,26 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     targetRms: 0.1,
   },
 
+  // Madrid: Spanish Andalusian-cadence (Am - G - F - E7) nylon guitar & cajón rumba pulse
+  madrid: {
+    tempoMs: 165,
+    timbre: 'harp',
+    melody: [
+      76, null, null, 77, 76, null, 74, 72, 71, null, 72, null, 69, null, null, null,
+      74, null, null, 76, 74, null, 72, 71, 69, null, 71, null, 67, null, null, null,
+      72, null, null, 74, 72, null, 71, 69, 67, null, 69, null, 65, null, null, null,
+      71, null, null, 72, 71, null, 69, 68, 69, null, 71, null, 64, null, null, null,
+    ],
+    bass: [
+      45, null, null, null, null, null, 40, null, 45, null, null, null, 40, null, null, null,
+      43, null, null, null, null, null, 38, null, 43, null, null, null, 38, null, null, null,
+      41, null, null, null, null, null, 36, null, 41, null, null, null, 36, null, null, null,
+      40, null, null, null, null, null, 47, null, 40, null, null, null, 47, null, null, null,
+    ],
+    perc: ['K', null, 'T', null, null, 'T', 'K', null, 'K', null, 'T', null, 'T', null, 'H', null],
+    targetRms: 0.1,
+  },
+
   default: {
     tempoMs: 185,
     timbre: 'lounge',
