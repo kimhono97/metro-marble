@@ -34,9 +34,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi |
-|---|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid |
+|---|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -178,15 +178,19 @@ Peking; local transliteration rules such as Duden for Russian).
   and check `git diff --cached --stat` for whole-file diffs. Write non-ASCII edit scripts to a file
   and run them with `python -X utf8`; heredocs mangle non-ASCII text.
 
-## 11. Candidate notes (as of 2026-11-27)
+## 11. Candidate notes (as of 2026-11-28)
 
+- **Madrid** (shipped with `es`): Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), 42 cells / 31 dots, Manzanares River; replaced Lisbon's `upcoming` pin on the 3D globe.
 - **Delhi** (shipped in v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the
   Magenta Line's inner Phase 4 section are still to open (ISS-052).
+- **Non-globe strong loop candidates** (already-covered countries — kept off the globe while prioritizing new countries, regions and languages first):
+  - **Shanghai**: Line 4 loop + rich radial/cross network (`zh-CN` already supported).
+  - **Osaka**: JR Osaka Loop Line + Osaka Metro grid (`ja` already supported).
 - **Paris**: Lines 2 and 6 only form a ring together; 200+ nodes inside; Seine islands; needs `fr`;
   the French edition of the original board game uses Paris streets.
 - **Taipei**: `zh-TW` exists, but the Circular Line's north and south sections are due 2029–2031.
 - **Rome** (on hold, not on the globe): no single loop even with trams and FL rail — the tram arc
   (3 / 19) is open between Risorgimento and Trastevere, and the rail ring's north section is
   missing. A stitched A + B + FL3 ring would leave the historic centre empty.
-- **No loop line**: New York, San Francisco, Mexico City, São Paulo, Istanbul, Cairo, Dubai,
-  Lisbon, Cape Town. Sydney's City Circle has six stations.
+- **No loop line** (kept off the globe): New York, San Francisco, Mexico City, São Paulo, Istanbul,
+  Cairo, Dubai, Lisbon, Cape Town. Sydney's City Circle has six stations.

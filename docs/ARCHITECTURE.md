@@ -1,7 +1,7 @@
 # Metro Marble — Architecture & Design Specification
 
 ## 1. Concept & Vision
-**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Eight city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), and **Delhi** (Pink Line ring) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
+**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Nine city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), **Delhi** (Pink Line ring), and **Madrid** (Línea 6 Circular loop) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
 
 Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/bay/island silhouettes, and 3D miniature tracks & stations) while providing:
 - **Turn-Focus 3D Camera**: smoothly tracks the active train along curves, transfers, and station landings.
@@ -47,7 +47,8 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
    │                                   │   │   ├── singapore/           │
    │                                   │   │   ├── london/              │
    │  src/storage/ (replay history)    │   │   ├── berlin/              │
-   │                                   │   │   └── delhi/               │
+   │                                   │   │   ├── delhi/               │
+   │                                   │   │   └── madrid/              │
    │                                   │   └────────────────────────────┘
    └───────────────────────────────────┘
 ```
@@ -98,9 +99,9 @@ Each city ships a `<city>Map.ts` (topology/geo/gameplay data) and a `<city>I18n.
 `LocalAiAdapter` implements `PlayerPort` with a 4-tier difficulty ladder (`beginner` / `weak` / `medium` / `strong`); the tiers must stay monotonic with a clear gap on every map, which the benchmark's ladder series checks. New city maps must pass the multi-scenario self-play balance gate (see `AGENTS.md`), run with `scripts/balance-benchmark.ts`: Classic / Speed / Hyper / Trade / Takeover self-play reporting traffic CV over cells and zones, HQ win rates (HQs assigned round-robin so every candidate is played equally), and win-rate separation across the difficulty ladder, against Seoul as the reference.
 
 ### 4.3 Internationalization (`src/i18n/`)
-`I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, `ru`, `de`, `hi`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map (`ru` arrived with Moscow, `de` with Berlin, `hi` with Delhi).
+`I18nProvider` + `translate()` with message catalogs in `src/i18n/messages/` for `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, `ru`, `de`, `hi`, `es`, plus helpers for localized map/station names and currency formatting. A new city whose official language is not yet supported adds that locale alongside the map (`ru` arrived with Moscow, `de` with Berlin, `hi` with Delhi, `es` with Madrid).
 - **Map completeness**: `LocalizedText` is a `Partial` record, so a forgotten locale would silently fall back to the Korean base text; `tests/map-i18n.test.ts` requires every localized map entry (stations, lines, zones, cards, waterways, operators) to cover every active locale.
-- **Currency display**: `en` uses `K` / `M` / `B`, `ru` uses Russian order (`250 млн ₽`), `de` a decimal comma with `Mio.` / `Mrd.` (`1,5 Mio. €`), `hi` the symbol first with lakh / crore and Indian digit grouping (`₹60 लाख`, `₹1,50,000 करोड़`), and the CJK locales use 万 / 億 units.
+- **Currency display**: `en` uses `K` / `M` / `B`, `ru` uses Russian order (`250 млн ₽`), `de` a decimal comma with `Mio.` / `Mrd.` (`1,5 Mio. €`), `es` a decimal comma with `M` / `MM` (`90 M €`, `1,2 MM €`), `hi` the symbol first with lakh / crore and Indian digit grouping (`₹60 लाख`, `₹1,50,000 करोड़`), and the CJK locales use 万 / 億 units.
 - **Locale resolution**: `?lang=` query → saved preference (localStorage) → browser languages → `en`. An explicit language change rewrites `?lang=` with `history.replaceState` (other params such as `?room=` are kept); copied invite links deliberately omit `lang` so each recipient keeps their own language.
 - **No hardcoded UI language**: `<html lang>` and `document.title` (`app.documentTitle`) follow the active locale. The static `index.html` / `manifest.webmanifest` use neutral English as the pre-JS and crawler default. Clipboard text (result summaries, agent invite prompts) and fallback names are localized too.
 
@@ -151,12 +152,13 @@ metro-marble/
 │   │   ├── singapore/     # Circle Line loop + Dhoby Ghaut spur + 5 MRT lines, Marina Bay & strait water bodies
 │   │   ├── london/        # Circle line loop + 11 lines (Underground, Elizabeth, DLR), Thames & Regent's Canal
 │   │   ├── berlin/        # Ringbahn loop + U1–U9, Stadtbahn, S1, S2, S15, Spree, Landwehrkanal & ship canal
-│   │   └── delhi/         # Pink Line ring + Yellow, Blue, Red, Violet, Green lines & Airport Express, Yamuna
+│   │   ├── delhi/         # Pink Line ring + Yellow, Blue, Red, Violet, Green lines & Airport Express, Yamuna
+│   │   └── madrid/        # Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), Manzanares River
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
 │   ├── multiplayer/       # Room protocol, OnlineRoom (host/guest + handover), transport port + Ably/in-memory adapters
 │   ├── audio/             # Hybrid BGM + procedural SFX engine
 │   ├── storage/           # Replay history & daily challenge records, import/export
-│   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW,ru,de,hi}.ts
+│   ├── i18n/              # I18nProvider, translate(), messages/{ko,en,ja,zh-CN,zh-TW,ru,de,hi,es}.ts
 │   ├── ui/
 │   │   ├── icons.tsx      # UiIcon + semantic lucide-react SVG icon registry
 │   │   ├── adapters/      # HumanUiAdapter (PlayerPort → React state)
@@ -169,7 +171,7 @@ metro-marble/
 │   └── main.tsx
 ├── tests/
 │   ├── core.test.ts       # Vitest map invariants (waterways), engine, replay, per-city self-play
-│   ├── map-i18n.test.ts   # Every localized map entry covers every locale; ru / de / hi currency format
+│   ├── map-i18n.test.ts   # Every localized map entry covers every locale; ru / de / hi / es currency format
 │   ├── ui-icons.test.ts   # Message catalogs stay free of emoji/icon glyphs
 │   ├── i18n-share.test.ts # Shareable summaries follow the UI locale
 │   ├── daily.test.ts      # Daily challenge schedule, determinism, device records, share text
