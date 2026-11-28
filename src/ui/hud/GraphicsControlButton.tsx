@@ -25,19 +25,18 @@ const DPR_OPTIONS: readonly (1 | 1.5 | 2)[] = [1, 1.5, 2];
 const SHADOW_OPTIONS: readonly ShadowQuality[] = ['off', '1024', '2048'];
 const LIGHTING_OPTIONS: readonly LightingMode[] = ['flow', 'A', 'B', 'C'];
 
-export const GraphicsControlButton: React.FC = () => {
+export const GraphicsSettingsContent: React.FC<{
+  hideTitle?: boolean;
+  onToggleAdvanced?: () => void;
+}> = ({ hideTitle = false, onToggleAdvanced }) => {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prefs, setPrefs] = useState<GraphicsPrefs>(() => graphicsStore.getPrefs());
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const coords = usePopoverPosition(open, wrapRef, popoverRef, [showAdvanced]);
 
   const profile = useMemo(() => detectDeviceGraphicsProfile(), []);
   const resolved = useMemo(
-    () => resolveGraphicsSettings(prefs, profile.recommended),
-    [prefs, profile.recommended]
+    () => resolveGraphicsSettings(prefs, profile.recommended, profile.isMobile),
+    [prefs, profile.recommended, profile.isMobile]
   );
   const demand = useMemo(() => estimateDemandTier(resolved), [resolved]);
   const exceedsRecommended =
@@ -45,6 +44,179 @@ export const GraphicsControlButton: React.FC = () => {
   const hasHardwareWarning = !profile.webglSupported || profile.softwareRenderer;
 
   useEffect(() => graphicsStore.subscribe(setPrefs), []);
+
+  return (
+    <>
+      {!hideTitle && <div className="audio-popover-title">{t('graphics.label')}</div>}
+
+      {/* Device recommendation vs current demand summary */}
+      <div className="gfx-meter-row">
+        <div className="gfx-meter-cell">
+          <span className="muted">{t('graphics.recommended')}</span>
+          <strong>{t(TIER_KEY[profile.recommended])}</strong>
+        </div>
+        <div className="gfx-meter-cell">
+          <span className="muted">{t('graphics.currentDemand')}</span>
+          <strong className={exceedsRecommended ? 'gfx-over' : ''}>
+            {t(TIER_KEY[demand])}
+          </strong>
+        </div>
+      </div>
+
+      {hasHardwareWarning && (
+        <div className="gfx-alert gfx-alert-danger" role="alert">
+          <UiIcon name="warning" />
+          <span>
+            {!profile.webglSupported
+              ? t('graphics.warnNoWebgl')
+              : t('graphics.warnSoftware')}
+          </span>
+        </div>
+      )}
+
+      {!hasHardwareWarning && exceedsRecommended && (
+        <div className="gfx-alert gfx-alert-warn" role="status">
+          <UiIcon name="warning" />
+          <span>{t('graphics.warnAboveRec')}</span>
+        </div>
+      )}
+
+      {/* Level 1: Preset selector */}
+      <div className="audio-row" role="radiogroup" aria-label={t('graphics.preset')}>
+        <span className="audio-row-label">
+          {t('graphics.preset')}
+          {prefs.preset === 'custom' && (
+            <span className="gfx-custom-tag">{t('graphics.preset.custom')}</span>
+          )}
+        </span>
+        <div className="gfx-preset-group">
+          {GRAPHICS_PRESET_LIST.map((p) => (
+            <button
+              key={p}
+              type="button"
+              role="radio"
+              aria-checked={prefs.preset === p}
+              className={`btn audio-style-btn ${prefs.preset === p ? 'btn-primary' : ''}`}
+              onClick={() => graphicsStore.setPreset(p)}
+            >
+              {t(`graphics.preset.${p}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Level 2: Collapsible Advanced Settings */}
+      <button
+        type="button"
+        className="btn gfx-adv-toggle"
+        aria-expanded={showAdvanced}
+        onClick={() => {
+          setShowAdvanced((v) => !v);
+          onToggleAdvanced?.();
+        }}
+      >
+        <span>{t('graphics.advanced')}</span>
+        <UiIcon name={showAdvanced ? 'collapse' : 'expand'} pos="trail" />
+      </button>
+
+      {showAdvanced && (
+        <div className="gfx-advanced-panel">
+          <div className="gfx-adv-row">
+            <span className="audio-row-label">{t('graphics.dpr')}</span>
+            <div className="gfx-seg-group">
+              {DPR_OPTIONS.map((dpr) => (
+                <button
+                  key={dpr}
+                  type="button"
+                  className={`btn gfx-seg-btn ${resolved.dprCap === dpr ? 'btn-primary' : ''}`}
+                  onClick={() => graphicsStore.updateCustom({ dprCap: dpr })}
+                >
+                  {dpr}×
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gfx-adv-row">
+            <span className="audio-row-label">{t('graphics.shadows')}</span>
+            <div className="gfx-seg-group">
+              {SHADOW_OPTIONS.map((sh) => (
+                <button
+                  key={sh}
+                  type="button"
+                  className={`btn gfx-seg-btn ${resolved.shadowQuality === sh ? 'btn-primary' : ''}`}
+                  onClick={() => graphicsStore.updateCustom({ shadowQuality: sh })}
+                >
+                  {sh === 'off' ? t('graphics.off') : sh}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gfx-adv-row">
+            <span className="audio-row-label">{t('graphics.lighting')}</span>
+            <div className="gfx-seg-group gfx-seg-4">
+              {LIGHTING_OPTIONS.map((lm) => (
+                <button
+                  key={lm}
+                  type="button"
+                  className={`btn gfx-seg-btn ${resolved.lightingMode === lm ? 'btn-primary' : ''}`}
+                  onClick={() => graphicsStore.updateCustom({ lightingMode: lm })}
+                >
+                  {t(`graphics.lighting.${lm}` as MessageKey)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
+              checked={resolved.landmarks}
+              onChange={(e) => graphicsStore.updateCustom({ landmarks: e.target.checked })}
+            />
+            <span>{t('graphics.landmarks')}</span>
+          </label>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
+              checked={resolved.extraLabels}
+              onChange={(e) => graphicsStore.updateCustom({ extraLabels: e.target.checked })}
+            />
+            <span>{t('graphics.extraLabels')}</span>
+          </label>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
+              checked={resolved.showFps}
+              onChange={(e) => graphicsStore.updateCustom({ showFps: e.target.checked })}
+            />
+            <span>{t('graphics.showFps')}</span>
+          </label>
+
+          {profile.rendererName && (
+            <div className="gfx-gpu-line muted" title={profile.rendererName}>
+              GPU: {profile.rendererName}
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+};
+
+export const GraphicsControlButton: React.FC = () => {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const [layoutTick, setLayoutTick] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const coords = usePopoverPosition(open, wrapRef, popoverRef, [layoutTick]);
+
+  const profile = useMemo(() => detectDeviceGraphicsProfile(), []);
+  const hasHardwareWarning = !profile.webglSupported || profile.softwareRenderer;
 
   useEffect(() => {
     if (!open) return;
@@ -86,160 +258,8 @@ export const GraphicsControlButton: React.FC = () => {
             }
             onClick={(e) => e.stopPropagation()}
           >
-          <div className="audio-popover-title">{t('graphics.label')}</div>
-
-          {/* Device recommendation vs current demand summary */}
-          <div className="gfx-meter-row">
-            <div className="gfx-meter-cell">
-              <span className="muted">{t('graphics.recommended')}</span>
-              <strong>{t(TIER_KEY[profile.recommended])}</strong>
-            </div>
-            <div className="gfx-meter-cell">
-              <span className="muted">{t('graphics.currentDemand')}</span>
-              <strong className={exceedsRecommended ? 'gfx-over' : ''}>
-                {t(TIER_KEY[demand])}
-              </strong>
-            </div>
-          </div>
-
-          {hasHardwareWarning && (
-            <div className="gfx-alert gfx-alert-danger" role="alert">
-              <UiIcon name="warning" />
-              <span>
-                {!profile.webglSupported
-                  ? t('graphics.warnNoWebgl')
-                  : t('graphics.warnSoftware')}
-              </span>
-            </div>
-          )}
-
-          {!hasHardwareWarning && exceedsRecommended && (
-            <div className="gfx-alert gfx-alert-warn" role="status">
-              <UiIcon name="warning" />
-              <span>{t('graphics.warnAboveRec')}</span>
-            </div>
-          )}
-
-          {/* Level 1: Preset selector */}
-          <div className="audio-row" role="radiogroup" aria-label={t('graphics.preset')}>
-            <span className="audio-row-label">
-              {t('graphics.preset')}
-              {prefs.preset === 'custom' && (
-                <span className="gfx-custom-tag">{t('graphics.preset.custom')}</span>
-              )}
-            </span>
-            <div className="gfx-preset-group">
-              {GRAPHICS_PRESET_LIST.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="radio"
-                  aria-checked={prefs.preset === p}
-                  className={`btn audio-style-btn ${prefs.preset === p ? 'btn-primary' : ''}`}
-                  onClick={() => graphicsStore.setPreset(p)}
-                >
-                  {t(`graphics.preset.${p}` as MessageKey)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Level 2: Collapsible Advanced Settings (deeper depth for power users & QA) */}
-          <button
-            type="button"
-            className="btn gfx-adv-toggle"
-            aria-expanded={showAdvanced}
-            onClick={() => setShowAdvanced((v) => !v)}
-          >
-            <span>{t('graphics.advanced')}</span>
-            <UiIcon name={showAdvanced ? 'collapse' : 'expand'} pos="trail" />
-          </button>
-
-          {showAdvanced && (
-            <div className="gfx-advanced-panel">
-              <div className="gfx-adv-row">
-                <span className="audio-row-label">{t('graphics.dpr')}</span>
-                <div className="gfx-seg-group">
-                  {DPR_OPTIONS.map((dpr) => (
-                    <button
-                      key={dpr}
-                      type="button"
-                      className={`btn gfx-seg-btn ${resolved.dprCap === dpr ? 'btn-primary' : ''}`}
-                      onClick={() => graphicsStore.updateCustom({ dprCap: dpr })}
-                    >
-                      {dpr}×
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="gfx-adv-row">
-                <span className="audio-row-label">{t('graphics.shadows')}</span>
-                <div className="gfx-seg-group">
-                  {SHADOW_OPTIONS.map((sh) => (
-                    <button
-                      key={sh}
-                      type="button"
-                      className={`btn gfx-seg-btn ${resolved.shadowQuality === sh ? 'btn-primary' : ''}`}
-                      onClick={() => graphicsStore.updateCustom({ shadowQuality: sh })}
-                    >
-                      {sh === 'off' ? t('graphics.off') : sh}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="gfx-adv-row">
-                <span className="audio-row-label">{t('graphics.lighting')}</span>
-                <div className="gfx-seg-group gfx-seg-4">
-                  {LIGHTING_OPTIONS.map((lm) => (
-                    <button
-                      key={lm}
-                      type="button"
-                      className={`btn gfx-seg-btn ${resolved.lightingMode === lm ? 'btn-primary' : ''}`}
-                      onClick={() => graphicsStore.updateCustom({ lightingMode: lm })}
-                    >
-                      {t(`graphics.lighting.${lm}` as MessageKey)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <label className="gfx-check-row">
-                <input
-                  type="checkbox"
-                  checked={resolved.landmarks}
-                  onChange={(e) => graphicsStore.updateCustom({ landmarks: e.target.checked })}
-                />
-                <span>{t('graphics.landmarks')}</span>
-              </label>
-
-              <label className="gfx-check-row">
-                <input
-                  type="checkbox"
-                  checked={resolved.extraLabels}
-                  onChange={(e) => graphicsStore.updateCustom({ extraLabels: e.target.checked })}
-                />
-                <span>{t('graphics.extraLabels')}</span>
-              </label>
-
-              <label className="gfx-check-row">
-                <input
-                  type="checkbox"
-                  checked={resolved.showFps}
-                  onChange={(e) => graphicsStore.updateCustom({ showFps: e.target.checked })}
-                />
-                <span>{t('graphics.showFps')}</span>
-              </label>
-
-              {profile.rendererName && (
-                <div className="gfx-gpu-line muted" title={profile.rendererName}>
-                  GPU: {profile.rendererName}
-                </div>
-              )}
-            </div>
-          )}
-        </div>,
+            <GraphicsSettingsContent onToggleAdvanced={() => setLayoutTick((n) => n + 1)} />
+          </div>,
           document.body
         )}
     </div>

@@ -657,8 +657,13 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const deviceProfile = useMemo(() => detectDeviceGraphicsProfile(), []);
   const gfx = useMemo(
-    () => resolveGraphicsSettings(gfxPrefs, deviceProfile.recommended),
-    [gfxPrefs, deviceProfile.recommended]
+    () =>
+      resolveGraphicsSettings(
+        gfxPrefs,
+        deviceProfile.recommended,
+        isMobile || deviceProfile.isMobile
+      ),
+    [gfxPrefs, deviceProfile.recommended, deviceProfile.isMobile, isMobile]
   );
   const demandTier = useMemo(() => estimateDemandTier(gfx), [gfx]);
 
@@ -674,7 +679,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
-  const showExtraLabels = gfx.extraLabels && !isMobile;
+  const showExtraLabels = gfx.extraLabels;
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>

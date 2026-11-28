@@ -5,6 +5,83 @@ import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { usePopoverPosition } from './usePopoverPosition';
 
+export const AudioSettingsContent: React.FC<{ hideTitle?: boolean }> = ({ hideTitle = false }) => {
+  const { t } = useI18n();
+  const [prefs, setPrefs] = useState<AudioPrefs>(() => soundEngine.getPrefs());
+
+  useEffect(() => soundEngine.subscribe(setPrefs), []);
+
+  return (
+    <>
+      {!hideTitle && <div className="audio-popover-title">{t('audio.label')}</div>}
+
+      <div className="audio-row">
+        <label className="audio-row-head">
+          <input
+            type="checkbox"
+            checked={prefs.bgmEnabled}
+            onChange={(e) => soundEngine.updatePrefs({ bgmEnabled: e.target.checked })}
+          />
+          <span>{t('audio.bgm')}</span>
+          <span className="muted">{Math.round(prefs.bgmVolume * 100)}%</span>
+        </label>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(prefs.bgmVolume * 100)}
+          disabled={!prefs.bgmEnabled}
+          onChange={(e) => soundEngine.updatePrefs({ bgmVolume: Number(e.target.value) / 100 })}
+        />
+      </div>
+
+      <div className="audio-row" role="radiogroup" aria-label={t('audio.bgmStyle')}>
+        <span className="audio-row-label">{t('audio.bgmStyle')}</span>
+        <div className="audio-style-group">
+          {BGM_STYLES.map((style) => (
+            <button
+              key={style}
+              type="button"
+              role="radio"
+              aria-checked={prefs.bgmStyle === style}
+              className={`btn audio-style-btn ${prefs.bgmStyle === style ? 'btn-primary' : ''}`}
+              disabled={!prefs.bgmEnabled}
+              onClick={() => soundEngine.updatePrefs({ bgmStyle: style })}
+            >
+              {t(`audio.bgmStyle.${style}`)}
+            </button>
+          ))}
+        </div>
+        <span className="audio-style-hint muted">{t(`audio.bgmStyleHint.${prefs.bgmStyle}`)}</span>
+      </div>
+
+      <div className="audio-row">
+        <label className="audio-row-head">
+          <input
+            type="checkbox"
+            checked={prefs.sfxEnabled}
+            onChange={(e) => {
+              soundEngine.updatePrefs({ sfxEnabled: e.target.checked });
+              if (e.target.checked) soundEngine.playSfx('click');
+            }}
+          />
+          <span>{t('audio.sfx')}</span>
+          <span className="muted">{Math.round(prefs.sfxVolume * 100)}%</span>
+        </label>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(prefs.sfxVolume * 100)}
+          disabled={!prefs.sfxEnabled}
+          onChange={(e) => soundEngine.updatePrefs({ sfxVolume: Number(e.target.value) / 100 })}
+          onPointerUp={() => soundEngine.playSfx('click')}
+        />
+      </div>
+    </>
+  );
+};
+
 export const AudioControlButton: React.FC = () => {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -58,71 +135,7 @@ export const AudioControlButton: React.FC = () => {
             }
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="audio-popover-title">{t('audio.label')}</div>
-
-            <div className="audio-row">
-              <label className="audio-row-head">
-                <input
-                  type="checkbox"
-                  checked={prefs.bgmEnabled}
-                  onChange={(e) => soundEngine.updatePrefs({ bgmEnabled: e.target.checked })}
-                />
-                <span>{t('audio.bgm')}</span>
-                <span className="muted">{Math.round(prefs.bgmVolume * 100)}%</span>
-              </label>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(prefs.bgmVolume * 100)}
-                disabled={!prefs.bgmEnabled}
-                onChange={(e) => soundEngine.updatePrefs({ bgmVolume: Number(e.target.value) / 100 })}
-              />
-            </div>
-
-            <div className="audio-row" role="radiogroup" aria-label={t('audio.bgmStyle')}>
-              <span className="audio-row-label">{t('audio.bgmStyle')}</span>
-              <div className="audio-style-group">
-                {BGM_STYLES.map((style) => (
-                  <button
-                    key={style}
-                    type="button"
-                    role="radio"
-                    aria-checked={prefs.bgmStyle === style}
-                    className={`btn audio-style-btn ${prefs.bgmStyle === style ? 'btn-primary' : ''}`}
-                    disabled={!prefs.bgmEnabled}
-                    onClick={() => soundEngine.updatePrefs({ bgmStyle: style })}
-                  >
-                    {t(`audio.bgmStyle.${style}`)}
-                  </button>
-                ))}
-              </div>
-              <span className="audio-style-hint muted">{t(`audio.bgmStyleHint.${prefs.bgmStyle}`)}</span>
-            </div>
-
-            <div className="audio-row">
-              <label className="audio-row-head">
-                <input
-                  type="checkbox"
-                  checked={prefs.sfxEnabled}
-                  onChange={(e) => {
-                    soundEngine.updatePrefs({ sfxEnabled: e.target.checked });
-                    if (e.target.checked) soundEngine.playSfx('click');
-                  }}
-                />
-                <span>{t('audio.sfx')}</span>
-                <span className="muted">{Math.round(prefs.sfxVolume * 100)}%</span>
-              </label>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(prefs.sfxVolume * 100)}
-                disabled={!prefs.sfxEnabled}
-                onChange={(e) => soundEngine.updatePrefs({ sfxVolume: Number(e.target.value) / 100 })}
-                onPointerUp={() => soundEngine.playSfx('click')}
-              />
-            </div>
+            <AudioSettingsContent />
           </div>,
           document.body
         )}

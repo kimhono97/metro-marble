@@ -70,4 +70,18 @@ describe('Graphics presets, device classification, and demand estimator (P-015)'
     expect(resolved.dprCap).toBe(1);
     expect(resolved.showFps).toBe(true);
   });
+
+  it('defaults extraLabels off on mobile auto/medium while honoring high and custom overrides', () => {
+    const autoPrefs = parseGraphicsPrefs(null);
+    expect(resolveGraphicsSettings(autoPrefs, 'medium', false).extraLabels).toBe(true);
+    expect(resolveGraphicsSettings(autoPrefs, 'medium', true).extraLabels).toBe(false);
+    expect(resolveGraphicsSettings({ ...autoPrefs, preset: 'high' }, 'medium', true).extraLabels).toBe(true);
+    expect(
+      resolveGraphicsSettings(
+        { preset: 'custom', custom: { ...GRAPHICS_PRESETS.medium, extraLabels: true } },
+        'medium',
+        true
+      ).extraLabels
+    ).toBe(true);
+  });
 });

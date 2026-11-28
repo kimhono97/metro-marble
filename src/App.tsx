@@ -39,6 +39,7 @@ import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GraphicsControlButton } from './ui/hud/GraphicsControlButton';
+import { MobileToolsMenu } from './ui/hud/MobileToolsMenu';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { BgmStyle, soundEngine } from './audio/soundEngine';
@@ -2022,17 +2023,23 @@ export function App() {
               t('topbar.valueChart')
             )}
           </button>
-          <button
-            type="button"
-            className="btn audio-toggle-btn"
-            aria-label={t('common.manual')}
-            title={t('common.manual')}
-            onClick={() => setShowManual(true)}
-          >
-            <UiIcon name="help" pos="solo" />
-          </button>
-          <AudioControlButton />
-          <GraphicsControlButton />
+          {isSmallMobile ? (
+            <MobileToolsMenu onOpenManual={() => setShowManual(true)} />
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn audio-toggle-btn"
+                aria-label={t('common.manual')}
+                title={t('common.manual')}
+                onClick={() => setShowManual(true)}
+              >
+                <UiIcon name="help" pos="solo" />
+              </button>
+              <AudioControlButton />
+              <GraphicsControlButton />
+            </>
+          )}
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}

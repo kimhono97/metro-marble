@@ -138,12 +138,17 @@ export function estimateDemandTier(settings: GraphicsSettings): GraphicsTier {
 
 export function resolveGraphicsSettings(
   prefs: GraphicsPrefs,
-  recommended: GraphicsTier
+  recommended: GraphicsTier,
+  isMobile = false
 ): GraphicsSettings {
   if (prefs.preset === 'custom') return { ...prefs.custom };
   const tier: GraphicsTier = prefs.preset === 'auto' ? recommended : prefs.preset;
+  const base = GRAPHICS_PRESETS[tier];
   return {
-    ...GRAPHICS_PRESETS[tier],
+    ...base,
+    // On mobile, omitted-stop & landmark labels default off in auto/medium to keep narrow
+    // screens uncluttered; choosing high or toggling extraLabels in custom enables them.
+    extraLabels: isMobile ? tier === 'high' : base.extraLabels,
     // Preserve FPS counter toggle across presets for dev/QA convenience
     showFps: prefs.custom.showFps,
   };
@@ -264,18 +269,19 @@ class GraphicsStore {
 
   getResolvedSettings(): GraphicsSettings {
     const profile = detectDeviceGraphicsProfile();
-    return resolveGraphicsSettings(this.prefs, profile.recommended);
+    return resolveGraphicsSettings(this.prefs, profile.recommended, profile.isMobile);
   }
 
   setPreset(preset: Exclude<GraphicsPreset, 'custom'>): void {
     const profile = detectDeviceGraphicsProfile();
-    const tier: GraphicsTier = preset === 'auto' ? profile.recommended : preset;
+    const resolved = resolveGraphicsSettings(
+      { preset, custom: this.prefs.custom },
+      profile.recommended,
+      profile.isMobile
+    );
     this.prefs = {
       preset,
-      custom: {
-        ...GRAPHICS_PRESETS[tier],
-        showFps: this.prefs.custom.showFps,
-      },
+      custom: resolved,
     };
     this.persistAndEmit();
   }
