@@ -291,6 +291,8 @@ export const RU_MESSAGES: MessageDict = {
   'soundRoom.actC': 'Акт 3 · Финал',
   'soundRoom.theme': 'Тема',
   'soundRoom.lobby': 'Лаунж лобби',
+  'soundRoom.arriveChime': 'Сигнал станции',
+  'soundRoom.sfxOff': 'Звуковые эффекты выключены',
   'soundRoom.noTracks': 'Для этого города пока нет музыки',
   'soundRoom.preparing': 'Подготовка',
   'soundRoom.playing': 'Играет',

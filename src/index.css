@@ -361,6 +361,31 @@ body,
   color: #7dd3fc;
 }
 
+.sound-room-sfx-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sound-room-sfx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.78);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+.sound-room-sfx-btn:hover:not(:disabled) {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.32);
+}
+
 .sound-room-empty,
 .sound-room-hint {
   margin: 0;

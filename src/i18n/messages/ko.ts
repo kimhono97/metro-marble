@@ -292,6 +292,8 @@ export const KO_MESSAGES = {
   'soundRoom.actC': '3막 · 피날레',
   'soundRoom.theme': '테마곡',
   'soundRoom.lobby': '로비 라운지',
+  'soundRoom.arriveChime': '역 도착 차임',
+  'soundRoom.sfxOff': '효과음이 꺼져 있습니다',
   'soundRoom.noTracks': '이 도시는 아직 곡이 없어요',
   'soundRoom.preparing': '준비 중',
   'soundRoom.playing': '재생 중',

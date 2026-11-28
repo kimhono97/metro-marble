@@ -297,6 +297,8 @@ export const HI_MESSAGES: MessageDict = {
   'soundRoom.actC': 'अंक 3 · समापन',
   'soundRoom.theme': 'थीम',
   'soundRoom.lobby': 'लॉबी लाउंज',
+  'soundRoom.arriveChime': 'स्टेशन चाइम',
+  'soundRoom.sfxOff': 'ध्वनि प्रभाव बंद हैं',
   'soundRoom.noTracks': 'इस शहर के लिए अभी कोई संगीत नहीं',
   'soundRoom.preparing': 'तैयार हो रहा है',
   'soundRoom.playing': 'चल रहा है',

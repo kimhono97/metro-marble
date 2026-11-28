@@ -291,6 +291,8 @@ export const JA_MESSAGES: MessageDict = {
   'soundRoom.actC': '第3幕・フィナーレ',
   'soundRoom.theme': 'テーマ曲',
   'soundRoom.lobby': 'ロビーラウンジ',
+  'soundRoom.arriveChime': '駅到着チャイム',
+  'soundRoom.sfxOff': '効果音がオフです',
   'soundRoom.noTracks': 'この都市の曲はまだありません',
   'soundRoom.preparing': '準備中',
   'soundRoom.playing': '再生中',

@@ -291,6 +291,8 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'soundRoom.actC': '第三幕 · 终章',
   'soundRoom.theme': '主题曲',
   'soundRoom.lobby': '大厅休息室',
+  'soundRoom.arriveChime': '到站提示音',
+  'soundRoom.sfxOff': '音效已关闭',
   'soundRoom.noTracks': '这座城市还没有音乐',
   'soundRoom.preparing': '准备中',
   'soundRoom.playing': '播放中',

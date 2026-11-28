@@ -720,7 +720,10 @@ export function App() {
             );
           }
           const animDuration = steps * STEP_DURATION_SEC * 1000 + 240;
-          window.setTimeout(() => soundEngine.playSfx('arrive'), Math.max(80, animDuration - 180));
+          window.setTimeout(
+            () => soundEngine.playSfx('arrive', { cityId: map.id }),
+            Math.max(80, animDuration - 180)
+          );
           await delay(animDuration);
           continue;
         }

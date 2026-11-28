@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { midi, seq, stepsToNextNote } from '../src/audio/bgmScore';
 import { bgmThemesToPrefetch, pickBgmAct, selectBgmAct, selectBgmTheme } from '../src/audio/bgmFlow';
 import { parseAudioPrefs } from '../src/audio/soundEngine';
+import { CITY_ARRIVE_CHIMES, DEFAULT_ARRIVE_CHIME, getCityArriveChime } from '../src/audio/cityChimes';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1_MELODY } from '../src/audio/tracks/tokyoActs';
 import { CITY_ACT_PATTERNS, CityActTheme } from '../src/audio/tracks';
 import { CITY_MAPS } from '../src/maps';
@@ -157,5 +158,32 @@ describe('WAV export (BGM lab)', () => {
     expect(view.getUint16(22, true)).toBe(1); // mono
     expect(view.getUint32(24, true)).toBe(44100);
     expect(view.getUint16(34, true)).toBe(16);
+  });
+});
+
+describe('City station arrival chimes (P-011)', () => {
+  it('provides a valid, short, gentle chime for every shipped city map', () => {
+    for (const map of CITY_MAPS) {
+      const chime = CITY_ARRIVE_CHIMES[map.id];
+      expect(chime, `missing chime for ${map.id}`).toBeDefined();
+      expect(chime.length).toBeGreaterThanOrEqual(2);
+      let maxEnd = 0;
+      for (const n of chime) {
+        expect(n.freq).toBeGreaterThanOrEqual(200);
+        expect(n.freq).toBeLessThanOrEqual(2400);
+        expect(n.gain).toBeGreaterThan(0);
+        expect(n.gain).toBeLessThanOrEqual(0.2);
+        expect(n.offset).toBeGreaterThanOrEqual(0);
+        expect(n.duration).toBeGreaterThan(0);
+        maxEnd = Math.max(maxEnd, n.offset + n.duration);
+      }
+      expect(maxEnd, `${map.id} chime duration`).toBeLessThanOrEqual(0.85);
+    }
+  });
+
+  it('falls back to the default warm 2-note chime for unlisted cities', () => {
+    expect(getCityArriveChime(undefined)).toBe(DEFAULT_ARRIVE_CHIME);
+    expect(getCityArriveChime('madrid')).toBe(DEFAULT_ARRIVE_CHIME);
+    expect(getCityArriveChime('seoul')).toBe(CITY_ARRIVE_CHIMES.seoul);
   });
 });
