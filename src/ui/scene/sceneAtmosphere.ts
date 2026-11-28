@@ -11,8 +11,13 @@ export interface SceneAtmosphere {
   act: BgmAct;
   /** Canvas background & distance fog color */
   bg: string;
-  /** Ground plane base color */
+  /** Ground plane base color (clearly distinct per act even from top-down camera) */
   ground: string;
+  /** Sky hemisphere tint washing upward-facing board surfaces */
+  hemiSkyColor: string;
+  /** Ground hemisphere bounce tint */
+  hemiGroundColor: string;
+  hemiIntensity: number;
   ambientColor: string;
   ambientIntensity: number;
   sunColor: string;
@@ -44,47 +49,56 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
 const DEFAULT_ACCENT = '#60a5fa';
 
 const ACT_BASE: Record<BgmAct, Omit<SceneAtmosphere, 'act' | 'accentColor'>> = {
-  // Act A: crisp morning/daylight dark-slate — bright, clear, easy to read
+  // Act A: crisp morning/daylight — noticeably brighter blue-slate sky & board
   A: {
-    bg: '#132036',
-    ground: '#192942',
-    ambientColor: '#dbeafe',
-    ambientIntensity: 0.86,
-    sunColor: '#fff7ed',
-    sunIntensity: 1.38,
+    bg: '#233b5c',
+    ground: '#223854',
+    hemiSkyColor: '#bae6fd',
+    hemiGroundColor: '#1e3a5f',
+    hemiIntensity: 0.72,
+    ambientColor: '#e0f2fe',
+    ambientIntensity: 0.85,
+    sunColor: '#fffbeb',
+    sunIntensity: 1.55,
     sunPosition: [18, 38, 18],
-    accentIntensity: 0.36,
-    buildingGlow: 0.06,
-    crownGlow: 0.42,
-    headlightGlow: 1.0,
+    accentIntensity: 0.3,
+    buildingGlow: 0.05,
+    crownGlow: 0.4,
+    headlightGlow: 0.9,
   },
-  // Act B: warm golden dusk — low sun angle, buildings begin to glow
+  // Act B: golden sunset / dusk — warm twilight purple-amber sky & board wash
   B: {
-    bg: '#181326',
-    ground: '#1d1a30',
+    bg: '#2c182c',
+    ground: '#2b1b2d',
+    hemiSkyColor: '#fdba74',
+    hemiGroundColor: '#3b1d36',
+    hemiIntensity: 0.65,
     ambientColor: '#fed7aa',
-    ambientIntensity: 0.66,
-    sunColor: '#fb923c',
-    sunIntensity: 1.26,
-    sunPosition: [-22, 20, 22],
-    accentIntensity: 0.58,
-    buildingGlow: 0.2,
-    crownGlow: 0.68,
-    headlightGlow: 1.5,
+    ambientIntensity: 0.64,
+    sunColor: '#f97316',
+    sunIntensity: 1.48,
+    sunPosition: [-24, 18, 22],
+    accentIntensity: 0.62,
+    buildingGlow: 0.24,
+    crownGlow: 0.75,
+    headlightGlow: 1.6,
   },
-  // Act C: deep neon night — high contrast tracks, glowing buildings & headlights
+  // Act C: deep neon night — dark midnight board, high-contrast glowing buildings & headlights
   C: {
-    bg: '#070c18',
-    ground: '#0c1324',
+    bg: '#050914',
+    ground: '#080e1c',
+    hemiSkyColor: '#38bdf8',
+    hemiGroundColor: '#090d1a',
+    hemiIntensity: 0.38,
     ambientColor: '#93c5fd',
-    ambientIntensity: 0.5,
+    ambientIntensity: 0.42,
     sunColor: '#60a5fa',
-    sunIntensity: 0.86,
+    sunIntensity: 0.76,
     sunPosition: [10, 28, -18],
-    accentIntensity: 0.96,
-    buildingGlow: 0.4,
-    crownGlow: 1.05,
-    headlightGlow: 2.2,
+    accentIntensity: 1.25,
+    buildingGlow: 0.46,
+    crownGlow: 1.15,
+    headlightGlow: 2.4,
   },
 };
 

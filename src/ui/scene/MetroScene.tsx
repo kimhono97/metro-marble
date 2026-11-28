@@ -258,6 +258,7 @@ const AtmosphereRig: React.FC<{
   isMobile: boolean;
 }> = ({ atmosphere, isMobile }) => {
   const { scene } = useThree();
+  const hemiRef = useRef<THREE.HemisphereLight | null>(null);
   const ambientRef = useRef<THREE.AmbientLight | null>(null);
   const sunRef = useRef<THREE.DirectionalLight | null>(null);
   const accentRef = useRef<THREE.PointLight | null>(null);
@@ -267,6 +268,8 @@ const AtmosphereRig: React.FC<{
     () => ({
       bg: new THREE.Color(atmosphere.bg),
       ground: new THREE.Color(atmosphere.ground),
+      hemiSky: new THREE.Color(atmosphere.hemiSkyColor),
+      hemiGround: new THREE.Color(atmosphere.hemiGroundColor),
       ambientColor: new THREE.Color(atmosphere.ambientColor),
       sunColor: new THREE.Color(atmosphere.sunColor),
       accentColor: new THREE.Color(atmosphere.accentColor),
@@ -278,11 +281,11 @@ const AtmosphereRig: React.FC<{
   // Initialize exact colors on first mount
   useEffect(() => {
     if (!scene.background) scene.background = new THREE.Color(atmosphere.bg);
-    if (!scene.fog) scene.fog = new THREE.Fog(atmosphere.bg, 55, 130);
+    if (!scene.fog) scene.fog = new THREE.Fog(atmosphere.bg, 46, 118);
   }, [scene, atmosphere.bg]);
 
   useFrame((_, delta) => {
-    const t = Math.min(1, delta * 1.8);
+    const t = Math.min(1, delta * 2.2);
     if (scene.background instanceof THREE.Color) {
       scene.background.lerp(targets.bg, t);
     }
@@ -291,6 +294,11 @@ const AtmosphereRig: React.FC<{
     }
     if (groundMatRef.current) {
       groundMatRef.current.color.lerp(targets.ground, t);
+    }
+    if (hemiRef.current) {
+      hemiRef.current.color.lerp(targets.hemiSky, t);
+      hemiRef.current.groundColor.lerp(targets.hemiGround, t);
+      hemiRef.current.intensity += (atmosphere.hemiIntensity - hemiRef.current.intensity) * t;
     }
     if (ambientRef.current) {
       ambientRef.current.color.lerp(targets.ambientColor, t);
@@ -309,6 +317,10 @@ const AtmosphereRig: React.FC<{
 
   return (
     <>
+      <hemisphereLight
+        ref={hemiRef}
+        args={[atmosphere.hemiSkyColor, atmosphere.hemiGroundColor, atmosphere.hemiIntensity]}
+      />
       <ambientLight ref={ambientRef} color={atmosphere.ambientColor} intensity={atmosphere.ambientIntensity} />
       <directionalLight
         ref={sunRef}
