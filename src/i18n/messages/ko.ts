@@ -511,6 +511,18 @@ export const KO_MESSAGES = {
   'gameover.saveReplay': '리플레이 저장 (.mmreplay.json)',
   'gameover.playReplay': '3D 리플레이 재생',
   'gameover.viewChart': '주가 차트 보기',
+  'gameover.highlightsTitle': '이 판의 하이라이트',
+  'gameover.hotStation': '최고 핫플 역: {station} ({stops}회 정차 · 시세 ×{factor})',
+  'gameover.biggestRent': '결정적 한 방 (R{round}): {payer} → {owner} · {station} {amount}',
+  'gameover.leadChange': '마지막 역전 (R{round}): {leader} 1위 탈환 ({prevLeader} 추월)',
+  'gameover.biggestAuction': '최고가 경매 (R{round}): {winner} · {station} {price}',
+  'gameover.jumpToTurn': '그 턴 보기',
+  'gameover.award.monopolist': '구역 지배자',
+  'gameover.award.auctionSniper': '경매 저격수',
+  'gameover.award.survivor': '좀비 운영사',
+  'gameover.award.transferMaster': '환승의 달인',
+  'gameover.award.rentCollector': '수금왕',
+  'gameover.award.bigSpender': '대참사 피해자',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': '방장에게 받은 6자리 방 코드를 입력하고 내 운영사 이름을 정해 입장하세요.',

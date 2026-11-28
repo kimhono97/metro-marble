@@ -866,12 +866,13 @@ export function App() {
   }, [screen, replayPlaying, replayRecord, replayStep, replaySpeed]);
 
   const handleOpenReplay = useCallback(
-    (rec: ReplayRecord) => {
+    (rec: ReplayRecord, initialStep = 0) => {
       teardownAll();
       const map = getCityMapById(rec.mapId);
       setActiveMap(map);
       setReplayRecord(rec);
-      setReplayStep(0);
+      const clampedStep = Math.max(0, Math.min(initialStep, rec.actions.length));
+      setReplayStep(clampedStep);
       setReplayPlaying(false);
       setShowResultModal(false);
       setSelectedStationId(null);

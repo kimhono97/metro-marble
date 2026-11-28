@@ -515,6 +515,18 @@ export const HI_MESSAGES: MessageDict = {
   'gameover.saveReplay': 'रीप्ले सहेजें (.mmreplay.json)',
   'gameover.playReplay': '3D रीप्ले चलाएँ',
   'gameover.viewChart': 'मूल्य चार्ट देखें',
+  'gameover.highlightsTitle': 'मैच की मुख्य झलकियाँ',
+  'gameover.hotStation': 'सबसे लोकप्रिय स्टेशन: {station} ({stops} ठहराव · ×{factor})',
+  'gameover.biggestRent': 'सबसे बड़ा किराया (R{round}): {payer} → {owner} · {station} {amount}',
+  'gameover.leadChange': 'अंतिम उलटफेर (R{round}): {leader} ने {prevLeader} को पीछे छोड़ा',
+  'gameover.biggestAuction': 'सबसे बड़ी नीलामी (R{round}): {winner} · {station} {price}',
+  'gameover.jumpToTurn': 'उस मोड़ पर जाएँ',
+  'gameover.award.monopolist': 'ज़ोन सम्राट',
+  'gameover.award.auctionSniper': 'नीलामी माहिर',
+  'gameover.award.survivor': 'जुझारू ऑपरेटर',
+  'gameover.award.transferMaster': 'इंटरचेंज उस्ताद',
+  'gameover.award.rentCollector': 'किराया दिग्गज',
+  'gameover.award.bigSpender': 'सबसे बड़ा भुगतानकर्ता',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': 'होस्ट से मिला 6 अक्षरों का रूम कोड डालें और अपना ऑपरेटर नाम चुनें।',

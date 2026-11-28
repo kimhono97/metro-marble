@@ -509,6 +509,18 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'gameover.saveReplay': '儲存重播 (.mmreplay.json)',
   'gameover.playReplay': '播放 3D 重播',
   'gameover.viewChart': '檢視市值走勢',
+  'gameover.highlightsTitle': '本局亮點',
+  'gameover.hotStation': '最熱門車站：{station}（停靠{stops}次 · 行情 ×{factor}）',
+  'gameover.biggestRent': '最大一擊 (R{round})：{payer} → {owner} · {station} {amount}',
+  'gameover.leadChange': '最終反超 (R{round})：{leader}超越{prevLeader}登頂',
+  'gameover.biggestAuction': '最高價拍賣 (R{round})：{winner} · {station} {price}',
+  'gameover.jumpToTurn': '跳轉至該回合',
+  'gameover.award.monopolist': '區域霸主',
+  'gameover.award.auctionSniper': '拍賣狙擊手',
+  'gameover.award.survivor': '絕境生還者',
+  'gameover.award.transferMaster': '轉乘達人',
+  'gameover.award.rentCollector': '收租大王',
+  'gameover.award.bigSpender': '最大支出戶',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': '輸入房主提供的 6 碼房間代碼並設定您的營運商名稱即可加入。',

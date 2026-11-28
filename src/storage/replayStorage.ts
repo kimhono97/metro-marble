@@ -68,7 +68,8 @@ export function formatShareableSummary(
   mapName: string,
   currencyUnit: string,
   locale: LocaleCode,
-  stationLabel?: (stationId: string) => string
+  stationLabel?: (stationId: string) => string,
+  highlightLine?: string
 ): string {
   const medals = ['🥇', '🥈', '🥉'];
   const lines = [
@@ -89,6 +90,7 @@ export function formatShareableSummary(
       });
       return `${medals[idx] ?? translate(locale, 'gameover.rankN', { rank: r.rank })} ${row}`;
     }),
+    ...(highlightLine ? [`✨ ${highlightLine}`] : []),
     translate(locale, 'share.summaryPlayAgain', { url: SHARE_APP_URL }),
   ];
   return lines.join('\n');
@@ -123,12 +125,15 @@ export function formatDailyShareSummary(
     streak: number;
     appVersion: string;
     playerIndex?: number;
+    highlightLine?: string;
   }
 ): string {
-  const { mapName, currencyUnit, locale, streak, appVersion, playerIndex = 0 } = params;
+  const { mapName, currencyUnit, locale, streak, appVersion, playerIndex = 0, highlightLine } = params;
   const formatWorth = params.formatWorth ?? ((n: number) => `${n.toLocaleString()}${currencyUnit}`);
   const daily = record.daily;
-  if (!daily) return formatShareableSummary(record, mapName, currencyUnit, locale, params.stationLabel);
+  if (!daily) {
+    return formatShareableSummary(record, mapName, currencyUnit, locale, params.stationLabel, highlightLine);
+  }
   const medals = ['🥇', '🥈', '🥉'];
   const me = record.ranking.find((r) => r.playerIndex === playerIndex) ?? record.ranking[0];
   const lines = [
@@ -149,6 +154,7 @@ export function formatDailyShareSummary(
       })}${me.bankrupt ? ` · ${translate(locale, 'hud.bankrupt')}` : ''}`
     );
   }
+  if (highlightLine) lines.push(`✨ ${highlightLine}`);
   if (daily.practice) lines.push(translate(locale, 'share.dailyPractice'));
   else if (streak > 1) lines.push(translate(locale, 'share.dailyStreak', { days: streak }));
   lines.push(translate(locale, 'share.dailyPlayLink', { url: dailyChallengeUrl(daily.date) }));

@@ -509,6 +509,18 @@ export const JA_MESSAGES: MessageDict = {
   'gameover.saveReplay': 'リプレイ保存 (.mmreplay.json)',
   'gameover.playReplay': '3Dリプレイ再生',
   'gameover.viewChart': '株価チャートを見る',
+  'gameover.highlightsTitle': 'この対局のハイライト',
+  'gameover.hotStation': '最人気駅: {station}（停車{stops}回・相場 ×{factor}）',
+  'gameover.biggestRent': '最大の一撃 (R{round}): {payer} → {owner}・{station} {amount}',
+  'gameover.leadChange': '最後の逆転 (R{round}): {leader}が{prevLeader}を抜いて首位奪取',
+  'gameover.biggestAuction': '最高額オークション (R{round}): {winner}・{station} {price}',
+  'gameover.jumpToTurn': 'そのターンを見る',
+  'gameover.award.monopolist': 'エリア覇者',
+  'gameover.award.auctionSniper': '競売スナイパー',
+  'gameover.award.survivor': '不屈の運営社',
+  'gameover.award.transferMaster': '乗換マスター',
+  'gameover.award.rentCollector': '集金王',
+  'gameover.award.bigSpender': '最大出費者',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': 'ホストから受け取った6桁のルームコードと運営会社名を入力して入室してください。',

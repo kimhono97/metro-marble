@@ -509,6 +509,18 @@ export const RU_MESSAGES: MessageDict = {
   'gameover.saveReplay': 'Сохранить повтор (.mmreplay.json)',
   'gameover.playReplay': 'Смотреть 3D-повтор',
   'gameover.viewChart': 'График стоимости',
+  'gameover.highlightsTitle': 'Главные моменты партии',
+  'gameover.hotStation': 'Самая популярная станция: {station} ({stops} ост. · ×{factor})',
+  'gameover.biggestRent': 'Крупнейшая плата (R{round}): {payer} → {owner} · {station} {amount}',
+  'gameover.leadChange': 'Решающий обгон (R{round}): {leader} обошёл {prevLeader}',
+  'gameover.biggestAuction': 'Главный аукцион (R{round}): {winner} · {station} {price}',
+  'gameover.jumpToTurn': 'К этому ходу',
+  'gameover.award.monopolist': 'Монополист',
+  'gameover.award.auctionSniper': 'Снайпер торгов',
+  'gameover.award.survivor': 'Непотопляемый',
+  'gameover.award.transferMaster': 'Мастер пересадок',
+  'gameover.award.rentCollector': 'Король сборов',
+  'gameover.award.bigSpender': 'Главный плательщик',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': 'Введите 6-символьный код комнаты, полученный от хоста, и выберите название оператора.',

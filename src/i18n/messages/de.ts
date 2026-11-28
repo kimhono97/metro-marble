@@ -509,6 +509,18 @@ export const DE_MESSAGES: MessageDict = {
   'gameover.saveReplay': 'Replay speichern (.mmreplay.json)',
   'gameover.playReplay': '3D-Replay abspielen',
   'gameover.viewChart': 'Wertverlauf ansehen',
+  'gameover.highlightsTitle': 'Spiel-Highlights',
+  'gameover.hotStation': 'Gefragteste Station: {station} ({stops} Halte · ×{factor})',
+  'gameover.biggestRent': 'Größter Treffer (R{round}): {payer} → {owner} · {station} {amount}',
+  'gameover.leadChange': 'Letzter Führungswechsel (R{round}): {leader} überholt {prevLeader}',
+  'gameover.biggestAuction': 'Höchste Auktion (R{round}): {winner} · {station} {price}',
+  'gameover.jumpToTurn': 'Zum Zug springen',
+  'gameover.award.monopolist': 'Zonen-Mogul',
+  'gameover.award.auctionSniper': 'Auktions-Ass',
+  'gameover.award.survivor': 'Stehaufmännchen',
+  'gameover.award.transferMaster': 'Umsteige-Profi',
+  'gameover.award.rentCollector': 'Miet-Tycoon',
+  'gameover.award.bigSpender': 'Größter Zahler',
 
   // Online Join Room & Host Seat Controls
   'lobby.join.desc': 'Gib den 6-stelligen Raumcode des Hosts ein und wähle deinen Betreibernamen.',

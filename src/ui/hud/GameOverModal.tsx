@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
-import { CityMapSpec, ReplayRecord } from '../../core';
-import { useI18n } from '../../i18n';
+import React, { useMemo, useState } from 'react';
+import {
+  analyzeReplayHighlights,
+  CityMapSpec,
+  ReplayAwardId,
+  ReplayRecord,
+  resolveRankingPlayerIndex,
+} from '../../core';
+import { MessageKey, useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import {
   downloadReplayJson,
@@ -23,12 +29,21 @@ interface GameOverModalProps {
   replay: ReplayRecord;
   dailyOutcome?: DailyOutcome | null;
   onOpenChart: () => void;
-  onStartReplay: (replay: ReplayRecord) => void;
+  onStartReplay: (replay: ReplayRecord, initialStep?: number) => void;
   onBackToLobby: () => void;
   onClose: () => void;
 }
 
 const MEDAL_ICONS = ['🥇', '🥈', '🥉', ''];
+
+const AWARD_LABEL_KEY: Record<ReplayAwardId, MessageKey> = {
+  monopolist: 'gameover.award.monopolist',
+  auctionSniper: 'gameover.award.auctionSniper',
+  survivor: 'gameover.award.survivor',
+  transferMaster: 'gameover.award.transferMaster',
+  rentCollector: 'gameover.award.rentCollector',
+  bigSpender: 'gameover.award.bigSpender',
+};
 
 export const GameOverModal: React.FC<GameOverModalProps> = ({
   map,
@@ -45,6 +60,51 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   const mName = mapName(map);
   const unit = currencyUnit(map);
 
+  const highlights = useMemo(() => analyzeReplayHighlights(replay, map), [replay, map]);
+  const awardByPlayer = useMemo(() => {
+    const m = new Map<number, ReplayAwardId>();
+    for (const a of highlights.awards) m.set(a.playerIndex, a.award);
+    return m;
+  }, [highlights]);
+
+  const playerLabel = (idx: number) => replay.players[idx]?.name ?? `#${idx + 1}`;
+
+  const hotStationLine = highlights.hotStation
+    ? t('gameover.hotStation', {
+        station: stationLabel(highlights.hotStation.stationId),
+        stops: highlights.hotStation.stops,
+        factor: highlights.hotStation.factor.toFixed(2),
+      })
+    : null;
+
+  const biggestRentLine = highlights.biggestRent
+    ? t('gameover.biggestRent', {
+        round: highlights.biggestRent.round,
+        payer: playerLabel(highlights.biggestRent.payerIndex),
+        owner: playerLabel(highlights.biggestRent.ownerIndex),
+        station: stationLabel(highlights.biggestRent.stationId),
+        amount: money(highlights.biggestRent.amount, map),
+      })
+    : null;
+
+  const turningPointLine = highlights.turningPoint
+    ? highlights.turningPoint.kind === 'leadChange'
+      ? t('gameover.leadChange', {
+          round: highlights.turningPoint.round,
+          leader: playerLabel(highlights.turningPoint.leaderIndex),
+          prevLeader: playerLabel(highlights.turningPoint.prevLeaderIndex),
+        })
+      : t('gameover.biggestAuction', {
+          round: highlights.turningPoint.round,
+          winner: playerLabel(highlights.turningPoint.winnerIndex),
+          station: stationLabel(highlights.turningPoint.stationId),
+          price: money(highlights.turningPoint.price, map),
+        })
+    : null;
+
+  const shareHighlightLine = biggestRentLine ?? hotStationLine ?? undefined;
+  const hasHighlights = Boolean(hotStationLine || biggestRentLine || turningPointLine);
+
   const handleCopy = () => {
     const text = replay.daily
       ? formatDailyShareSummary(replay, {
@@ -55,8 +115,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           stationLabel,
           streak: dailyOutcome?.streak ?? 0,
           appVersion: __APP_VERSION__,
+          highlightLine: shareHighlightLine,
         })
-      : formatShareableSummary(replay, mName, unit, locale, stationLabel);
+      : formatShareableSummary(replay, mName, unit, locale, stationLabel, shareHighlightLine);
     void navigator.clipboard?.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
@@ -91,39 +152,100 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         </div>
 
         <div className="podium-list">
-          {replay.ranking.map((entry, idx) => (
-            <div
-              key={entry.name + idx}
-              className={`podium-row ${idx === 0 ? 'winner' : ''}`}
-              style={{ borderLeftColor: entry.color }}
-            >
-              <div className="podium-rank">
-                {MEDAL_ICONS[idx] ? `${MEDAL_ICONS[idx]} ` : ''}
-                {t('gameover.rankN', { rank: entry.rank })}
-              </div>
-              <div className="podium-main">
-                <div className="podium-name" style={{ color: entry.color }}>
-                  {entry.name}
-                  {entry.bankrupt && <span className="tag-bankrupt">{t('hud.bankrupt')}</span>}
+          {replay.ranking.map((entry, idx) => {
+            const seatIdx = resolveRankingPlayerIndex(replay, entry);
+            const awardId = seatIdx >= 0 ? awardByPlayer.get(seatIdx) : undefined;
+            return (
+              <div
+                key={entry.name + idx}
+                className={`podium-row ${idx === 0 ? 'winner' : ''}`}
+                style={{ borderLeftColor: entry.color }}
+              >
+                <div className="podium-rank">
+                  {MEDAL_ICONS[idx] ? `${MEDAL_ICONS[idx]} ` : ''}
+                  {t('gameover.rankN', { rank: entry.rank })}
                 </div>
-                <div className="muted" style={{ fontSize: 12 }}>
-                  {t('gameover.hqRow', {
-                    hq: rankingHqLabel(entry, stationLabel) ?? t('trade.none'),
-                    count: entry.ownedCount,
-                    cash: money(entry.cash, map),
-                    unit: '',
-                  })}
+                <div className="podium-main">
+                  <div className="podium-name" style={{ color: entry.color }}>
+                    <span>{entry.name}</span>
+                    {awardId && (
+                      <span className="tag-award">
+                        <UiIcon name="me" size="0.95em" />
+                        {t(AWARD_LABEL_KEY[awardId])}
+                      </span>
+                    )}
+                    {entry.bankrupt && <span className="tag-bankrupt">{t('hud.bankrupt')}</span>}
+                  </div>
+                  <div className="muted" style={{ fontSize: 12 }}>
+                    {t('gameover.hqRow', {
+                      hq: rankingHqLabel(entry, stationLabel) ?? t('trade.none'),
+                      count: entry.ownedCount,
+                      cash: money(entry.cash, map),
+                      unit: '',
+                    })}
+                  </div>
+                </div>
+                <div className="podium-worth">
+                  <span className="muted" style={{ fontSize: 11, display: 'block' }}>
+                    {t('gameover.finalWorth')}
+                  </span>
+                  <strong>{money(entry.worth, map)}</strong>
                 </div>
               </div>
-              <div className="podium-worth">
-                <span className="muted" style={{ fontSize: 11, display: 'block' }}>
-                  {t('gameover.finalWorth')}
-                </span>
-                <strong>{money(entry.worth, map)}</strong>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
+
+        {hasHighlights && (
+          <div className="result-highlights">
+            <div className="result-highlights-title">
+              <UiIcon name="presetHyper" />
+              {t('gameover.highlightsTitle')}
+            </div>
+            <div className="result-highlights-list">
+              {hotStationLine && (
+                <div className="result-highlight-row">
+                  <span className="result-highlight-text">
+                    <UiIcon name="trendUp" />
+                    {hotStationLine}
+                  </span>
+                </div>
+              )}
+              {biggestRentLine && highlights.biggestRent && (
+                <div className="result-highlight-row">
+                  <span className="result-highlight-text">
+                    <UiIcon name="money" />
+                    {biggestRentLine}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn highlight-jump-btn"
+                    onClick={() => onStartReplay(replay, highlights.biggestRent!.step)}
+                  >
+                    <UiIcon name="replay" />
+                    {t('gameover.jumpToTurn')}
+                  </button>
+                </div>
+              )}
+              {turningPointLine && highlights.turningPoint && (
+                <div className="result-highlight-row">
+                  <span className="result-highlight-text">
+                    <UiIcon name={highlights.turningPoint.kind === 'leadChange' ? 'trophy' : 'auction'} />
+                    {turningPointLine}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn highlight-jump-btn"
+                    onClick={() => onStartReplay(replay, highlights.turningPoint!.step)}
+                  >
+                    <UiIcon name="replay" />
+                    {t('gameover.jumpToTurn')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {replay.daily && (
           <p className="result-daily-note">
