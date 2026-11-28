@@ -90,6 +90,14 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 880.0, offset: 0.24, duration: 0.34, gain: 0.17 },
     { wave: 'triangle', freq: 440.0, offset: 0.24, duration: 0.28, gain: 0.05 },
   ],
+
+  // Madrid: warm Spanish acoustic-bell 3-note chime (E5-G#5-B5 with gentle A4 resonance)
+  madrid: [
+    { wave: 'triangle', freq: 659.25, offset: 0.0, duration: 0.14, gain: 0.13 },
+    { wave: 'sine', freq: 830.61, offset: 0.12, duration: 0.16, gain: 0.15 },
+    { wave: 'sine', freq: 987.77, offset: 0.25, duration: 0.34, gain: 0.17 },
+    { wave: 'triangle', freq: 493.88, offset: 0.25, duration: 0.28, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

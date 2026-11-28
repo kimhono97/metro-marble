@@ -1972,6 +1972,22 @@ body,
   background: #dc2626;
 }
 
+/* Madrid: iconic Metro red-bordered diamond emblem */
+.inspector-signboard[data-city='madrid'] {
+  border-left: none;
+  border-bottom: 2px solid #dc2626;
+  background: linear-gradient(90deg, rgba(29, 78, 216, 0.42), rgba(15, 23, 42, 0.85));
+}
+.inspector-signboard[data-city='madrid'] .sign-emblem {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: #2563eb;
+  border: 2px solid #ef4444;
+  margin: 0 2px;
+}
+
 .inspector-sub {
   display: flex;
   align-items: center;

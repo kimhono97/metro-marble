@@ -44,6 +44,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   london: '#fbbf24',    // Warm streetlamp gold
   berlin: '#60a5fa',    // Electric cobalt
   delhi: '#fb923c',     // Saffron twilight
+  madrid: '#f43f5e',    // Warm Madrid crimson-coral
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

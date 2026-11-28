@@ -140,6 +140,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'सिटी रेल',
     aiPool: ['सेंट्रल मेट्रो', 'मेट्रो एक्सप्रेस', 'अर्बन ट्रांज़िट', 'सिटी रेल', 'लूप लाइन', 'स्काई मेट्रो'],
   },
+  es: {
+    defaultHuman: 'Metro Tránsito',
+    defaultGuest: 'Ferrocarril Urbano',
+    aiPool: ['Metro Central', 'Expreso Urbano', 'Tránsito Metropolitano', 'Ferrocarril Urbano', 'Línea Circular', 'Metro Celeste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
@@ -498,14 +503,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.dubaiSub'),
         lat: 25.2048,
         lng: 55.2708,
-        available: false,
-      },
-      {
-        id: 'lisbon',
-        name: t('city.lisbon'),
-        subtitle: t('city.lisbonSub'),
-        lat: 38.7223,
-        lng: -9.1393,
         available: false,
       },
       {

@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -112,6 +112,19 @@ describe('Hindi currency formatting', () => {
   });
 });
 
+describe('Spanish currency formatting', () => {
+  const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
+  const nb = ' ';
+
+  it('uses a decimal comma, M / MM and the symbol after the number', () => {
+    expect(formatCurrency(1500, madrid, 'es')).toBe(`90${nb}M${nb}€`);
+    expect(formatCurrency(25, madrid, 'es')).toBe(`1,5${nb}M${nb}€`);
+    expect(formatCurrency(20000, madrid, 'es')).toBe(`1,2${nb}MM${nb}€`);
+    expect(formatCurrency(-50, madrid, 'es')).toBe(`-3${nb}M${nb}€`);
+    expect(formatCurrency(0, madrid, 'es')).toBe(`0${nb}€`);
+  });
+});
+
 /**
  * Generated player names (default human/guest and the AI pool) are fictional operators.
  * They must not borrow a real transit operator's brand: the in-game operator is fined,
@@ -142,6 +155,8 @@ const REAL_OPERATOR_BRANDS = [
   // Delhi / India
   'DMRC', 'Delhi Metro', '델리 메트로', '델리메트로', 'デリーメトロ', 'デリー・メトロ', '德里地铁', '德里地鐵', 'Метро Дели',
   'दिल्ली मेट्रो', 'NCRTC', 'Namo Bharat', 'नमो भारत', 'Rapid Metro', 'Indian Railways', 'भारतीय रेल',
+  // Madrid / Spain
+  'Metro de Madrid', 'Renfe', 'RENFE', 'EMT Madrid', 'CRTM', '마드리드 메트로', 'マドリード地下鉄', '马德里地铁', '馬德里地鐵',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {

@@ -780,6 +780,100 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
       ],
     },
   },
+  es: {
+    modalTitle: 'Manual de Metro Marble',
+    modalSubtitle: 'Juego de mesa estratégico 3D sobre redes reales de metro urbano',
+    closeLabel: 'Cerrar',
+    tabs: {
+      basics: 'Reglas básicas',
+      economy: 'Estaciones y economía',
+      options: 'Reglas opcionales',
+      controls: 'Controles y en línea',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. Sede inicial y salida',
+          items: [
+            'Al comenzar, en orden inverso de turno cada operador compra 1 de las {hqCount} estaciones candidatas a precio fijo ({hqPrice}) como sede.',
+            'Todos los trenes parten de su sede y avanzan la suma de 2 dados por la línea circular ({loops}) y las líneas interiores.',
+          ],
+        },
+        {
+          title: '2. Transbordos y paradas',
+          items: [
+            'Tanto las {cells} estaciones de transbordo como las paradas intermedias (puntos) cuentan como 1 paso. Si caes en un punto, sigues hasta la siguiente estación de transbordo.',
+            'En el modo estándar (transbordo forzado), al llegar cambias automáticamente a la línea situada a tu derecha según el sentido horario.',
+          ],
+        },
+        {
+          title: '3. Liquidación y victoria',
+          items: [
+            'Cada 5 turnos (o el intervalo elegido) cobras la liquidación (+{settlement}), robas una carta de Noticias/Aviso y puedes comprar 1 estación libre en oferta pública.',
+            'La partida termina al cumplirse las rondas o quedar un solo operador; gana el mayor patrimonio (efectivo + valor de estaciones + inversión en obras).',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Tipos de estación y tarifas',
+          items: [
+            'Estaciones normales (zonas de color): poseer toda una zona duplica la tarifa base y permite construir de Nv.1–4 hasta Complejo (Nv.5).',
+            'Nodos de transbordo ({hubCount}): la tarifa escala según cuántos poseas ({hubRents}).',
+            'Lugares emblemáticos ({landmarkCount}): con 1 cobras dados × {landmarkOne}; con ambos, dados × {landmarkTwo}.',
+          ],
+        },
+        {
+          title: 'Mercado dinámico y subastas',
+          items: [
+            'Las estaciones más transitadas suben de cotización y las menos visitadas bajan (Estándar ±20%, Dinámico ±40%, Fijo 0%).',
+            'Si renuncias a comprar una estación libre, se abre una subasta pública entre todos los operadores activos.',
+          ],
+        },
+        {
+          title: 'Hipoteca, venta y quiebra',
+          items: [
+            'Si te falta efectivo para pagar, puedes vender instalaciones a mitad de coste o hipotecar estaciones al 50% de su precio base.',
+            'Las estaciones hipotecadas no cobran tarifa y se rescatan al 110%. Si aun liquidando todo no cubres la deuda, quiebras.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Sentido y transbordo',
+          items: [
+            'Sentido circular: cambia entre horario (giro a la derecha) y antihorario (giro a la izquierda).',
+            'Modo de transbordo: Forzado (estándar), Elección (eliges línea antes de tirar) o Aleatorio (línea al azar al llegar).',
+          ],
+        },
+        {
+          title: 'Construcción y negociación',
+          items: [
+            'Construcción y límite por turno: elige Solo monopolio u Obra libre, y el máximo de mejoras por turno (Ilimitado o 1–3).',
+            'OPA hostil: tras pagar tarifa en una estación normal rival (excepto Nv.5 e hipotecadas), puedes adquirirla por (cotización + coste de obras) × 2.',
+            'Intercambio: en tu turno puedes proponer un trueque 1:1 de estaciones sin obras y efectivo (una vez por rival y turno).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: 'Cámara 3D y atajos',
+          items: [
+            'Ratón: arrastrar (girar) · rueda (zoom) · clic derecho (mover) · clic en estación (detalles y enfoque).',
+            'Táctil: arrastrar con 1 dedo (girar) · pellizcar (zoom) · tocar estación (panel de detalles).',
+            'Teclado: Espacio (tirar dados / fin de turno) · M (mapa estratégico) · Esc (cerrar ventana).',
+          ],
+        },
+        {
+          title: 'Espectador IA y multijugador',
+          items: [
+            'Cambia P1 a [IA local] en la configuración individual para ver una partida de 4 IA.',
+            'Crea una sala en línea para compartir el código de 6 caracteres o el enlace, o copia el prompt para invitar agentes LLM.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 /**

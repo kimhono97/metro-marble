@@ -24,7 +24,9 @@ export type LandmarkKind =
   | 'brandenburg_gate'
   | 'fernsehturm'
   | 'india_gate'
-  | 'red_fort';
+  | 'red_fort'
+  | 'palacio_real'
+  | 'puerta_de_alcala';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -67,6 +69,10 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   delhi: [
     { id: 'india_gate', x: 1.65, z: 8.25 },
     { id: 'red_fort', x: 6.65, z: -2.05 },
+  ],
+  madrid: [
+    { id: 'palacio_real', x: -3.6, z: 0.2 },
+    { id: 'puerta_de_alcala', x: 9.6, z: -0.2 },
   ],
 };
 
@@ -503,6 +509,62 @@ const LandmarkMesh: React.FC<{
               </mesh>
             </group>
           ))}
+        </group>
+      );
+
+    case 'palacio_real':
+      return (
+        <group>
+          {/* Main white granite palace facade */}
+          <mesh position={[0, 0.36, 0]} castShadow>
+            <boxGeometry args={[1.38, 0.72, 0.56]} />
+            <meshStandardMaterial color="#f1f5f9" emissive="#fef08a" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          {/* Symmetrical flanking wings */}
+          <mesh position={[-0.56, 0.34, 0.36]} castShadow>
+            <boxGeometry args={[0.26, 0.68, 0.34]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.65} />
+          </mesh>
+          <mesh position={[0.56, 0.34, 0.36]} castShadow>
+            <boxGeometry args={[0.26, 0.68, 0.34]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.65} />
+          </mesh>
+          {/* Slate roof & central royal dome */}
+          <mesh position={[0, 0.78, 0]}>
+            <boxGeometry args={[1.34, 0.14, 0.52]} />
+            <meshStandardMaterial color="#475569" />
+          </mesh>
+          <mesh position={[0, 0.96, 0]} castShadow>
+            <sphereGeometry args={[0.2, 12, 12]} />
+            <meshStandardMaterial color="#94a3b8" emissive="#fde68a" emissiveIntensity={lamp * 0.45} />
+          </mesh>
+        </group>
+      );
+
+    case 'puerta_de_alcala':
+      return (
+        <group>
+          {/* Granite plinth */}
+          <mesh position={[0, 0.08, 0]}>
+            <boxGeometry args={[1.34, 0.16, 0.44]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
+          </mesh>
+          {/* Four granite piers forming three arches */}
+          {[-0.48, -0.16, 0.16, 0.48].map((ox, i) => (
+            <mesh key={i} position={[ox, 0.48, 0]} castShadow>
+              <boxGeometry args={[0.16, 0.66, 0.34]} />
+              <meshStandardMaterial color="#f1f5f9" emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
+            </mesh>
+          ))}
+          {/* Entablature & central triangular pediment */}
+          <mesh position={[0, 0.88, 0]} castShadow>
+            <boxGeometry args={[1.28, 0.18, 0.38]} />
+            <meshStandardMaterial color="#cbd5e1" />
+          </mesh>
+          <mesh position={[0, 1.1, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.42, 0.3, 4]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
+          </mesh>
         </group>
       );
   }

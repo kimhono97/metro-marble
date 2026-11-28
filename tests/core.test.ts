@@ -19,6 +19,7 @@ import { SINGAPORE_MAP, SINGAPORE_READABILITY_NUDGES } from '../src/maps/singapo
 import { LONDON_MAP, LONDON_READABILITY_NUDGES } from '../src/maps/london/londonMap';
 import { BERLIN_MAP, BERLIN_READABILITY_NUDGES } from '../src/maps/berlin/berlinMap';
 import { DELHI_MAP, DELHI_READABILITY_NUDGES } from '../src/maps/delhi/delhiMap';
+import { MADRID_MAP, MADRID_READABILITY_NUDGES } from '../src/maps/madrid/madridMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -1595,4 +1596,149 @@ describe('Added water features keep stations readable (ISS-044)', () => {
       expect(tooClose).toEqual([]);
     });
   }
+});
+
+describe('Madrid Map (Línea 6 Circular + 9 Lines) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 42 playable cells, 31 dots, 12 zones, 32 cards, Línea 6 loop with HQs on it, and zero stations in water', () => {
+    const graph = new MapGraph(MADRID_MAP);
+    expect(graph.cellIds).toHaveLength(42);
+    expect(Object.keys(MADRID_MAP.stations)).toHaveLength(73);
+    expect(MADRID_MAP.zones).toHaveLength(12);
+    expect(MADRID_MAP.cards).toHaveLength(32);
+    expect(MADRID_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = MADRID_MAP.lines.find((l) => l.id === MADRID_MAP.loopLineId)!;
+    expect(loop.isLoop).toBe(true);
+    for (const hq of MADRID_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(MADRID_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on the loop or at an interchange
+    for (const line of MADRID_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = MADRID_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Madrid terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of MADRID_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = MADRID_MAP.stations[stId];
+        expect(st?.isCell, `Madrid zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    for (const river of MADRID_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(MADRID_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Madrid station ${st.id} sits on ${river.name}`).toBeGreaterThan(halfWidth);
+      }
+    }
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = MADRID_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(MADRID_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of MADRID_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of MADRID_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 42 Madrid cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(MADRID_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Madrid ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(MADRID_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(MADRID_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Madrid match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: MADRID_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: MADRID_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: MADRID_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: MADRID_MAP }),
+    ];
+    const session = new GameSession({
+      map: MADRID_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19191017,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: MADRID_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, MADRID_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
 });

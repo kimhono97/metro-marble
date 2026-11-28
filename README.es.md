@@ -1,0 +1,90 @@
+# 🚇 Metro Marble
+
+[English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | **Español**
+
+Un **juego de mesa 3D de metro sobre la geografía real de grandes ciudades**, construido con **TypeScript, React, Three.js (React Three Fiber) y Ably Realtime**, y publicado como PWA instalable.
+
+🌐 **Demo en vivo**: https://metro-marble.vercel.app/
+
+---
+
+## ✨ Características principales
+
+- **Tableros 3D de metro con geografía real (Seúl · Tokio · Pekín · Moscú · Singapur · Londres · Berlín · Delhi · Madrid)**:
+  - **Seúl**: Línea 2 circular + 12 líneas interiores (**13 líneas · 46 estaciones de transbordo jugables · 12 zonas de color · 32 cartas**) con el río Han y el arroyo Saetgang.
+  - **Tokio**: Línea circular JR Yamanote + 15 líneas de Metro, Toei, Chuo-Sobu, Yurikamome y Rinkai (**16 líneas · 56 estaciones de transbordo jugables · 152 paradas en total · 15 zonas de color · 32 cartas**) con el río Sumida, la bahía de Tokio y 5 islas ganadas al mar (Odaiba, Ariake, Toyosu, Tsukishima y Tennozu Isle).
+  - **Pekín**: Doble anillo con la Línea 10 (exterior) y la Línea 2 (interior) + 10 líneas radiales y transversales (**12 líneas · 50 estaciones de transbordo jugables · 133 paradas en total · 14 zonas de color · 32 cartas**) con el río Tonghui y los lagos Beihai y Zhongnanhai.
+  - **Moscú**: Doble anillo con el MCC (Línea 14, exterior) y Koltsevaya (Línea 5, interior) + 9 líneas radiales (**11 líneas · 49 estaciones de transbordo jugables · 85 paradas en total · 14 zonas de color · 32 cartas**) con los ríos Moscova y Yauza.
+  - **Singapur**: Línea Circle circular (cerrada en 2026) con su ramal de Dhoby Ghaut + líneas Norte-Sur, Este-Oeste, Noreste, Downtown y Thomson–Costa Este (**6 líneas · 42 estaciones jugables · 100 paradas en total · 12 zonas de color · 32 cartas**) con los ríos Singapur y Kallang, Marina Bay, el estrecho de Singapur, Sentosa y Pulau Brani.
+  - **Londres**: Línea Circle circular + líneas Central, Bakerloo, Victoria, Northern (ambos ramales), Piccadilly, Jubilee, Elizabeth, Waterloo & City, District, DLR y Hammersmith & City (**12 líneas · 44 estaciones jugables · 97 paradas en total · 12 zonas de color · 32 cartas**) con el río Támesis y Regent's Canal.
+  - **Berlín**: Anillo S-Bahn Ringbahn + U1–U9, Stadtbahn, túnel norte-sur S1/S2 y S15 (inaugurada en 2026) (**14 líneas · 47 estaciones jugables · 123 paradas en total · 13 zonas de color · 32 cartas**) con el río Spree, el Landwehrkanal y el canal de navegación Berlín-Spandau.
+  - **Delhi**: Anillo de la Línea Rosa (cerrado en 2026) + líneas Amarilla, Azul (con ramal Vaishali), Roja, Violeta y Verde (con ramal Kirti Nagar) y Expreso Aeropuerto (**7 líneas · 46 estaciones jugables · 96 paradas en total · 13 zonas de color · 32 cartas**) con el río Yamuna.
+  - **Madrid**: Línea 6 Circular + Líneas 1, 2, 3, 4, 5, 7, 9, 10 y Ramal Ópera–Príncipe Pío (**10 líneas · 42 estaciones jugables · 73 paradas en total · 12 zonas de color · 32 cartas**) con el río Manzanares.
+- **Globo terráqueo 3D interactivo**: Selector de mapas 3D basado en Natural Earth 110m con selección automática de la ciudad más cercana por GPS y hoja de ruta de próximas ciudades (París, Taipéi, Sídney y más próximamente).
+- **Preajustes de reglas y opciones personalizadas**:
+  - Preajustes: **Clásico**, **Rápido** e **Híper**
+  - Reglas configurables: sentido del anillo (`Horario` / `Antihorario`), modo de transbordo (`Obligatorio` / `Elección` / `Aleatorio`), volatilidad del mercado (`0%` / `±20%` / `±40%`), efectivo inicial, regla de construcción (`Solo monopolio` / `Construcción libre`) y límite por turno, intervalo de liquidación, **adquisición hostil** y **negociación de intercambio de estaciones 1:1**.
+- **Multijugador local 1–4J (hot-seat), IA adaptable a reglas (4 niveles) y modo espectador 4-IA**: Cambia libremente entre humano e IA en los 4 asientos para jugar por turnos en un mismo dispositivo, desafía a las IA `Novato` / `Fácil` / `Normal` / `Difícil` o observa partidas de 4 IA.
+- **Multijugador en línea y soporte para agentes LLM externos**: Crea salas con códigos de 6 caracteres sobre Ably Realtime combinando jugadores humanos, IA locales y agentes LLM externos mediante [public/agent-help.md](./public/agent-help.md).
+- **Desafío diario**: Una partida compartida cada día UTC — ciudad rotativa, reglas basadas en Rápido, semilla y alineación de IA fijas — con récord en el dispositivo, racha y resultado copiable con enlace para que tus amigos jueguen la misma partida.
+- **Repeticiones 3D deterministas (`metro-marble-replay/v1`)**: Repeticiones basadas en PRNG con semilla, velocidad ajustable (`0.5×`–`4×`), barra de progreso, exportación/compartición y gráficos en pestañas de valor neto y velas OHLC.
+- **Internacionalización en 9 idiomas**: Soporte completo para **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी y Español** en la interfaz, etiquetas 3D de estaciones, cartas, nombres de operadores por ciudad y manual integrado.
+- **Motor híbrido Web Audio**: Bandas sonoras urbanas en tres actos (tradicional → moderna → final) que siguen el ritmo de la partida, o una pieza tradicional o moderna fija a elección, con soporte para archivos de instrumentos reales y efectos de sonido procedimentales sin latencia.
+
+---
+
+## 🏗️ Arquitectura
+
+Metro Marble sigue una **arquitectura hexagonal** (consulta [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
+
+- `src/core/` — Motor de juego determinista en TypeScript puro **sin dependencias de UI ni E/S** (puertos `PlayerPort` / `PresentationPort`). Se ejecuta de forma idéntica en el navegador y en simulaciones Vitest de Node.js.
+- `src/maps/` — Definiciones de ciudades basadas en datos `CityMapSpec` (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/` — cada una con `<city>Map.ts` + `<city>I18n.ts`).
+- `src/ai/` — `LocalAiAdapter`, implementación de `PlayerPort`.
+- `src/multiplayer/` — Salas host/invitado en Ably Realtime y `RemotePlayerAdapter`.
+- `src/ui/` — Escena 3D con React Three Fiber, sala de espera con globo 3D, HUD adaptable para móvil/tableta/escritorio y modales de intercambio, gráficos y manual.
+- `src/audio/` — Motor híbrido Web Audio para música de fondo y efectos.
+
+---
+
+## 🚀 Inicio rápido
+
+```bash
+npm install
+npm run dev       # Servidor local en http://localhost:5173
+```
+
+El modo individual y el modo espectador 4-IA funcionan de inmediato sin claves de API.
+
+### Opcional: Multijugador en línea (Ably)
+Para crear o unirte a salas en línea en local, crea un archivo `.env.local` (nunca lo subas a Git):
+
+```env
+ABLY_API_KEY=your_ably_api_key_here
+```
+
+Los clientes del navegador se autentican mediante `/api/ably-token` (`api/ably-token.ts` en Vercel, middleware de desarrollo de Vite en local) para que `ABLY_API_KEY` nunca llegue a los paquetes del cliente.
+
+---
+
+## 🧪 Comandos de verificación
+
+```bash
+npm test          # Pruebas unitarias Vitest, ríos, repeticiones e invariantes de 10 partidas
+npm run build     # Comprobación estricta de TypeScript + compilación de producción Vite
+npm run bridge    # Puente HTTP local para agentes (:5174)
+```
+
+---
+
+## 🗺️ Datos y créditos
+
+- Los **cauces fluviales de Moscú** (Moscova, Yauza), **vías fluviales de Londres** (Támesis, Regent's Canal), **vías fluviales de Berlín** (Spree, Landwehrkanal, canal de navegación Berlín-Spandau), el **cauce de Delhi** (Yamuna), el **cauce de Madrid** (río Manzanares), la **geometría acuática de Singapur** (ríos Singapur y Kallang, embalse Marina, costa sur, Sentosa y Pulau Brani) y la **línea costera del puerto de Tokio** (canales, de Tsukishima a Wakasu y rompeolas central, ajustados a la disposición de estaciones) proceden de datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) — © OpenStreetMap contributors, bajo licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). El juego muestra este crédito bajo el mapa completo y en el manual siempre que se usa uno de estos mapas.
+- Las **masas terrestres del globo** proceden de [Natural Earth](https://www.naturalearthdata.com/) (dominio público) mediante el paquete `world-atlas` (ISC).
+- **Fuentes**: familia Noto Sans (SIL Open Font License), cargada desde Google Fonts.
+- Los nombres de estaciones, líneas y colores de línea remiten a las redes reales solo a modo orientativo. Metro Marble es un proyecto independiente sin afiliación ni respaldo de ningún operador de transporte; los nombres de los operadores de los jugadores son ficticios.
+
+---
+
+## 📄 Licencia
+
+El código fuente se publica bajo la licencia MIT — consulta [LICENSE](./LICENSE). Los datos de terceros conservan su propia licencia (ver Datos y créditos arriba).
