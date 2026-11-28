@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../core';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
+import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 
 export type CameraMode = 'focus' | 'overview';
 
@@ -251,8 +252,98 @@ const RiverMesh: React.FC<{ points: [number, number][]; width: number; closed?: 
   );
 };
 
+/** Smoothly interpolates 3D scene sky/fog/lights/ground between Act A (day), B (dusk), and C (neon night) */
+const AtmosphereRig: React.FC<{
+  atmosphere: SceneAtmosphere;
+  isMobile: boolean;
+}> = ({ atmosphere, isMobile }) => {
+  const { scene } = useThree();
+  const ambientRef = useRef<THREE.AmbientLight | null>(null);
+  const sunRef = useRef<THREE.DirectionalLight | null>(null);
+  const accentRef = useRef<THREE.PointLight | null>(null);
+  const groundMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+
+  const targets = useMemo(
+    () => ({
+      bg: new THREE.Color(atmosphere.bg),
+      ground: new THREE.Color(atmosphere.ground),
+      ambientColor: new THREE.Color(atmosphere.ambientColor),
+      sunColor: new THREE.Color(atmosphere.sunColor),
+      accentColor: new THREE.Color(atmosphere.accentColor),
+      sunPos: new THREE.Vector3(...atmosphere.sunPosition),
+    }),
+    [atmosphere]
+  );
+
+  // Initialize exact colors on first mount
+  useEffect(() => {
+    if (!scene.background) scene.background = new THREE.Color(atmosphere.bg);
+    if (!scene.fog) scene.fog = new THREE.Fog(atmosphere.bg, 55, 130);
+  }, [scene, atmosphere.bg]);
+
+  useFrame((_, delta) => {
+    const t = Math.min(1, delta * 1.8);
+    if (scene.background instanceof THREE.Color) {
+      scene.background.lerp(targets.bg, t);
+    }
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.color.lerp(targets.bg, t);
+    }
+    if (groundMatRef.current) {
+      groundMatRef.current.color.lerp(targets.ground, t);
+    }
+    if (ambientRef.current) {
+      ambientRef.current.color.lerp(targets.ambientColor, t);
+      ambientRef.current.intensity += (atmosphere.ambientIntensity - ambientRef.current.intensity) * t;
+    }
+    if (sunRef.current) {
+      sunRef.current.color.lerp(targets.sunColor, t);
+      sunRef.current.intensity += (atmosphere.sunIntensity - sunRef.current.intensity) * t;
+      sunRef.current.position.lerp(targets.sunPos, t);
+    }
+    if (accentRef.current) {
+      accentRef.current.color.lerp(targets.accentColor, t);
+      accentRef.current.intensity += (atmosphere.accentIntensity - accentRef.current.intensity) * t;
+    }
+  });
+
+  return (
+    <>
+      <ambientLight ref={ambientRef} color={atmosphere.ambientColor} intensity={atmosphere.ambientIntensity} />
+      <directionalLight
+        ref={sunRef}
+        position={atmosphere.sunPosition}
+        color={atmosphere.sunColor}
+        intensity={atmosphere.sunIntensity}
+        castShadow
+        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        shadow-camera-left={-30}
+        shadow-camera-right={30}
+        shadow-camera-top={30}
+        shadow-camera-bottom={-30}
+      />
+      <pointLight
+        ref={accentRef}
+        position={[-12, 16, -10]}
+        intensity={atmosphere.accentIntensity}
+        color={atmosphere.accentColor}
+      />
+      {/* Ground Plane */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <planeGeometry args={[100, 100]} />
+        <meshStandardMaterial ref={groundMatRef} color={atmosphere.ground} roughness={0.92} />
+      </mesh>
+    </>
+  );
+};
+
 /** Procedural 3D buildings representing Facility tiers 1..4 and Complex tier 5 */
-const StationBuildings: React.FC<{ level: number; ownerColor: string }> = ({ level, ownerColor }) => {
+const StationBuildings: React.FC<{
+  level: number;
+  ownerColor: string;
+  buildingGlow: number;
+  crownGlow: number;
+}> = ({ level, ownerColor, buildingGlow, crownGlow }) => {
   if (level <= 0) return null;
 
   if (level === 5) {
@@ -260,11 +351,17 @@ const StationBuildings: React.FC<{ level: number; ownerColor: string }> = ({ lev
       <group position={[0, 0.25, 0]}>
         <mesh position={[0, 0.78, 0]} castShadow>
           <boxGeometry args={[0.74, 1.56, 0.74]} />
-          <meshStandardMaterial color={ownerColor} roughness={0.3} metalness={0.35} />
+          <meshStandardMaterial
+            color={ownerColor}
+            emissive={ownerColor}
+            emissiveIntensity={buildingGlow * 0.85}
+            roughness={0.3}
+            metalness={0.35}
+          />
         </mesh>
         <mesh position={[0, 1.72, 0]} castShadow>
           <cylinderGeometry args={[0.16, 0.36, 0.48, 6]} />
-          <meshStandardMaterial color="#ffd54f" emissive="#ffb300" emissiveIntensity={0.45} />
+          <meshStandardMaterial color="#ffd54f" emissive="#ffb300" emissiveIntensity={crownGlow} />
         </mesh>
       </group>
     );
@@ -285,7 +382,13 @@ const StationBuildings: React.FC<{ level: number; ownerColor: string }> = ({ lev
         return (
           <mesh key={i} position={[ox, h / 2, oz]} castShadow>
             <boxGeometry args={[0.28, h, 0.28]} />
-            <meshStandardMaterial color={ownerColor} roughness={0.4} metalness={0.2} />
+            <meshStandardMaterial
+              color={ownerColor}
+              emissive={ownerColor}
+              emissiveIntensity={buildingGlow}
+              roughness={0.4}
+              metalness={0.2}
+            />
           </mesh>
         );
       })}
@@ -306,6 +409,7 @@ const TrainToken: React.FC<{
   activeMove: ActiveTrainMove | null;
   playerIndex: number;
   liveTrainPosRef: React.MutableRefObject<THREE.Vector3 | null>;
+  headlightGlow: number;
 }> = ({
   map,
   stationId,
@@ -318,6 +422,7 @@ const TrainToken: React.FC<{
   activeMove,
   playerIndex,
   liveTrainPosRef,
+  headlightGlow,
 }) => {
   const groupRef = useRef<THREE.Group>(null);
   const destSt = map.stations[stationId];
@@ -431,7 +536,7 @@ const TrainToken: React.FC<{
       </mesh>
       <mesh position={[0, 0.02, 0.42]}>
         <boxGeometry args={[0.26, 0.1, 0.04]} />
-        <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={1.2} />
+        <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={headlightGlow} />
       </mesh>
       {isActive && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]}>
@@ -502,28 +607,17 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const lastPathSet = useMemo(() => new Set(state.lastMovePath), [state.lastMovePath]);
 
+  const sceneAct = pickSceneAct(state);
+  const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
+
   return (
     <Canvas
       shadows
       dpr={isMobile ? [1, 1.5] : [1, 2]}
       camera={{ position: [0.5, isMobile ? 42 : 44, isMobile ? 30 : 30], fov: isMobile ? 48 : 44, near: 0.5, far: 240 }}
-      style={{ width: '100%', height: '100%', background: '#0b1220', touchAction: 'none' }}
+      style={{ width: '100%', height: '100%', background: atmosphere.bg, touchAction: 'none' }}
     >
-      <color attach="background" args={['#0b1220']} />
-      <fog attach="fog" args={['#0b1220', 55, 130]} />
-
-      <ambientLight intensity={0.72} />
-      <directionalLight
-        position={[18, 36, 18]}
-        intensity={1.2}
-        castShadow
-        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
-        shadow-camera-left={-30}
-        shadow-camera-right={30}
-        shadow-camera-top={30}
-        shadow-camera-bottom={-30}
-      />
-      <pointLight position={[-12, 16, -10]} intensity={0.4} color="#60a5fa" />
+      <AtmosphereRig atmosphere={atmosphere} isMobile={isMobile} />
 
       <CameraRig
         cameraMode={cameraMode}
@@ -532,11 +626,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         liveTrainPosRef={liveTrainPosRef}
       />
 
-      {/* Ground Plane & Grid */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <planeGeometry args={[100, 100]} />
-        <meshStandardMaterial color="#111a2c" roughness={0.92} />
-      </mesh>
+      {/* Grid */}
       <gridHelper args={[68, 34, '#1e293b', '#162033']} position={[0, -0.02, 0]} />
 
       {/* Coastal Water Bodies & Reclaimed Islands (e.g. Tokyo Bay, Odaiba, Toyosu) */}
@@ -678,7 +768,12 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
             )}
 
             {owner && cell && cell.level > 0 && (
-              <StationBuildings level={cell.level} ownerColor={owner.color} />
+              <StationBuildings
+                level={cell.level}
+                ownerColor={owner.color}
+                buildingGlow={atmosphere.buildingGlow}
+                crownGlow={atmosphere.crownGlow}
+              />
             )}
 
             <Html
@@ -749,6 +844,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
             activeMove={activeMove}
             playerIndex={p.index}
             liveTrainPosRef={liveTrainPosRef}
+            headlightGlow={atmosphere.headlightGlow}
           />
         );
       })}
