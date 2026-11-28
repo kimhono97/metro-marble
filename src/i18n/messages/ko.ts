@@ -558,6 +558,9 @@ export const KO_MESSAGES = {
   'replay.play': '자동 재생',
   'replay.next': '다음',
   'replay.last': '끝',
+  'replay.chipBigHit': '결정적 한 방 R{round}',
+  'replay.chipLeadChange': '마지막 역전 R{round}',
+  'replay.chipTopAuction': '최고가 경매 R{round}',
 } as const;
 
 export type MessageKey = keyof typeof KO_MESSAGES;

@@ -556,4 +556,7 @@ export const JA_MESSAGES: MessageDict = {
   'replay.play': '自動再生',
   'replay.next': '次へ',
   'replay.last': '最後',
+  'replay.chipBigHit': '最大の一撃 R{round}',
+  'replay.chipLeadChange': '最後の逆転 R{round}',
+  'replay.chipTopAuction': '最高額競売 R{round}',
 };

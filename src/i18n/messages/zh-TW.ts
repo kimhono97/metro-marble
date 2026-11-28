@@ -556,4 +556,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'replay.play': '自動播放',
   'replay.next': '下一步',
   'replay.last': '終點',
+  'replay.chipBigHit': '最大一擊 R{round}',
+  'replay.chipLeadChange': '最終反超 R{round}',
+  'replay.chipTopAuction': '最高拍賣 R{round}',
 };

@@ -562,4 +562,7 @@ export const HI_MESSAGES: MessageDict = {
   'replay.play': 'चलाएँ',
   'replay.next': 'अगला',
   'replay.last': 'अंत',
+  'replay.chipBigHit': 'सबसे बड़ा किराया R{round}',
+  'replay.chipLeadChange': 'अंतिम उलटफेर R{round}',
+  'replay.chipTopAuction': 'शीर्ष नीलामी R{round}',
 };

@@ -556,4 +556,7 @@ export const DE_MESSAGES: MessageDict = {
   'replay.play': 'Abspielen',
   'replay.next': 'Weiter',
   'replay.last': 'Ende',
+  'replay.chipBigHit': 'Größter Treffer R{round}',
+  'replay.chipLeadChange': 'Führungswechsel R{round}',
+  'replay.chipTopAuction': 'Top-Auktion R{round}',
 };

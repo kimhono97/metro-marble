@@ -556,4 +556,7 @@ export const RU_MESSAGES: MessageDict = {
   'replay.play': 'Пуск',
   'replay.next': 'Вперёд',
   'replay.last': 'В конец',
+  'replay.chipBigHit': 'Крупный удар R{round}',
+  'replay.chipLeadChange': 'Обгон R{round}',
+  'replay.chipTopAuction': 'Главный торг R{round}',
 };

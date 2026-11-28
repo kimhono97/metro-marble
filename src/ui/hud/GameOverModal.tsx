@@ -36,7 +36,7 @@ interface GameOverModalProps {
 
 const MEDAL_ICONS = ['🥇', '🥈', '🥉', ''];
 
-const AWARD_LABEL_KEY: Record<ReplayAwardId, MessageKey> = {
+export const AWARD_LABEL_KEY: Record<ReplayAwardId, MessageKey> = {
   monopolist: 'gameover.award.monopolist',
   auctionSniper: 'gameover.award.auctionSniper',
   survivor: 'gameover.award.survivor',
