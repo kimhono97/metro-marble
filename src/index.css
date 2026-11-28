@@ -4154,6 +4154,13 @@ html:lang(ko) .keep-words {
   gap: 10px;
 }
 
+.audio-popover.popover-portal {
+  position: fixed;
+  right: auto;
+  z-index: 80;
+  max-width: calc(100vw - 24px);
+}
+
 .audio-popover-title {
   font-size: 12.5px;
   font-weight: 800;

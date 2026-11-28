@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   detectDeviceGraphicsProfile,
   estimateDemandTier,
@@ -12,6 +13,7 @@ import {
 } from '../scene/graphicsPrefs';
 import { MessageKey, useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
+import { usePopoverPosition } from './usePopoverPosition';
 
 const TIER_KEY: Record<'low' | 'medium' | 'high', MessageKey> = {
   low: 'graphics.tier.low',
@@ -29,6 +31,8 @@ export const GraphicsControlButton: React.FC = () => {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [prefs, setPrefs] = useState<GraphicsPrefs>(() => graphicsStore.getPrefs());
   const wrapRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const coords = usePopoverPosition(open, wrapRef, popoverRef, [showAdvanced]);
 
   const profile = useMemo(() => detectDeviceGraphicsProfile(), []);
   const resolved = useMemo(
@@ -45,9 +49,11 @@ export const GraphicsControlButton: React.FC = () => {
   useEffect(() => {
     if (!open) return;
     const onOutside = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
+      const target = e.target as Node;
+      if (wrapRef.current?.contains(target) || popoverRef.current?.contains(target)) {
+        return;
       }
+      setOpen(false);
     };
     window.addEventListener('pointerdown', onOutside);
     return () => window.removeEventListener('pointerdown', onOutside);
@@ -68,8 +74,18 @@ export const GraphicsControlButton: React.FC = () => {
         <UiIcon name={hasHardwareWarning ? 'warning' : 'graphics'} pos="solo" />
       </button>
 
-      {open && (
-        <div className="audio-popover gfx-popover" onClick={(e) => e.stopPropagation()}>
+      {open &&
+        createPortal(
+          <div
+            ref={popoverRef}
+            className="audio-popover gfx-popover popover-portal"
+            style={
+              coords
+                ? { top: coords.top, left: coords.left }
+                : { top: 0, left: 0, visibility: 'hidden' }
+            }
+            onClick={(e) => e.stopPropagation()}
+          >
           <div className="audio-popover-title">{t('graphics.label')}</div>
 
           {/* Device recommendation vs current demand summary */}
@@ -223,8 +239,9 @@ export const GraphicsControlButton: React.FC = () => {
               )}
             </div>
           )}
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 };
