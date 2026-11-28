@@ -38,6 +38,7 @@ import { AWARD_LABEL_KEY, GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
+import { GraphicsControlButton } from './ui/hud/GraphicsControlButton';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { BgmStyle, soundEngine } from './audio/soundEngine';
@@ -2031,6 +2032,7 @@ export function App() {
             <UiIcon name="help" pos="solo" />
           </button>
           <AudioControlButton />
+          <GraphicsControlButton />
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}

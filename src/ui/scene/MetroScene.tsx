@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, Line, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -8,6 +8,13 @@ import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
+import {
+  detectDeviceGraphicsProfile,
+  estimateDemandTier,
+  graphicsStore,
+  resolveGraphicsSettings,
+  ShadowQuality,
+} from './graphicsPrefs';
 
 export type CameraMode = 'focus' | 'overview';
 
@@ -253,11 +260,32 @@ const RiverMesh: React.FC<{ points: [number, number][]; width: number; closed?: 
   );
 };
 
+/** Measures rolling FPS inside the R3F loop for the optional FPS overlay and low-FPS watchdog */
+const FpsMeter: React.FC<{
+  onSample: (fps: number) => void;
+}> = ({ onSample }) => {
+  const frames = useRef(0);
+  const elapsed = useRef(0);
+
+  useFrame((_, delta) => {
+    frames.current += 1;
+    elapsed.current += delta;
+    if (elapsed.current >= 1.0) {
+      const fps = Math.round(frames.current / elapsed.current);
+      frames.current = 0;
+      elapsed.current = 0;
+      onSample(fps);
+    }
+  });
+
+  return null;
+};
+
 /** Smoothly interpolates 3D scene sky/fog/lights/ground between Act A (day), B (dusk), and C (neon night) */
 const AtmosphereRig: React.FC<{
   atmosphere: SceneAtmosphere;
-  isMobile: boolean;
-}> = ({ atmosphere, isMobile }) => {
+  shadowQuality: ShadowQuality;
+}> = ({ atmosphere, shadowQuality }) => {
   const { scene } = useThree();
   const hemiRef = useRef<THREE.HemisphereLight | null>(null);
   const ambientRef = useRef<THREE.AmbientLight | null>(null);
@@ -328,8 +356,8 @@ const AtmosphereRig: React.FC<{
         position={atmosphere.sunPosition}
         color={atmosphere.sunColor}
         intensity={atmosphere.sunIntensity}
-        castShadow
-        shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
+        castShadow={shadowQuality !== 'off'}
+        shadow-mapSize={shadowQuality === '2048' ? [2048, 2048] : [1024, 1024]}
         shadow-camera-left={-30}
         shadow-camera-right={30}
         shadow-camera-top={30}
@@ -620,17 +648,44 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const lastPathSet = useMemo(() => new Set(state.lastMovePath), [state.lastMovePath]);
 
-  const sceneAct = pickSceneAct(state);
+  const [gfxPrefs, setGfxPrefs] = useState(() => graphicsStore.getPrefs());
+  const [liveFps, setLiveFps] = useState<number | null>(null);
+  const [lowFpsCount, setLowFpsCount] = useState(0);
+  const [lowFpsDismissed, setLowFpsDismissed] = useState(false);
+
+  useEffect(() => graphicsStore.subscribe(setGfxPrefs), []);
+
+  const deviceProfile = useMemo(() => detectDeviceGraphicsProfile(), []);
+  const gfx = useMemo(
+    () => resolveGraphicsSettings(gfxPrefs, deviceProfile.recommended),
+    [gfxPrefs, deviceProfile.recommended]
+  );
+  const demandTier = useMemo(() => estimateDemandTier(gfx), [gfx]);
+
+  const handleFpsSample = (fps: number) => {
+    setLiveFps(fps);
+    setLowFpsCount((prev) => (fps > 0 && fps < 18 ? prev + 1 : 0));
+  };
+
+  const showLowFpsBanner =
+    !lowFpsDismissed &&
+    demandTier !== 'low' &&
+    (lowFpsCount >= 3 || deviceProfile.softwareRenderer);
+
+  const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
+  const showExtraLabels = gfx.extraLabels && !isMobile;
 
   return (
-    <Canvas
-      shadows
-      dpr={isMobile ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0.5, isMobile ? 42 : 44, isMobile ? 30 : 30], fov: isMobile ? 48 : 44, near: 0.5, far: 240 }}
-      style={{ width: '100%', height: '100%', background: atmosphere.bg, touchAction: 'none' }}
-    >
-      <AtmosphereRig atmosphere={atmosphere} isMobile={isMobile} />
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <Canvas
+        shadows={gfx.shadowQuality !== 'off'}
+        dpr={[1, gfx.dprCap]}
+        camera={{ position: [0.5, isMobile ? 42 : 44, isMobile ? 30 : 30], fov: isMobile ? 48 : 44, near: 0.5, far: 240 }}
+        style={{ width: '100%', height: '100%', background: atmosphere.bg, touchAction: 'none' }}
+      >
+        <FpsMeter onSample={handleFpsSample} />
+        <AtmosphereRig atmosphere={atmosphere} shadowQuality={gfx.shadowQuality} />
 
       <CameraRig
         cameraMode={cameraMode}
@@ -656,13 +711,15 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       ))}
 
       {/* Decorative 3D City Landmarks (P-013) */}
-      <CityLandmarks
-        mapId={map.id}
-        locale={locale}
-        isMobile={isMobile}
-        nightGlow={atmosphere.buildingGlow}
-        crownGlow={atmosphere.crownGlow}
-      />
+      {gfx.landmarks && (
+        <CityLandmarks
+          mapId={map.id}
+          locale={locale}
+          isMobile={!showExtraLabels}
+          nightGlow={atmosphere.buildingGlow}
+          crownGlow={atmosphere.crownGlow}
+        />
+      )}
 
       {/* Subway Lines */}
       {map.lines.map((line) => {
@@ -698,7 +755,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 emissiveIntensity={onPath ? 0.85 : 0}
               />
             </mesh>
-            {!isMobile && (
+            {showExtraLabels && (
               <Html
                 position={[0, 0.16, 0.36]}
                 center
@@ -870,6 +927,36 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           />
         );
       })}
-    </Canvas>
+      </Canvas>
+      {gfx.showFps && liveFps !== null && (
+        <div className="gfx-fps-pill" aria-live="off">
+          {liveFps} FPS · {gfx.shadowQuality === 'off' ? 'NoSh' : gfx.shadowQuality} · {gfx.dprCap}×
+        </div>
+      )}
+      {showLowFpsBanner && (
+        <div className="gfx-low-fps-banner" role="status">
+          <UiIcon name="warning" />
+          <span>{t('graphics.lowFpsBanner')}</span>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              graphicsStore.setPreset('low');
+              setLowFpsDismissed(true);
+            }}
+          >
+            {t('graphics.switchToLow')}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            aria-label={t('common.close')}
+            onClick={() => setLowFpsDismissed(true)}
+          >
+            <UiIcon name="close" pos="solo" />
+          </button>
+        </div>
+      )}
+    </div>
   );
 };
