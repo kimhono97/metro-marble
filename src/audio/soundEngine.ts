@@ -9,6 +9,7 @@
 import { PercHit, PluckTimbre, ThemePattern, stepsToNextChord, stepsToNextNote } from './bgmScore';
 import type { BgmThemeId } from '../core/types';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
+import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
 /** Map themes (incl. three-act tracks), the lobby, and lab-only comparison tracks */
@@ -1528,7 +1529,7 @@ class SoundEngine {
 
   // ==================== SFX (Zero-latency Procedural Web Audio) ====================
 
-  playSfx(kind: SfxKind, opts?: { pitchOffset?: number }): void {
+  playSfx(kind: SfxKind, opts?: { pitchOffset?: number; cityId?: string }): void {
     if (!this.prefs.sfxEnabled) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.sfxGain) return;
@@ -1576,11 +1577,23 @@ class SoundEngine {
         this.tone(ctx, out, 'sine', 290 * pMult, 240 * pMult, now, 0.06, 0.11);
         break;
 
-      case 'arrive':
-        // Gentle subway station arrival chime (warm 2-note marimba)
-        this.tone(ctx, out, 'sine', 587.33, 587.33, now, 0.18, 0.16);
-        this.tone(ctx, out, 'sine', 880, 880, now + 0.11, 0.26, 0.18);
+      case 'arrive': {
+        // City-specific station arrival chime (P-011), falling back to warm 2-note marimba
+        const chime = getCityArriveChime(opts?.cityId);
+        for (const note of chime) {
+          this.tone(
+            ctx,
+            out,
+            note.wave,
+            note.freq * pMult,
+            (note.endFreq ?? note.freq) * pMult,
+            now + note.offset,
+            note.duration,
+            note.gain
+          );
+        }
         break;
+      }
 
       case 'cashIn':
         this.tone(ctx, out, 'sine', 784, 784, now, 0.11, 0.22);

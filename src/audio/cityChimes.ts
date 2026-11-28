@@ -1,0 +1,108 @@
+/**
+ * City-specific station arrival chimes (P-011).
+ * Original, short (0.45-0.75s), gentle-volume procedural Web Audio phrases inspired by each
+ * city's metro soundscape — never quoting copyrighted melodies. Unlisted cities fall back to
+ * the default warm 2-note chime.
+ */
+
+export interface CityChimeNote {
+  wave: OscillatorType;
+  /** Starting frequency in Hz */
+  freq: number;
+  /** Optional ending frequency for subtle pitch glide */
+  endFreq?: number;
+  /** Start offset in seconds from trigger time */
+  offset: number;
+  /** Note duration in seconds */
+  duration: number;
+  /** Peak gain (kept <= 0.20 so repeated turns never fatigue) */
+  gain: number;
+}
+
+/** Fallback chime used for unlisted / future cities (warm 2-note marimba: D5 -> A5) */
+export const DEFAULT_ARRIVE_CHIME: readonly CityChimeNote[] = [
+  { wave: 'sine', freq: 587.33, offset: 0, duration: 0.18, gain: 0.16 },
+  { wave: 'sine', freq: 880.0, offset: 0.11, duration: 0.26, gain: 0.18 },
+];
+
+export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[]>> = {
+  // Seoul: bright Pyeongjo pentatonic (C5-D5-E5-G5) marimba-bell lilt
+  seoul: [
+    { wave: 'sine', freq: 523.25, offset: 0.0, duration: 0.14, gain: 0.14 },
+    { wave: 'sine', freq: 587.33, offset: 0.1, duration: 0.14, gain: 0.14 },
+    { wave: 'sine', freq: 659.25, offset: 0.2, duration: 0.15, gain: 0.15 },
+    { wave: 'sine', freq: 783.99, offset: 0.3, duration: 0.3, gain: 0.17 },
+    { wave: 'triangle', freq: 1567.98, offset: 0.3, duration: 0.16, gain: 0.04 },
+  ],
+
+  // Tokyo: sparkling major-7th platform electric bell arpeggio (F5-A5-C6-E6)
+  tokyo: [
+    { wave: 'sine', freq: 698.46, offset: 0.0, duration: 0.14, gain: 0.13 },
+    { wave: 'sine', freq: 880.0, offset: 0.1, duration: 0.14, gain: 0.14 },
+    { wave: 'sine', freq: 1046.5, offset: 0.2, duration: 0.16, gain: 0.15 },
+    { wave: 'sine', freq: 1318.51, offset: 0.31, duration: 0.34, gain: 0.16 },
+    { wave: 'triangle', freq: 659.25, offset: 0.31, duration: 0.28, gain: 0.05 },
+  ],
+
+  // Beijing: calm pentatonic 3-note chime (G5-A5-D6) with soft fifth undertone
+  beijing: [
+    { wave: 'sine', freq: 783.99, offset: 0.0, duration: 0.16, gain: 0.14 },
+    { wave: 'sine', freq: 880.0, offset: 0.14, duration: 0.16, gain: 0.15 },
+    { wave: 'sine', freq: 1174.66, offset: 0.28, duration: 0.32, gain: 0.16 },
+    { wave: 'sine', freq: 587.33, offset: 0.28, duration: 0.28, gain: 0.06 },
+  ],
+
+  // Moscow: warm resonant hall triad (D4-A4-D5) with soft brass-like triangle body
+  moscow: [
+    { wave: 'triangle', freq: 293.66, offset: 0.0, duration: 0.22, gain: 0.13 },
+    { wave: 'sine', freq: 440.0, offset: 0.14, duration: 0.22, gain: 0.15 },
+    { wave: 'sine', freq: 587.33, offset: 0.28, duration: 0.36, gain: 0.17 },
+    { wave: 'triangle', freq: 587.33, offset: 0.28, duration: 0.24, gain: 0.05 },
+  ],
+
+  // Singapore: crisp modern 3-note digital MRT chime (E5-G#5-B5)
+  singapore: [
+    { wave: 'sine', freq: 659.25, offset: 0.0, duration: 0.12, gain: 0.14 },
+    { wave: 'sine', freq: 830.61, offset: 0.11, duration: 0.12, gain: 0.15 },
+    { wave: 'sine', freq: 987.77, offset: 0.22, duration: 0.26, gain: 0.17 },
+  ],
+
+  // London: understated 2-note descending-then-warm Tube chime (G5 -> E5 with soft octave)
+  london: [
+    { wave: 'triangle', freq: 783.99, offset: 0.0, duration: 0.17, gain: 0.13 },
+    { wave: 'sine', freq: 783.99, offset: 0.0, duration: 0.19, gain: 0.08 },
+    { wave: 'triangle', freq: 659.25, offset: 0.17, duration: 0.28, gain: 0.14 },
+    { wave: 'sine', freq: 659.25, offset: 0.17, duration: 0.3, gain: 0.09 },
+  ],
+
+  // Berlin: crisp 3-tone rising S/U-Bahn electronic triad (C5-E5-G5)
+  berlin: [
+    { wave: 'triangle', freq: 523.25, offset: 0.0, duration: 0.12, gain: 0.13 },
+    { wave: 'triangle', freq: 659.25, offset: 0.11, duration: 0.12, gain: 0.14 },
+    { wave: 'triangle', freq: 783.99, offset: 0.22, duration: 0.28, gain: 0.15 },
+    { wave: 'sine', freq: 783.99, offset: 0.22, duration: 0.3, gain: 0.08 },
+  ],
+
+  // Delhi: warm bell phrase with a quick grace-note ornament (D5->E5 into A5)
+  delhi: [
+    { wave: 'sine', freq: 587.33, endFreq: 659.25, offset: 0.0, duration: 0.09, gain: 0.12 },
+    { wave: 'sine', freq: 659.25, offset: 0.08, duration: 0.18, gain: 0.15 },
+    { wave: 'sine', freq: 880.0, offset: 0.24, duration: 0.34, gain: 0.17 },
+    { wave: 'triangle', freq: 440.0, offset: 0.24, duration: 0.28, gain: 0.05 },
+  ],
+
+  // Madrid: warm Spanish acoustic-bell 3-note chime (E5-G#5-B5 with gentle A4 resonance)
+  madrid: [
+    { wave: 'triangle', freq: 659.25, offset: 0.0, duration: 0.14, gain: 0.13 },
+    { wave: 'sine', freq: 830.61, offset: 0.12, duration: 0.16, gain: 0.15 },
+    { wave: 'sine', freq: 987.77, offset: 0.25, duration: 0.34, gain: 0.17 },
+    { wave: 'triangle', freq: 493.88, offset: 0.25, duration: 0.28, gain: 0.05 },
+  ],
+};
+
+export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
+  if (cityId && CITY_ARRIVE_CHIMES[cityId]) {
+    return CITY_ARRIVE_CHIMES[cityId];
+  }
+  return DEFAULT_ARRIVE_CHIME;
+}

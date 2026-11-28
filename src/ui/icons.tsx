@@ -44,6 +44,7 @@ import {
   Link,
   Map as MapIcon,
   Megaphone,
+  Monitor,
   Pause,
   Play,
   Save,
@@ -146,6 +147,7 @@ export const UI_ICONS = {
   offline: WifiOff,
   standIn: Cpu,
   streak: CalendarCheck,
+  graphics: Monitor,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

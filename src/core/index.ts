@@ -4,5 +4,6 @@ export * from './mapGraph';
 export * from './rules';
 export * from './engine';
 export * from './replay';
+export * from './replayHighlights';
 export * from './session';
 export * from './daily';

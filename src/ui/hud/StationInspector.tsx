@@ -68,27 +68,30 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
     t('inspector.rentComplex'),
   ];
 
+  const primaryColor = lines[0]?.color ?? zone?.color ?? '#38bdf8';
+
   return (
     <div className="panel-card">
-      <div className="inspector-head">
-        <div>
-          <div className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {zone && <span className="dot" style={{ background: zone.color }} />}
-            <span>{stationNameWithNative(map, stationId)}</span>
-          </div>
-          <div className="muted" style={{ fontSize: 11 }}>
-            {zone
-              ? t('inspector.zoneSuffix', { zone: zoneName(zone) })
-              : deed.kind === 'hub'
-              ? t('inspector.hubDesc')
-              : t('inspector.landmarkDesc')}
-            {' · '}
-            {t('inspector.marketPct', { pct: Math.round(factor * 100) })}
-          </div>
-        </div>
+      <div
+        className="inspector-signboard"
+        data-city={map.id}
+        style={{ '--sign-color': primaryColor } as React.CSSProperties}
+      >
+        <span className="sign-emblem" aria-hidden="true" />
+        <span className="sign-name">{stationNameWithNative(map, stationId)}</span>
         <button className="btn-xs" onClick={() => onFocusStation(stationId)}>
           {t('inspector.focus')}
         </button>
+      </div>
+      <div className="inspector-sub muted" style={{ fontSize: 11, marginTop: 4 }}>
+        {zone && <span className="dot" style={{ background: zone.color, display: 'inline-block', marginRight: 5 }} />}
+        {zone
+          ? t('inspector.zoneSuffix', { zone: zoneName(zone) })
+          : deed.kind === 'hub'
+          ? t('inspector.hubDesc')
+          : t('inspector.landmarkDesc')}
+        {' · '}
+        {t('inspector.marketPct', { pct: Math.round(factor * 100) })}
       </div>
 
       <div className="line-badges">

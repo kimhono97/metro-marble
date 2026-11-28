@@ -7,8 +7,10 @@ import {
   PlayerAction,
   PlayerInit,
   PlayerPort,
+  ReplayAwardId,
   ReplayRecord,
   RuleOptions,
+  analyzeReplayHighlights,
   buildReplayRecord,
   canProposeTrade,
   getCurrentPrice,
@@ -32,10 +34,11 @@ import { CornerMinimap, FullMapOverlay } from './ui/overview/FullMapOverlay';
 import { StationInspector } from './ui/hud/StationInspector';
 import { ValueChartModal } from './ui/hud/ValueChartModal';
 import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedbackOverlay';
-import { GameOverModal } from './ui/hud/GameOverModal';
+import { AWARD_LABEL_KEY, GameOverModal } from './ui/hud/GameOverModal';
 import { MyStationsPanel } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
+import { GraphicsControlButton } from './ui/hud/GraphicsControlButton';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { BgmStyle, soundEngine } from './audio/soundEngine';
@@ -589,6 +592,7 @@ export function App() {
   const [replayStep, setReplayStep] = useState<number>(0);
   const [replayPlaying, setReplayPlaying] = useState<boolean>(false);
   const [replaySpeed, setReplaySpeed] = useState<number>(1);
+  const [showReplayResult, setShowReplayResult] = useState<boolean>(false);
   const hostTimeoutSecRef = useRef<number>(45);
 
   // Online Host state
@@ -720,7 +724,10 @@ export function App() {
             );
           }
           const animDuration = steps * STEP_DURATION_SEC * 1000 + 240;
-          window.setTimeout(() => soundEngine.playSfx('arrive'), Math.max(80, animDuration - 180));
+          window.setTimeout(
+            () => soundEngine.playSfx('arrive', { cityId: map.id }),
+            Math.max(80, animDuration - 180)
+          );
           await delay(animDuration);
           continue;
         }
@@ -865,21 +872,67 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [screen, replayPlaying, replayRecord, replayStep, replaySpeed]);
 
+  const focusReplayHighlightStep = useCallback(
+    (rec: ReplayRecord, map: CityMapSpec, step: number) => {
+      const clampedStep = Math.max(0, Math.min(step, rec.actions.length));
+      setReplayStep(clampedStep);
+      setReplayPlaying(false);
+      setShowReplayResult(false);
+
+      if (clampedStep <= 0) {
+        setSelectedStationId(null);
+        setManualFocus(null);
+        setCameraMode('overview');
+        return;
+      }
+
+      const hl = analyzeReplayHighlights(rec, map);
+      let stationId: string | null = null;
+      let sfx: 'cashOut' | 'auctionWon' | 'victory' | null = null;
+      if (hl.biggestRent && hl.biggestRent.step === clampedStep) {
+        stationId = hl.biggestRent.stationId;
+        sfx = 'cashOut';
+      } else if (hl.turningPoint && hl.turningPoint.step === clampedStep) {
+        if (hl.turningPoint.kind === 'biggestAuction') {
+          stationId = hl.turningPoint.stationId;
+          sfx = 'auctionWon';
+        } else {
+          const stAtStep = reconstructReplayState(rec, map, clampedStep);
+          stationId = stAtStep.players[hl.turningPoint.leaderIndex]?.stationId ?? null;
+          sfx = 'victory';
+        }
+      }
+
+      const st = stationId ? map.stations[stationId] : undefined;
+      if (st && stationId) {
+        setSelectedStationId(stationId);
+        setManualFocus([st.x, st.z]);
+        setCameraMode('focus');
+        setFocusTrigger((n) => n + 1);
+      } else {
+        setSelectedStationId(null);
+        setManualFocus(null);
+        setCameraMode('overview');
+      }
+      if (sfx) {
+        soundEngine.unlock();
+        soundEngine.playSfx(sfx);
+      }
+    },
+    []
+  );
+
   const handleOpenReplay = useCallback(
-    (rec: ReplayRecord) => {
+    (rec: ReplayRecord, initialStep = 0) => {
       teardownAll();
       const map = getCityMapById(rec.mapId);
       setActiveMap(map);
       setReplayRecord(rec);
-      setReplayStep(0);
-      setReplayPlaying(false);
       setShowResultModal(false);
-      setSelectedStationId(null);
-      setManualFocus(null);
-      setCameraMode('overview');
       setScreen('replay');
+      focusReplayHighlightStep(rec, map, initialStep);
     },
-    [teardownAll]
+    [teardownAll, focusReplayHighlightStep]
   );
 
   // ================= MODE 1: SINGLE PLAY =================
@@ -1370,6 +1423,18 @@ export function App() {
     return reconstructReplayState(replayRecord, activeMap, replayStep);
   }, [screen, replayRecord, activeMap, replayStep]);
 
+  const replayHighlights = useMemo(() => {
+    if (screen !== 'replay' || !replayRecord || !activeMap) return null;
+    return analyzeReplayHighlights(replayRecord, activeMap);
+  }, [screen, replayRecord, activeMap]);
+
+  const replayAwardByPlayer = useMemo(() => {
+    const m = new Map<number, ReplayAwardId>();
+    if (!replayHighlights) return m;
+    for (const a of replayHighlights.awards) m.set(a.playerIndex, a.award);
+    return m;
+  }, [replayHighlights]);
+
   // P-009: three-act BGM that follows the game (or holds one act, per the audio settings)
   const flowState = screen === 'replay' ? replayState : screen === 'game' ? gameState : null;
   const flowActive = !!flowState;
@@ -1434,6 +1499,81 @@ export function App() {
   // ================= 3D REPLAY PLAYER SCREEN =================
   if (screen === 'replay' && replayRecord && activeMap && replayState) {
     const curAction = replayStep > 0 ? replayRecord.actions[replayStep - 1] : null;
+    const playerLabel = (idx: number) => replayRecord.players[idx]?.name ?? `P${idx + 1}`;
+    const totalSteps = Math.max(1, replayRecord.actions.length);
+
+    // Build active highlight banner & highlighted station ring whenever replayStep lands on a highlight
+    let activeHighlightBanner: { icon: 'money' | 'trophy' | 'auction'; text: string } | null = null;
+    let activeHighlightStationId: string | null = null;
+    if (replayHighlights?.biggestRent && replayStep === replayHighlights.biggestRent.step) {
+      const br = replayHighlights.biggestRent;
+      activeHighlightStationId = br.stationId;
+      activeHighlightBanner = {
+        icon: 'money',
+        text: t('gameover.biggestRent', {
+          round: br.round,
+          payer: playerLabel(br.payerIndex),
+          owner: playerLabel(br.ownerIndex),
+          station: stationName(activeMap, br.stationId),
+          amount: money(br.amount, activeMap),
+        }),
+      };
+    } else if (replayHighlights?.turningPoint && replayStep === replayHighlights.turningPoint.step) {
+      const tp = replayHighlights.turningPoint;
+      if (tp.kind === 'leadChange') {
+        activeHighlightStationId = replayState.players[tp.leaderIndex]?.stationId ?? null;
+        activeHighlightBanner = {
+          icon: 'trophy',
+          text: t('gameover.leadChange', {
+            round: tp.round,
+            leader: playerLabel(tp.leaderIndex),
+            prevLeader: playerLabel(tp.prevLeaderIndex),
+          }),
+        };
+      } else {
+        activeHighlightStationId = tp.stationId;
+        activeHighlightBanner = {
+          icon: 'auction',
+          text: t('gameover.biggestAuction', {
+            round: tp.round,
+            winner: playerLabel(tp.winnerIndex),
+            station: stationName(activeMap, tp.stationId),
+            price: money(tp.price, activeMap),
+          }),
+        };
+      }
+    }
+
+    const highlightChips: Array<{
+      key: string;
+      step: number;
+      icon: 'money' | 'trophy' | 'auction';
+      label: string;
+    }> = [];
+    if (replayHighlights?.biggestRent) {
+      highlightChips.push({
+        key: 'rent',
+        step: replayHighlights.biggestRent.step,
+        icon: 'money',
+        label: t('replay.chipBigHit', { round: replayHighlights.biggestRent.round }),
+      });
+    }
+    if (
+      replayHighlights?.turningPoint &&
+      replayHighlights.turningPoint.step !== replayHighlights.biggestRent?.step
+    ) {
+      const tp = replayHighlights.turningPoint;
+      highlightChips.push({
+        key: tp.kind,
+        step: tp.step,
+        icon: tp.kind === 'leadChange' ? 'trophy' : 'auction',
+        label:
+          tp.kind === 'leadChange'
+            ? t('replay.chipLeadChange', { round: tp.round })
+            : t('replay.chipTopAuction', { round: tp.round }),
+      });
+    }
+
     return (
       <div className="app-root">
         <div className="viewport-3d">
@@ -1445,7 +1585,7 @@ export function App() {
             focusTrigger={focusTrigger}
             activeMove={null}
             selectedStationId={selectedStationId}
-            highlightStationIds={new Set()}
+            highlightStationIds={activeHighlightStationId ? new Set([activeHighlightStationId]) : new Set()}
             onSelectStation={handleSelectStation}
             isMobile={isMobile}
           />
@@ -1472,6 +1612,14 @@ export function App() {
               </div>
             </div>
             <div className="top-actions">
+              <button
+                className="btn"
+                onClick={() => setShowReplayResult(true)}
+                aria-label={t('dock.viewResult')}
+                title={t('dock.viewResult')}
+              >
+                {isSmallMobile ? <UiIcon name="trophy" pos="solo" /> : <><UiIcon name="trophy" />{t('dock.viewResult')}</>}
+              </button>
               <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
                 {isSmallMobile ? <UiIcon name="chart" pos="solo" /> : <><UiIcon name="chart" />{t('topbar.valueChart')}</>}
               </button>
@@ -1479,6 +1627,7 @@ export function App() {
                 className="btn btn-danger"
                 onClick={() => {
                   setReplayPlaying(false);
+                  setShowReplayResult(false);
                   setScreen('lobby');
                 }}
               >
@@ -1491,6 +1640,7 @@ export function App() {
             <div className="mobile-scorebar">
               {replayState.players.map((p) => {
                 const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+                const awardId = replayAwardByPlayer.get(p.index);
                 return (
                   <div
                     key={p.id}
@@ -1500,6 +1650,7 @@ export function App() {
                     <div className="ms-name" style={{ color: p.color }}>
                       {p.name}
                     </div>
+                    {awardId && <div className="ms-award">{t(AWARD_LABEL_KEY[awardId])}</div>}
                     <div className="ms-cash">{money(p.cash, activeMap)}</div>
                     <div className="ms-worth">{money(worth, activeMap)}</div>
                   </div>
@@ -1509,9 +1660,17 @@ export function App() {
           )}
         </div>
 
+        {activeHighlightBanner && (
+          <div className="replay-highlight-banner" role="status" aria-live="polite">
+            <UiIcon name={activeHighlightBanner.icon} />
+            <span>{activeHighlightBanner.text}</span>
+          </div>
+        )}
+
         <aside className="left-hud">
           {replayState.players.map((p) => {
             const worth = getPlayerNetWorth(replayState, activeMap, p.index);
+            const awardId = replayAwardByPlayer.get(p.index);
             return (
               <div key={p.id} className="player-card" style={{ borderLeftColor: p.color }}>
                 <div className="player-head">
@@ -1525,6 +1684,14 @@ export function App() {
                     {p.bankrupt ? t('hud.bankrupt') : t('hud.settleIn', { turns: p.turnsUntilSettlement })}
                   </span>
                 </div>
+                {awardId && (
+                  <div className="player-award-row">
+                    <span className="tag-award">
+                      <UiIcon name="me" size="0.95em" />
+                      {t(AWARD_LABEL_KEY[awardId])}
+                    </span>
+                  </div>
+                )}
                 <div className="player-stats">
                   <div>
                     <span className="muted">{t('hud.cash')}</span>
@@ -1567,19 +1734,45 @@ export function App() {
               </span>
             </div>
 
-            {/* Row 2: Dedicated Full-Width Scrub Bar */}
+            {highlightChips.length > 0 && (
+              <div className="replay-highlight-chips">
+                {highlightChips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    className={`replay-highlight-chip ${replayStep === chip.step ? 'active' : ''}`}
+                    onClick={() => focusReplayHighlightStep(replayRecord, activeMap, chip.step)}
+                  >
+                    <UiIcon name={chip.icon} size="0.95em" />
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Row 2: Dedicated Full-Width Scrub Bar with Highlight Markers */}
             <div className="replay-scrub-row">
-              <input
-                type="range"
-                className="replay-slider"
-                min={0}
-                max={replayRecord.actions.length}
-                value={replayStep}
-                onChange={(e) => {
-                  setReplayPlaying(false);
-                  setReplayStep(Number(e.target.value));
-                }}
-              />
+              <div className="replay-scrub-wrap">
+                {highlightChips.map((chip) => (
+                  <span
+                    key={chip.key}
+                    className="replay-scrub-marker"
+                    style={{ left: `${(chip.step / totalSteps) * 100}%` }}
+                    title={chip.label}
+                  />
+                ))}
+                <input
+                  type="range"
+                  className="replay-slider"
+                  min={0}
+                  max={replayRecord.actions.length}
+                  value={replayStep}
+                  onChange={(e) => {
+                    setReplayPlaying(false);
+                    setReplayStep(Number(e.target.value));
+                  }}
+                />
+              </div>
             </div>
 
             {/* Row 3: Transport Controls + Playback Speed */}
@@ -1645,6 +1838,23 @@ export function App() {
 
         {showChart && (
           <ValueChartModal map={activeMap} state={replayState} onClose={() => setShowChart(false)} />
+        )}
+        {showReplayResult && (
+          <GameOverModal
+            map={activeMap}
+            replay={replayRecord}
+            onOpenChart={() => {
+              setShowReplayResult(false);
+              setShowChart(true);
+            }}
+            onStartReplay={(_rec, step = 0) => focusReplayHighlightStep(replayRecord, activeMap, step)}
+            onBackToLobby={() => {
+              setReplayPlaying(false);
+              setShowReplayResult(false);
+              setScreen('lobby');
+            }}
+            onClose={() => setShowReplayResult(false)}
+          />
         )}
       </div>
     );
@@ -1822,6 +2032,7 @@ export function App() {
             <UiIcon name="help" pos="solo" />
           </button>
           <AudioControlButton />
+          <GraphicsControlButton />
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
@@ -1883,7 +2094,8 @@ export function App() {
       )}
       </div>
 
-      <div className="status-banner">
+      <div className="status-banner" data-city={map.id}>
+        <span className="banner-city-emblem" aria-hidden="true" />
         {gameState.lastDice && (
           <span className="dice-pill">
             <UiIcon name="dice" />

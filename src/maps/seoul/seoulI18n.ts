@@ -2,15 +2,15 @@ import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
 
 /** Styles of Seoul's three BGM acts (lobby sound room) */
 export const SEOUL_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
-  ko: { A: '가야금 · 세마치장단', B: '90년대 가요 · 시티팝', C: '가야금 × 90년대 가요' },
-  en: { A: 'Gayageum · Semachi rhythm', B: '90s Gayo · City Pop', C: 'Gayageum × 90s Gayo' },
-  ja: { A: '伽耶琴・セマチ長短', B: '90年代歌謡・シティポップ', C: '伽耶琴 × 90年代歌謡' },
-  'zh-CN': { A: '伽倻琴 · 世麻其长短', B: '90年代韩国歌谣 · 城市流行乐', C: '伽倻琴 × 90年代韩国歌谣' },
-  'zh-TW': { A: '伽倻琴 · 世麻其長短', B: '90年代韓國歌謠 · 城市流行樂', C: '伽倻琴 × 90年代韓國歌謠' },
-  ru: { A: 'Каягым · ритм семачи', B: 'Каё 90-х · сити-поп', C: 'Каягым × каё 90-х' },
-  de: { A: 'Gayageum · Semachi-Rhythmus', B: '90er-Gayo · City-Pop', C: 'Gayageum × 90er-Gayo' },
-  hi: { A: 'गायागम · सेमाची ताल', B: '90 के दशक का गायो · सिटी पॉप', C: 'गायागम × 90 के दशक का गायो' },
-  es: { A: 'Gayageum · ritmo semachi', B: 'Gayo de los 90 · City Pop', C: 'Gayageum × Gayo de los 90' },
+  ko: { A: '가야금 · 세마치장단', B: 'K-R&B · 네오소울', C: '가야금 × K-R&B' },
+  en: { A: 'Gayageum · Semachi rhythm', B: 'K-R&B · Neo-Soul', C: 'Gayageum × K-R&B' },
+  ja: { A: '伽耶琴・セマチ長短', B: 'K-R&B・ネオソウル', C: '伽耶琴 × K-R&B' },
+  'zh-CN': { A: '伽倻琴 · 世麻其长短', B: 'K-R&B · 新灵魂乐', C: '伽倻琴 × K-R&B' },
+  'zh-TW': { A: '伽倻琴 · 世麻其長短', B: 'K-R&B · 新靈魂樂', C: '伽倻琴 × K-R&B' },
+  ru: { A: 'Каягым · ритм семачи', B: 'K-R&B · нео-соул', C: 'Каягым × K-R&B' },
+  de: { A: 'Gayageum · Semachi-Rhythmus', B: 'K-R&B · Neo-Soul', C: 'Gayageum × K-R&B' },
+  hi: { A: 'गायागम · सेमाची ताल', B: 'K-R&B · नियो-सोल', C: 'गायागम × K-R&B' },
+  es: { A: 'Gayageum · ritmo semachi', B: 'K-R&B · Neo-Soul', C: 'Gayageum × K-R&B' },
 };
 
 export const SEOUL_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {

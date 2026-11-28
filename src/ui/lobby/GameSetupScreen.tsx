@@ -37,6 +37,7 @@ const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
   hyper: 'presetHyper',
 };
 import { AudioControlButton } from '../hud/AudioControlButton';
+import { GraphicsControlButton } from '../hud/GraphicsControlButton';
 import { soundEngine } from '../../audio/soundEngine';
 
 /** Lobby sound room (music button on the globe); loaded only when opened */
@@ -820,6 +821,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         <UiIcon name="help" pos="solo" />
       </button>
       <AudioControlButton />
+      <GraphicsControlButton />
       <label className="lang-picker" aria-label="Language">
         <span className="lang-picker-icon" aria-hidden="true">
           <UiIcon name="language" pos="solo" />

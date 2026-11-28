@@ -65,6 +65,12 @@ export const SoundRoom: React.FC<{
     void soundEngine.prepareBgm(theme).then(() => setPreparing((p) => (p === theme ? null : p)));
   };
 
+  const playChime = () => {
+    if (!prefs.sfxEnabled || !map) return;
+    soundEngine.unlock();
+    soundEngine.playSfx('arrive', { cityId: map.id });
+  };
+
   const renderTrack = (track: SoundRoomTrack) => {
     const isActive = active === track.theme;
     const isPreparing = preparing === track.theme;
@@ -126,6 +132,21 @@ export const SoundRoom: React.FC<{
         )}
         {renderTrack({ theme: 'lobby', label: t('soundRoom.lobby') })}
       </div>
+
+      {map && (
+        <div className="sound-room-sfx-bar">
+          <button
+            type="button"
+            className="btn sound-room-sfx-btn"
+            disabled={!prefs.sfxEnabled}
+            title={!prefs.sfxEnabled ? t('soundRoom.sfxOff') : undefined}
+            onClick={playChime}
+          >
+            <UiIcon name={prefs.sfxEnabled ? 'soundOn' : 'soundOff'} size="1em" />
+            {t('soundRoom.arriveChime')}
+          </button>
+        </div>
+      )}
 
       <p className="muted sound-room-hint">{t('soundRoom.hint')}</p>
     </section>,

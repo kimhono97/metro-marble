@@ -1,0 +1,315 @@
+/**
+ * Graphics quality presets, device capability detection, and advanced settings (P-015).
+ * Default preset is `auto`, which matches the detected device tier. Users and developers can
+ * override with `low` / `medium` / `high` or open the advanced section for granular control
+ * (DPR, shadows, 3D landmarks, extra labels, 3-act lighting lock, FPS counter).
+ */
+
+export type GraphicsTier = 'low' | 'medium' | 'high';
+export type GraphicsPreset = 'auto' | GraphicsTier | 'custom';
+export type ShadowQuality = 'off' | '1024' | '2048';
+export type LightingMode = 'flow' | 'A' | 'B' | 'C';
+
+export interface GraphicsSettings {
+  dprCap: 1 | 1.5 | 2;
+  shadowQuality: ShadowQuality;
+  landmarks: boolean;
+  /** Omitted intermediate station dot labels + decorative landmark labels */
+  extraLabels: boolean;
+  /** `flow` follows P-012 3-act progression; A/B/C locks Day/Dusk/Night */
+  lightingMode: LightingMode;
+  showFps: boolean;
+}
+
+export interface GraphicsPrefs {
+  preset: GraphicsPreset;
+  custom: GraphicsSettings;
+}
+
+export interface DeviceGraphicsProfile {
+  recommended: GraphicsTier;
+  softwareRenderer: boolean;
+  webglSupported: boolean;
+  rendererName: string | null;
+  isMobile: boolean;
+}
+
+export const GRAPHICS_TIER_RANK: Record<GraphicsTier, number> = {
+  low: 0,
+  medium: 1,
+  high: 2,
+};
+
+export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
+  low: {
+    dprCap: 1,
+    shadowQuality: 'off',
+    landmarks: false,
+    extraLabels: false,
+    lightingMode: 'A',
+    showFps: false,
+  },
+  medium: {
+    dprCap: 1.5,
+    shadowQuality: '1024',
+    landmarks: true,
+    extraLabels: true,
+    lightingMode: 'flow',
+    showFps: false,
+  },
+  high: {
+    dprCap: 2,
+    shadowQuality: '2048',
+    landmarks: true,
+    extraLabels: true,
+    lightingMode: 'flow',
+    showFps: false,
+  },
+};
+
+export const GRAPHICS_PRESET_LIST: readonly Exclude<GraphicsPreset, 'custom'>[] = [
+  'auto',
+  'low',
+  'medium',
+  'high',
+];
+
+const SOFTWARE_RENDERER_RE = /swiftshader|llvmpipe|software|basic render|mesa offscreen|warp/i;
+
+export interface DeviceProbeInput {
+  webglSupported: boolean;
+  rendererName: string | null;
+  maxTextureSize: number;
+  isMobile: boolean;
+  hardwareConcurrency?: number;
+  deviceMemory?: number;
+}
+
+/** Pure heuristic turning hardware/WebGL signals into a recommended graphics tier */
+export function classifyDeviceProfile(input: DeviceProbeInput): DeviceGraphicsProfile {
+  const softwareRenderer =
+    !input.webglSupported ||
+    (input.rendererName !== null && SOFTWARE_RENDERER_RE.test(input.rendererName));
+
+  let recommended: GraphicsTier;
+  if (
+    softwareRenderer ||
+    input.maxTextureSize < 2048 ||
+    (typeof input.deviceMemory === 'number' && input.deviceMemory <= 2) ||
+    (typeof input.hardwareConcurrency === 'number' && input.hardwareConcurrency <= 2)
+  ) {
+    recommended = 'low';
+  } else if (
+    input.isMobile ||
+    (typeof input.deviceMemory === 'number' && input.deviceMemory <= 4) ||
+    (typeof input.hardwareConcurrency === 'number' && input.hardwareConcurrency <= 4)
+  ) {
+    recommended = 'medium';
+  } else {
+    recommended = 'high';
+  }
+
+  return {
+    recommended,
+    softwareRenderer,
+    webglSupported: input.webglSupported,
+    rendererName: input.rendererName,
+    isMobile: input.isMobile,
+  };
+}
+
+/** Estimate the GPU/CPU demand tier of a concrete GraphicsSettings combination */
+export function estimateDemandTier(settings: GraphicsSettings): GraphicsTier {
+  let score = 0;
+  if (settings.shadowQuality === '2048') score += 3;
+  else if (settings.shadowQuality === '1024') score += 1;
+
+  if (settings.dprCap >= 2) score += 2;
+  else if (settings.dprCap >= 1.5) score += 1;
+
+  if (settings.landmarks) score += 1;
+  if (settings.extraLabels) score += 1;
+  if (settings.lightingMode === 'flow') score += 0.5;
+
+  if (score >= 5) return 'high';
+  if (score >= 2) return 'medium';
+  return 'low';
+}
+
+export function resolveGraphicsSettings(
+  prefs: GraphicsPrefs,
+  recommended: GraphicsTier
+): GraphicsSettings {
+  if (prefs.preset === 'custom') return { ...prefs.custom };
+  const tier: GraphicsTier = prefs.preset === 'auto' ? recommended : prefs.preset;
+  return {
+    ...GRAPHICS_PRESETS[tier],
+    // Preserve FPS counter toggle across presets for dev/QA convenience
+    showFps: prefs.custom.showFps,
+  };
+}
+
+const STORAGE_KEY = 'metro-marble-graphics-prefs-v1';
+
+const DEFAULT_PREFS: GraphicsPrefs = {
+  preset: 'auto',
+  custom: { ...GRAPHICS_PRESETS.medium },
+};
+
+const VALID_PRESETS: ReadonlySet<string> = new Set(['auto', 'low', 'medium', 'high', 'custom']);
+const VALID_SHADOWS: ReadonlySet<string> = new Set(['off', '1024', '2048']);
+const VALID_LIGHTING: ReadonlySet<string> = new Set(['flow', 'A', 'B', 'C']);
+
+export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
+  try {
+    if (!raw) return { preset: DEFAULT_PREFS.preset, custom: { ...DEFAULT_PREFS.custom } };
+    const parsed = JSON.parse(raw) as Partial<GraphicsPrefs>;
+    const preset: GraphicsPreset = VALID_PRESETS.has(parsed.preset as string)
+      ? (parsed.preset as GraphicsPreset)
+      : 'auto';
+    const c: Partial<GraphicsSettings> = parsed.custom ?? {};
+    const dprCap = c.dprCap === 1 || c.dprCap === 1.5 || c.dprCap === 2 ? c.dprCap : 1.5;
+    const shadowQuality: ShadowQuality = VALID_SHADOWS.has(c.shadowQuality as string)
+      ? (c.shadowQuality as ShadowQuality)
+      : '1024';
+    const lightingMode: LightingMode = VALID_LIGHTING.has(c.lightingMode as string)
+      ? (c.lightingMode as LightingMode)
+      : 'flow';
+    return {
+      preset,
+      custom: {
+        dprCap,
+        shadowQuality,
+        landmarks: typeof c.landmarks === 'boolean' ? c.landmarks : true,
+        extraLabels: typeof c.extraLabels === 'boolean' ? c.extraLabels : true,
+        lightingMode,
+        showFps: typeof c.showFps === 'boolean' ? c.showFps : false,
+      },
+    };
+  } catch {
+    return { preset: DEFAULT_PREFS.preset, custom: { ...DEFAULT_PREFS.custom } };
+  }
+}
+
+let cachedProfile: DeviceGraphicsProfile | null = null;
+
+export function detectDeviceGraphicsProfile(): DeviceGraphicsProfile {
+  if (cachedProfile) return cachedProfile;
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    cachedProfile = classifyDeviceProfile({
+      webglSupported: true,
+      rendererName: null,
+      maxTextureSize: 4096,
+      isMobile: false,
+      hardwareConcurrency: 8,
+    });
+    return cachedProfile;
+  }
+
+  let webglSupported = false;
+  let rendererName: string | null = null;
+  let maxTextureSize = 0;
+
+  try {
+    const canvas = document.createElement('canvas');
+    const gl =
+      (canvas.getContext('webgl2') as WebGLRenderingContext | null) ??
+      (canvas.getContext('webgl') as WebGLRenderingContext | null);
+    if (gl) {
+      webglSupported = true;
+      maxTextureSize = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      if (dbg) {
+        const raw = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL);
+        if (typeof raw === 'string' && raw.trim()) rendererName = raw.trim();
+      }
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  } catch {
+    webglSupported = false;
+  }
+
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const isMobile =
+    window.innerWidth <= 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  cachedProfile = classifyDeviceProfile({
+    webglSupported,
+    rendererName,
+    maxTextureSize,
+    isMobile,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    deviceMemory: nav.deviceMemory,
+  });
+  return cachedProfile;
+}
+
+class GraphicsStore {
+  private prefs: GraphicsPrefs;
+  private listeners = new Set<(prefs: GraphicsPrefs) => void>();
+
+  constructor() {
+    let raw: string | null = null;
+    try {
+      if (typeof localStorage !== 'undefined') raw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      raw = null;
+    }
+    this.prefs = parseGraphicsPrefs(raw);
+  }
+
+  getPrefs(): GraphicsPrefs {
+    return this.prefs;
+  }
+
+  getResolvedSettings(): GraphicsSettings {
+    const profile = detectDeviceGraphicsProfile();
+    return resolveGraphicsSettings(this.prefs, profile.recommended);
+  }
+
+  setPreset(preset: Exclude<GraphicsPreset, 'custom'>): void {
+    const profile = detectDeviceGraphicsProfile();
+    const tier: GraphicsTier = preset === 'auto' ? profile.recommended : preset;
+    this.prefs = {
+      preset,
+      custom: {
+        ...GRAPHICS_PRESETS[tier],
+        showFps: this.prefs.custom.showFps,
+      },
+    };
+    this.persistAndEmit();
+  }
+
+  updateCustom(patch: Partial<GraphicsSettings>): void {
+    const base = this.getResolvedSettings();
+    const nextCustom: GraphicsSettings = { ...base, ...patch };
+    // Toggling FPS counter alone doesn't force preset into 'custom'
+    const onlyFps =
+      Object.keys(patch).length === 1 && Object.prototype.hasOwnProperty.call(patch, 'showFps');
+    this.prefs = {
+      preset: onlyFps ? this.prefs.preset : 'custom',
+      custom: nextCustom,
+    };
+    this.persistAndEmit();
+  }
+
+  subscribe(fn: (prefs: GraphicsPrefs) => void): () => void {
+    this.listeners.add(fn);
+    return () => {
+      this.listeners.delete(fn);
+    };
+  }
+
+  private persistAndEmit(): void {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.prefs));
+      }
+    } catch {
+      // ignore storage errors
+    }
+    for (const fn of this.listeners) fn(this.prefs);
+  }
+}
+
+export const graphicsStore = new GraphicsStore();
