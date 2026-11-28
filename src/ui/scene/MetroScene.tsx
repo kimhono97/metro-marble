@@ -598,7 +598,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     return m;
   }, [map.zones]);
 
-  const { t, stationName, money } = useI18n();
+  const { t, locale, stationName, money } = useI18n();
   const cellStations = useMemo(
     () => Object.values(map.stations).filter((s) => s.isCell),
     [map.stations]
@@ -658,6 +658,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       {/* Decorative 3D City Landmarks (P-013) */}
       <CityLandmarks
         mapId={map.id}
+        locale={locale}
+        isMobile={isMobile}
         nightGlow={atmosphere.buildingGlow}
         crownGlow={atmosphere.crownGlow}
       />

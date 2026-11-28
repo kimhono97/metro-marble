@@ -2092,7 +2092,8 @@ export function App() {
       )}
       </div>
 
-      <div className="status-banner">
+      <div className="status-banner" data-city={map.id}>
+        <span className="banner-city-emblem" aria-hidden="true" />
         {gameState.lastDice && (
           <span className="dice-pill">
             <UiIcon name="dice" />

@@ -5,6 +5,8 @@
  * night-time illumination synced to P-012's three-act atmosphere.
  */
 import React from 'react';
+import { Html } from '@react-three/drei';
+import type { LocaleCode } from '../../core/types';
 
 export type LandmarkKind =
   | 'namsan_tower'
@@ -570,23 +572,271 @@ const LandmarkMesh: React.FC<{
   }
 };
 
+export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<LocaleCode, string>>>> = {
+  namsan_tower: {
+    ko: 'N서울타워',
+    en: 'N Seoul Tower',
+    ja: 'Nソウルタワー',
+    'zh-CN': 'N首尔塔',
+    'zh-TW': 'N首爾塔',
+    ru: 'Башня N Сеул',
+    de: 'N Seoul Tower',
+    hi: 'एन सियोल टावर',
+    es: 'Torre N de Seúl',
+  },
+  lotte_tower: {
+    ko: '롯데월드타워',
+    en: 'Lotte World Tower',
+    ja: 'ロッテワールドタワー',
+    'zh-CN': '乐天世界塔',
+    'zh-TW': '樂天世界塔',
+    ru: 'Lotte World Tower',
+    de: 'Lotte World Tower',
+    hi: 'लोटे वर्ल्ड टावर',
+    es: 'Lotte World Tower',
+  },
+  gwanghwamun: {
+    ko: '광화문',
+    en: 'Gwanghwamun',
+    ja: '光化門',
+    'zh-CN': '光化门',
+    'zh-TW': '光化門',
+    ru: 'Кванхвамун',
+    de: 'Gwanghwamun',
+    hi: 'ग्वांगह्वामुन',
+    es: 'Gwanghwamun',
+  },
+  kokyo: {
+    ko: '고쿄(황거)',
+    en: 'Imperial Palace',
+    ja: '皇居',
+    'zh-CN': '皇居',
+    'zh-TW': '皇居',
+    ru: 'Императорский дворец',
+    de: 'Kaiserpalast',
+    hi: 'इंपीरियल पैलेस',
+    es: 'Palacio Imperial',
+  },
+  tokyo_tower: {
+    ko: '도쿄타워',
+    en: 'Tokyo Tower',
+    ja: '東京タワー',
+    'zh-CN': '东京塔',
+    'zh-TW': '東京鐵塔',
+    ru: 'Токийская башня',
+    de: 'Tokyo Tower',
+    hi: 'टोक्यो टावर',
+    es: 'Torre de Tokio',
+  },
+  skytree: {
+    ko: '도쿄 스카이트리',
+    en: 'Tokyo Skytree',
+    ja: '東京スカイツリー',
+    'zh-CN': '东京晴空塔',
+    'zh-TW': '東京晴空塔',
+    ru: 'Токийское небесное дерево',
+    de: 'Tokyo Skytree',
+    hi: 'टोक्यो स्काईट्री',
+    es: 'Tokyo Skytree',
+  },
+  forbidden_city: {
+    ko: '자금성',
+    en: 'Forbidden City',
+    ja: '紫禁城',
+    'zh-CN': '故宫',
+    'zh-TW': '紫禁城',
+    ru: 'Запретный город',
+    de: 'Verbotene Stadt',
+    hi: 'फ़ॉरबिडन सिटी',
+    es: 'Ciudad Prohibida',
+  },
+  temple_of_heaven: {
+    ko: '천단(기년전)',
+    en: 'Temple of Heaven',
+    ja: '天壇',
+    'zh-CN': '天坛',
+    'zh-TW': '天壇',
+    ru: 'Храм Неба',
+    de: 'Himmelstempel',
+    hi: 'टेम्पल ऑफ़ हेवन',
+    es: 'Templo del Cielo',
+  },
+  st_basils: {
+    ko: '성 바실리 대성당',
+    en: "St. Basil's Cathedral",
+    ja: '聖ワシリイ大聖堂',
+    'zh-CN': '圣瓦西里大教堂',
+    'zh-TW': '聖瓦西里大教堂',
+    ru: 'Собор Василия Блаженного',
+    de: 'Basilius-Kathedrale',
+    hi: 'सेंट बेसिल कैथेड्रल',
+    es: 'Catedral de San Basilio',
+  },
+  msu_tower: {
+    ko: '모스크바 국립대',
+    en: 'Moscow State Univ.',
+    ja: 'モスクワ国立大学',
+    'zh-CN': '莫斯科国立大学',
+    'zh-TW': '莫斯科國立大學',
+    ru: 'МГУ',
+    de: 'Lomonossow-Uni',
+    hi: 'मॉस्को स्टेट यूनिवर्सिटी',
+    es: 'Universidad de Moscú',
+  },
+  marina_bay_sands: {
+    ko: '마리나 베이 샌즈',
+    en: 'Marina Bay Sands',
+    ja: 'マリーナベイ・サンズ',
+    'zh-CN': '滨海湾金沙',
+    'zh-TW': '濱海灣金沙',
+    ru: 'Marina Bay Sands',
+    de: 'Marina Bay Sands',
+    hi: 'मरीना बे सैंड्स',
+    es: 'Marina Bay Sands',
+  },
+  supertrees: {
+    ko: '슈퍼트리 그로브',
+    en: 'Supertree Grove',
+    ja: 'スーパーツリー',
+    'zh-CN': '擎天树丛',
+    'zh-TW': '擎天樹叢',
+    ru: 'Роща супердеревьев',
+    de: 'Supertree Grove',
+    hi: 'सुपरट्री ग्रोव',
+    es: 'Supertree Grove',
+  },
+  big_ben: {
+    ko: '빅벤',
+    en: 'Big Ben',
+    ja: 'ビッグ・ベン',
+    'zh-CN': '大本钟',
+    'zh-TW': '大笨鐘',
+    ru: 'Биг-Бен',
+    de: 'Big Ben',
+    hi: 'बिग बेन',
+    es: 'Big Ben',
+  },
+  london_eye: {
+    ko: '런던아이',
+    en: 'London Eye',
+    ja: 'ロンドン・アイ',
+    'zh-CN': '伦敦眼',
+    'zh-TW': '倫敦眼',
+    ru: 'Лондонский глаз',
+    de: 'London Eye',
+    hi: 'लंदन आई',
+    es: 'London Eye',
+  },
+  brandenburg_gate: {
+    ko: '브란덴부르크 문',
+    en: 'Brandenburg Gate',
+    ja: 'ブランデンブルク門',
+    'zh-CN': '勃兰登堡门',
+    'zh-TW': '布蘭登堡門',
+    ru: 'Бранденбургские ворота',
+    de: 'Brandenburger Tor',
+    hi: 'ब्रांडेनबुर्ग गेट',
+    es: 'Puerta de Brandeburgo',
+  },
+  fernsehturm: {
+    ko: '베를린 TV탑',
+    en: 'Berlin TV Tower',
+    ja: 'ベルリンテレビ塔',
+    'zh-CN': '柏林电视塔',
+    'zh-TW': '柏林電視塔',
+    ru: 'Берлинская телебашня',
+    de: 'Fernsehturm',
+    hi: 'बर्लिन टीवी टावर',
+    es: 'Torre de TV de Berlín',
+  },
+  india_gate: {
+    ko: '인디아 게이트',
+    en: 'India Gate',
+    ja: 'インド門',
+    'zh-CN': '印度门',
+    'zh-TW': '印度門',
+    ru: 'Ворота Индии',
+    de: 'India Gate',
+    hi: 'इंडिया गेट',
+    es: 'Puerta de la India',
+  },
+  red_fort: {
+    ko: '붉은 요새',
+    en: 'Red Fort',
+    ja: '赤い城',
+    'zh-CN': '红堡',
+    'zh-TW': '紅堡',
+    ru: 'Красный форт',
+    de: 'Rotes Fort',
+    hi: 'लाल क़िला',
+    es: 'Fuerte Rojo',
+  },
+  palacio_real: {
+    ko: '마드리드 왕궁',
+    en: 'Royal Palace',
+    ja: 'マドリード王宮',
+    'zh-CN': '马德里王宫',
+    'zh-TW': '馬德里王宮',
+    ru: 'Королевский дворец',
+    de: 'Königspalast',
+    hi: 'रॉयल पैलेस',
+    es: 'Palacio Real',
+  },
+  puerta_de_alcala: {
+    ko: '알칼라 문',
+    en: 'Puerta de Alcalá',
+    ja: 'アルカラ門',
+    'zh-CN': '阿尔卡拉门',
+    'zh-TW': '阿爾卡拉門',
+    ru: 'Ворота Алькала',
+    de: 'Puerta de Alcalá',
+    hi: 'पुएर्ता दे अल्काला',
+    es: 'Puerta de Alcalá',
+  },
+};
+
 export const CityLandmarks: React.FC<{
   mapId: string;
+  locale: LocaleCode;
+  isMobile?: boolean;
   nightGlow: number;
   crownGlow: number;
-}> = ({ mapId, nightGlow, crownGlow }) => {
+}> = ({ mapId, locale, isMobile = false, nightGlow, crownGlow }) => {
   const landmarks = CITY_LANDMARKS[mapId];
   if (!landmarks || landmarks.length === 0) return null;
 
   return (
     <group>
       {landmarks.map((lm) => (
-        <group
-          key={lm.id}
-          position={[lm.x, 0, lm.z]}
-          rotation={[0, lm.rotationY ?? 0, 0]}
-        >
-          <LandmarkMesh kind={lm.id} nightGlow={nightGlow} crownGlow={crownGlow} />
+        <group key={lm.id} position={[lm.x, 0, lm.z]}>
+          <group rotation={[0, lm.rotationY ?? 0, 0]}>
+            <LandmarkMesh kind={lm.id} nightGlow={nightGlow} crownGlow={crownGlow} />
+          </group>
+          {!isMobile && (
+            <Html
+              position={[0, 0.14, 0.68]}
+              center
+              distanceFactor={24}
+              zIndexRange={[3, 0]}
+              style={{ pointerEvents: 'none' }}
+            >
+              <div
+                style={{
+                  background: 'rgba(15, 23, 42, 0.62)',
+                  color: 'rgba(254, 243, 199, 0.82)',
+                  border: '1px solid rgba(250, 204, 21, 0.24)',
+                  borderRadius: '4px',
+                  padding: '1px 5px',
+                  fontSize: '9.5px',
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {LANDMARK_NAMES[lm.id][locale] ?? LANDMARK_NAMES[lm.id].en}
+              </div>
+            </Html>
+          )}
         </group>
       ))}
     </group>
