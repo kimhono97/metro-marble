@@ -536,8 +536,8 @@ const TrainToken: React.FC<{
         <boxGeometry args={[0.44, 0.36, 0.82]} />
         <meshStandardMaterial
           color={color}
-          emissive={isActive ? color : '#000000'}
-          emissiveIntensity={isActive ? 0.35 : 0}
+          emissive={color}
+          emissiveIntensity={isActive ? 0.42 : 0.18}
           roughness={0.3}
           metalness={0.25}
         />
