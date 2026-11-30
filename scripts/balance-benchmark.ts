@@ -18,12 +18,16 @@
  *     playable cells) and HQ fairness: HQs are assigned round-robin over the six
  *     candidates (the AI would otherwise always pick the same favourites), so every
  *     candidate is played equally often from every seat.
+ *     It also measures how often the net-worth leader at 25% / 50% / 75% of the round limit
+ *     ends up winning ("lead holds"; 25% would be pure chance with four equal players).
+ *     Games that end before a checkpoint (bankruptcies) are left out of that checkpoint.
  *   - ladder: beginner / weak / medium / strong, seats rotated every game so seat order
  *     cancels out. Measures win-rate separation between difficulty tiers.
  * The first map listed is the reference (Seoul by default); others are reported against it.
  */
 import {
   GameSession,
+  getPlayerNetWorth,
   HYPER_RULE_OVERRIDES,
   PlayerAction,
   PlayerPort,
@@ -95,21 +99,55 @@ class ForcedHqPort implements PlayerPort {
   }
 }
 
+/** Checkpoints for the "lead holds" metric, as fractions of the round limit */
+const LEAD_CHECKPOINTS = [0.25, 0.5, 0.75];
+
+interface PlayedGame {
+  state: GameState;
+  /** Net-worth leader once each checkpoint's rounds are complete (null: the game ended before) */
+  leaders: (number | null)[];
+}
+
+/** Seat with the highest net worth (lowest seat on ties) */
+function netWorthLeader(state: GameState, map: CityMapSpec): number {
+  let best = 0;
+  let bestWorth = -Infinity;
+  for (const p of state.players) {
+    const worth = getPlayerNetWorth(state, map, p.index);
+    if (worth > bestWorth) {
+      best = p.index;
+      bestWorth = worth;
+    }
+  }
+  return best;
+}
+
 async function playGame(
   map: CityMapSpec,
   rules: Partial<RuleOptions>,
   seats: AiDifficulty[],
   seed: number,
   forcedHqs?: string[]
-): Promise<GameState> {
+): Promise<PlayedGame> {
   const ports: PlayerPort[] = seats.map((difficulty, i) => {
     const ai = new LocalAiAdapter({ id: `p${i}`, name: `P${i}`, difficulty, map });
     return forcedHqs ? new ForcedHqPort(ai, forcedHqs[i]) : ai;
   });
-  const session = new GameSession({ map, players: PLAYERS, ports, seed, rules });
+  const leaders: (number | null)[] = LEAD_CHECKPOINTS.map(() => null);
+  // state.round becomes k + 1 once round k is complete; snapshot the leader at that moment
+  const presentation = {
+    onEvents: (_events: unknown, s: GameState) => {
+      LEAD_CHECKPOINTS.forEach((f, i) => {
+        if (leaders[i] === null && s.phase !== 'GAME_OVER' && s.round > Math.round(f * s.rules.maxRounds)) {
+          leaders[i] = netWorthLeader(s, map);
+        }
+      });
+    },
+  };
+  const session = new GameSession({ map, players: PLAYERS, ports, seed, rules, presentation });
   const state = await session.runToEnd(20000);
   if (state.phase !== 'GAME_OVER') throw new Error(`${map.id} seed ${seed} did not finish`);
-  return state;
+  return { state, leaders };
 }
 
 const fmtDuration = (ms: number) => {
@@ -196,6 +234,8 @@ interface ScenarioResult {
   ladderMinGap: number;
   avgRounds: number;
   bankruptRate: number;
+  /** Mirror series: share of games whose net-worth leader at a checkpoint won (`games` reached it) */
+  leadHolds: { at: number; games: number; rate: number }[];
 }
 
 async function runScenario(
@@ -213,11 +253,24 @@ async function runScenario(
   const hqWins: Record<string, number> = {};
   let rounds = 0;
   let bankrupt = 0;
+  const leadReached = LEAD_CHECKPOINTS.map(() => 0);
+  const leadHeld = LEAD_CHECKPOINTS.map(() => 0);
 
   for (let g = 0; g < args.games; g++) {
     const hqs = map.hqCandidates;
     const forced = [0, 1, 2, 3].map((i) => hqs[(g + i) % hqs.length]);
-    const state = await playGame(map, rules, ['medium', 'medium', 'medium', 'medium'], args.seed + g, forced);
+    const { state, leaders } = await playGame(
+      map,
+      rules,
+      ['medium', 'medium', 'medium', 'medium'],
+      args.seed + g,
+      forced
+    );
+    leaders.forEach((leader, i) => {
+      if (leader === null) return;
+      leadReached[i] += 1;
+      if (leader === state.winnerOrder[0]) leadHeld[i] += 1;
+    });
     for (const id of cellIds) stops[id] += state.cells[id]?.stops ?? 0;
     for (const p of state.players) {
       if (!p.hqStationId) continue;
@@ -232,7 +285,7 @@ async function runScenario(
   const ladderWins: Record<AiDifficulty, number> = { beginner: 0, weak: 0, medium: 0, strong: 0 };
   for (let g = 0; g < args.games; g++) {
     const seats = LADDER.map((_, i) => LADDER[(i + g) % LADDER.length]);
-    const state = await playGame(map, rules, seats, args.seed + 100_000 + g);
+    const { state } = await playGame(map, rules, seats, args.seed + 100_000 + g);
     ladderWins[seats[state.winnerOrder[0]]] += 1;
     onGame('ladder', g + 1);
   }
@@ -268,6 +321,11 @@ async function runScenario(
     ladderMinGap: Math.min(...gaps),
     avgRounds: rounds / args.games,
     bankruptRate: bankrupt / (args.games * 4),
+    leadHolds: LEAD_CHECKPOINTS.map((at, i) => ({
+      at,
+      games: leadReached[i],
+      rate: leadReached[i] ? leadHeld[i] / leadReached[i] : 0,
+    })),
   };
 }
 
@@ -284,6 +342,7 @@ function formatSummaryTable(results: ScenarioResult[], reference: string): strin
     'min gap',
     'rounds',
     'bankrupt',
+    'lead holds 25/50/75%',
   ];
   const rows = results.map((r) => [
     r.scenario,
@@ -297,6 +356,7 @@ function formatSummaryTable(results: ScenarioResult[], reference: string): strin
     pct(r.ladderMinGap),
     r.avgRounds.toFixed(1),
     pct(r.bankruptRate),
+    r.leadHolds.map((h) => pct(h.rate)).join(' / '),
   ]);
   const widths = header.map((h, i) => Math.max(h.length, ...rows.map((row) => row[i].length)));
   const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join(' | ');
