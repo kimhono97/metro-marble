@@ -309,8 +309,6 @@ export const KO_MESSAGES = {
   'city.beijingSub': '10호선·2호선 이중 순환선',
   'city.taipei': '타이페이',
   'city.taipeiSub': '환상선 + 타이베이 첩운 6개 노선',
-  'city.newyork': '뉴욕',
-  'city.newyorkSub': '맨해튼·브루클린·퀸즈 서브웨이',
   'city.moscow': '모스크바',
   'city.moscowSub': '5호선 콜체바야 순환선',
   'city.london': '런던',

@@ -308,8 +308,6 @@ export const RU_MESSAGES: MessageDict = {
   'city.beijingSub': 'Двойное кольцо: линии 10 и 2',
   'city.taipei': 'Тайбэй',
   'city.taipeiSub': 'Кольцевая линия + 6 линий метро Тайбэя',
-  'city.newyork': 'Нью-Йорк',
-  'city.newyorkSub': 'Метро Манхэттена, Бруклина и Куинса',
   'city.moscow': 'Москва',
   'city.moscowSub': 'Кольцевая линия (№ 5)',
   'city.london': 'Лондон',

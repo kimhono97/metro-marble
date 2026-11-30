@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -157,6 +157,10 @@ const REAL_OPERATOR_BRANDS = [
   'दिल्ली मेट्रो', 'NCRTC', 'Namo Bharat', 'नमो भारत', 'Rapid Metro', 'Indian Railways', 'भारतीय रेल',
   // Madrid / Spain
   'Metro de Madrid', 'Renfe', 'RENFE', 'EMT Madrid', 'CRTM', '마드리드 메트로', 'マドリード地下鉄', '马德里地铁', '馬德里地鐵',
+  // New York / USA
+  'MTA', 'NYC Transit', 'New York City Transit', 'NYC Ferry', 'PATH', 'LIRR', 'Long Island Rail Road', 'Metro-North',
+  'Amtrak', 'NJ Transit', 'Staten Island Railway', '뉴욕 지하철', '뉴욕 메트로', 'ニューヨーク市地下鉄', '纽约地铁', '紐約地鐵',
+  'Нью-Йоркский метрополитен',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {

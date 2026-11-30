@@ -28,7 +28,9 @@ export type LandmarkKind =
   | 'india_gate'
   | 'red_fort'
   | 'palacio_real'
-  | 'puerta_de_alcala';
+  | 'puerta_de_alcala'
+  | 'empire_state'
+  | 'brooklyn_bridge';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -75,6 +77,10 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   madrid: [
     { id: 'palacio_real', x: -3.6, z: 0.2 },
     { id: 'puerta_de_alcala', x: 9.6, z: -0.2 },
+  ],
+  newyork: [
+    { id: 'empire_state', x: -3.5, z: -14.3 },
+    { id: 'brooklyn_bridge', x: -8.3, z: 7.95, rotationY: -0.55 },
   ],
 };
 
@@ -569,6 +575,69 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+
+    case 'empire_state':
+      return (
+        <group>
+          {/* Stepped Art Deco setbacks */}
+          <mesh position={[0, 0.55, 0]} castShadow>
+            <boxGeometry args={[0.62, 1.1, 0.46]} />
+            <meshStandardMaterial color="#cbd5e1" emissive="#fde68a" emissiveIntensity={lamp * 0.25} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 1.45, 0]} castShadow>
+            <boxGeometry args={[0.44, 0.7, 0.34]} />
+            <meshStandardMaterial color="#d6dde6" emissive="#fde68a" emissiveIntensity={lamp * 0.3} roughness={0.55} />
+          </mesh>
+          <mesh position={[0, 2.02, 0]} castShadow>
+            <boxGeometry args={[0.26, 0.44, 0.22]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#fbbf24" emissiveIntensity={lamp * 0.45} />
+          </mesh>
+          {/* Crown and mast */}
+          <mesh position={[0, 2.36, 0]}>
+            <cylinderGeometry args={[0.07, 0.12, 0.26, 8]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#facc15" emissiveIntensity={lamp * 0.8} />
+          </mesh>
+          <mesh position={[0, 2.78, 0]}>
+            <cylinderGeometry args={[0.015, 0.035, 0.6, 6]} />
+            <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
+
+    case 'brooklyn_bridge':
+      return (
+        <group>
+          {/* Deck */}
+          <mesh position={[0, 0.32, 0]} castShadow>
+            <boxGeometry args={[2.6, 0.08, 0.3]} />
+            <meshStandardMaterial color="#78716c" roughness={0.8} />
+          </mesh>
+          {/* Two granite Gothic towers with pointed arches */}
+          {[-0.72, 0.72].map((ox, i) => (
+            <group key={i} position={[ox, 0, 0]}>
+              <mesh position={[0, 0.62, 0]} castShadow>
+                <boxGeometry args={[0.24, 1.24, 0.42]} />
+                <meshStandardMaterial color="#d6c7ae" emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
+              </mesh>
+              <mesh position={[0, 0.82, 0]}>
+                <boxGeometry args={[0.26, 0.3, 0.12]} />
+                <meshStandardMaterial color="#1e293b" />
+              </mesh>
+            </group>
+          ))}
+          {/* Main cables: tower to tower and down to each anchorage */}
+          <mesh position={[0, 1.08, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.018, 0.018, 1.44, 6]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={lamp * 0.6} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 1.0, 0.76, 0]} rotation={[0, 0, side * 1.0]}>
+              <cylinderGeometry args={[0.018, 0.018, 0.76, 6]} />
+              <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={lamp * 0.6} />
+            </mesh>
+          ))}
+        </group>
+      );
   }
 };
 
@@ -792,6 +861,28 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Puerta de Alcalá',
     hi: 'पुएर्ता दे अल्काला',
     es: 'Puerta de Alcalá',
+  },
+  empire_state: {
+    ko: '엠파이어 스테이트 빌딩',
+    en: 'Empire State Building',
+    ja: 'エンパイア・ステート・ビルディング',
+    'zh-CN': '帝国大厦',
+    'zh-TW': '帝國大廈',
+    ru: 'Эмпайр-стейт-билдинг',
+    de: 'Empire State Building',
+    hi: 'एम्पायर स्टेट बिल्डिंग',
+    es: 'Empire State Building',
+  },
+  brooklyn_bridge: {
+    ko: '브루클린 다리',
+    en: 'Brooklyn Bridge',
+    ja: 'ブルックリン橋',
+    'zh-CN': '布鲁克林大桥',
+    'zh-TW': '布魯克林大橋',
+    ru: 'Бруклинский мост',
+    de: 'Brooklyn Bridge',
+    hi: 'ब्रुकलिन ब्रिज',
+    es: 'Puente de Brooklyn',
   },
 };
 

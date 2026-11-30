@@ -308,8 +308,6 @@ export const ES_MESSAGES: MessageDict = {
   'city.beijingSub': 'Doble circular Líneas 10 y 2',
   'city.taipei': 'Taipéi',
   'city.taipeiSub': 'Línea Circular + 6 líneas de Taipéi',
-  'city.newyork': 'Nueva York',
-  'city.newyorkSub': 'Metro de Manhattan · Brooklyn · Queens',
   'city.moscow': 'Moscú',
   'city.moscowSub': 'Circular Koltsevaya Línea 5',
   'city.london': 'Londres',

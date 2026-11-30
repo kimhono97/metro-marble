@@ -8,8 +8,20 @@ import { LONDON_MAP } from './london/londonMap';
 import { BERLIN_MAP } from './berlin/berlinMap';
 import { DELHI_MAP } from './delhi/delhiMap';
 import { MADRID_MAP } from './madrid/madridMap';
+import { NEWYORK_MAP } from './newyork/newyorkMap';
 
-export const CITY_MAPS: CityMapSpec[] = [SEOUL_MAP, TOKYO_MAP, BEIJING_MAP, MOSCOW_MAP, SINGAPORE_MAP, LONDON_MAP, BERLIN_MAP, DELHI_MAP, MADRID_MAP];
+export const CITY_MAPS: CityMapSpec[] = [
+  SEOUL_MAP,
+  TOKYO_MAP,
+  BEIJING_MAP,
+  MOSCOW_MAP,
+  SINGAPORE_MAP,
+  LONDON_MAP,
+  BERLIN_MAP,
+  DELHI_MAP,
+  MADRID_MAP,
+  NEWYORK_MAP,
+];
 
 export function getCityMapById(id: string): CityMapSpec {
   const found = CITY_MAPS.find((m) => m.id === id);

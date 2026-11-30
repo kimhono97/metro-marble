@@ -308,8 +308,6 @@ export const JA_MESSAGES: MessageDict = {
   'city.beijingSub': '10号線・2号線 二重環状線',
   'city.taipei': '台北',
   'city.taipeiSub': '環状線 + 台北メトロ6路線',
-  'city.newyork': 'ニューヨーク',
-  'city.newyorkSub': 'マンハッタン・ブルックリン・クイーンズ地下鉄',
   'city.moscow': 'モスクワ',
   'city.moscowSub': '5号線環状線 (コリツェヴァヤ)',
   'city.london': 'ロンドン',

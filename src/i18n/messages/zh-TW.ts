@@ -308,8 +308,6 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'city.beijingSub': '10號線·2號線 雙環線',
   'city.taipei': '台北',
   'city.taipeiSub': '環狀線 + 台北捷運 6 條路線',
-  'city.newyork': '紐約',
-  'city.newyorkSub': '曼哈頓·布魯克林·皇后區地鐵',
   'city.moscow': '莫斯科',
   'city.moscowSub': '5號線環線 (科爾采瓦亞)',
   'city.london': '倫敦',

@@ -314,8 +314,6 @@ export const HI_MESSAGES: MessageDict = {
   'city.beijingSub': 'लाइन 10 और लाइन 2 दोहरा लूप',
   'city.taipei': 'ताइपे',
   'city.taipeiSub': 'सर्कुलर लाइन + ताइपे मेट्रो की 6 लाइनें',
-  'city.newyork': 'न्यूयॉर्क',
-  'city.newyorkSub': 'मैनहैटन · ब्रुकलिन · क्वींस सबवे',
   'city.moscow': 'मॉस्को',
   'city.moscowSub': 'लाइन 5 कोल्त्सेवाया लूप',
   'city.london': 'लंदन',

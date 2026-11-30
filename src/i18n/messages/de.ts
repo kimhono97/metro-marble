@@ -308,8 +308,6 @@ export const DE_MESSAGES: MessageDict = {
   'city.beijingSub': 'Doppelring aus Linie 10 und Linie 2',
   'city.taipei': 'Taipeh',
   'city.taipeiSub': 'Ringlinie + 6 Linien der Taipei Metro',
-  'city.newyork': 'New York',
-  'city.newyorkSub': 'U-Bahn Manhattan · Brooklyn · Queens',
   'city.moscow': 'Moskau',
   'city.moscowSub': 'Ringlinie 5 (Kolzewaja)',
   'city.london': 'London',

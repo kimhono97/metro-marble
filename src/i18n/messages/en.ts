@@ -308,8 +308,6 @@ export const EN_MESSAGES: MessageDict = {
   'city.beijingSub': 'Line 10 & Line 2 Double Loop',
   'city.taipei': 'Taipei',
   'city.taipeiSub': 'Circular Line + 6 Taipei Metro Lines',
-  'city.newyork': 'New York',
-  'city.newyorkSub': 'Manhattan · Brooklyn · Queens Subway',
   'city.moscow': 'Moscow',
   'city.moscowSub': 'Line 5 Koltsevaya Loop',
   'city.london': 'London',
