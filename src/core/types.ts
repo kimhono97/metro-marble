@@ -36,6 +36,21 @@ export interface SubwayLineSpec {
   isLoop: boolean;
   /** Ordered station IDs along the line */
   stations: string[];
+  /**
+   * Render-only: a loop stitched from several real lines (e.g. New York's 7 · G · A/C ring) is drawn
+   * in each line's own colour. Segment k runs from its `from` station to the next segment's `from`
+   * (the last one wraps to the first). Game logic never reads this field.
+   */
+  segments?: SubwayLineSegmentSpec[];
+}
+
+export interface SubwayLineSegmentSpec {
+  id: string;
+  /** First station of the segment (must be on the line) */
+  from: string;
+  name: string;
+  i18n?: LocalizedText<string>;
+  color: string;
 }
 
 export interface ZoneSpec {

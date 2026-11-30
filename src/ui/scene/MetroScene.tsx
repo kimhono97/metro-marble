@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
+import { lineRuns } from '../lineSegments';
 import {
   detectDeviceGraphicsProfile,
   estimateDemandTier,
@@ -727,25 +728,24 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       )}
 
       {/* Subway Lines */}
-      {map.lines.map((line) => {
-        const pts: [number, number, number][] = line.stations.map((id) => {
-          const st = map.stations[id];
-          return [st.x, line.isLoop ? 0.14 : 0.11, st.z];
-        });
-        if (line.isLoop && pts.length > 0) {
-          pts.push(pts[0]);
-        }
-        return (
-          <Line
-            key={line.id}
-            points={pts}
-            color={line.color}
-            lineWidth={line.isLoop ? 4.5 : 2.8}
-            transparent
-            opacity={0.92}
-          />
-        );
-      })}
+      {map.lines.flatMap((line) =>
+        lineRuns(line).map((run) => {
+          const pts: [number, number, number][] = run.stations.map((id) => {
+            const st = map.stations[id];
+            return [st.x, line.isLoop ? 0.14 : 0.11, st.z];
+          });
+          return (
+            <Line
+              key={run.key}
+              points={pts}
+              color={run.color}
+              lineWidth={line.isLoop ? 4.5 : 2.8}
+              transparent
+              opacity={0.92}
+            />
+          );
+        })
+      )}
 
       {/* Omitted Intermediate Station Dots + Subtle Labels */}
       {dotStations.map((st) => {

@@ -74,6 +74,7 @@ import {
   useI18n,
 } from './i18n';
 import { RoomSeat, RoomSnapshot, generateClientId, generateRoomCode } from './multiplayer/protocol';
+import { lineViewAt } from './ui/lineSegments';
 
 // The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
 const GameManualModal = React.lazy(() =>
@@ -2640,7 +2641,11 @@ export function App() {
             )}
             {rollAct && setRouteActs.length > 0 && (() => {
               const activeP = gameState.players[gameState.activePlayerIndex];
-              const curLine = map.lines.find((l) => l.id === activeP.lineId);
+              const curLine = lineViewAt(
+                map.lines.find((l) => l.id === activeP.lineId),
+                activeP.stationId,
+                activeP.dir
+              );
               const nextStop = (lineId: string, dir: 1 | -1) => {
                 const ln = map.lines.find((l) => l.id === lineId);
                 if (!ln || !activeP.stationId) return '';
@@ -2663,7 +2668,11 @@ export function App() {
                     {lineName(curLine) || activeP.lineId} → {nextStop(activeP.lineId, activeP.dir)}
                   </span>
                   {setRouteActs.map((act) => {
-                    const ln = map.lines.find((l) => l.id === act.lineId);
+                    const ln = lineViewAt(
+                      map.lines.find((l) => l.id === act.lineId),
+                      activeP.stationId,
+                      act.dir
+                    );
                     return (
                       <button
                         key={`${act.lineId}:${act.dir}`}

@@ -10,6 +10,7 @@ import {
 } from '../../core';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
+import { lineViewsServing } from '../lineSegments';
 
 interface StationInspectorProps {
   map: CityMapSpec;
@@ -50,7 +51,9 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   const zone = deed.groupId ? map.zones.find((z) => z.id === deed.groupId) : null;
   const factor = getMarketFactor(state, stationId);
   const price = getCurrentPrice(state, map, stationId);
-  const lines = map.lines.filter((l) => l.stations.includes(stationId));
+  const lines = map.lines
+    .filter((l) => l.stations.includes(stationId))
+    .flatMap((l) => lineViewsServing(l, stationId));
 
   const chooseHq = legalActions.find((a) => a.type === 'CHOOSE_HQ' && a.stationId === stationId);
   const pubBuy = legalActions.find((a) => a.type === 'PUBLIC_OFFERING_BUY' && a.stationId === stationId);
@@ -96,7 +99,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
 
       <div className="line-badges">
         {lines.map((l) => (
-          <span key={l.id} className="line-badge" style={{ background: l.color }}>
+          <span key={`${l.id}:${l.name}`} className="line-badge" style={{ background: l.color }}>
             {lineName(l)}
           </span>
         ))}

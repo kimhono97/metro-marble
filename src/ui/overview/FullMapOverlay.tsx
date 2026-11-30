@@ -3,6 +3,7 @@ import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor }
 import { useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
+import { lineRuns } from '../lineSegments';
 import {
   Box,
   computeLabelPlacements,
@@ -177,24 +178,24 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
       ))}
 
       {/* Subway Lines */}
-      {map.lines.map((line) => {
-        const pts = line.stations.map((id) => {
-          const s = map.stations[id];
-          return `${s.x},${s.z}`;
-        });
-        if (line.isLoop && pts.length > 0) pts.push(pts[0]);
-        return (
+      {map.lines.flatMap((line) =>
+        lineRuns(line).map((run) => (
           <polyline
-            key={line.id}
-            points={pts.join(' ')}
+            key={run.key}
+            points={run.stations
+              .map((id) => {
+                const s = map.stations[id];
+                return `${s.x},${s.z}`;
+              })
+              .join(' ')}
             fill="none"
-            stroke={line.color}
+            stroke={run.color}
             strokeWidth={line.isLoop ? 0.34 : 0.2}
             strokeLinejoin="round"
             opacity={0.9}
           />
-        );
-      })}
+        ))
+      )}
 
       {/* Playable Cells */}
       {cellStations.map((st) => {
