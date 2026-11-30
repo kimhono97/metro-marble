@@ -23,7 +23,7 @@ Long experiments and side sessions report intermediate results at each milestone
 
 | Criterion | What to check |
 |---|---|
-| Loop | A single real line that runs as a closed loop (`isLoop`). The engine needs one. Rings stitched from several lines break the one-line / one-official-colour rule and have not been used (Rome was set aside for this). |
+| Loop | The engine needs one closed loop (`isLoop`). A single real loop line is best. Since 2026-11-30 a ring stitched from 2–4 real lines is allowed when every joint is a real interchange and lines cross the inside of the ring; trams, light rail, cable cars and ferries may serve as ring segments or crossing lines. Each segment keeps its own official colour. A ring whose inside nothing crosses is rejected (Rome). |
 | Terminus rule | Every non-loop line must end on the loop or at an interchange — `MapGraph` has no dead-end turnback. Count the board **after** cutting dead-end branches. |
 | Language cost | A city whose official language is not yet a locale adds one (§6). This is the largest single cost; include it in the comparison. |
 | Water and terrain | Rivers, bays, islands; stations on floodplains or piers need care. |
@@ -178,19 +178,96 @@ Peking; local transliteration rules such as Duden for Russian).
   and check `git diff --cached --stat` for whole-file diffs. Write non-ASCII edit scripts to a file
   and run them with `python -X utf8`; heredocs mangle non-ASCII text.
 
-## 11. Candidate notes (as of 2026-11-28)
+## 11. Candidate notes (as of 2026-11-30)
 
-- **Madrid** (shipped with `es`): Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), 42 cells / 31 dots, Manzanares River; replaced Lisbon's `upcoming` pin on the 3D globe.
-- **Delhi** (shipped in v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the
-  Magenta Line's inner Phase 4 section are still to open (ISS-052).
-- **Non-globe strong loop candidates** (already-covered countries — kept off the globe while prioritizing new countries, regions and languages first):
-  - **Shanghai**: Line 4 loop + rich radial/cross network (`zh-CN` already supported).
-  - **Osaka**: JR Osaka Loop Line + Osaka Metro grid (`ja` already supported).
-- **Paris**: Lines 2 and 6 only form a ring together; 200+ nodes inside; Seine islands; needs `fr`;
-  the French edition of the original board game uses Paris streets.
-- **Taipei**: `zh-TW` exists, but the Circular Line's north and south sections are due 2029–2031.
-- **Rome** (on hold, not on the globe): no single loop even with trams and FL rail — the tram arc
-  (3 / 19) is open between Risorgimento and Trastevere, and the rail ring's north section is
-  missing. A stitched A + B + FL3 ring would leave the historic centre empty.
-- **No loop line** (kept off the globe): New York, San Francisco, Mexico City, São Paulo, Istanbul,
-  Cairo, Dubai, Lisbon, Cape Town. Sydney's City Circle has six stations.
+Every pin on the globe must have at least one ring that works under §2. The ring named for each
+pin below is the evidence; re-check it before the design gate, and remove a pin whose ring stops
+working. Station lists, interchanges, risks, sources and the sizing reference (cells, dots, loop
+length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
+
+**Shipped**
+- **Madrid** (v0.9.0 with `es`): Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), 42 cells /
+  31 dots, Manzanares River; replaced Lisbon's `upcoming` pin on the 3D globe.
+- **Delhi** (v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the Magenta Line's
+  inner Phase 4 section are still to open (ISS-052).
+
+**Globe pins: possible now**
+- **New York** (chosen 2026-11-30, in progress): 7 (Times Sq–42 St → Court Sq) + G (Court Sq →
+  Hoyt–Schermerhorn) + A/C (Hoyt–Schermerhorn → Jay St → Fulton St → W 4 St → 42 St–Port
+  Authority, joined to Times Sq), about 28 ring stations. Crossing inside: Broadway N/Q/R/W,
+  Lexington 4/5/6, 6th Av B/D/F/M, 7th Av 1/2/3, L (both ends on the ring), J/Z. `en`, no new locale.
+- **Mexico City**: L7 (Tacubaya → El Rosario) + L6 (El Rosario → Instituto del Petróleo) + L5
+  (→ Pantitlán) + L9 (→ Tacubaya), about 36 ring stations. Crossing inside: L1 (Tacubaya–Pantitlán,
+  modernised and fully reopened 2025-11-16), L2, L3, L4, L8, LB. `es` exists. Four ring colours.
+- **Paris**: Lines 2 and 6 meet only at Charles de Gaulle–Étoile and Nation — the cleanest stitch
+  (Porte Dauphine stub cut). 200+ nodes inside need heavy trimming; Seine islands; needs `fr`; the
+  French edition of the original board game uses Paris streets.
+- **Sydney**: Metro (Chatswood → Victoria Cross → Barangaroo → Martin Place → Central) + T1 North
+  Shore (Central → Wynyard → Harbour Bridge → North Sydney → Chatswood) — a ring that crosses the
+  harbour twice. Inside: George St light rail, Circular Quay ferries. The City Circle alone has
+  only six stations. `en`.
+- **São Paulo**: L2 Green (Tamanduateí → Paulista/Consolação) + L4 Yellow (→ Luz) + CPTM (Luz →
+  Brás) + L10 Turquoise (Brás → Tamanduateí). Crossing inside: L1 (Luz–Sé–Paraíso), L3 (República–
+  Sé–Brás). L6 Orange opened Brasilândia–Perdizes in July 2026; the São Joaquim end is due 2027.
+  Needs `pt` (shared with a future Lisbon).
+- **San Francisco**: F Market & Wharves streetcar (Market St → Embarcadero → Fisherman's Wharf) +
+  Powell cable cars (Bay St → Powell & Market). The California St cable car crosses inside. Small
+  board. `en`.
+- **Bangkok** (pin added 2026-11-30): MRT Blue Line, a real single loop since 2020 (32 loop
+  stations, crossing itself at Tha Phra), with the Lak Song tail. Inside: BTS Sukhumvit (Mo Chit–
+  Asok), BTS Silom (Siam–Sala Daeng–Bang Wa, closed by the Blue tail at Bang Wa), Airport Rail
+  Link; Chao Phraya crossings. Purple Line south (via Sam Yot) is due 2030, Orange East late 2027.
+  Needs `th` (Thai script, line breaking, Buddhist-era dates in `Intl`).
+- **Istanbul**: M2 (Yenikapı → Taksim) + F1 funicular (→ Kabataş) + Bosphorus ferry (→ Üsküdar) +
+  Marmaray (→ Sirkeci → Yenikapı). The T1 tram crosses inside. Small board; needs `tr`.
+
+**Globe pins: possible after an opening**
+- **Taipei**: `zh-TW` exists; the Circular Line's north and south sections are due 2029–2031.
+  A stitched Circular + Orange + Green ring exists now, but the real loop would replace it.
+- **Dubai**: the Blue Line (opening 2029-09-09) joins Creek (Green) and Centrepoint (Red) through
+  International City; with Red and Green meeting at Union and BurJuman this closes a three-line
+  ring around the Creek. Today only a borderline ring exists (checked 2026-11-30): Green (Al
+  Ghubaiba → Union) + Red (→ Sobha Realty) + Tram (→ Dubai Marina Mall) + RTA ferries FR2/FR1
+  (→ Bluewaters → Dubai Canal → Al Ghubaiba), about 24 stops. Two joints are street walks without
+  an official transfer, FR1 is a tourist ferry sailing about twice a day, and only the short Green
+  chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. Needs Arabic (RTL).
+
+**Globe pins: possible now, newly found (2026-11-30)**
+- **Cairo**: Line 2 (Cairo University → Dokki → Sadat → Attaba → Al Shohadaa) + Line 1 (→ Gamal
+  Abdel Nasser) + Line 3 (→ Maspero → Kit Kat → Cairo University; the Cairo University branch
+  opened 2024-05-15), a 17-stop ring across the Nile, all joints official interchanges. Inside:
+  Line 1 chord Sadat–Nasser and Line 3 chord Attaba–Nasser (one hop each). A second, eastern loop
+  closes with Line 3 (Attaba → Cairo Stadium → Adly Mansour) + LRT (→ Arts & Culture City) + East
+  Nile Monorail (→ Cairo Stadium; phase 1 opened 2026-05-06, phase 2 to Cairo Stadium reported for
+  2026-06-27 — confirm). About 61 stops with dead ends cut; a double-loop board like Beijing and
+  Moscow. The main ring is small (17) and its chords are single hops. Line 4 phase 1 (2028) would
+  add a crossing line. Needs Arabic (RTL).
+- **Riyadh** (pin added 2026-11-30): Blue (KAFD → STC → National Museum →
+  Qasr Al Hokm) + Orange (→ An Naseem) + Purple (→ Al Hamra → SABIC → Ar Rabi → KAFD), a 35-stop
+  ring at three official interchanges; geometry checked with OSM coordinates. Inside: Red (STC →
+  Ministry of Education → Al Hamra, 6 stops) and Green (Ministry of Education → National Museum,
+  10 stops). About 51 stops. The smaller Red + Green + Blue ring has nothing inside (rejected).
+  Risks: Yellow shares the KAFD–SABIC track with Purple; sponsor station names (STC, SABB,
+  Alinma…) may change; no water, only dry wadis. Needs Arabic (RTL).
+- **Casablanca** (pin added 2026-11-30): trams only. T1 (Moulay Rachid/Okba →
+  Casa-Voyageurs → Place Mohammed V → Abdelmoumen) + T2 (Anoual → Derb Milan) + T4 (Hay Tissir →
+  Moulay Rachid), a 36-stop ring; T3 (Smiha → Victoire → Habous → Derb Tolba), T4 (Ligue Arabe →
+  Hay Tissir) and T2 cross inside. About 56 stops. Every interchange is a pair of differently
+  named stops joined by a short walk (merge them into one cell). Open: line colours (sources
+  disagree), Cimetière Achouhada's status, OSM check that the chords fall inside; the Hassan II
+  Mosque and the Corniche are off the ring. Arabic / French (shared with Paris).
+
+**Kept off the globe**
+- **Copenhagen**: M3 Cityringen, a real 17-station loop; too few crossings inside (M1/M2, S-tog
+  Boulevard line) for 12–15 zones. Needs `da`.
+- **Kaohsiung**: Circular light rail, a real 38-station loop since 2024-01-01; Red and Orange MRT
+  cross inside. `zh-TW` exists; a tram loop, and Taiwan's pin is Taipei.
+- **Lisbon**: the Linha Circular (Rato–Estrela–Santos–Cais do Sodré link) is due Q1 2027; revisit
+  after it opens. Needs `pt`.
+- **Shanghai** (Line 4 loop, `zh-CN`) and **Osaka** (JR Osaka Loop Line, `ja`): strong loops in
+  covered countries, kept off while new countries, regions and languages come first.
+- **Rome** (on hold): no ring with lines crossing its inside even with trams and FL rail — the tram
+  arc (3 / 19) is open between Risorgimento and Trastevere, the rail ring's north section is
+  missing, and a stitched A + B + FL3 ring would leave the historic centre empty.
+- **Cape Town** (pin removed 2026-11-30): no metro; the Metrorail Southern and Cape Flats lines may
+  form a ring, but nothing crosses its inside except BRT buses — the Rome failure.

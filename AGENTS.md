@@ -10,6 +10,7 @@ Read the relevant document before making architectural or UI changes:
 - **[docs/DESIGN_PRINCIPLES.md](docs/DESIGN_PRINCIPLES.md)** — Non-commercial craft identity, strength-first resource allocation, non-goals, balance/pacing guardrails, and the `P-###` decision gate.
 - **[docs/ISSUES.md](docs/ISSUES.md)** — Issue board (`ISS-###`) tracking open & resolved UI/UX, responsive, and gameplay bugs.
 - **[docs/NEW_CITY_GUIDE.md](docs/NEW_CITY_GUIDE.md)** — Working guide for adding a city map: approval gates, candidate criteria, design contents, geometry/readability, new locales, balance and HQ scan, QA, release, data sourcing and environment pitfalls, and notes on candidate cities.
+- **[docs/CITY_CANDIDATES.md](docs/CITY_CANDIDATES.md)** — Station-level research behind each candidate city's ring (lines, interchanges, risks, sources) and the sizing reference from the shipped maps.
 - **[docs/PROPOSALS.md](docs/PROPOSALS.md)** — Proposal board (`P-###`) for undecided game-design, rule, balance and experience proposals, with evidence and decisions. Rule/balance changes from a proposal wait until it is `✅ 채택`; rejected proposals stay with their reasons.
 - **[public/agent-help.md](public/agent-help.md)** — Protocol & quickstart guide for external LLM agents (Antigravity, Claude Code, Codex) joining live Ably rooms.
 
