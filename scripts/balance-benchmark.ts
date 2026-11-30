@@ -206,8 +206,24 @@ class ProgressFile {
       '',
     ];
     const tmp = `${this.path}.tmp`;
-    writeFileSync(tmp, lines.join('\n'));
-    renameSync(tmp, this.path);
+    // On Windows the rename fails (EPERM/EBUSY) while another process is reading the file.
+    // Progress is advisory: a running update is skipped and retried with the next game; the
+    // final status is retried a few times before giving up (the results are already printed).
+    const attempts = status === 'running' ? 1 : 10;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        writeFileSync(tmp, lines.join('\n'));
+        renameSync(tmp, this.path);
+        return;
+      } catch (err) {
+        this.lastWrite = 0;
+        if (i === attempts - 1) {
+          if (status !== 'running') console.error(`progress file not updated: ${String(err)}`);
+          return;
+        }
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 200);
+      }
+    }
   }
 }
 
