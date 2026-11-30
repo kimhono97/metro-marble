@@ -542,7 +542,7 @@ export const NEWYORK_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
-  // Set to the first UTC day after the release when the push date is known
-  dailySince: '2026-12-08',
+  // First UTC day after the v0.10.0 release (pushed 2026-11-30)
+  dailySince: '2026-12-01',
   cards: CARDS.map((c) => ({ ...c, i18n: NEWYORK_CARD_I18N[c.id] })),
 };
