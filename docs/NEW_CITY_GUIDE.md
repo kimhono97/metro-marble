@@ -3,7 +3,8 @@
 How to add a new city to Metro Marble, distilled from the Seoul → Berlin maps. AGENTS.md holds the
 invariants; this guide holds the workflow, the design rules behind them, and what went wrong
 before. Read AGENTS.md and docs/ARCHITECTURE.md first. Use the most recent map as the worked
-example (Berlin: `src/maps/berlin/`, commits `b1614e7` → `4f2b4dd`, including a new locale).
+example (Berlin: `src/maps/berlin/`, commits `b1614e7` → `4f2b4dd`, including a new locale; New
+York: `src/maps/newyork/`, a stitched ring with no new locale).
 
 ---
 
@@ -34,9 +35,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid |
-|---|---|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York |
+|---|---|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -72,6 +73,13 @@ add dots but widen the board.
 - **Distance from the original board game**: if the city has a famous edition, do not copy its
   colour groups, station sets or card wording (London kept Oxford Circus and Bond Street apart;
   Berlin's go-to-hub card points at Alexanderplatz, not the Hauptbahnhof).
+- **Stitched ring**: keep it one `isLoop` line and list its real lines as render-only `segments`
+  (`from` station, name, official colour); the scene, full map, inspector badges and route chips
+  then draw and name each stretch separately (New York 7 · G · A/C, `src/ui/lineSegments.ts`).
+- **City craft outside the map module** (tests enforce these): two decorative 3D landmarks in
+  `CITY_LANDMARKS` with `LANDMARK_NAMES` in every locale (`src/ui/scene/CityLandmarks.tsx`, each
+  ≥ 1.0 from a cell), a night accent in `CITY_NIGHT_ACCENT` (`sceneAtmosphere.ts`) distinct from
+  the other cities, and an arrival chime in `cityChimes.ts`.
 - Register the map in `src/maps/index.ts` and remove its pin from `upcoming`.
 
 ## 5. Geometry and readability
@@ -186,16 +194,16 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **New York** (v0.10.0, no new locale): 7 · G · A/C ring stitched at Times Sq, Court Sq and
+  Hoyt–Schermerhorn (28 ring stops) + Lexington, Broadway, 6th Av, 7th Av, L, J/Z and the East River
+  ferry; 44 cells / 15 dots. Station-level notes in CITY_CANDIDATES.md and the design in the commit
+  history.
 - **Madrid** (v0.9.0 with `es`): Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), 42 cells /
   31 dots, Manzanares River; replaced Lisbon's `upcoming` pin on the 3D globe.
 - **Delhi** (v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the Magenta Line's
   inner Phase 4 section are still to open (ISS-052).
 
 **Globe pins: possible now**
-- **New York** (chosen 2026-11-30, in progress): 7 (Times Sq–42 St → Court Sq) + G (Court Sq →
-  Hoyt–Schermerhorn) + A/C (Hoyt–Schermerhorn → Jay St → Fulton St → W 4 St → 42 St–Port
-  Authority, joined to Times Sq), about 28 ring stations. Crossing inside: Broadway N/Q/R/W,
-  Lexington 4/5/6, 6th Av B/D/F/M, 7th Av 1/2/3, L (both ends on the ring), J/Z. `en`, no new locale.
 - **Mexico City**: L7 (Tacubaya → El Rosario) + L6 (El Rosario → Instituto del Petróleo) + L5
   (→ Pantitlán) + L9 (→ Tacubaya), about 36 ring stations. Crossing inside: L1 (Tacubaya–Pantitlán,
   modernised and fully reopened 2025-11-16), L2, L3, L4, L8, LB. `es` exists. Four ring colours.

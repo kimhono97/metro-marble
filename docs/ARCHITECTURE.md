@@ -1,7 +1,7 @@
 # Metro Marble — Architecture & Design Specification
 
 ## 1. Concept & Vision
-**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Nine city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), **Delhi** (Pink Line ring), and **Madrid** (Línea 6 Circular loop) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
+**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Ten city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), **Delhi** (Pink Line ring), **Madrid** (Línea 6 Circular loop), and **New York** (a 7 · G · A/C ring stitched from three real lines) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
 
 Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/bay/island silhouettes, and 3D miniature tracks & stations) while providing:
 - **Turn-Focus 3D Camera**: smoothly tracks the active train along curves, transfers, and station landings.
@@ -48,7 +48,8 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
    │                                   │   │   ├── london/              │
    │  src/storage/ (replay history)    │   │   ├── berlin/              │
    │                                   │   │   ├── delhi/               │
-   │                                   │   │   └── madrid/              │
+   │                                   │   │   ├── madrid/              │
+   │                                   │   │   └── newyork/             │
    │                                   │   └────────────────────────────┘
    └───────────────────────────────────┘
 ```
@@ -75,7 +76,7 @@ Every city map is a self-contained data module conforming to `CityMapSpec` (`src
 - **Identity & locale**: `id`, `name`, `subtitle`, `currencyUnit`, `nativeLocale`, per-locale `i18n` overrides, and city-themed `operatorNames` for default player / guest / AI rosters.
 - **Currency** (`currency?: { code, symbol, unitValue }`): display-only city-native currency scaling; it never alters core game math or AI.
 - **Globe & audio**: `geoCenter` (lat/lng for the lobby 3D Globe pin and GPS nearest-city selection) and `bgm` (`{ url?, theme }` with procedural theme fallback).
-- **Lines**: `loopLineId` plus `lines[]`. One or more loop lines (`isLoop: true` — Beijing and Moscow have two) and interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots). Every non-loop line must end at a loop station or at an interchange with another line: `MapGraph` turns a train onto the loop or the crossing line at a terminus and has no dead-end turnback, so dead-end branches stay off the board (Singapore's east wedge closes at Tampines and Sungei Bedok, London's board at Hammersmith, Camden Town, Stockwell and Stratford, Berlin's U1 at Wittenbergplatz and Delhi's Pink Line without its Shiv Vihar spur, for this reason).
+- **Lines**: `loopLineId` plus `lines[]`. One or more loop lines (`isLoop: true` — Beijing and Moscow have two) and interior branch lines (`isLoop: false`), each with official color and ordered real station IDs (both kept transfer stations and omitted intermediate dots). A loop stitched from several real lines (New York's 7 · G · A/C ring) stays one `isLoop` line for the engine and lists render-only `segments` (`from` station, name, colour) so the 3D scene, full map, inspector badges and route chips draw and name each stretch as its own line (`src/ui/lineSegments.ts`). Every non-loop line must end at a loop station or at an interchange with another line: `MapGraph` turns a train onto the loop or the crossing line at a terminus and has no dead-end turnback, so dead-end branches stay off the board (Singapore's east wedge closes at Tampines and Sungei Bedok, London's board at Hammersmith, Camden Town, Stockwell and Stratford, Berlin's U1 at Wittenbergplatz and Delhi's Pink Line without its Shiv Vihar spur, for this reason).
 - **Stations** (`Record<id, StationSpec>`): real `(lat, lng)` projected to world `(x, z)` with `minDist` overlap relaxation, `isCell` (playable cell vs. dot), localized names, and `deed` stats (`street` / `hub` / `landmark`, zone group).
 - **Geography**: `waterways` ribbons (e.g. Han River), optional `waterBodies` polygons (e.g. Tokyo Bay, Marina Bay, the Singapore Strait), and optional reclaimed `islands` (e.g. Odaiba, Toyosu, Sentosa). Vitest enforces that every station sits outside waterway ribbons and that any station inside a water body sits on an island.
 - **Gameplay**: `zones[]` (regional color groups), `hqCandidates[]` (starting HQ stations on the loop), and `cards[]` (city-themed News & Official Notice decks mapped to generic core card opcodes).
@@ -153,7 +154,8 @@ metro-marble/
 │   │   ├── london/        # Circle line loop + 11 lines (Underground, Elizabeth, DLR), Thames & Regent's Canal
 │   │   ├── berlin/        # Ringbahn loop + U1–U9, Stadtbahn, S1, S2, S15, Spree, Landwehrkanal & ship canal
 │   │   ├── delhi/         # Pink Line ring + Yellow, Blue, Red, Violet, Green lines & Airport Express, Yamuna
-│   │   └── madrid/        # Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), Manzanares River
+│   │   ├── madrid/        # Línea 6 Circular loop + 9 lines (L1–L5, L7, L9, L10, R), Manzanares River
+│   │   └── newyork/       # 7 · G · A/C stitched ring + Lexington, Broadway, 6th Av, 7th Av, L, J/Z and East River ferry
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
 │   ├── multiplayer/       # Room protocol, OnlineRoom (host/guest + handover), transport port + Ably/in-memory adapters
 │   ├── audio/             # Hybrid BGM + procedural SFX engine

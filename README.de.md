@@ -10,7 +10,7 @@ Ein **3D-U-Bahn-Brettspiel auf realer Stadtgeografie**, entwickelt mit **TypeScr
 
 ## ✨ Hauptfunktionen
 
-- **3D-U-Bahn-Spielbretter auf realer Geografie (Seoul · Tokio · Peking · Moskau · Singapur · London · Berlin · Delhi · Madrid)**:
+- **3D-U-Bahn-Spielbretter auf realer Geografie (Seoul · Tokio · Peking · Moskau · Singapur · London · Berlin · Delhi · Madrid · New York)**:
   - **Seoul**: Ringlinie 2 + 12 innere Linien (**13 Linien · 46 spielbare Umsteigebahnhöfe · 12 Farbzonen · 32 Karten**) mit Han-Fluss und Saetgang.
   - **Tokio**: JR-Yamanote-Ringlinie + 15 Linien von Tokyo Metro, Toei, Chuo-Sobu, Yurikamome und Rinkai (**16 Linien · 56 spielbare Umsteigebahnhöfe · 152 Halte insgesamt · 15 Farbzonen · 32 Karten**) mit Sumida-Fluss, Bucht von Tokio und 5 aufgeschütteten Inseln (Odaiba, Ariake, Toyosu, Tsukishima, Tennozu Isle).
   - **Peking**: Doppelring aus Linie 10 (außen) und Linie 2 (innen) + 10 Radial- und Querlinien (**12 Linien · 50 spielbare Umsteigebahnhöfe · 133 Halte insgesamt · 14 Farbzonen · 32 Karten**) mit Tonghui-Fluss sowie den Seen Beihai und Zhongnanhai.
@@ -20,7 +20,8 @@ Ein **3D-U-Bahn-Brettspiel auf realer Stadtgeografie**, entwickelt mit **TypeScr
   - **Berlin**: S-Bahn-Ringbahn + U1–U9, Stadtbahn, Nord-Süd-Tunnel der S1/S2 und S15 (eröffnet 2026) (**14 Linien · 47 spielbare Stationen · 123 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit Spree, Landwehrkanal und Berlin-Spandauer Schifffahrtskanal.
   - **Delhi**: Ring der Pinken Linie (2026 geschlossen) + Gelbe, Blaue (mit Zweig nach Vaishali), Rote, Violette und Grüne Linie (mit Zweig nach Kirti Nagar) sowie Airport Express (**7 Linien · 46 spielbare Stationen · 96 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit der Yamuna.
   - **Madrid**: Ringlinie Línea 6 Circular + Linien 1, 2, 3, 4, 5, 7, 9, 10 und der Ramal Ópera–Príncipe Pío (**10 Linien · 42 spielbare Stationen · 73 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit dem Manzanares.
-- **Interaktiver 3D-Städteglobus**: Kartenauswahl auf einem 3D-Globus aus Natural-Earth-110m-Daten mit automatischer Auswahl der nächstgelegenen Stadt per GPS und Roadmap für weitere Städte (Paris, Taipeh, Sydney und weitere folgen).
+  - **New York**: Außenring aus den Linien 7, G und A/C (jede in ihrer Linienfarbe gezeichnet) + Stammstrecken Lexington, Broadway, 6th Av, 7th Av, L und J/Z sowie die East-River-Fähre (**8 Linien · 44 spielbare Stationen · 59 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit dem East River und dem Newtown Creek.
+- **Interaktiver 3D-Städteglobus**: Kartenauswahl auf einem 3D-Globus aus Natural-Earth-110m-Daten mit automatischer Auswahl der nächstgelegenen Stadt per GPS und Roadmap für weitere Städte (Mexiko-Stadt, Paris, Bangkok und weitere folgen).
 - **Umfangreiche Regel-Presets & eigene Optionen**:
   - Presets: **Klassisch**, **Schnell** und **Hyper**
   - Anpassbare Regeln: Ringrichtung (`Uhrzeigersinn` / `Gegenläufig`), Umstiegsmodus (`Pflicht` / `Wahl` / `Zufall`), Marktschwankung (`0%` / `±20%` / `±40%`), Startkapital, Bauregel (`Nur Monopol` / `Freier Bau`) & Baulimit pro Zug, Abrechnungsintervall, **Feindliche Übernahme** und **1:1-Stationstausch-Verhandlungen**.
@@ -38,7 +39,7 @@ Ein **3D-U-Bahn-Brettspiel auf realer Stadtgeografie**, entwickelt mit **TypeScr
 Metro Marble folgt einer **hexagonalen Architektur** (siehe [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` – Reine, deterministische TypeScript-Spiel-Engine **ohne UI-/IO-Abhängigkeiten** (Grenzen `PlayerPort` / `PresentationPort`). Läuft identisch im Browser und in Vitest-Simulationen unter Node.js.
-- `src/maps/` – Datengetriebene `CityMapSpec`-Stadtdefinitionen (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/` – jeweils `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` – Datengetriebene `CityMapSpec`-Stadtdefinitionen (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/` – jeweils `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` – `LocalAiAdapter` als Implementierung von `PlayerPort`.
 - `src/multiplayer/` – Host- und Gasträume über Ably Realtime & `RemotePlayerAdapter`.
 - `src/ui/` – 3D-Szene mit React Three Fiber, 3D-Globus-Lobby, responsives HUD für Smartphone/Tablet/Desktop, Dialoge für Tausch, Charts und Spielanleitung.
@@ -78,7 +79,7 @@ npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
 
 ## 🗺️ Daten & Quellen
 
-- **Flussläufe in Moskau** (Moskwa, Jausa), **Gewässer in London** (Themse, Regent's Canal), **Gewässer in Berlin** (Spree, Landwehrkanal, Berlin-Spandauer Schifffahrtskanal), **Flusslauf in Delhi** (Yamuna), **Flusslauf in Madrid** (Manzanares), **Gewässergeometrie in Singapur** (Singapore River und Kallang River, Marina Reservoir, südliche Küstenlinie, Sentosa und Pulau Brani) und die **Uferlinie des Hafens von Tokio** (Kanäle, Tsukishima bis Wakasu, Zentraler Wellenbrecher; an die Lage der Stationen angepasst) basieren auf Daten von [OpenStreetMap](https://www.openstreetmap.org/copyright) – © OpenStreetMap contributors, verfügbar unter der [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Das Spiel zeigt diese Quellenangabe unter der Gesamtkarte und in der Spielanleitung, sobald eine dieser Karten verwendet wird.
+- **Flussläufe in Moskau** (Moskwa, Jausa), **Gewässer in London** (Themse, Regent's Canal), **Gewässer in Berlin** (Spree, Landwehrkanal, Berlin-Spandauer Schifffahrtskanal), **Flusslauf in Delhi** (Yamuna), **Flusslauf in Madrid** (Manzanares), **Gewässer in New York** (East River, Newtown Creek), **Gewässergeometrie in Singapur** (Singapore River und Kallang River, Marina Reservoir, südliche Küstenlinie, Sentosa und Pulau Brani) und die **Uferlinie des Hafens von Tokio** (Kanäle, Tsukishima bis Wakasu, Zentraler Wellenbrecher; an die Lage der Stationen angepasst) basieren auf Daten von [OpenStreetMap](https://www.openstreetmap.org/copyright) – © OpenStreetMap contributors, verfügbar unter der [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Das Spiel zeigt diese Quellenangabe unter der Gesamtkarte und in der Spielanleitung, sobald eine dieser Karten verwendet wird.
 - **Landmassen des Globus** stammen von [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei) über das Paket `world-atlas` (ISC).
 - **Schriften**: Noto-Sans-Familie (SIL Open Font License), geladen über Google Fonts.
 - Stationsnamen, Liniennamen und Linienfarben verweisen nur zur Orientierung auf die realen Netze. Metro Marble ist ein unabhängiges Projekt und steht in keiner Verbindung zu einem Verkehrsbetreiber, noch wird es von einem solchen unterstützt; die Betreibernamen der Spielenden sind frei erfunden.
