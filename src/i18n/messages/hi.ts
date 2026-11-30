@@ -334,6 +334,8 @@ export const HI_MESSAGES: MessageDict = {
   'city.mexicocitySub': '12 लाइनों का घना मेट्रो जाल',
   'city.saopaulo': 'साओ पाउलो',
   'city.saopauloSub': 'साओ पाउलो मेट्रो + CPTM',
+  'city.bangkok': 'बैंकॉक',
+  'city.bangkokSub': 'MRT ब्लू लाइन लूप + BTS स्काईट्रेन',
   'city.sanfrancisco': 'सैन फ़्रांसिस्को',
   'city.sanfranciscoSub': 'केबल कार + म्यूनी मेट्रो + BART',
   'city.istanbul': 'इस्तांबुल',
@@ -342,10 +344,12 @@ export const HI_MESSAGES: MessageDict = {
   'city.cairoSub': 'नील मेट्रो + मोनोरेल + LRT',
   'city.dubai': 'दुबई',
   'city.dubaiSub': 'दुबई मेट्रो + ट्राम + पाम मोनोरेल',
+  'city.riyadh': 'रियाद',
+  'city.riyadhSub': 'तीन लाइनों की मेट्रो रिंग + रेड और ग्रीन लाइन',
+  'city.casablanca': 'कासाब्लांका',
+  'city.casablancaSub': 'ट्राम T1 · T2 · T4 रिंग + T3',
   'city.lisbon': 'लिस्बन',
   'city.lisbonSub': 'ऐतिहासिक ट्राम + लिस्बन मेट्रो',
-  'city.capetown': 'केप टाउन',
-  'city.capetownSub': 'केप प्रायद्वीप मेट्रोरेल + BRT',
 
   // In-game HUD & panels
   'hud.cash': 'नकद',

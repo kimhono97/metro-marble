@@ -328,6 +328,8 @@ export const EN_MESSAGES: MessageDict = {
   'city.mexicocitySub': '12-Line Dense Metro Grid',
   'city.saopaulo': 'São Paulo',
   'city.saopauloSub': 'São Paulo Metro + CPTM',
+  'city.bangkok': 'Bangkok',
+  'city.bangkokSub': 'MRT Blue Line Loop + BTS Skytrain',
   'city.sanfrancisco': 'San Francisco',
   'city.sanfranciscoSub': 'Cable Car + Muni Metro + BART',
   'city.istanbul': 'Istanbul',
@@ -336,10 +338,12 @@ export const EN_MESSAGES: MessageDict = {
   'city.cairoSub': 'Nile Metro + Monorail + LRT',
   'city.dubai': 'Dubai',
   'city.dubaiSub': 'Dubai Metro + Tram + Palm Monorail',
+  'city.riyadh': 'Riyadh',
+  'city.riyadhSub': 'Three-Line Metro Ring + Red & Green Lines',
+  'city.casablanca': 'Casablanca',
+  'city.casablancaSub': 'Tram T1 · T2 · T4 Ring + T3',
   'city.lisbon': 'Lisbon',
   'city.lisbonSub': 'Historic Trams + Lisbon Metro',
-  'city.capetown': 'Cape Town',
-  'city.capetownSub': 'Cape Peninsula Metrorail + BRT',
 
   // In-game HUD & panels
   'hud.cash': 'Cash',

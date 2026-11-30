@@ -328,6 +328,8 @@ export const RU_MESSAGES: MessageDict = {
   'city.mexicocitySub': 'Плотная сеть метро из 12 линий',
   'city.saopaulo': 'Сан-Паулу',
   'city.saopauloSub': 'Метро Сан-Паулу + CPTM',
+  'city.bangkok': 'Бангкок',
+  'city.bangkokSub': 'Кольцевая Синяя линия MRT + BTS Skytrain',
   'city.sanfrancisco': 'Сан-Франциско',
   'city.sanfranciscoSub': 'Канатный трамвай + Muni Metro + BART',
   'city.istanbul': 'Стамбул',
@@ -336,10 +338,12 @@ export const RU_MESSAGES: MessageDict = {
   'city.cairoSub': 'Метро у Нила + монорельс + LRT',
   'city.dubai': 'Дубай',
   'city.dubaiSub': 'Метро Дубая + трамвай + монорельс Палм',
+  'city.riyadh': 'Эр-Рияд',
+  'city.riyadhSub': 'Кольцо из трёх линий метро + Красная и Зелёная',
+  'city.casablanca': 'Касабланка',
+  'city.casablancaSub': 'Трамвайное кольцо T1 · T2 · T4 + T3',
   'city.lisbon': 'Лиссабон',
   'city.lisbonSub': 'Исторические трамваи + метро Лиссабона',
-  'city.capetown': 'Кейптаун',
-  'city.capetownSub': 'Metrorail Капского полуострова + BRT',
 
   // In-game HUD & panels
   'hud.cash': 'Наличные',

@@ -473,6 +473,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: -46.6333,
         available: false,
       },
+      {
+        id: 'bangkok',
+        name: t('city.bangkok'),
+        subtitle: t('city.bangkokSub'),
+        lat: 13.7563,
+        lng: 100.5018,
+        available: false,
+      },
       // Tier-2 roadmap candidates (lower priority: tram, cable car, monorail & coastal rail hybrids)
       {
         id: 'sanfrancisco',
@@ -507,11 +515,19 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         available: false,
       },
       {
-        id: 'capetown',
-        name: t('city.capetown'),
-        subtitle: t('city.capetownSub'),
-        lat: -33.9249,
-        lng: 18.4241,
+        id: 'riyadh',
+        name: t('city.riyadh'),
+        subtitle: t('city.riyadhSub'),
+        lat: 24.7136,
+        lng: 46.6753,
+        available: false,
+      },
+      {
+        id: 'casablanca',
+        name: t('city.casablanca'),
+        subtitle: t('city.casablancaSub'),
+        lat: 33.5731,
+        lng: -7.5898,
         available: false,
       },
     ].filter((c) => !playableIds.has(c.id));

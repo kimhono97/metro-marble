@@ -17,6 +17,9 @@ export interface GlobeCityPin {
 }
 
 const GLOBE_RADIUS = 1.75;
+// Pins whose label sits below the pin, so it does not cover a close neighbour's label
+// (Tokyo vs Seoul/Beijing, Dubai vs Riyadh, Casablanca vs Madrid).
+const LABEL_BELOW_PIN = new Set(['tokyo', 'dubai', 'casablanca']);
 
 /** Convert geographic (lat, lng) in degrees to 3D point on sphere of radius R */
 function latLngToVec3(lat: number, lng: number, radius = GLOBE_RADIUS): THREE.Vector3 {
@@ -121,7 +124,7 @@ const GlobeCityMarker: React.FC<{
   const pinColor = isSelected ? '#38bdf8' : city.available ? '#22c55e' : '#94a3b8';
 
   const shortLabel = city.name.split(' ')[0];
-  const labelOffsetY = city.id === 'tokyo' ? -0.17 : 0.16;
+  const labelOffsetY = LABEL_BELOW_PIN.has(city.id) ? -0.17 : 0.16;
 
   useFrame((state) => {
     if (pulseRef.current) {

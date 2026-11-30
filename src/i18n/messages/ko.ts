@@ -329,6 +329,8 @@ export const KO_MESSAGES = {
   'city.mexicocitySub': '12개 노선 고밀도 메트로',
   'city.saopaulo': '상파울루',
   'city.saopauloSub': '상파울루 메트로 + CPTM',
+  'city.bangkok': '방콕',
+  'city.bangkokSub': 'MRT 블루라인 순환 + BTS 스카이트레인',
   'city.sanfrancisco': '샌프란시스코',
   'city.sanfranciscoSub': '케이블카 + Muni 메트로 + BART',
   'city.istanbul': '이스탄불',
@@ -337,10 +339,12 @@ export const KO_MESSAGES = {
   'city.cairoSub': '나일강 메트로 + 모노레일 + LRT',
   'city.dubai': '두바이',
   'city.dubaiSub': '두바이 메트로 + 트램 + 팜 모노레일',
+  'city.riyadh': '리야드',
+  'city.riyadhSub': '3개 노선 메트로 링 + 레드·그린선',
+  'city.casablanca': '카사블랑카',
+  'city.casablancaSub': '트램 T1·T2·T4 링 + T3',
   'city.lisbon': '리스본',
   'city.lisbonSub': '역사적 노면전차 트램 + 메트로',
-  'city.capetown': '케이프타운',
-  'city.capetownSub': '케이프 반도 메트로레일 + BRT',
 
   // In-game HUD & panels
   'hud.cash': '현금',

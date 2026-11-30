@@ -328,6 +328,8 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'city.mexicocitySub': '12 线路高密度地铁网',
   'city.saopaulo': '圣保罗',
   'city.saopauloSub': '圣保罗地铁 + CPTM',
+  'city.bangkok': '曼谷',
+  'city.bangkokSub': '地铁蓝线环线 + BTS 空铁',
   'city.sanfrancisco': '旧金山',
   'city.sanfranciscoSub': '叮当车 + Muni 轻轨 + BART',
   'city.istanbul': '伊斯坦布尔',
@@ -336,10 +338,12 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'city.cairoSub': '尼罗河地铁 + 单轨 + 轻轨',
   'city.dubai': '迪拜',
   'city.dubaiSub': '迪拜地铁 + 电车 + 棕榈岛单轨',
+  'city.riyadh': '利雅得',
+  'city.riyadhSub': '三线地铁环 + 红线·绿线',
+  'city.casablanca': '卡萨布兰卡',
+  'city.casablancaSub': '有轨电车 T1·T2·T4 环 + T3',
   'city.lisbon': '里斯本',
   'city.lisbonSub': '复古有轨电车 + 里斯本地铁',
-  'city.capetown': '开普敦',
-  'city.capetownSub': '开普半岛都市铁路 + BRT',
 
   // In-game HUD & panels
   'hud.cash': '现金',
