@@ -98,6 +98,14 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 987.77, offset: 0.25, duration: 0.34, gain: 0.17 },
     { wave: 'triangle', freq: 493.88, offset: 0.25, duration: 0.28, gain: 0.05 },
   ],
+
+  // New York: bright jazz "blue note" doorbell — G5, Bb5 sliding up to B5, then D6 over a soft G4
+  newyork: [
+    { wave: 'triangle', freq: 783.99, offset: 0.0, duration: 0.12, gain: 0.13 },
+    { wave: 'sine', freq: 932.33, endFreq: 987.77, offset: 0.11, duration: 0.15, gain: 0.15 },
+    { wave: 'sine', freq: 1174.66, offset: 0.25, duration: 0.32, gain: 0.16 },
+    { wave: 'triangle', freq: 392.0, offset: 0.25, duration: 0.28, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

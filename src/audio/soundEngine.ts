@@ -453,6 +453,26 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     targetRms: 0.1,
   },
 
+  // New York: ragtime stride in C (C - G7 - C - G7) — rag syncopation over oom-pah bass, brushes
+  newyork: {
+    tempoMs: 150,
+    timbre: 'lounge',
+    melody: [
+      76, null, 79, null, 84, null, null, 81, null, 79, null, 76, 79, null, null, null,
+      74, null, 77, null, 83, null, null, 79, null, 77, null, 74, 77, null, null, null,
+      76, null, 79, null, 84, null, null, 88, null, 86, null, 84, null, null, null, null,
+      77, null, 74, null, 71, null, null, 74, null, 77, null, 71, 72, null, null, null,
+    ],
+    bass: [
+      48, null, null, null, null, null, null, null, 43, null, null, null, null, null, null, null,
+      43, null, null, null, null, null, null, null, 50, null, null, null, null, null, null, null,
+      48, null, null, null, null, null, null, null, 43, null, null, null, null, null, null, null,
+      43, null, null, null, null, null, null, null, 48, null, null, null, null, null, null, null,
+    ],
+    perc: ['H', null, null, 'H', 'T', null, 'H', null, 'H', null, null, 'H', 'T', null, 'H', null],
+    targetRms: 0.1,
+  },
+
   default: {
     tempoMs: 185,
     timbre: 'lounge',
