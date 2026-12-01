@@ -9,6 +9,7 @@ import { DE_MESSAGES } from '../src/i18n/messages/de';
 import { HI_MESSAGES } from '../src/i18n/messages/hi';
 import { ES_MESSAGES } from '../src/i18n/messages/es';
 import { TH_MESSAGES } from '../src/i18n/messages/th';
+import { AR_MESSAGES } from '../src/i18n/messages/ar';
 
 /**
  * UI icons are SVG components (src/ui/icons.tsx) rendered next to translated text.
@@ -26,6 +27,7 @@ const CATALOGS: Record<string, Record<string, string>> = {
   hi: HI_MESSAGES,
   es: ES_MESSAGES,
   th: TH_MESSAGES,
+  ar: AR_MESSAGES,
 };
 
 const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;

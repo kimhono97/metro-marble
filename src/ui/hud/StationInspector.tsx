@@ -87,7 +87,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
         </button>
       </div>
       <div className="inspector-sub muted" style={{ fontSize: 11, marginTop: 4 }}>
-        {zone && <span className="dot" style={{ background: zone.color, display: 'inline-block', marginRight: 5 }} />}
+        {zone && <span className="dot" style={{ background: zone.color, display: 'inline-block', marginInlineEnd: 5 }} />}
         {zone
           ? t('inspector.zoneSuffix', { zone: zoneName(zone) })
           : deed.kind === 'hub'

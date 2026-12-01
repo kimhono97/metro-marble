@@ -21,6 +21,7 @@ function layout(mapId: string, locale: (typeof AVAILABLE_LOCALES)[number]['code'
     texts[st.id] = {
       name: getLocalizedStationName(st, locale),
       price: formatCurrency(getCurrentPrice(state, map, st.id), map, locale),
+      joiner: locale === 'ar' ? '، ' : ' ',
     };
   }
   const xs = cells.map((s) => s.x);
@@ -55,6 +56,12 @@ describe('2D map label placement (ISS-032)', () => {
     // Measured 3.14 em in Noto Sans Thai bold; the table stays within the safety margin above it
     expect(estimateTextEm('อิจิงายะ')).toBeGreaterThan(3.14);
     expect(estimateTextEm('อิจิงายะ')).toBeLessThan(3.14 * 1.25);
+    // Arabic: measured 6.65 em (المتحف الوطني) and 1.99 em (الملز) in Noto Sans Arabic bold
+    expect(estimateTextEm('المتحف الوطني')).toBeGreaterThan(6.65);
+    expect(estimateTextEm('المتحف الوطني')).toBeLessThan(6.65 * 1.25);
+    expect(estimateTextEm('الملز')).toBeGreaterThan(1.99 * 0.95);
+    // harakat take no width
+    expect(estimateTextEm('مُحَمَّد')).toBe(estimateTextEm('محمد'));
   });
 
   it('is deterministic', () => {

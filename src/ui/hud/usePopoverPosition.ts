@@ -34,7 +34,9 @@ export function usePopoverPosition(
       const rect = anchor.getBoundingClientRect();
       const vw = window.innerWidth;
       const popWidth = pop ? pop.offsetWidth : Math.min(340, vw - EDGE_MARGIN * 2);
-      const preferredLeft = rect.right - popWidth;
+      // Aligned to the trigger's end edge: its right edge, or its left edge in right-to-left UIs
+      const rtl = document.documentElement.dir === 'rtl';
+      const preferredLeft = rtl ? rect.left : rect.right - popWidth;
       const maxLeft = Math.max(EDGE_MARGIN, vw - popWidth - EDGE_MARGIN);
       const left = Math.round(Math.max(EDGE_MARGIN, Math.min(preferredLeft, maxLeft)));
       const top = Math.round(rect.bottom + GAP);

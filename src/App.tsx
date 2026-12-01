@@ -1771,7 +1771,7 @@ export function App() {
                   <span
                     key={chip.key}
                     className="replay-scrub-marker"
-                    style={{ left: `${(chip.step / totalSteps) * 100}%` }}
+                    style={{ insetInlineStart: `${(chip.step / totalSteps) * 100}%` }}
                     title={chip.label}
                   />
                 ))}

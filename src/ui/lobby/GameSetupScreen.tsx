@@ -15,7 +15,7 @@ import {
   TransferMode,
 } from '../../core';
 import { AiDifficulty } from '../../ai/localAi';
-import { AVAILABLE_LOCALES, LocaleCode, useI18n } from '../../i18n';
+import { AVAILABLE_LOCALES, LocaleCode, intlLocaleTag, useI18n } from '../../i18n';
 import { CITY_MAPS, getCityMapById } from '../../maps';
 import { RoomSeat, RoomSnapshot } from '../../multiplayer/protocol';
 import {
@@ -150,6 +150,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultHuman: 'เมโทรทรานซิต',
     defaultGuest: 'ซิตี้เรล',
     aiPool: ['เซ็นทรัลเมโทร', 'เมโทรเอ็กซ์เพรส', 'เออร์เบินทรานซิต', 'ซิตี้เรล', 'สายวงแหวน', 'สกายเมโทร'],
+  },
+  ar: {
+    defaultHuman: 'نقل المترو',
+    defaultGuest: 'سكك المدينة',
+    aiPool: ['المترو المركزي', 'المترو السريع', 'النقل الحضري', 'سكك المدينة', 'الخط الدائري', 'مترو السماء'],
   },
 };
 
@@ -1590,10 +1595,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         <div>
                           <div style={{ fontWeight: 800, fontSize: 15 }}>
                             🥇 {winner?.name ?? '-'} ({winner ? money(winner.worth, m) : '-'})
-                            <span className="muted" style={{ fontWeight: 500, fontSize: 12, marginLeft: 8 }}>
+                            <span className="muted" style={{ fontWeight: 500, fontSize: 12, marginInlineStart: 8 }}>
                               {mName} · {t('common.roundsShort', { rounds: rec.rules.maxRounds })} ·{' '}
                               {t('history.moves', { count: rec.actions.length })} ·{' '}
-                              {new Date(rec.playedAt).toLocaleString(locale)}
+                              {new Date(rec.playedAt).toLocaleString(intlLocaleTag(locale))}
                             </span>
                           </div>
                           <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>

@@ -161,6 +161,21 @@ export type UiIconName = keyof typeof UI_ICONS;
 /** Icons drawn as solid shapes rather than outlines. */
 const FILLED: ReadonlySet<UiIconName> = new Set<UiIconName>(['connected', 'complex']);
 
+/**
+ * Icons that point along the reading direction (back, step through a replay, the side panels).
+ * They mirror in right-to-left locales (`[dir='rtl'] .ui-icon-directional`); media and symmetric
+ * icons do not.
+ */
+const DIRECTIONAL: ReadonlySet<UiIconName> = new Set<UiIconName>([
+  'back',
+  'first',
+  'prev',
+  'next',
+  'last',
+  'hidePanels',
+  'showPanels',
+]);
+
 export interface UiIconProps {
   name: UiIconName;
   /** `lead` (default): icon before text · `trail`: icon after text · `solo`: icon-only */
@@ -189,7 +204,7 @@ export const UiIcon: React.FC<UiIconProps> = ({
       color={color}
       strokeWidth={strokeWidth}
       fill={FILLED.has(name) ? 'currentColor' : 'none'}
-      className={`ui-icon ui-icon--${pos}${className ? ` ${className}` : ''}`}
+      className={`ui-icon ui-icon--${pos}${DIRECTIONAL.has(name) ? ' ui-icon-directional' : ''}${className ? ` ${className}` : ''}`}
     />
   );
 };

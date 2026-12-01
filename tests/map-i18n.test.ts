@@ -143,6 +143,24 @@ describe('Thai currency formatting', () => {
   });
 });
 
+describe('Arabic currency formatting', () => {
+  const newyork = CITY_MAPS.find((m) => m.id === 'newyork')!;
+  const seoul = CITY_MAPS.find((m) => m.id === 'seoul')!;
+
+  it('writes Western digits, then مليون / مليار, then the symbol, with the sign kept left of the digits', () => {
+    expect(formatCurrency(1500, newyork, 'ar')).toBe('90 مليون $');
+    expect(formatCurrency(1500, seoul, 'ar')).toBe('150 مليار ₩');
+    expect(formatCurrency(-25, newyork, 'ar')).toBe('\u200e-1.5 مليون $');
+    expect(formatCurrency(25, newyork, 'ar', { showSign: true })).toBe('\u200e+1.5 مليون $');
+    expect(formatCurrency(0, newyork, 'ar')).toBe('0 $');
+    const small = { ...newyork, currency: { code: 'USD', symbol: '$', unitValue: 5_000 } };
+    expect(formatCurrency(100, small, 'ar')).toBe('500,000 $');
+    // the Saudi riyal is written ر.س in Arabic
+    const sar = { ...newyork, currency: { code: 'SAR', symbol: 'SAR', unitValue: 200_000 } };
+    expect(formatCurrency(60, sar, 'ar')).toBe('12 مليون ر.س');
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
