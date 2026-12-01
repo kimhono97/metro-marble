@@ -6,7 +6,9 @@ before. Read AGENTS.md and docs/ARCHITECTURE.md first. Use the most recent map a
 example (Berlin: `src/maps/berlin/`, commits `b1614e7` → `4f2b4dd`, including a new locale; New
 York: `src/maps/newyork/` and Mexico City: `src/maps/mexicocity/`, stitched rings with no new
 locale; Bangkok: `src/maps/bangkok/`, a self-crossing loop with a new locale; Paris: `src/maps/paris/` and
-Riyadh: `src/maps/riyadh/`, stitched rings with new locales, Riyadh's right-to-left).
+Riyadh: `src/maps/riyadh/`, stitched rings with new locales, Riyadh's right-to-left; Cairo:
+`src/maps/cairo/`, two loops side by side on a radial log projection, and Casablanca:
+`src/maps/casablanca/`, a stitched tram ring, both with no new locale).
 
 ---
 
@@ -37,9 +39,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York | Mexico City | Bangkok | Paris | Riyadh |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 | 0.80 / 21.5 | 0.38 / 23 | 1.30 / 21.5 | 0.21 / 18 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York | Mexico City | Bangkok | Paris | Riyadh | Cairo | Casablanca |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 | 0.80 / 21.5 | 0.38 / 23 | 1.30 / 21.5 | 0.21 / 18 | 0.36 / 21.8 | 0.36 / 16.5 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -64,7 +66,9 @@ add dots but widen the board.
   actStyles); `waterways` / `waterBodies` / `islands`; `attributions`.
 - **Interchange complexes** under different names become one cell with a representative name. The
   cell sits at the centroid of the merged platforms; on the loop it keeps the loop stop's
-  coordinates (Berlin: Messe Nord/ZOB absorbs the U2's Kaiserdamm).
+  coordinates (Berlin: Messe Nord/ZOB absorbs the U2's Kaiserdamm). On a tram network where no two
+  lines share a stop, every interchange is such a pair (Casablanca: ten official correspondences,
+  each one cell at the centroid of its two stops).
 - **Shared track** is drawn once (London Circle, Berlin Stadtbahn S3/S5/S7/S9 and the U1/U3 trunk).
 - **Dark official colours** that vanish on the board get a lighter substitute with a comment
   (London Northern line, Berlin U5 / S2). Pick a distinguishable colour when several official
@@ -78,12 +82,28 @@ add dots but widen the board.
 - **Stitched ring**: keep it one `isLoop` line and list its real lines as render-only `segments`
   (`from` station, name, official colour); the scene, full map, inspector badges and route chips
   then draw and name each stretch separately (New York 7 · G · A/C, Mexico City 7 · 6 · 5 · 9,
-  `src/ui/lineSegments.ts`).
+  Casablanca tram T1 · T2 · T4, `src/ui/lineSegments.ts`). A line or segment can also carry a
+  render-only `mode` (`TransitMode`; `metro` when absent, a segment overrides its line): Cairo
+  marks its LRT, monorail and BRT. Game logic never reads it.
 - **Self-crossing loop** (Bangkok's ρ-shaped Blue Line): only the closed loop is `isLoop`; the tail
   beyond the crossing station is a separate non-loop line ending there, so no engine change is
   needed. A river boat service can be a crossing line like any other (Bangkok's Chao Phraya boat).
 - **River with inhabited islands** (Paris's Seine): water bodies + `islands` rather than a ribbon,
   so a station can stand on its island (Cité); the keep-on-land pass skips island stations.
+- **Radial log projection** (Cairo): a station r km from downtown lands A·ln(1 + r/B) world units
+  out on its true bearing (A = 11, B = 3 km), which keeps a dense 5 km core and a satellite city
+  50 km out on one board. Water bodies and islands go through the same projection, so a
+  non-linear projection needs no special handling.
+- **Two loops side by side** (Cairo's east loop and Nile ring, joined by Line 3), not nested as in
+  Beijing and Moscow, work for the engine: a line end enters the first loop in `lines` order
+  that contains the station.
+- **Movement traps** on a map with more than one loop: run a forced-turn reachability check over
+  every (cell, line, direction) departure state. On Cairo a one-stop Line 1 chord Sadat – Nasser
+  made the clockwise forced right turn at Nasser always point back into the Nile ring, and
+  Attaba's right turn led to Nasser: 24 states could never return to the main loop. Dropping the
+  chord fixed it (test in `tests/core.test.ts`). On a junction cell the forced turn always takes
+  another line (the arrival line is excluded), so a stop at Cairo Stadium always leaves the east
+  loop for Line 3 west, and a stop at One Ninety always takes the BRT.
 - **City craft outside the map module** (tests enforce these): two decorative 3D landmarks in
   `CITY_LANDMARKS` with `LANDMARK_NAMES` in every locale (`src/ui/scene/CityLandmarks.tsx`, each
   ≥ 1.0 from a cell), a night accent in `CITY_NIGHT_ACCENT` (`sceneAtmosphere.ts`) distinct from
@@ -108,6 +128,9 @@ add dots but widen the board.
   Tokyo test only checks its nudged central nodes, so Tokyo reports older off-centre crowding.
 - Before the map exists, prototype the same pipeline in a scratch script to size the board and
   count violations for the design.
+- 2D labels are a separate check: long French labels in Casablanca's dense tram centre overlapped
+  in the 2D map in five locales; a random search over nudges of ≤ 0.5 per cell, scored by the
+  label solver and the readability checks together, cleared them.
 
 ## 6. Locales
 
@@ -159,7 +182,10 @@ Peking; local transliteration rules such as Duden for Russian).
   trains that would have stopped on the dot (Riyadh's King Fahad Library got 3.4–3.8× the mean
   stops in clockwise presets). Measure stops per cell before pricing; make the strongest magnets
   hubs or landmarks and keep them out of the top zones and the HQ candidates (Riyadh v1, top zone on
-  the busy Blue north, had 28–31% Speed bankruptcy and one HQ at 48–77%).
+  the busy Blue north, had 28–31% Speed bankruptcy and one HQ at 48–77%). Crossing lines inside a
+  stitched ring can be very quiet: Casablanca's inner tram lines see 0.1–0.3× the mean stops while
+  the cells right after a ring dot see 1.8–2.5×; Cairo's Line 3 link sees 0.1–0.3× and its BRT ≤ 0.1×.
+  Price accordingly: cheap magnets, dear quiet lines (as Riyadh).
 - **Rent by level**: in free-build presets (Speed, Hyper) medium builds to level 2 and strong to
   level 3; under monopoly rules they build higher. Tuning level 4–5 rents moves Classic / Trade /
   Takeover without touching Speed / Hyper (Paris: levels 2–3 at 80%, 4–5 at 100%).
@@ -179,6 +205,9 @@ Peking; local transliteration rules such as Duden for Russian).
   - `node scripts/qa-map-spots.mjs <dir> --map <id> --lang <code> <names…>` — take the "before"
     set before nudging, then the "after" set;
   - `node scripts/qa-capture.mjs <dir> --lang <code> --map <id>` — 390×844, 768×1024, 1280×800.
+  - Headless Chrome renders with SwiftShader, so the `auto` graphics preset resolves to low and
+    hides the 3D landmarks. To see them, set localStorage `metro-marble-graphics-prefs-v1` to
+    `{"preset":"high"}` in an init script.
 
 ## 9. Docs, commits and release
 
@@ -204,7 +233,17 @@ Peking; local transliteration rules such as Duden for Russian).
   in code comments and the map's `attributions`. For a relation's geometry (Chapultepec's lakes),
   query the relation itself with `out geom`; `out tags geom` on a bbox query returns relations
   without member geometry. When Overpass is overloaded, the OSM API (`nodes.json?nodes=` for a line
-  relation's stop positions) and Wikidata SPARQL are reliable fallbacks (Riyadh).
+  relation's stop positions) and Wikidata SPARQL are reliable fallbacks (Riyadh), as is
+  `relation/<id>/full.json`, which returns a route relation with all its stops (Casablanca).
+  Cairo's BRT has no route relation in OSM; its stops are nodes tagged only `network=BRT` — use
+  Overpass `out body` / `out geom`, not `out tags`, to get their coordinates.
+- **Check names and positions across sources**: Wikidata duplicates the LRT coordinates of El
+  Shorouk, New Heliopolis and Badr (use OSM); OSM keeps planning names for the New Cairo monorail
+  stations (use the opening list); OSM lacks Casablanca's Driss El Harti / Idriss El Allam (placed
+  where the T3 and T4 tracks meet) and names T4's east end "Attacharouk" where the official map
+  has Zone industrielle. Wikidata SPARQL is rate-limited (about one request a minute).
+- **Official network map PDFs** are often vector: read line colours from the drawings (PyMuPDF
+  `get_drawings`) and names from a high-DPI render (Casablanca).
 - **Background runs**: use the tool's background mode; a shell `&` dies with the shell.
 - **Missing `tsx`**: if `node_modules/.bin` vanished (another session's worktree cleanup once wiped
   it), run `npm rebuild`. Never junction `node_modules` into a temporary worktree.
@@ -221,6 +260,27 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **Cairo** (v0.13.0, no new locale): two loops side by side joined by Line 3. The east loop is the
+  main loop (39 stops: 25 cells + 14 dots), stitched from Line 3 (Cairo Stadium → Heliopolis →
+  Adly Mansour), the LRT (→ Badr → Arts & Culture City) and the East Nile Monorail (→ New Cairo →
+  Nasr City → Cairo Stadium); the Nile ring (Lines 3, 1 and 2, 17 cells) is the second loop; Line 3
+  Nasser → Attaba → Abbassia → Cairo Stadium joins them and the Ring Road BRT (Adly Mansour → One
+  Ninety) crosses the east loop. 47 cells / 17 dots, 13 zones, the Nile with Gezira and Roda, a
+  radial log projection. Line 1's Sadat – Nasser chord is left off (movement trap, §4). Settled
+  before the build: monorail phase 2 opened 2026-06-27 (its Cairo Stadium interchange closes the
+  east loop); the New Cairo monorail names follow the opening list (Youm7, 2026-05-24); BRT phase 1
+  runs to Police Academy and its El-Mosher Tantawy stop was in service before phase 2
+  (2026-09-26); Line 4 is not open. Open: one crossing line inside the main loop and few route
+  choices (ISS-079), provisional LRT, monorail and BRT colours (ISS-080), station data (ISS-081).
+- **Casablanca** (v0.13.0, no new locale): trams only. T1 · T2 · T4 ring stitched at Okba Ibn
+  Nafii / Moulay Rachid, Abdelmoumen / Anoual and Derb Milan / Hay Tissir (36 ring stops: 29
+  cells + 7 dots) + T3, T4 and T2 crossing inside (T2 goes on just outside to Ali Yaata, T3 bends
+  south through Sbata to Driss El Harti); 42 cells / 15 dots, 12 zones, the Atlantic coast and the
+  port as water. Every interchange is a pair of differently named stops merged into one cell.
+  Settled before the build: the tenth interchange, Ali Yaata – Carrières centrales, is an official
+  correspondence; Cimetière Achouhada is open; colours from the official network map (T1 #E18B3D,
+  T2 #F2DE4B, T3 #A16375, T4 #6596BA); chord sides checked with OSM; the ONCF Al Bidaoui trains
+  are left off. Open: Hyper ladder (ISS-082), native review of names (ISS-083).
 - **Paris** (v0.12.0 with `fr`): Lines 2 + 6 ring stitched at Charles de Gaulle–Étoile and Nation
   (49 ring stops: 25 cells + 24 dots; Porte Dauphine stub cut) + Lines 1, 3, 4, 5, 10 and 14; 46
   cells / 60 dots, 13 zones, the Seine as two water bodies with three islands. Built from the Métro
@@ -274,24 +334,6 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   (→ Bluewaters → Dubai Canal → Al Ghubaiba), about 24 stops. Two joints are street walks without
   an official transfer, FR1 is a tourist ferry sailing about twice a day, and only the short Green
   chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. `ar` (RTL) exists since v0.12.0.
-
-**Globe pins: possible now, newly found (2026-11-30)**
-- **Cairo**: Line 2 (Cairo University → Dokki → Sadat → Attaba → Al Shohadaa) + Line 1 (→ Gamal
-  Abdel Nasser) + Line 3 (→ Maspero → Kit Kat → Cairo University; the Cairo University branch
-  opened 2024-05-15), a 17-stop ring across the Nile, all joints official interchanges. Inside:
-  Line 1 chord Sadat–Nasser and Line 3 chord Attaba–Nasser (one hop each). A second, eastern loop
-  closes with Line 3 (Attaba → Cairo Stadium → Adly Mansour) + LRT (→ Arts & Culture City) + East
-  Nile Monorail (→ Cairo Stadium; phase 1 opened 2026-05-06, phase 2 to Cairo Stadium reported for
-  2026-06-27 — confirm). About 61 stops with dead ends cut; a double-loop board like Beijing and
-  Moscow. The main ring is small (17) and its chords are single hops. Line 4 phase 1 (2028) would
-  add a crossing line. `ar` (RTL) exists since v0.12.0.
-- **Casablanca** (pin added 2026-11-30): trams only. T1 (Moulay Rachid/Okba →
-  Casa-Voyageurs → Place Mohammed V → Abdelmoumen) + T2 (Anoual → Derb Milan) + T4 (Hay Tissir →
-  Moulay Rachid), a 36-stop ring; T3 (Smiha → Victoire → Habous → Derb Tolba), T4 (Ligue Arabe →
-  Hay Tissir) and T2 cross inside. About 56 stops. Every interchange is a pair of differently
-  named stops joined by a short walk (merge them into one cell). Open: line colours (sources
-  disagree), Cimetière Achouhada's status, OSM check that the chords fall inside; the Hassan II
-  Mosque and the Corniche are off the ring. `ar` and `fr` both exist since v0.12.0.
 
 **Kept off the globe**
 - **Copenhagen**: M3 Cityringen, a real 17-station loop; too few crossings inside (M1/M2, S-tog
