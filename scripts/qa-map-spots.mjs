@@ -9,6 +9,10 @@
 // camera there), zooms in once, and saves `3d_<n>_<name>.png`. Run it once before editing
 // ("before" dir) and once after ("after" dir) with the same arguments.
 //
+// --graphics <low|medium|high> pins the graphics preset. Headless Chrome renders with SwiftShader,
+// which the `auto` preset treats as a low-end device and so hides the 3D landmarks and track
+// structures; pass `--graphics high` to see them.
+//
 // Note: the 2D full map captures the pointer for drag-panning, so label clicks are sent with
 // dispatchEvent('click') rather than a real mouse click.
 import fs from 'node:fs';
@@ -44,6 +48,11 @@ const browser = await chromium.launch({
 });
 try {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  if (flags.graphics) {
+    await page.addInitScript((preset) => {
+      localStorage.setItem('metro-marble-graphics-prefs-v1', JSON.stringify({ preset }));
+    }, flags.graphics);
+  }
   const url = new URL(base);
   url.searchParams.set('lang', lang);
   await page.goto(url.toString(), { waitUntil: 'networkidle' });
@@ -61,7 +70,7 @@ try {
   for (const [i, name] of names.entries()) {
     await page.keyboard.press('m');
     await page.waitForTimeout(500);
-    const label = page.locator('svg text').filter({ hasText: new RegExp(`^${escapeRe(name)}([\\s،\\d]|$)`) }).first();
+    const label = page.locator('svg text').filter({ hasText: new RegExp(`^${escapeRe(name)}([\\s،\\d]|[^\\p{Ll}]*$)`, 'u') }).first();
     if ((await label.count()) === 0) {
       console.warn(`! station label not found in 2D map: ${name}`);
       await page.keyboard.press('Escape');
