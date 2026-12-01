@@ -3,7 +3,7 @@
 발견된 UI/UX·기능·반응형 문제점과 해결 상태를 추적하는 이슈 게시판입니다.
 
 - 상태 표기: `🔴 Open` / `🟡 In Progress` / `🟢 Resolved`
-- GitHub 이슈와의 관계: 저장소의 [GitHub 이슈](https://github.com/kimhono97/metro-marble/issues)는 플레이어 보고를 받는 창구입니다(양식·라벨은 `.github/`, P-016). 새 이슈는 `needs-triage`로 들어오며, 재현된 결함은 이 표에 `ISS-###`으로 옮기고 GitHub 이슈 번호를 비고에 적은 뒤 GitHub 이슈에는 `tracked` 라벨과 ISS 번호를 남깁니다. 질문은 답하고 닫고, 아이디어는 [PROPOSALS.md](./PROPOSALS.md)의 `P-###` 후보로 검토합니다.
+- GitHub 이슈와의 관계: 저장소의 [GitHub 이슈](https://github.com/kimhono97/metro-marble/issues)는 플레이어 보고를 받는 창구입니다(양식·라벨은 `.github/`, P-016). 새 이슈는 `needs-triage`로 들어옵니다. 처리 상태는 라벨과 GitHub의 닫는 이유로 표시합니다: 보고자에게 정보를 요청하면 `needs-info` → 재현·확인되어 이 표에 `ISS-###`으로 옮기면(🔴 Open) `tracked`와 ISS 번호 댓글 → 작업을 시작하면(🟡 In Progress) `in-progress` → 배포되면(🟢 Resolved) "완료(completed)"로 닫고 수정 버전(vX.Y.Z)을 댓글로 남깁니다. main push가 곧 배포라 "배포 대기" 상태는 두지 않습니다. 하지 않을 일은 "계획 없음(not planned)", 중복은 "중복(duplicate)"으로 닫고 이유를 적습니다. 질문은 답하고 닫고, 아이디어는 [PROPOSALS.md](./PROPOSALS.md)의 `P-###` 후보로 검토합니다(채택 검토에 올리면 `tracked`).
 
 ---
 

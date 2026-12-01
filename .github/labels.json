@@ -30,19 +30,29 @@
     "description": "New report, not looked at yet"
   },
   {
+    "name": "needs-info",
+    "color": "f9d0c4",
+    "description": "Waiting for more details from the reporter"
+  },
+  {
     "name": "tracked",
     "color": "1d76db",
-    "description": "Recorded on the ISS-### or P-### board in docs/"
+    "description": "Confirmed and recorded on the ISS-### or P-### board in docs/"
+  },
+  {
+    "name": "in-progress",
+    "color": "0052cc",
+    "description": "Being worked on"
   },
   {
     "name": "duplicate",
     "color": "cfd3d7",
-    "description": "Already reported"
+    "description": "Already reported (close as duplicate)"
   },
   {
     "name": "wontfix",
     "color": "ffffff",
-    "description": "Not planned (see the reply for the reason)"
+    "description": "Not planned (close as not planned, reason in a comment)"
   },
   {
     "name": "good first issue",
