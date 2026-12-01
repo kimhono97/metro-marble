@@ -50,6 +50,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   bangkok: '#e879f9',   // Orchid fuchsia (pink taxis, night markets)
   paris: '#818cf8',     // L'heure bleue periwinkle over the Seine
   riyadh: '#10b981',    // Emerald (the flag green over the desert night)
+  cairo: '#e0b45c',     // Sandstone gold (floodlit limestone of the Giza plateau)
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

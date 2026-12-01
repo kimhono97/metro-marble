@@ -25,6 +25,7 @@ import { MEXICOCITY_MAP, MEXICOCITY_READABILITY_NUDGES } from '../src/maps/mexic
 import { BANGKOK_MAP, BANGKOK_READABILITY_NUDGES } from '../src/maps/bangkok/bangkokMap';
 import { PARIS_MAP, PARIS_READABILITY_NUDGES } from '../src/maps/paris/parisMap';
 import { RIYADH_MAP, RIYADH_READABILITY_NUDGES } from '../src/maps/riyadh/riyadhMap';
+import { CAIRO_MAP, CAIRO_READABILITY_NUDGES } from '../src/maps/cairo/cairoMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -2584,6 +2585,230 @@ describe('Riyadh Map (Blue · Orange · Purple stitched ring + Red & Green Lines
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, RIYADH_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Cairo Map (east loop + Nile ring, Line 3 link & Ring Road BRT) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const inPoly = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  it('has 47 playable cells, 17 dots, 13 zones, 32 cards, the east loop with HQs on it, and no station in the Nile', () => {
+    const graph = new MapGraph(CAIRO_MAP);
+    expect(graph.cellIds).toHaveLength(47);
+    expect(Object.keys(CAIRO_MAP.stations)).toHaveLength(64);
+    expect(CAIRO_MAP.zones).toHaveLength(13);
+    expect(CAIRO_MAP.cards).toHaveLength(32);
+    expect(CAIRO_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = CAIRO_MAP.lines.find((l) => l.id === CAIRO_MAP.loopLineId)!;
+    expect(loop.id).toBe('EAST');
+    expect(loop.isLoop).toBe(true);
+    for (const hq of CAIRO_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(CAIRO_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on a loop or at an interchange
+    for (const line of CAIRO_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = CAIRO_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Cairo terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of CAIRO_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = CAIRO_MAP.stations[stId];
+        expect(st?.isCell, `Cairo zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    // The Nile is one water body with Gezira and Roda as islands; a station in the river must
+    // stand on an island (Opera and Safaa Hegazy on Gezira)
+    expect(CAIRO_MAP.waterways).toEqual([]);
+    expect(CAIRO_MAP.waterBodies?.map((b) => b.id)).toEqual(['nile']);
+    const islands = CAIRO_MAP.islands ?? [];
+    expect(islands.map((i) => i.id)).toEqual(['gezira', 'roda']);
+    for (const st of Object.values(CAIRO_MAP.stations)) {
+      const wet = (CAIRO_MAP.waterBodies ?? []).some((wb) => inPoly(st.x, st.z, wb.polygon));
+      if (wet) {
+        expect(islands.some((isl) => inPoly(st.x, st.z, isl.polygon)), `Cairo station ${st.id} is in the Nile`).toBe(true);
+      }
+    }
+    const gezira = islands.find((i) => i.id === 'gezira')!.polygon;
+    for (const id of ['opera', 'safaa_hegazy']) {
+      const st = CAIRO_MAP.stations[id];
+      expect(inPoly(st.x, st.z, gezira), `${id} on Gezira`).toBe(true);
+    }
+  });
+
+  it('stitches the east loop from Line 3, the LRT and the monorail, the Nile ring from Lines 3, 1 and 2, and tags each mode', () => {
+    const east = CAIRO_MAP.lines.find((l) => l.id === 'EAST')!;
+    const nile = CAIRO_MAP.lines.find((l) => l.id === 'NILE')!;
+    expect(nile.isLoop).toBe(true);
+    expect(east.segments?.map((s) => [s.id, s.from, s.mode])).toEqual([
+      ['east_l3', 'stadium', 'metro'],
+      ['east_lrt', 'adly_mansour', 'lrt'],
+      ['east_monorail', 'arts_culture', 'monorail'],
+    ]);
+    expect(nile.segments?.map((s) => [s.id, s.from, s.mode])).toEqual([
+      ['nile_l3', 'cairo_university', 'metro'],
+      ['nile_l1', 'nasser', 'metro'],
+      ['nile_l2', 'al_shohadaa', 'metro'],
+    ]);
+    for (const line of [east, nile]) {
+      const starts = line.segments!.map((s) => line.stations.indexOf(s.from));
+      expect(starts.every((i) => i >= 0)).toBe(true);
+      expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    }
+    expect(CAIRO_MAP.lines.find((l) => l.id === 'L3')?.mode).toBe('metro');
+    expect(CAIRO_MAP.lines.find((l) => l.id === 'BRT')?.mode).toBe('brt');
+
+    // Line 3 joins the loops at Nasser and Cairo Stadium; the BRT crosses the east loop
+    const l3 = CAIRO_MAP.lines.find((l) => l.id === 'L3')!;
+    expect([l3.stations[0], l3.stations[l3.stations.length - 1]]).toEqual(['nasser', 'stadium']);
+    const brt = CAIRO_MAP.lines.find((l) => l.id === 'BRT')!;
+    expect([brt.stations[0], brt.stations[brt.stations.length - 1]]).toEqual(['adly_mansour', 'one_ninety']);
+    for (const id of ['sadat', 'al_shohadaa', 'stadium', 'adly_mansour']) {
+      expect(CAIRO_MAP.stations[id]?.deed?.kind, `hub ${id}`).toBe('hub');
+    }
+    for (const id of ['opera', 'cbd']) expect(CAIRO_MAP.stations[id]?.deed?.kind, `landmark ${id}`).toBe('landmark');
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = CAIRO_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(CAIRO_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of CAIRO_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of CAIRO_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 47 Cairo cells (CW & CCW) without dead-ends, and the Nile ring never traps a train', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(CAIRO_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Cairo ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(CAIRO_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(CAIRO_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+
+      // With forced turns only, every departure state can get back onto the east loop: a stop at
+      // Nasser leaves the Nile ring on Line 3 (a Sadat – Nasser chord would turn it back in)
+      const key = (c: string, l: string, d: number) => `${c}|${l}|${d}`;
+      const edges = new Map<string, string[]>();
+      const stack = graph.cellIds.flatMap((c) => graph.getValidOutgoingArms(c).map((a) => key(c, a.lineId, a.dir)));
+      while (stack.length) {
+        const s = stack.pop()!;
+        if (edges.has(s)) continue;
+        const [c, l, d] = s.split('|');
+        const out: string[] = [];
+        for (let steps = 2; steps <= 12; steps++) {
+          const w = graph.walk(c, l, Number(d) as 1 | -1, steps);
+          out.push(key(w.stopStationId, w.nextLineId, w.nextDir));
+        }
+        edges.set(s, out);
+        stack.push(...out);
+      }
+      const home = new Set([...edges.keys()].filter((s) => s.split('|')[1] === 'EAST'));
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const [s, out] of edges) {
+          if (!home.has(s) && out.some((o) => home.has(o))) {
+            home.add(s);
+            grew = true;
+          }
+        }
+      }
+      const trapped = [...edges.keys()].filter((s) => !home.has(s));
+      expect(trapped, `Cairo (${dir}) states that never return to the east loop`).toEqual([]);
+    }
+  });
+
+  it('completes a full 4-AI Cairo match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: CAIRO_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: CAIRO_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: CAIRO_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: CAIRO_MAP }),
+    ];
+    const session = new GameSession({
+      map: CAIRO_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19870927,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: CAIRO_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, CAIRO_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

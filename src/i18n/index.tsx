@@ -269,8 +269,9 @@ export function formatCurrency(
   return `${sign}${prefix}${Math.round(absVal).toLocaleString()}`;
 }
 
-/** Arabic writes the Saudi riyal as ر.س; other currencies keep their symbol */
+/** Arabic writes the Saudi riyal as ر.س and the Egyptian pound as ج.م; other currencies keep their symbol */
 function arabicCurrencySymbol(map: CityMapSpec): string {
+  if (map.currency?.code === 'EGP') return 'ج.م';
   return map.currency?.code === 'SAR' ? 'ر.س' : map.currency?.symbol ?? '';
 }
 

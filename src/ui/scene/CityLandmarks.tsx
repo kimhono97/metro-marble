@@ -38,7 +38,11 @@ export type LandmarkKind =
   | 'eiffel_tower'
   | 'sacre_coeur'
   | 'kingdom_centre'
-  | 'masmak';
+  | 'masmak'
+  | 'cairo_tower'
+  | 'felucca'
+  | 'pyramids'
+  | 'iconic_tower';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -113,6 +117,16 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'kingdom_centre', x: -13.3, z: 0.8 },
     // Ad Dirah, the old town between Qasr Al Hokm and the Orange Line
     { id: 'masmak', x: -5.8, z: 17.6, rotationY: 0.2 },
+  ],
+  cairo: [
+    // On Gezira island, a short walk north of the Opera cell
+    { id: 'cairo_tower', x: -4.6, z: 0.6 },
+    // Under sail on the Nile's east channel off Garden City, south of Tahrir
+    { id: 'felucca', x: -3.0, z: 4.7, rotationY: 0.4 },
+    // The Giza plateau south-west of the Nile ring, on its true bearing but pulled in to stay in view
+    { id: 'pyramids', x: -11.6, z: 8.6, rotationY: -0.3 },
+    // The New Capital's business district, south of the monorail between CBD and Arts & Culture City
+    { id: 'iconic_tower', x: 30.3, z: 4.5 },
   ],
 };
 
@@ -954,6 +968,117 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+
+    case 'cairo_tower':
+      return (
+        <group>
+          {/* Garden plinth on Gezira */}
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <cylinderGeometry args={[0.32, 0.38, 0.16, 12]} />
+            <meshStandardMaterial color="#4d7c4f" roughness={0.9} />
+          </mesh>
+          {/* The latticed concrete shaft, flaring like a lotus stem toward the top */}
+          <mesh position={[0, 1.0, 0]} castShadow>
+            <cylinderGeometry args={[0.13, 0.1, 1.7, 12]} />
+            <meshStandardMaterial color="#c8b591" roughness={0.6} emissive="#e0b45c" emissiveIntensity={lamp * 0.15} />
+          </mesh>
+          {/* The lotus crown and the revolving observation deck, lit at night */}
+          <mesh position={[0, 1.92, 0]} castShadow>
+            <cylinderGeometry args={[0.2, 0.13, 0.18, 12]} />
+            <meshStandardMaterial color="#d6c49e" roughness={0.5} emissive="#fbbf24" emissiveIntensity={beacon * 0.5} />
+          </mesh>
+          <mesh position={[0, 2.12, 0]}>
+            <cylinderGeometry args={[0.03, 0.05, 0.24, 8]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#f87171" emissiveIntensity={beacon * 0.6} />
+          </mesh>
+        </group>
+      );
+
+    case 'felucca':
+      return (
+        <group>
+          {/* Wooden hull */}
+          <mesh position={[0, 0.06, 0]} castShadow>
+            <boxGeometry args={[0.56, 0.08, 0.16]} />
+            <meshStandardMaterial color="#7c4a24" roughness={0.85} />
+          </mesh>
+          {/* Mast and the slanted lateen sail */}
+          <mesh position={[0.04, 0.38, 0]} castShadow>
+            <cylinderGeometry args={[0.012, 0.016, 0.62, 6]} />
+            <meshStandardMaterial color="#5b3a1e" roughness={0.9} />
+          </mesh>
+          <mesh position={[-0.04, 0.42, 0]} rotation={[0, 0, 0.35]} scale={[1, 1, 0.06]} castShadow>
+            <coneGeometry args={[0.24, 0.62, 3]} />
+            <meshStandardMaterial color="#f5efe0" roughness={0.7} emissive="#fde68a" emissiveIntensity={lamp * 0.12} />
+          </mesh>
+          {/* Lantern at the stern for evening cruises */}
+          <mesh position={[-0.24, 0.14, 0]}>
+            <sphereGeometry args={[0.025, 8, 8]} />
+            <meshStandardMaterial color="#fde68a" emissive="#fbbf24" emissiveIntensity={beacon * 0.9} />
+          </mesh>
+        </group>
+      );
+
+    case 'pyramids':
+      return (
+        <group>
+          {/* Khufu, Khafre and Menkaure in their diagonal line, floodlit for the evening show */}
+          {[
+            [0.0, 0.0, 0.62, 0.86],
+            [-0.72, 0.5, 0.56, 0.8],
+            [-1.24, 0.98, 0.3, 0.42],
+          ].map(([ox, oz, r, h], i) => (
+            <mesh key={i} position={[ox, h / 2, oz]} rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[r, h, 4]} />
+              <meshStandardMaterial color="#d8b878" roughness={0.95} emissive="#e0b45c" emissiveIntensity={lamp * 0.22} />
+            </mesh>
+          ))}
+          {/* A camel caravan crossing the plateau */}
+          {[0.62, 0.86, 1.1].map((ox, i) => (
+            <group key={i} position={[ox, 0, 0.58 + i * 0.08]}>
+              <mesh position={[0, 0.11, 0]} castShadow>
+                <boxGeometry args={[0.14, 0.06, 0.05]} />
+                <meshStandardMaterial color="#a0703f" roughness={0.9} />
+              </mesh>
+              <mesh position={[0, 0.16, 0]}>
+                <sphereGeometry args={[0.035, 8, 6]} />
+                <meshStandardMaterial color="#a0703f" roughness={0.9} />
+              </mesh>
+              <mesh position={[0.08, 0.16, 0]} rotation={[0, 0, -0.5]}>
+                <boxGeometry args={[0.02, 0.09, 0.02]} />
+                <meshStandardMaterial color="#a0703f" roughness={0.9} />
+              </mesh>
+              {[-0.05, 0.05].map((lx) => (
+                <mesh key={lx} position={[lx, 0.04, 0]}>
+                  <boxGeometry args={[0.015, 0.08, 0.015]} />
+                  <meshStandardMaterial color="#8a5f34" roughness={0.9} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+      );
+
+    case 'iconic_tower':
+      return (
+        <group>
+          {/* Podium */}
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <boxGeometry args={[0.7, 0.16, 0.7]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.4} roughness={0.4} />
+          </mesh>
+          {/* The tapering four-sided glass shaft, Africa's tallest */}
+          <mesh position={[0, 1.46, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.24, 2.6, 4]} />
+            <meshStandardMaterial color="#9fb4c7" metalness={0.6} roughness={0.25} emissive="#7dd3fc" emissiveIntensity={lamp * 0.22} />
+          </mesh>
+          {/* Crown and spire, lit sandstone gold at night */}
+          <mesh position={[0, 2.9, 0]}>
+            <cylinderGeometry args={[0.012, 0.05, 0.36, 6]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#e0b45c" emissiveIntensity={beacon * 0.8} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -1377,6 +1502,62 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     th: 'ป้อมมัสมัก',
     fr: 'Fort de Masmak',
     ar: 'قصر المصمك',
+  },
+  cairo_tower: {
+    ko: '카이로 타워',
+    en: 'Cairo Tower',
+    ja: 'カイロタワー',
+    'zh-CN': '开罗塔',
+    'zh-TW': '開羅塔',
+    ru: 'Каирская башня',
+    de: 'Cairo Tower',
+    hi: 'काहिरा टॉवर',
+    es: 'Torre de El Cairo',
+    th: 'หอคอยไคโร',
+    fr: 'Tour du Caire',
+    ar: 'برج القاهرة',
+  },
+  felucca: {
+    ko: '나일강 펠루카',
+    en: 'Felucca on the Nile',
+    ja: 'ナイル川のファルーカ',
+    'zh-CN': '尼罗河三角帆船',
+    'zh-TW': '尼羅河三角帆船',
+    ru: 'Фелука на Ниле',
+    de: 'Feluke auf dem Nil',
+    hi: 'नील नदी पर फ़लूका',
+    es: 'Faluca en el Nilo',
+    th: 'เรือเฟลุกกาบนแม่น้ำไนล์',
+    fr: 'Felouque sur le Nil',
+    ar: 'فلوكة في النيل',
+  },
+  pyramids: {
+    ko: '기자 피라미드',
+    en: 'Pyramids of Giza',
+    ja: 'ギザの三大ピラミッド',
+    'zh-CN': '吉萨金字塔',
+    'zh-TW': '吉薩金字塔',
+    ru: 'Пирамиды Гизы',
+    de: 'Pyramiden von Gizeh',
+    hi: 'गीज़ा के पिरामिड',
+    es: 'Pirámides de Guiza',
+    th: 'พีระมิดแห่งกีซา',
+    fr: 'Pyramides de Gizeh',
+    ar: 'أهرامات الجيزة',
+  },
+  iconic_tower: {
+    ko: '아이코닉 타워',
+    en: 'Iconic Tower',
+    ja: 'アイコニック・タワー',
+    'zh-CN': '标志塔',
+    'zh-TW': '標誌塔',
+    ru: 'Iconic Tower',
+    de: 'Iconic Tower',
+    hi: 'आइकॉनिक टॉवर',
+    es: 'Iconic Tower',
+    th: 'ไอคอนิกทาวเวอร์',
+    fr: 'Iconic Tower',
+    ar: 'البرج الأيقوني',
   },
 };
 
