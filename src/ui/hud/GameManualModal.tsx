@@ -4,6 +4,7 @@ import { LocaleCode, useI18n } from '../../i18n';
 import { UiIcon, UiIconName } from '../icons';
 import { resetFirstTimeHints } from './FirstTimeHints';
 import { MapAttribution } from './MapAttribution';
+import { ReportIssueLinks } from './ReportIssueLinks';
 
 type ManualTabId = 'basics' | 'economy' | 'options' | 'controls';
 
@@ -1167,7 +1168,9 @@ export const GameManualModal: React.FC<{
   onClose: () => void;
   map: CityMapSpec;
   rules?: Pick<RuleOptions, 'hqPrice' | 'settlementAmount'>;
-}> = ({ onClose, map, rules = CLASSIC_RULES }) => {
+  /** Where the manual was opened, passed on to the issue report links (English, for maintainers) */
+  reportSource?: string;
+}> = ({ onClose, map, rules = CLASSIC_RULES, reportSource = 'manual' }) => {
   const { t, locale, money, lineName } = useI18n();
   const [hintsReset, setHintsReset] = useState(false);
   const content = MANUAL_CONTENT[locale] ?? MANUAL_CONTENT.ko;
@@ -1248,6 +1251,15 @@ export const GameManualModal: React.FC<{
               </ul>
             </section>
           ))}
+          {tab === 'controls' && (
+            <section className="manual-section manual-report">
+              <h4>
+                <UiIcon name="report" />
+                {t('report.label')}
+              </h4>
+              <ReportIssueLinks mapId={map.id} source={reportSource} />
+            </section>
+          )}
           {tab === 'controls' && <MapAttribution map={map} />}
           {tab === 'controls' && (
             <div className="manual-footer">

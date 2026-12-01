@@ -7,6 +7,7 @@ import {
   Ban,
   Banknote,
   BookOpen,
+  Bug,
   CalendarCheck,
   Cpu,
   CalendarDays,
@@ -44,6 +45,8 @@ import {
   Link,
   Map as MapIcon,
   Megaphone,
+  MessageCircleQuestion,
+  MessageSquareWarning,
   Monitor,
   PanelLeftClose,
   PanelLeftOpen,
@@ -154,6 +157,9 @@ export const UI_ICONS = {
   hidePanels: PanelLeftClose,
   showPanels: PanelLeftOpen,
   restart: RotateCcw,
+  report: MessageSquareWarning,
+  bug: Bug,
+  question: MessageCircleQuestion,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

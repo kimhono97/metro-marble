@@ -2472,6 +2472,35 @@ body,
   margin-top: 8px;
 }
 
+/* Issue report links (P-016): manual "controls" tab and the lobby header popover */
+.report-issue-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-issue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.report-issue-hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.report-popover .report-issue-links {
+  flex-direction: column;
+}
+
+.report-popover .report-issue-link {
+  justify-content: flex-start;
+}
+
 @media (max-width: 639px) {
   .first-hint {
     flex-direction: column;
@@ -3440,6 +3469,7 @@ html:lang(ko) .keep-words {
   .sound-room .btn,
   .hub-daily-today,
   .audio-style-btn,
+  .report-issue-link,
   .roster-input {
     min-height: 40px;
   }

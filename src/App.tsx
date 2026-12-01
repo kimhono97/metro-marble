@@ -2798,7 +2798,12 @@ export function App() {
       )}
       {showManual && (
         <React.Suspense fallback={null}>
-          <GameManualModal map={map} rules={gameState?.rules} onClose={() => setShowManual(false)} />
+          <GameManualModal
+            map={map}
+            rules={gameState?.rules}
+            reportSource="manual (in game)"
+            onClose={() => setShowManual(false)}
+          />
         </React.Suspense>
       )}
       {showTradeModal && canOpenTrade && (

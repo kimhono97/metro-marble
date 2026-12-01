@@ -38,6 +38,7 @@ const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
 };
 import { AudioControlButton } from '../hud/AudioControlButton';
 import { GraphicsControlButton } from '../hud/GraphicsControlButton';
+import { ReportIssueButton } from '../hud/ReportIssueLinks';
 import { soundEngine } from '../../audio/soundEngine';
 
 /** Lobby sound room (music button on the globe); loaded only when opened */
@@ -833,6 +834,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const renderLangPicker = () => (
     <div className="header-right-tools">
+      <ReportIssueButton mapId={selectedMap.id} />
       <button
         type="button"
         className="btn audio-toggle-btn"
@@ -1896,7 +1898,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       )}
       {showManualModal && (
         <React.Suspense fallback={null}>
-          <GameManualModal map={selectedMap} onClose={() => setShowManualModal(false)} />
+          <GameManualModal map={selectedMap} reportSource="manual (lobby)" onClose={() => setShowManualModal(false)} />
         </React.Suspense>
       )}
     </div>
