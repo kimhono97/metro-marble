@@ -51,6 +51,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   paris: '#818cf8',     // L'heure bleue periwinkle over the Seine
   riyadh: '#10b981',    // Emerald (the flag green over the desert night)
   cairo: '#e0b45c',     // Sandstone gold (floodlit limestone of the Giza plateau)
+  casablanca: '#a3e635', // Mint-tea lime over the white city
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

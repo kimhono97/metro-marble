@@ -26,6 +26,7 @@ import { BANGKOK_MAP, BANGKOK_READABILITY_NUDGES } from '../src/maps/bangkok/ban
 import { PARIS_MAP, PARIS_READABILITY_NUDGES } from '../src/maps/paris/parisMap';
 import { RIYADH_MAP, RIYADH_READABILITY_NUDGES } from '../src/maps/riyadh/riyadhMap';
 import { CAIRO_MAP, CAIRO_READABILITY_NUDGES } from '../src/maps/cairo/cairoMap';
+import { CASABLANCA_MAP, CASABLANCA_READABILITY_NUDGES } from '../src/maps/casablanca/casablancaMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -2809,6 +2810,190 @@ describe('Cairo Map (east loop + Nile ring, Line 3 link & Ring Road BRT) Invaria
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, CAIRO_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Casablanca Map (Tram T1 · T2 · T4 stitched ring + T3, T4 & T2) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const inPolygon = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  it('has 42 playable cells, 15 dots, 12 zones, 32 cards, a 36-stop ring with HQs on it, and every station on land', () => {
+    const graph = new MapGraph(CASABLANCA_MAP);
+    expect(graph.cellIds).toHaveLength(42);
+    expect(Object.keys(CASABLANCA_MAP.stations)).toHaveLength(57);
+    expect(CASABLANCA_MAP.zones).toHaveLength(12);
+    expect(CASABLANCA_MAP.cards).toHaveLength(32);
+    expect(CASABLANCA_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = CASABLANCA_MAP.lines.find((l) => l.id === CASABLANCA_MAP.loopLineId)!;
+    expect(loop.isLoop).toBe(true);
+    expect(loop.stations).toHaveLength(36);
+    for (const hq of CASABLANCA_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(CASABLANCA_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on the loop or at an interchange
+    for (const line of CASABLANCA_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = CASABLANCA_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Casablanca terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of CASABLANCA_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = CASABLANCA_MAP.stations[stId];
+        expect(st?.isCell, `Casablanca zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    // The Atlantic and the port are one water body; no station (cell or dot) stands in it
+    expect(CASABLANCA_MAP.waterways).toEqual([]);
+    expect(CASABLANCA_MAP.waterBodies?.map((w) => w.id)).toEqual(['atlantic']);
+    for (const body of CASABLANCA_MAP.waterBodies ?? []) {
+      for (const st of Object.values(CASABLANCA_MAP.stations)) {
+        expect(inPolygon(st.x, st.z, body.polygon), `Casablanca station ${st.id} sits in ${body.name}`).toBe(false);
+      }
+    }
+  });
+
+  it('draws the stitched ring as T1 · T2 · T4 and merges every tram interchange into one cell', () => {
+    const ring = CASABLANCA_MAP.lines.find((l) => l.id === CASABLANCA_MAP.loopLineId)!;
+    expect(ring.segments?.map((s) => [s.id, s.from])).toEqual([
+      ['t1', 'okba'],
+      ['t2', 'abdelmoumen'],
+      ['t4', 'derb_milan'],
+    ]);
+    const starts = ring.segments!.map((s) => ring.stations.indexOf(s.from));
+    expect(starts.every((i) => i >= 0)).toBe(true);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    // The three ring joints are hubs
+    for (const id of ['okba', 'abdelmoumen', 'derb_milan']) {
+      expect(CASABLANCA_MAP.stations[id]?.deed?.kind, `joint ${id}`).toBe('hub');
+    }
+    // The ten official correspondences, each one cell named "A · B" in full; off the ring joints
+    // each is served by two lines
+    const joints = ['okba', 'abdelmoumen', 'derb_milan'];
+    const interchanges = [
+      'okba', 'ibn_tachfine', 'ali_yaata', 'diouri', 'mohammed_v', 'abdelmoumen', 'derb_sultan', 'derb_milan',
+      'driss_el_harti', 'victoire',
+    ];
+    for (const id of interchanges) {
+      const st = CASABLANCA_MAP.stations[id];
+      expect(st?.isCell, id).toBe(true);
+      if (!joints.includes(id)) {
+        expect(CASABLANCA_MAP.lines.filter((l) => l.stations.includes(id)).length, id).toBeGreaterThanOrEqual(2);
+      }
+      for (const loc of ['fr', 'ar'] as const) {
+        expect(st.i18n?.[loc]?.fullName, `${id} ${loc}`).toContain(' · ');
+      }
+    }
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = CASABLANCA_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(CASABLANCA_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of CASABLANCA_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of CASABLANCA_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 42 Casablanca cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(CASABLANCA_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Casablanca ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(CASABLANCA_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(CASABLANCA_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Casablanca match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: CASABLANCA_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: CASABLANCA_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: CASABLANCA_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: CASABLANCA_MAP }),
+    ];
+    const session = new GameSession({
+      map: CASABLANCA_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20241201,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: CASABLANCA_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, CASABLANCA_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

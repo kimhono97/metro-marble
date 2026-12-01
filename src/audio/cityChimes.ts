@@ -147,6 +147,16 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 783.99, offset: 0.24, duration: 0.38, gain: 0.16 },
     { wave: 'triangle', freq: 293.66, offset: 0.24, duration: 0.38, gain: 0.05 },
   ],
+  // Casablanca: a guembri figure in A minor pentatonic — A4, C5, D5 — after two quick qraqeb clicks,
+  // over a low A3 string
+  casablanca: [
+    { wave: 'square', freq: 2349.32, offset: 0.0, duration: 0.025, gain: 0.03 },
+    { wave: 'square', freq: 2349.32, offset: 0.07, duration: 0.025, gain: 0.03 },
+    { wave: 'triangle', freq: 440.0, offset: 0.14, duration: 0.12, gain: 0.14 },
+    { wave: 'triangle', freq: 523.25, offset: 0.26, duration: 0.12, gain: 0.14 },
+    { wave: 'sine', freq: 587.33, offset: 0.38, duration: 0.34, gain: 0.16 },
+    { wave: 'triangle', freq: 220.0, endFreq: 219.0, offset: 0.14, duration: 0.56, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

@@ -206,7 +206,11 @@ export type BgmThemeId =
   | 'cairo'
   | 'cairoA'
   | 'cairoB'
-  | 'cairoC';
+  | 'cairoC'
+  | 'casablanca'
+  | 'casablancaA'
+  | 'casablancaB'
+  | 'casablancaC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

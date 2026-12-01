@@ -13,6 +13,7 @@ import { BANGKOK_THEME } from './tracks/bangkokActs';
 import { PARIS_THEME } from './tracks/parisActs';
 import { RIYADH_THEME } from './tracks/riyadhActs';
 import { CAIRO_THEME } from './tracks/cairoActs';
+import { CASABLANCA_THEME } from './tracks/casablancaActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -507,6 +508,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Cairo: the takht's nay and oud in maqam Kurd on D over a D–A drone, riq and darbuka (the
   // opening of the three-act score's Act A)
   cairo: CAIRO_THEME,
+  // Casablanca: the Gnawa call in A minor pentatonic over the chorus, the guembri riff and the qraqeb
+  // (the opening of the three-act score's Act A)
+  casablanca: CASABLANCA_THEME,
 
   default: {
     tempoMs: 185,
