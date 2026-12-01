@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
@@ -36,13 +36,10 @@ function latLngToVec3(lat: number, lng: number, radius = GLOBE_RADIUS): THREE.Ve
  * so oceans, detailed continents/islands (Korea, Japan, UK, Taiwan, etc.), and glowing coastlines
  * are cleanly differentiated with zero external image requests.
  */
-function buildEarthTexture(): THREE.CanvasTexture {
-  const width = 2048;
-  const height = 1024;
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
+function paintEarth(canvas: HTMLCanvasElement) {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
   // 1. Deep ocean gradient
   const oceanGrad = ctx.createLinearGradient(0, 0, 0, height);
@@ -99,7 +96,13 @@ function buildEarthTexture(): THREE.CanvasTexture {
       }
     }
   }
+}
 
+function buildEarthTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 1024;
+  paintEarth(canvas);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -187,7 +190,7 @@ const GlobeScene: React.FC<{
   compact?: boolean;
 }> = ({ cities, selectedId, onSelect, compact }) => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const isFocusingRef = useRef(true);
   const initializedRef = useRef(false);
   const targetDirRef = useRef(new THREE.Vector3(0, 0, 1));
@@ -201,6 +204,28 @@ const GlobeScene: React.FC<{
       earthTexture.dispose();
     };
   }, [earthTexture]);
+
+  // Mobile browsers can drop the 2D canvas behind the texture while the screen is off; when the
+  // WebGL context is restored the texture is re-uploaded from that blank canvas and the globe turns
+  // black (ISS-085). Repaint it whenever either context comes back or the page becomes visible.
+  useEffect(() => {
+    const source = earthTexture.image as HTMLCanvasElement;
+    const repaint = () => {
+      paintEarth(source);
+      earthTexture.needsUpdate = true;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') repaint();
+    };
+    gl.domElement.addEventListener('webglcontextrestored', repaint);
+    source.addEventListener('contextrestored', repaint);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      gl.domElement.removeEventListener('webglcontextrestored', repaint);
+      source.removeEventListener('contextrestored', repaint);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [gl, earthTexture]);
 
   // Point camera directly at the selected city along its surface normal (works from any orbit angle)
   useEffect(() => {
@@ -307,9 +332,38 @@ export const CityGlobePicker: React.FC<CityGlobePickerProps> = ({
   onSelect,
   compact = false,
 }) => {
+  // If the browser never restores a lost WebGL context, start the globe on a fresh canvas.
+  const [canvasKey, setCanvasKey] = useState(0);
+  const contextLost = useRef(false);
+  useEffect(() => {
+    let timer: number | undefined;
+    const onVisibility = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== 'visible') return;
+      timer = window.setTimeout(() => {
+        if (contextLost.current) setCanvasKey((k) => k + 1);
+      }, 1500);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   return (
     <div className={`globe-canvas-wrap ${compact ? 'compact' : ''}`}>
       <Canvas
+        key={canvasKey}
+        onCreated={({ gl }) => {
+          contextLost.current = false;
+          gl.domElement.addEventListener('webglcontextlost', () => {
+            contextLost.current = true;
+          });
+          gl.domElement.addEventListener('webglcontextrestored', () => {
+            contextLost.current = false;
+          });
+        }}
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, compact ? 3.85 : 3.6], fov: 42 }}
         gl={{ antialias: true, alpha: true }}
