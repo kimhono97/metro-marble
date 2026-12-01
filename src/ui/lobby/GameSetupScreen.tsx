@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BuildRule,
   CityMapSpec,
@@ -578,6 +578,28 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     );
   }, [globeCities, initialConfig?.map.id]);
 
+  // The city list scrolls on its own, so a city chosen on the title globe (or by GPS, or from the
+  // last game) can sit far below the list's first rows when the setup page opens. Bring the focused
+  // tile into view: at once when the page opens, smoothly when a globe pin is picked later (ISS-077).
+  const cityListRef = useRef<HTMLDivElement>(null);
+  const cityListShown = useRef(false);
+  useEffect(() => {
+    const list = cityListRef.current;
+    if (view !== 'setup' || !list) {
+      cityListShown.current = false;
+      return;
+    }
+    const tile = list.querySelector<HTMLElement>(`[data-map-id="${focusedGlobeCityId}"]`);
+    if (!tile) return;
+    const listRect = list.getBoundingClientRect();
+    const tileRect = tile.getBoundingClientRect();
+    if (tileRect.top < listRect.top || tileRect.bottom > listRect.bottom) {
+      const top = list.scrollTop + (tileRect.top - listRect.top) - (list.clientHeight - tileRect.height) / 2;
+      list.scrollTo({ top: Math.max(0, top), behavior: cityListShown.current ? 'smooth' : 'auto' });
+    }
+    cityListShown.current = true;
+  }, [view, focusedGlobeCityId]);
+
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
     setFocusedGlobeCityId(city.id);
@@ -1056,7 +1078,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   onSelect={handleSelectGlobeCity}
                   compact
                 />
-                <div className="globe-city-list">
+                <div className="globe-city-list" ref={cityListRef}>
                   {globeCities.map((city) => (
                     <button
                       type="button"
