@@ -74,7 +74,7 @@ export const AR_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'كلاسيكي',
   'lobby.preset.classicDesc': 'قياسي 30 جولة · تبديل إلزامي · تطوير باحتكار المنطقة',
   'lobby.preset.speed': 'سريع',
-  'lobby.preset.speedDesc': '20 جولة · تبديل اختياري · تطوير حر · تسوية كل 3 أدوار',
+  'lobby.preset.speedDesc': '20 جولة · تبديل إلزامي · تطوير حر · تسوية كل 3 أدوار',
   'lobby.preset.hyper': 'فائق',
   'lobby.preset.hyperDesc': 'عكس عقارب الساعة · اختياري · استحواذ · مبادلة · سوق ±40%',
   'lobby.rulesModalBtn': 'القواعد المفصّلة',

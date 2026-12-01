@@ -64,7 +64,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'lobby.preset.classic': '经典',
   'lobby.preset.classicDesc': '标准30R · 强制换乘 · 垄断建设',
   'lobby.preset.speed': '极速',
-  'lobby.preset.speedDesc': '20R · 自选换乘 · 自由建设 · 3回合结算',
+  'lobby.preset.speedDesc': '20R · 强制换乘 · 自由建设 · 3回合结算',
   'lobby.preset.hyper': '狂热',
   'lobby.preset.hyperDesc': '逆向 · 自选换乘 · 强制收购 · 车站交易 · ±40%',
   'lobby.rulesModalBtn': '详细规则设置',

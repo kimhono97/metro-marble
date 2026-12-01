@@ -64,7 +64,7 @@ export const DE_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'Klassisch',
   'lobby.preset.classicDesc': 'Standard 30R · Pflichtumstieg · Zonenmonopol',
   'lobby.preset.speed': 'Schnell',
-  'lobby.preset.speedDesc': '20R · Wahlumstieg · Freier Bau · Abrechnung alle 3 Züge',
+  'lobby.preset.speedDesc': '20R · Pflichtumstieg · Freier Bau · Abrechnung alle 3 Züge',
   'lobby.preset.hyper': 'Hyper',
   'lobby.preset.hyperDesc': 'Gegenläufig · Wahlumstieg · Übernahme · Tausch · ±40% Markt',
   'lobby.rulesModalBtn': 'Alle Regeln',

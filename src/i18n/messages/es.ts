@@ -64,7 +64,7 @@ export const ES_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'Clásico',
   'lobby.preset.classicDesc': '30R estándar · Transbordo forzado · Monopolio',
   'lobby.preset.speed': 'Rápido',
-  'lobby.preset.speedDesc': '20R · Transbordo libre · Obra libre · Liquidación 3T',
+  'lobby.preset.speedDesc': '20R · Transbordo forzado · Obra libre · Liquidación 3T',
   'lobby.preset.hyper': 'Hiper',
   'lobby.preset.hyperDesc': 'Antihorario · Libre · OPA · Intercambio · ±40%',
   'lobby.rulesModalBtn': 'Reglas detalladas',

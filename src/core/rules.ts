@@ -34,12 +34,16 @@ export const DYNAMIC_MARKET_RULES: Partial<RuleOptions> = {
   marketMaxFactor: 1.4,
 };
 
-/** Speed preset as rule overrides on top of CLASSIC_RULES (mirrors GameSetupScreen.applyPreset) */
+/**
+ * Speed preset as rule overrides on top of CLASSIC_RULES (mirrors GameSetupScreen.applyPreset).
+ * Forced transfers since P-017 (choice before); daily challenges of earlier dates keep choice
+ * through `DAILY_RULE_CHANGES` in daily.ts.
+ */
 export const SPEED_RULE_OVERRIDES: Partial<RuleOptions> = {
   preset: 'custom',
   maxRounds: 20,
   loopDirection: 'cw',
-  transferMode: 'choice',
+  transferMode: 'forced',
   startingCash: 1500,
   buildRule: 'free',
   maxBuildsPerTurn: 2,

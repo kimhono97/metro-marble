@@ -64,7 +64,7 @@ export const JA_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'クラシック',
   'lobby.preset.classicDesc': '標準30R · 強制乗換 · 独占建設',
   'lobby.preset.speed': 'スピード',
-  'lobby.preset.speedDesc': '20R · 選択乗換 · 自由建設 · 3ターン精算',
+  'lobby.preset.speedDesc': '20R · 強制乗換 · 自由建設 · 3ターン精算',
   'lobby.preset.hyper': 'ハイパー',
   'lobby.preset.hyperDesc': '逆回り · 選択乗換 · 敵対的買収 · 駅取引 · ±40%',
   'lobby.rulesModalBtn': '詳細ルール設定',

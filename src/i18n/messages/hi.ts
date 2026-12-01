@@ -70,7 +70,7 @@ export const HI_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'क्लासिक',
   'lobby.preset.classicDesc': 'मानक 30 राउंड · अनिवार्य इंटरचेंज · ज़ोन पूरा होने पर निर्माण',
   'lobby.preset.speed': 'स्पीड',
-  'lobby.preset.speedDesc': '20 राउंड · इंटरचेंज चुनें · मुक्त निर्माण · हर 3 बारी निपटान',
+  'lobby.preset.speedDesc': '20 राउंड · अनिवार्य इंटरचेंज · मुक्त निर्माण · हर 3 बारी निपटान',
   'lobby.preset.hyper': 'हाइपर',
   'lobby.preset.hyperDesc': 'वामावर्त · इंटरचेंज चुनें · अधिग्रहण · अदला-बदली · ±40% बाज़ार',
   'lobby.rulesModalBtn': 'विस्तृत नियम',

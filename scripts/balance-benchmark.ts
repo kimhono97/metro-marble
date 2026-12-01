@@ -29,6 +29,7 @@ import {
   GameSession,
   getPlayerNetWorth,
   HYPER_RULE_OVERRIDES,
+  MapGraph,
   PlayerAction,
   PlayerPort,
   PlayerView,
@@ -41,16 +42,32 @@ import type { CityMapSpec, GameState } from '../src/core';
 import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-type ScenarioId = 'classic' | 'speed' | 'hyper' | 'trade' | 'takeover';
+type ScenarioId =
+  | 'classic'
+  | 'speed'
+  | 'hyper'
+  | 'trade'
+  | 'takeover'
+  | 'speed-choice'
+  | 'speed-monopoly';
 
-/** Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes) */
+/**
+ * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes).
+ * `speed-choice` (Speed before P-017, with choice transfers) and `speed-monopoly` (Speed with
+ * Classic's monopoly build rule, to see what free build does in a 20-round game) are references,
+ * not lobby presets; they only run when asked for with --scenarios. (While P-017 was measured they
+ * were `speed` and `speed-forced-monopoly`, and today's `speed` was `speed-forced`.)
+ */
 const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
   classic: { preset: 'classic' },
   speed: SPEED_RULE_OVERRIDES,
   hyper: HYPER_RULE_OVERRIDES,
   trade: { preset: 'custom', enableTrade: true },
   takeover: { preset: 'custom', enableTakeover: true },
+  'speed-choice': { ...SPEED_RULE_OVERRIDES, transferMode: 'choice' },
+  'speed-monopoly': { ...SPEED_RULE_OVERRIDES, buildRule: 'monopoly' },
 };
+const DEFAULT_SCENARIOS: ScenarioId[] = ['classic', 'speed', 'hyper', 'trade', 'takeover'];
 
 const LADDER: AiDifficulty[] = ['beginner', 'weak', 'medium', 'strong'];
 const PLAYERS = [0, 1, 2, 3].map((i) => ({ id: `p${i}`, name: `P${i}`, color: '#888888' }));
@@ -71,7 +88,7 @@ function parseArgs(argv: string[]): Args {
   };
   const maps = (get('--maps') ?? 'seoul,moscow').split(',').map((s) => s.trim());
   for (const id of maps) getCityMapById(id); // throws on typos
-  const scenarios = (get('--scenarios') ?? Object.keys(SCENARIOS).join(',')).split(',') as ScenarioId[];
+  const scenarios = (get('--scenarios') ?? DEFAULT_SCENARIOS.join(',')).split(',') as ScenarioId[];
   for (const s of scenarios) if (!SCENARIOS[s]) throw new Error(`Unknown scenario: ${s}`);
   return {
     maps,
@@ -83,20 +100,95 @@ function parseArgs(argv: string[]): Args {
   };
 }
 
+/**
+ * Route-choice exposure (P-017), counted per turn start (PRE_ROLL, not suspended):
+ * - turns: turn starts seen
+ * - atJunction: turns that start where another line or direction leaves the station, i.e. where
+ *   the lobby's choice-transfer mode shows route chips. Counted in both transfer modes, so a
+ *   forced-transfer run still says how often a choice would have been offered.
+ * - offered: turns whose legal actions actually contain SET_ROUTE (choice mode only)
+ * - switched: of those, turns where the AI changed its route
+ * Decision load (any seat, any phase; a proxy for how much a preset asks of a player):
+ * - prompts: requests with more than one legal action (a real choice)
+ * - actions: actions taken other than ROLL / END_TURN / CHOOSE_HQ (taps beyond "roll")
+ * - buildTurns: turn starts whose PRE_ROLL offers BUILD_FACILITY
+ */
+interface RouteCounts {
+  turns: number;
+  atJunction: number;
+  offered: number;
+  switched: number;
+  prompts: number;
+  actions: number;
+  buildTurns: number;
+}
+const emptyRouteCounts = (): RouteCounts => ({
+  turns: 0,
+  atJunction: 0,
+  offered: 0,
+  switched: 0,
+  prompts: 0,
+  actions: 0,
+  buildTurns: 0,
+});
+
 /** Delegates to the AI except for the HQ pick, which is forced to a benchmark-assigned station */
 class ForcedHqPort implements PlayerPort {
   readonly id: string;
   readonly name: string;
   readonly kind: PlayerPort['kind'];
-  constructor(private readonly inner: LocalAiAdapter, private readonly hqStationId: string) {
+  private lastTurn = -1;
+  private switchedThisTurn = false;
+  constructor(
+    private readonly inner: LocalAiAdapter,
+    private readonly hqStationId: string,
+    private readonly map: CityMapSpec,
+    private readonly routes?: RouteCounts
+  ) {
     this.id = inner.id;
     this.name = inner.name;
     this.kind = inner.kind;
   }
-  requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction> {
+  async requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction> {
     const forced = legalActions.find((a) => a.type === 'CHOOSE_HQ' && a.stationId === this.hqStationId);
-    return forced ? Promise.resolve(forced) : this.inner.requestAction(view, legalActions);
+    if (forced) return forced;
+    const action = await this.inner.requestAction(view, legalActions);
+    if (this.routes) this.countRoute(view, legalActions, action, this.routes);
+    return action;
   }
+  private countRoute(view: PlayerView, legal: PlayerAction[], action: PlayerAction, routes: RouteCounts): void {
+    if (legal.length > 1) routes.prompts += 1;
+    if (action.type !== 'ROLL' && action.type !== 'END_TURN' && action.type !== 'CHOOSE_HQ') routes.actions += 1;
+    const me = view.players[view.deciderIndex];
+    if (view.phase !== 'PRE_ROLL' || view.deciderIndex !== view.activePlayerIndex || me.suspended || !me.stationId) {
+      return;
+    }
+    const offered = legal.some((a) => a.type === 'SET_ROUTE');
+    if (view.turnCount !== this.lastTurn) {
+      this.lastTurn = view.turnCount;
+      this.switchedThisTurn = false;
+      routes.turns += 1;
+      const arms = routeGraph(this.map, view.rules.loopDirection).getValidOutgoingArms(me.stationId);
+      if (arms.some((arm) => arm.lineId !== me.lineId || arm.dir !== me.dir)) routes.atJunction += 1;
+      if (offered) routes.offered += 1;
+      if (legal.some((a) => a.type === 'BUILD_FACILITY')) routes.buildTurns += 1;
+    }
+    if (action.type === 'SET_ROUTE' && !this.switchedThisTurn) {
+      this.switchedThisTurn = true;
+      routes.switched += 1;
+    }
+  }
+}
+
+const graphCache = new Map<string, MapGraph>();
+function routeGraph(map: CityMapSpec, dir: RuleOptions['loopDirection']): MapGraph {
+  const key = `${map.id}/${dir}`;
+  let g = graphCache.get(key);
+  if (!g) {
+    g = new MapGraph(map, dir);
+    graphCache.set(key, g);
+  }
+  return g;
 }
 
 /** Checkpoints for the "lead holds" metric, as fractions of the round limit */
@@ -127,11 +219,12 @@ async function playGame(
   rules: Partial<RuleOptions>,
   seats: AiDifficulty[],
   seed: number,
-  forcedHqs?: string[]
+  forcedHqs?: string[],
+  routes?: RouteCounts
 ): Promise<PlayedGame> {
   const ports: PlayerPort[] = seats.map((difficulty, i) => {
     const ai = new LocalAiAdapter({ id: `p${i}`, name: `P${i}`, difficulty, map });
-    return forcedHqs ? new ForcedHqPort(ai, forcedHqs[i]) : ai;
+    return forcedHqs ? new ForcedHqPort(ai, forcedHqs[i], map, routes) : ai;
   });
   const leaders: (number | null)[] = LEAD_CHECKPOINTS.map(() => null);
   // state.round becomes k + 1 once round k is complete; snapshot the leader at that moment
@@ -252,6 +345,8 @@ interface ScenarioResult {
   bankruptRate: number;
   /** Mirror series: share of games whose net-worth leader at a checkpoint won (`games` reached it) */
   leadHolds: { at: number; games: number; rate: number }[];
+  /** Mirror series: route-choice exposure per turn start (see RouteCounts) */
+  routes: RouteCounts;
 }
 
 async function runScenario(
@@ -271,6 +366,7 @@ async function runScenario(
   let bankrupt = 0;
   const leadReached = LEAD_CHECKPOINTS.map(() => 0);
   const leadHeld = LEAD_CHECKPOINTS.map(() => 0);
+  const routes = emptyRouteCounts();
 
   for (let g = 0; g < args.games; g++) {
     const hqs = map.hqCandidates;
@@ -280,7 +376,8 @@ async function runScenario(
       rules,
       ['medium', 'medium', 'medium', 'medium'],
       args.seed + g,
-      forced
+      forced,
+      routes
     );
     leaders.forEach((leader, i) => {
       if (leader === null) return;
@@ -342,6 +439,7 @@ async function runScenario(
       games: leadReached[i],
       rate: leadReached[i] ? leadHeld[i] / leadReached[i] : 0,
     })),
+    routes,
   };
 }
 
@@ -390,6 +488,23 @@ function printTable(results: ScenarioResult[], reference: string): void {
   console.log('\nTraffic extremes (busiest → quietest cells)');
   for (const r of results) {
     console.log(`  ${r.scenario.padEnd(8)} ${r.map.padEnd(8)} ${r.busiest.join(', ')}  …  ${r.quietest.join(', ')}`);
+  }
+  console.log('\nRoute choice (mirror series, per turn start: at a junction / SET_ROUTE offered / switched of offered)');
+  for (const r of results) {
+    const t = r.routes.turns || 1;
+    const switched = r.routes.offered ? pct(r.routes.switched / r.routes.offered) : '-';
+    console.log(
+      `  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} turns ${r.routes.turns}  junction ${pct(r.routes.atJunction / t)}` +
+        `  offered ${pct(r.routes.offered / t)}  switched ${switched}`
+    );
+  }
+  console.log('\nDecision load (mirror series, per turn start: prompts with a choice / actions beyond roll / build offered)');
+  for (const r of results) {
+    const t = r.routes.turns || 1;
+    console.log(
+      `  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} prompts ${(r.routes.prompts / t).toFixed(2)}` +
+        `  actions ${(r.routes.actions / t).toFixed(2)}  build offered ${pct(r.routes.buildTurns / t)}`
+    );
   }
 }
 

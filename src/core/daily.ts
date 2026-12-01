@@ -8,11 +8,13 @@
  * - Eras: a city added later joins the rotation on its `dailySince` date. Each such date starts
  *   a new era with its own block rotation over the cities present by then, so adding a city
  *   never changes the game of an earlier date; the first era keeps the original rotation.
- * - Rules (by UTC weekday): Mon–Fri Speed, Sat Speed + Trade, Sun Hyper.
+ * - Rules (by UTC weekday): Mon–Fri Speed, Sat Speed + Trade, Sun Hyper. When a preset changes,
+ *   `DAILY_RULE_CHANGES` keeps the old rules for dates before the change.
  * - Seed: hash of the version tag and the date.
  *
  * Changing any of this changes which game a date produces: bump `DAILY_CHALLENGE_VERSION`.
- * Adding a city with a future `dailySince` does not.
+ * Adding a city with a future `dailySince` does not, nor does a preset change recorded in
+ * `DAILY_RULE_CHANGES` with a future `since`.
  */
 import { shuffleArray } from './rng';
 import { HYPER_RULE_OVERRIDES, SPEED_RULE_OVERRIDES } from './rules';
@@ -85,10 +87,36 @@ function variantForDay(day: number): DailyRuleVariant {
   return 'speed';
 }
 
-export function dailyRulesForVariant(variant: DailyRuleVariant): Partial<RuleOptions> {
-  if (variant === 'hyper') return { ...HYPER_RULE_OVERRIDES };
-  if (variant === 'speedTrade') return { ...SPEED_RULE_OVERRIDES, enableTrade: true };
-  return { ...SPEED_RULE_OVERRIDES };
+/** A preset change from `since` (UTC date key) on; earlier dates of `variants` get `before` */
+export interface DailyRuleChange {
+  since: string;
+  variants: readonly DailyRuleVariant[];
+  before: Partial<RuleOptions>;
+}
+
+/**
+ * Preset changes the daily challenge has gone through, oldest first. Each `since` is a date after
+ * the release that ships the change (so cached older app versions do not meet it on the same date),
+ * and every date before it keeps the rules it was first played with.
+ */
+export const DAILY_RULE_CHANGES: readonly DailyRuleChange[] = [
+  // P-017: Speed switched from choice to forced transfers
+  { since: '2026-12-07', variants: ['speed', 'speedTrade'], before: { transferMode: 'choice' } },
+];
+
+export function dailyRulesForVariant(variant: DailyRuleVariant, date: string): Partial<RuleOptions> {
+  const rules: Partial<RuleOptions> =
+    variant === 'hyper'
+      ? { ...HYPER_RULE_OVERRIDES }
+      : variant === 'speedTrade'
+        ? { ...SPEED_RULE_OVERRIDES, enableTrade: true }
+        : { ...SPEED_RULE_OVERRIDES };
+  // Newest first, so a date before several changes ends up with the oldest rules
+  for (let i = DAILY_RULE_CHANGES.length - 1; i >= 0; i--) {
+    const change = DAILY_RULE_CHANGES[i];
+    if (date < change.since && change.variants.includes(variant)) Object.assign(rules, change.before);
+  }
+  return rules;
 }
 
 /** A city in the daily rotation: a bare id plays from the epoch, `dailySince` delays its entry */
@@ -171,7 +199,7 @@ export function getDailyChallenge(date: string, cities: readonly DailyCity[]): D
     version: DAILY_CHALLENGE_VERSION,
     mapId,
     variant,
-    rules: dailyRulesForVariant(variant),
+    rules: dailyRulesForVariant(variant, date),
     seed,
   };
 }
