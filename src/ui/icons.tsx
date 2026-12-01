@@ -78,6 +78,8 @@ import {
   VolumeX,
   X,
   Zap,
+  ZoomIn,
+  ZoomOut,
   type LucideIcon,
   WifiOff,
 } from 'lucide-react';
@@ -168,6 +170,8 @@ export const UI_ICONS = {
   modeMonorail: Train,
   modeBus: BusFront,
   modeFerry: Ship,
+  zoomIn: ZoomIn,
+  zoomOut: ZoomOut,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

@@ -434,6 +434,10 @@ export const TH_MESSAGES: MessageDict = {
   'chart.high': 'สูง',
   'chart.low': 'ต่ำ',
   'chart.close': 'ปิด',
+  'chart.zoomIn': 'ซูมเข้า',
+  'chart.zoomOut': 'ซูมออก',
+  'chart.zoomFit': 'แสดงทุกรอบ',
+  'chart.gestureHint': 'ลากเพื่อเลื่อน · บีบนิ้วหรือหมุนล้อเพื่อซูม · กดค้างหรือชี้เพื่อดูค่า · แตะสองครั้งเพื่อดูทั้งหมด',
 
   // Trade modal
   'trade.title': 'เจรจาแลกเปลี่ยนสถานี',

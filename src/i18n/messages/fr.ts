@@ -427,6 +427,10 @@ export const FR_MESSAGES: MessageDict = {
   'chart.high': 'Haut',
   'chart.low': 'Bas',
   'chart.close': 'Clôt.',
+  'chart.zoomIn': 'Zoom avant',
+  'chart.zoomOut': 'Zoom arrière',
+  'chart.zoomFit': 'Voir toutes les manches',
+  'chart.gestureHint': 'Glissez pour déplacer · pincez ou utilisez la molette pour zoomer · maintenez ou survolez pour les valeurs · double-touchez pour tout voir',
 
   // Trade modal
   'trade.title': 'Négociation d’échange de stations',

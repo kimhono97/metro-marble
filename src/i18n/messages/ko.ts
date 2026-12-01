@@ -429,6 +429,10 @@ export const KO_MESSAGES = {
   'chart.high': '고가',
   'chart.low': '저가',
   'chart.close': '종가',
+  'chart.zoomIn': '확대',
+  'chart.zoomOut': '축소',
+  'chart.zoomFit': '전체 라운드 보기',
+  'chart.gestureHint': '끌어서 이동 · 핀치나 휠로 확대 · 길게 누르거나 올려서 값 보기 · 두 번 탭하면 전체',
 
   // Trade modal
   'trade.title': '역 거래 협상',

@@ -437,6 +437,10 @@ export const AR_MESSAGES: MessageDict = {
   'chart.high': 'أعلى',
   'chart.low': 'أدنى',
   'chart.close': 'إغلاق',
+  'chart.zoomIn': 'تكبير',
+  'chart.zoomOut': 'تصغير',
+  'chart.zoomFit': 'عرض كل الجولات',
+  'chart.gestureHint': 'اسحب للتحريك · اقرص أو استخدم العجلة للتكبير · اضغط مطولًا أو مرّر المؤشر لرؤية القيم · انقر مرتين لعرض الكل',
 
   // Trade modal
   'trade.title': 'مفاوضة مبادلة المحطات',

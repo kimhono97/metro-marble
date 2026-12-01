@@ -427,6 +427,10 @@ export const DE_MESSAGES: MessageDict = {
   'chart.high': 'Hoch',
   'chart.low': 'Tief',
   'chart.close': 'Schl.',
+  'chart.zoomIn': 'Vergrößern',
+  'chart.zoomOut': 'Verkleinern',
+  'chart.zoomFit': 'Alle Runden zeigen',
+  'chart.gestureHint': 'Ziehen zum Verschieben · Pinch oder Mausrad zum Zoomen · Halten oder Zeigen für Werte · Doppeltippen für alles',
 
   // Trade modal
   'trade.title': 'Stationstausch verhandeln',

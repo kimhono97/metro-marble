@@ -427,6 +427,10 @@ export const ES_MESSAGES: MessageDict = {
   'chart.high': 'Máx',
   'chart.low': 'Mín',
   'chart.close': 'C',
+  'chart.zoomIn': 'Acercar',
+  'chart.zoomOut': 'Alejar',
+  'chart.zoomFit': 'Ver todas las rondas',
+  'chart.gestureHint': 'Arrastra para mover · pellizca o usa la rueda para ampliar · mantén pulsado o pasa el ratón para ver valores · doble toque para verlo todo',
 
   // Trade modal
   'trade.title': 'Negociación de estaciones',

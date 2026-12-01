@@ -427,6 +427,10 @@ export const JA_MESSAGES: MessageDict = {
   'chart.high': '高値',
   'chart.low': '安値',
   'chart.close': '終値',
+  'chart.zoomIn': '拡大',
+  'chart.zoomOut': '縮小',
+  'chart.zoomFit': '全ラウンドを表示',
+  'chart.gestureHint': 'ドラッグで移動 · ピンチ・ホイールで拡大 · 長押し・ホバーで値 · ダブルタップで全体',
 
   // Trade modal
   'trade.title': '駅取引交渉',

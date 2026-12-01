@@ -433,6 +433,10 @@ export const HI_MESSAGES: MessageDict = {
   'chart.high': 'H',
   'chart.low': 'L',
   'chart.close': 'C',
+  'chart.zoomIn': 'ज़ूम इन',
+  'chart.zoomOut': 'ज़ूम आउट',
+  'chart.zoomFit': 'सभी राउंड दिखाएँ',
+  'chart.gestureHint': 'खिसकाने के लिए खींचें · ज़ूम के लिए पिंच या स्क्रॉल · मान के लिए दबाए रखें या होवर करें · सब देखने के लिए दो बार टैप',
 
   // Trade modal
   'trade.title': 'स्टेशन अदला-बदली की बातचीत',

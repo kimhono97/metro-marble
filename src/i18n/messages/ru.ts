@@ -427,6 +427,10 @@ export const RU_MESSAGES: MessageDict = {
   'chart.high': 'Макс.',
   'chart.low': 'Мин.',
   'chart.close': 'Закр.',
+  'chart.zoomIn': 'Приблизить',
+  'chart.zoomOut': 'Отдалить',
+  'chart.zoomFit': 'Показать все раунды',
+  'chart.gestureHint': 'Тяните, чтобы сдвинуть · щипок или колесо — масштаб · удержание или наведение — значения · двойное касание — всё',
 
   // Trade modal
   'trade.title': 'Переговоры об обмене станциями',

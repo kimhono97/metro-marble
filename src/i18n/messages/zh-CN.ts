@@ -427,6 +427,10 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'chart.high': '最高',
   'chart.low': '最低',
   'chart.close': '收盘',
+  'chart.zoomIn': '放大',
+  'chart.zoomOut': '缩小',
+  'chart.zoomFit': '显示全部回合',
+  'chart.gestureHint': '拖动移动 · 双指或滚轮缩放 · 长按或悬停看数值 · 双击显示全部',
 
   // Trade modal
   'trade.title': '车站交易协商',

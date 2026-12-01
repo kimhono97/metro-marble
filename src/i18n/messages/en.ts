@@ -427,6 +427,10 @@ export const EN_MESSAGES: MessageDict = {
   'chart.high': 'H',
   'chart.low': 'L',
   'chart.close': 'C',
+  'chart.zoomIn': 'Zoom in',
+  'chart.zoomOut': 'Zoom out',
+  'chart.zoomFit': 'Show all rounds',
+  'chart.gestureHint': 'Drag to move · pinch or scroll to zoom · hold or hover for values · double-tap for all',
 
   // Trade modal
   'trade.title': 'Station Trade Negotiation',
