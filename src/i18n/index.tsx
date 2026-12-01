@@ -18,10 +18,11 @@ import { RU_MESSAGES } from './messages/ru';
 import { DE_MESSAGES } from './messages/de';
 import { HI_MESSAGES } from './messages/hi';
 import { ES_MESSAGES } from './messages/es';
+import { TH_MESSAGES } from './messages/th';
 
 export type { LocaleCode, MessageKey };
 
-/** All 9 supported locales enabled in the UI selector */
+/** All 10 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -32,6 +33,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'de', label: 'Deutsch' },
   { code: 'hi', label: 'हिन्दी' },
   { code: 'es', label: 'Español' },
+  { code: 'th', label: 'ไทย' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -44,6 +46,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   de: DE_MESSAGES,
   hi: HI_MESSAGES,
   es: ES_MESSAGES,
+  th: TH_MESSAGES,
 };
 
 export function translate(
@@ -178,6 +181,17 @@ export function formatCurrency(
     return `${sign}${symbol}${fmt(Math.round(absVal))}`;
   }
 
+  if (locale === 'th') {
+    // Thai convention: symbol first, ล้าน (10^6) with grouped digits ("฿120 ล้าน", "฿3,000 ล้าน");
+    // below a million the full grouped amount ("฿500,000"). Latin digits, as Thai UIs use them.
+    const fmt = (n: number) => n.toLocaleString('th-TH');
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${symbol}${fmt(m)} ล้าน`;
+    }
+    return `${sign}${symbol}${fmt(Math.round(absVal))}`;
+  }
+
   const eokUnit =
     locale === 'ja' ? '億' : locale === 'zh-CN' ? '亿' : locale === 'zh-TW' ? '億' : '억';
   const manUnit =
@@ -302,6 +316,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('de')) return 'de';
   if (lower.startsWith('hi')) return 'hi';
   if (lower.startsWith('es')) return 'es';
+  if (lower.startsWith('th')) return 'th';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||

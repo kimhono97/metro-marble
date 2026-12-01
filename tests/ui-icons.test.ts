@@ -7,6 +7,8 @@ import { ZH_TW_MESSAGES } from '../src/i18n/messages/zh-TW';
 import { RU_MESSAGES } from '../src/i18n/messages/ru';
 import { DE_MESSAGES } from '../src/i18n/messages/de';
 import { HI_MESSAGES } from '../src/i18n/messages/hi';
+import { ES_MESSAGES } from '../src/i18n/messages/es';
+import { TH_MESSAGES } from '../src/i18n/messages/th';
 
 /**
  * UI icons are SVG components (src/ui/icons.tsx) rendered next to translated text.
@@ -22,6 +24,8 @@ const CATALOGS: Record<string, Record<string, string>> = {
   ru: RU_MESSAGES,
   de: DE_MESSAGES,
   hi: HI_MESSAGES,
+  es: ES_MESSAGES,
+  th: TH_MESSAGES,
 };
 
 const PICTOGRAPHIC = /\p{Extended_Pictographic}/u;

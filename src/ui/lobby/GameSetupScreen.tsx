@@ -146,6 +146,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'Ferrocarril Urbano',
     aiPool: ['Metro Central', 'Expreso Urbano', 'Tránsito Metropolitano', 'Ferrocarril Urbano', 'Línea Circular', 'Metro Celeste'],
   },
+  th: {
+    defaultHuman: 'เมโทรทรานซิต',
+    defaultGuest: 'ซิตี้เรล',
+    aiPool: ['เซ็นทรัลเมโทร', 'เมโทรเอ็กซ์เพรส', 'เออร์เบินทรานซิต', 'ซิตี้เรล', 'สายวงแหวน', 'สกายเมโทร'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {

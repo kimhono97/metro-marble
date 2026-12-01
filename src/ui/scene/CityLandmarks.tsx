@@ -652,6 +652,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'N Seoul Tower',
     hi: 'एन सियोल टावर',
     es: 'Torre N de Seúl',
+    th: 'หอคอยเอ็นโซล',
   },
   lotte_tower: {
     ko: '롯데월드타워',
@@ -663,6 +664,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Lotte World Tower',
     hi: 'लोटे वर्ल्ड टावर',
     es: 'Lotte World Tower',
+    th: 'ล็อตเต้เวิลด์ทาวเวอร์',
   },
   gwanghwamun: {
     ko: '광화문',
@@ -674,6 +676,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Gwanghwamun',
     hi: 'ग्वांगह्वामुन',
     es: 'Gwanghwamun',
+    th: 'ประตูควังฮวามุน',
   },
   kokyo: {
     ko: '고쿄(황거)',
@@ -685,6 +688,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Kaiserpalast',
     hi: 'इंपीरियल पैलेस',
     es: 'Palacio Imperial',
+    th: 'พระราชวังหลวงโตเกียว',
   },
   tokyo_tower: {
     ko: '도쿄타워',
@@ -696,6 +700,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Tokyo Tower',
     hi: 'टोक्यो टावर',
     es: 'Torre de Tokio',
+    th: 'โตเกียวทาวเวอร์',
   },
   skytree: {
     ko: '도쿄 스카이트리',
@@ -707,6 +712,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Tokyo Skytree',
     hi: 'टोक्यो स्काईट्री',
     es: 'Tokyo Skytree',
+    th: 'โตเกียวสกายทรี',
   },
   forbidden_city: {
     ko: '자금성',
@@ -718,6 +724,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Verbotene Stadt',
     hi: 'फ़ॉरबिडन सिटी',
     es: 'Ciudad Prohibida',
+    th: 'พระราชวังต้องห้าม',
   },
   temple_of_heaven: {
     ko: '천단(기년전)',
@@ -729,6 +736,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Himmelstempel',
     hi: 'टेम्पल ऑफ़ हेवन',
     es: 'Templo del Cielo',
+    th: 'หอฟ้าเทียนถาน',
   },
   st_basils: {
     ko: '성 바실리 대성당',
@@ -740,6 +748,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Basilius-Kathedrale',
     hi: 'सेंट बेसिल कैथेड्रल',
     es: 'Catedral de San Basilio',
+    th: 'มหาวิหารเซนต์บาซิล',
   },
   msu_tower: {
     ko: '모스크바 국립대',
@@ -751,6 +760,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Lomonossow-Uni',
     hi: 'मॉस्को स्टेट यूनिवर्सिटी',
     es: 'Universidad de Moscú',
+    th: 'มหาวิทยาลัยแห่งรัฐมอสโก',
   },
   marina_bay_sands: {
     ko: '마리나 베이 샌즈',
@@ -762,6 +772,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Marina Bay Sands',
     hi: 'मरीना बे सैंड्स',
     es: 'Marina Bay Sands',
+    th: 'มารีนาเบย์แซนส์',
   },
   supertrees: {
     ko: '슈퍼트리 그로브',
@@ -773,6 +784,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Supertree Grove',
     hi: 'सुपरट्री ग्रोव',
     es: 'Supertree Grove',
+    th: 'ซูเปอร์ทรีโกรฟ',
   },
   big_ben: {
     ko: '빅벤',
@@ -784,6 +796,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Big Ben',
     hi: 'बिग बेन',
     es: 'Big Ben',
+    th: 'บิ๊กเบน',
   },
   london_eye: {
     ko: '런던아이',
@@ -795,6 +808,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'London Eye',
     hi: 'लंदन आई',
     es: 'London Eye',
+    th: 'ลอนดอนอาย',
   },
   brandenburg_gate: {
     ko: '브란덴부르크 문',
@@ -806,6 +820,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Brandenburger Tor',
     hi: 'ब्रांडेनबुर्ग गेट',
     es: 'Puerta de Brandeburgo',
+    th: 'ประตูบรันเดินบวร์ค',
   },
   fernsehturm: {
     ko: '베를린 TV탑',
@@ -817,6 +832,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Fernsehturm',
     hi: 'बर्लिन टीवी टावर',
     es: 'Torre de TV de Berlín',
+    th: 'หอโทรทัศน์เบอร์ลิน',
   },
   india_gate: {
     ko: '인디아 게이트',
@@ -828,6 +844,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'India Gate',
     hi: 'इंडिया गेट',
     es: 'Puerta de la India',
+    th: 'ประตูอินเดีย',
   },
   red_fort: {
     ko: '붉은 요새',
@@ -839,6 +856,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Rotes Fort',
     hi: 'लाल क़िला',
     es: 'Fuerte Rojo',
+    th: 'ป้อมแดง',
   },
   palacio_real: {
     ko: '마드리드 왕궁',
@@ -850,6 +868,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Königspalast',
     hi: 'रॉयल पैलेस',
     es: 'Palacio Real',
+    th: 'พระราชวังหลวงมาดริด',
   },
   puerta_de_alcala: {
     ko: '알칼라 문',
@@ -861,6 +880,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Puerta de Alcalá',
     hi: 'पुएर्ता दे अल्काला',
     es: 'Puerta de Alcalá',
+    th: 'ประตูอัลกาลา',
   },
   empire_state: {
     ko: '엠파이어 스테이트 빌딩',
@@ -872,6 +892,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Empire State Building',
     hi: 'एम्पायर स्टेट बिल्डिंग',
     es: 'Empire State Building',
+    th: 'ตึกเอ็มไพร์สเตต',
   },
   brooklyn_bridge: {
     ko: '브루클린 다리',
@@ -883,6 +904,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Brooklyn Bridge',
     hi: 'ब्रुकलिन ब्रिज',
     es: 'Puente de Brooklyn',
+    th: 'สะพานบรุกลิน',
   },
 };
 

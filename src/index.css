@@ -11,28 +11,35 @@
   --safe-left: env(safe-area-inset-left, 0px);
   /* Height left between the insets; tall modals cap at it so they never reach under the status bar */
   --safe-view-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
-  --font-sans: 'Noto Sans KR', 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans KR', 'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   font-family: var(--font-sans);
 }
 
 html:lang(ja) {
-  --font-sans: 'Noto Sans JP', 'Noto Sans', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans JP', 'Noto Sans', 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 html:lang(en) {
-  --font-sans: 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 html:lang(zh-CN) {
-  --font-sans: 'Noto Sans SC', 'Noto Sans', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans SC', 'Noto Sans', 'Noto Sans TC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Devanagari', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 html:lang(zh-TW) {
-  --font-sans: 'Noto Sans TC', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans TC', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Devanagari', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 html:lang(hi) {
-  --font-sans: 'Noto Sans Devanagari', 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Noto Sans Devanagari', 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+}
+
+/* Thai: Noto Sans Thai (loopless, matches the Noto Sans family); Google Fonts' unicode-range
+   means it only downloads once Thai text is on screen. Browsers break Thai lines at word
+   boundaries with their own dictionaries, so no break-all here. */
+html:lang(th) {
+  --font-sans: 'Noto Sans Thai', 'Noto Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
 }
 
 button,
