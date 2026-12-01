@@ -4,7 +4,8 @@ How to add a new city to Metro Marble, distilled from the Seoul → Berlin maps.
 invariants; this guide holds the workflow, the design rules behind them, and what went wrong
 before. Read AGENTS.md and docs/ARCHITECTURE.md first. Use the most recent map as the worked
 example (Berlin: `src/maps/berlin/`, commits `b1614e7` → `4f2b4dd`, including a new locale; New
-York: `src/maps/newyork/`, a stitched ring with no new locale).
+York: `src/maps/newyork/` and Mexico City: `src/maps/mexicocity/`, stitched rings with no new
+locale; Bangkok: `src/maps/bangkok/`, a self-crossing loop with a new locale).
 
 ---
 
@@ -35,9 +36,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York |
-|---|---|---|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York | Mexico City | Bangkok |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 | 0.80 / 21.5 | 0.38 / 23 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -75,7 +76,11 @@ add dots but widen the board.
   Berlin's go-to-hub card points at Alexanderplatz, not the Hauptbahnhof).
 - **Stitched ring**: keep it one `isLoop` line and list its real lines as render-only `segments`
   (`from` station, name, official colour); the scene, full map, inspector badges and route chips
-  then draw and name each stretch separately (New York 7 · G · A/C, `src/ui/lineSegments.ts`).
+  then draw and name each stretch separately (New York 7 · G · A/C, Mexico City 7 · 6 · 5 · 9,
+  `src/ui/lineSegments.ts`).
+- **Self-crossing loop** (Bangkok's ρ-shaped Blue Line): only the closed loop is `isLoop`; the tail
+  beyond the crossing station is a separate non-loop line ending there, so no engine change is
+  needed. A river boat service can be a crossing line like any other (Bangkok's Chao Phraya boat).
 - **City craft outside the map module** (tests enforce these): two decorative 3D landmarks in
   `CITY_LANDMARKS` with `LANDMARK_NAMES` in every locale (`src/ui/scene/CityLandmarks.tsx`, each
   ≥ 1.0 from a cell), a night accent in `CITY_NIGHT_ACCENT` (`sceneAtmosphere.ts`) distinct from
@@ -148,8 +153,8 @@ Peking; local transliteration rules such as Duden for Russian).
   replay (and each ranking entry's `hqStationId`), whole-map readability.
 - `tests/map-i18n.test.ts`: the city in the "localized in full" list, real brands, currency format
   for a new locale. `tests/bgm.test.ts` covers the acts once the map points at them.
-- `npm test` and `npm run build`. The build must not warn: the app chunk is ~450 kB, `maps` ~530 kB
-  and the manual loads on demand. Split, do not raise the limit (AGENTS.md §2.7).
+- `npm test` and `npm run build`. The build must not warn: the app chunk is ~610 kB, each city has its
+  own `maps-<city>` chunk (50–95 kB) and the manual loads on demand. Split, do not raise the limit (AGENTS.md §2.7).
 - User-visible text includes `aria-label` and `title` (ISS-048 was a hardcoded manual button).
 - QA, kept under `docs/qa/` and never committed:
   - `node scripts/qa-map-spots.mjs <dir> --map <id> --lang <code> <names…>` — take the "before"
@@ -177,7 +182,9 @@ Peking; local transliteration rules such as Duden for Russian).
   duplicate-coordinate errors against Wikipedia (Singapore Sungei Bedok).
 - **OpenStreetMap** (ODbL): fetch waterways with Overpass (back off and retry when busy), chain the
   ways, simplify with Douglas–Peucker (~0.0006°); locks can split a river into two chains. Credit
-  in code comments and the map's `attributions`.
+  in code comments and the map's `attributions`. For a relation's geometry (Chapultepec's lakes),
+  query the relation itself with `out geom`; `out tags geom` on a bbox query returns relations
+  without member geometry.
 - **Background runs**: use the tool's background mode; a shell `&` dies with the shell.
 - **Missing `tsx`**: if `node_modules/.bin` vanished (another session's worktree cleanup once wiped
   it), run `npm rebuild`. Never junction `node_modules` into a temporary worktree.
@@ -194,6 +201,15 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **Bangkok** (v0.11.0 with `th`): MRT Blue Line loop (24 cells + 8 dots, crossing itself at Tha
+  Phra) with the Tha Phra–Bang Wa tail as its own line + BTS Sukhumvit, BTS Silom, Airport Rail
+  Link and the Chao Phraya Express Boat; 45 cells / 17 dots, Chao Phraya River. Dates in the Thai
+  UI use the Buddhist era. Open: boat pier data (ISS-067), native review of Thai names (ISS-068),
+  Hyper ladder (ISS-069).
+- **Mexico City** (v0.11.0, no new locale): L7 · L6 · L5 · L9 ring stitched at Tacubaya, El
+  Rosario, Instituto del Petróleo and Pantitlán (37 ring stops: 26 cells + 11 dots) + Lines 1, 2,
+  3, 4, 8 and B (B ends at Guerrero; the Buenavista dead end is cut); 45 cells / 36 dots,
+  Chapultepec lakes. Developed rents at 80% (ISS-064).
 - **New York** (v0.10.0, no new locale): 7 · G · A/C ring stitched at Times Sq, Court Sq and
   Hoyt–Schermerhorn (28 ring stops) + Lexington, Broadway, 6th Av, 7th Av, L, J/Z and the East River
   ferry; 44 cells / 15 dots. Station-level notes in CITY_CANDIDATES.md and the design in the commit
@@ -204,9 +220,6 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   inner Phase 4 section are still to open (ISS-052).
 
 **Globe pins: possible now**
-- **Mexico City**: L7 (Tacubaya → El Rosario) + L6 (El Rosario → Instituto del Petróleo) + L5
-  (→ Pantitlán) + L9 (→ Tacubaya), about 36 ring stations. Crossing inside: L1 (Tacubaya–Pantitlán,
-  modernised and fully reopened 2025-11-16), L2, L3, L4, L8, LB. `es` exists. Four ring colours.
 - **Paris**: Lines 2 and 6 meet only at Charles de Gaulle–Étoile and Nation — the cleanest stitch
   (Porte Dauphine stub cut). 200+ nodes inside need heavy trimming; Seine islands; needs `fr`; the
   French edition of the original board game uses Paris streets.
@@ -221,11 +234,6 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 - **San Francisco**: F Market & Wharves streetcar (Market St → Embarcadero → Fisherman's Wharf) +
   Powell cable cars (Bay St → Powell & Market). The California St cable car crosses inside. Small
   board. `en`.
-- **Bangkok** (pin added 2026-11-30): MRT Blue Line, a real single loop since 2020 (32 loop
-  stations, crossing itself at Tha Phra), with the Lak Song tail. Inside: BTS Sukhumvit (Mo Chit–
-  Asok), BTS Silom (Siam–Sala Daeng–Bang Wa, closed by the Blue tail at Bang Wa), Airport Rail
-  Link; Chao Phraya crossings. Purple Line south (via Sam Yot) is due 2030, Orange East late 2027.
-  Needs `th` (Thai script, line breaking, Buddhist-era dates in `Intl`).
 - **Istanbul**: M2 (Yenikapı → Taksim) + F1 funicular (→ Kabataş) + Bosphorus ferry (→ Üsküdar) +
   Marmaray (→ Sirkeci → Yenikapı). The T1 tram crosses inside. Small board; needs `tr`.
 

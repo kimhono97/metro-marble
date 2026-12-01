@@ -9,7 +9,7 @@ before the design gate, and treat items marked **unconfirmed** as open questions
 
 ---
 
-## Sizing reference (shipped maps, 2026-11-30)
+## Sizing reference (shipped maps, 2026-12-01)
 
 | Map | Cells | Dots | Zones | Loop (cells / dots) |
 |---|---|---|---|---|
@@ -22,6 +22,9 @@ before the design gate, and treat items marked **unconfirmed** as open questions
 | Berlin | 47 | 76 | 13 | 21 / 6 |
 | Delhi | 46 | 50 | 13 | 27 / 15 |
 | Madrid | 42 | 31 | 12 | 19 / 9 |
+| New York | 44 | 15 | 12 | 25 / 3 |
+| Mexico City | 45 | 36 | 13 | 26 / 11 |
+| Bangkok | 45 | 17 | 13 | 24 / 8 |
 
 What a board needs, read from this table:
 
@@ -30,7 +33,7 @@ What a board needs, read from this table:
   so cells and dots trade freely — but only within the stops that exist. A network with fewer than
   about 45 usable stops cannot reach 42 cells and still keep dots for movement (Copenhagen, ~35).
 - **Loop length in steps (cells + dots): 27 or more** on every primary loop so far (London 27,
-  Madrid 28, Tokyo 30). Short inner loops (Moscow, Beijing: 12–18) only work as a second loop.
+  Madrid 28, New York 28, Tokyo 30, Bangkok 32, Mexico City 37). Short inner loops (Moscow, Beijing: 12–18) only work as a second loop.
   A ring shorter than that crowds the six HQs and makes laps very short.
 - **Promotion cannot add stops on a chord.** A crossing line with no stop between two ring
   stations stays a single step whatever we promote.
