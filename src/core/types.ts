@@ -149,6 +149,7 @@ export type BgmThemeId =
   | 'delhi'
   | 'madrid'
   | 'newyork'
+  | 'mexicocity'
   | 'default'
   | 'tokyoA'
   | 'tokyoB'
@@ -179,7 +180,10 @@ export type BgmThemeId =
   | 'madridC'
   | 'newyorkA'
   | 'newyorkB'
-  | 'newyorkC';
+  | 'newyorkC'
+  | 'mexicocityA'
+  | 'mexicocityB'
+  | 'mexicocityC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

@@ -106,6 +106,15 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 1174.66, offset: 0.25, duration: 0.32, gain: 0.16 },
     { wave: 'triangle', freq: 392.0, offset: 0.25, duration: 0.28, gain: 0.05 },
   ],
+
+  // Mexico City: marimba (Chiapas) tremolo on G5, then C6 and E6 over a soft C5
+  mexicocity: [
+    { wave: 'triangle', freq: 783.99, offset: 0.0, duration: 0.06, gain: 0.11 },
+    { wave: 'triangle', freq: 783.99, offset: 0.06, duration: 0.06, gain: 0.12 },
+    { wave: 'sine', freq: 1046.5, offset: 0.13, duration: 0.14, gain: 0.15 },
+    { wave: 'sine', freq: 1318.51, offset: 0.26, duration: 0.32, gain: 0.16 },
+    { wave: 'triangle', freq: 523.25, offset: 0.26, duration: 0.3, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
