@@ -15,6 +15,7 @@ export const MEXICOCITY_MAP_I18N: LocalizedText<{
   hi: { name: 'मेक्सिको सिटी', subtitle: 'लाइन 7 · 6 · 5 · 9 रिंग + 6 लाइनें · 45 स्टेशन', currencyUnit: 'करोड़' },
   es: { name: 'Ciudad de México', subtitle: 'Anillo de las Líneas 7 · 6 · 5 · 9 + 6 líneas · 45 estaciones', currencyUnit: 'M' },
   th: { name: 'เม็กซิโกซิตี', subtitle: 'วงแหวนสาย 7 · 6 · 5 · 9 + 6 สาย · 45 สถานี', currencyUnit: 'ล้าน' },
+  fr: { name: 'Mexico', subtitle: 'Anneau des lignes 7 · 6 · 5 · 9 + 6 lignes · 45 stations', currencyUnit: 'M' },
 };
 
 // Strictly fictional operators (never STC / Metro CDMX, Metrobús, Tren Ligero, Cablebús, Tren
@@ -110,6 +111,15 @@ export const MEXICOCITY_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'อาเวเวเตแทรมเวย์', 'เซียร์รามาเดรไลน์', 'ฆาการันดาทรานซิต', 'โปโปกาเตเปตล์เรล',
     ],
   },
+  fr: {
+    defaultHuman: 'Rail Aztèque',
+    defaultGuest: 'Tenoch Transit',
+    aiPool: [
+      'Tenoch Transit', 'Ligne Anáhuac', 'Quetzal Express', 'Zócalo Électrique',
+      'Reforma Express', 'Chemin de fer Tláloc', 'Mariachi Rail', 'Coyoacán Mobilité',
+      'Tramway Ahuehuete', 'Ligne Sierra Madre', 'Jacaranda Transit', 'Rail Popocatépetl',
+    ],
+  },
 };
 
 export const MEXICOCITY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -123,6 +133,7 @@ export const MEXICOCITY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = 
   hi: { A: 'सोन हारोचो और हुआपांगो', B: 'कुम्बिया सोनिदेरा', C: 'मारियाची ब्रास कुम्बिया फिनाले' },
   es: { A: 'Son jarocho y huapango', B: 'Cumbia sonidera', C: 'Final de cumbia con metales de mariachi' },
   th: { A: 'ซนฆาโรโชและวาปังโก', B: 'คุมเบียโซนิเดรา', C: 'ฟินาเลคุมเบียเครื่องเป่ามาเรียชี' },
+  fr: { A: 'Son jarocho et huapango', B: 'Cumbia sonidera', C: 'Final cumbia aux cuivres mariachi' },
 };
 
 export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -137,6 +148,7 @@ export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
     hi: 'चापुल्तेपेक झील',
     es: 'Lago de Chapultepec',
     th: 'ทะเลสาบชาปุลเตเปก',
+    fr: 'Lac de Chapultepec',
   },
   lago_mayor: {
     ko: '차풀테펙 대호수',
@@ -149,6 +161,7 @@ export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
     hi: 'चापुल्तेपेक बड़ी झील',
     es: 'Lago Mayor de Chapultepec',
     th: 'ทะเลสาบใหญ่ชาปุลเตเปก',
+    fr: 'Grand lac de Chapultepec',
   },
 };
 
@@ -164,6 +177,7 @@ const lineName = (n: string): LocalizedText<string> => ({
   hi: `लाइन ${n}`,
   es: `Línea ${n}`,
   th: `สาย ${n}`,
+  fr: `Ligne ${n}`,
 });
 
 export const MEXICOCITY_LINE_I18N: Record<string, LocalizedText<string>> = {
@@ -178,6 +192,7 @@ export const MEXICOCITY_LINE_I18N: Record<string, LocalizedText<string>> = {
     hi: 'रिंग (लाइन 7 · 6 · 5 · 9)',
     es: 'Anillo (Líneas 7 · 6 · 5 · 9)',
     th: 'วงแหวน (สาย 7 · 6 · 5 · 9)',
+    fr: 'Anneau (lignes 7 · 6 · 5 · 9)',
   },
   L1: lineName('1'),
   L2: lineName('2'),
@@ -196,24 +211,24 @@ export const MEXICOCITY_SEGMENT_I18N: Record<string, LocalizedText<string>> = {
 };
 
 export const MEXICOCITY_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '인두스트리알 바예호', en: 'Industrial Vallejo', ja: 'インドゥストリアル・バジェホ', 'zh-CN': '巴列霍工业区', 'zh-TW': '巴列霍工業區', ru: 'Индустриаль-Вальехо', de: 'Industrial Vallejo', hi: 'इंडस्ट्रियल बायेहो', es: 'Industrial Vallejo', th: 'อินดุสเตรียลบาเยโฆ' },
-  B: { ko: '아스카포찰코', en: 'Azcapotzalco', ja: 'アスカポツァルコ', 'zh-CN': '阿斯卡波察尔科', 'zh-TW': '阿斯卡波察爾科', ru: 'Аскапоцалько', de: 'Azcapotzalco', hi: 'आस्कापोत्साल्को', es: 'Azcapotzalco', th: 'อัซกาโปตซัลโก' },
-  C: { ko: '리오 콘술라도', en: 'Río Consulado', ja: 'リオ・コンスラド', 'zh-CN': '康苏拉多河', 'zh-TW': '康蘇拉多河', ru: 'Рио-Консуладо', de: 'Río Consulado', hi: 'रियो कॉन्सुलादो', es: 'Río Consulado', th: 'รีโอกอนซูลาโด' },
-  D: { ko: '판티틀란·푸에르토 아에레오', en: 'Pantitlán · Puerto Aéreo', ja: 'パンティトラン・プエルト・アエレオ', 'zh-CN': '潘蒂特兰·机场区', 'zh-TW': '潘蒂特蘭·機場區', ru: 'Пантитлан · Пуэрто-Аэрео', de: 'Pantitlán · Puerto Aéreo', hi: 'पांतितलान · पुएर्तो आएरेओ', es: 'Pantitlán · Puerto Aéreo', th: 'ปันติตลัน · ปูเอร์โตอาเอเรโอ' },
-  E: { ko: '막달레나 미시우카', en: 'Magdalena Mixiuhca', ja: 'マグダレナ・ミシウカ', 'zh-CN': '马格达莱纳·米修卡', 'zh-TW': '馬格達萊納·米修卡', ru: 'Магдалена-Мишиука', de: 'Magdalena Mixiuhca', hi: 'माग्दालेना मिशिउका', es: 'Magdalena Mixiuhca', th: 'มักดาเลนามิชิอุกา' },
-  F: { ko: '테피토·라 메르세드', en: 'Tepito · La Merced', ja: 'テピート・ラ・メルセド', 'zh-CN': '特皮托·梅塞德', 'zh-TW': '特皮托·梅塞德', ru: 'Тепито · Ла-Мерсед', de: 'Tepito · La Merced', hi: 'तेपीतो · ला मेर्सेद', es: 'Tepito · La Merced', th: 'เตปีโต · ลาเมร์เซด' },
-  G: { ko: '타쿠바·포포틀라', en: 'Tacuba · Popotla', ja: 'タクバ・ポポトラ', 'zh-CN': '塔库巴·波波特拉', 'zh-TW': '塔庫巴·波波特拉', ru: 'Такуба · Попотла', de: 'Tacuba · Popotla', hi: 'टाकुबा · पोपोतला', es: 'Tacuba · Popotla', th: 'ตากูบา · โปโปตลา' },
-  H: { ko: '틀라텔롤코·라 라사', en: 'Tlatelolco · La Raza', ja: 'トラテロルコ・ラ・ラサ', 'zh-CN': '特拉特洛尔科·拉拉萨', 'zh-TW': '特拉特洛爾科·拉拉薩', ru: 'Тлателолько · Ла-Раса', de: 'Tlatelolco · La Raza', hi: 'त्लातेलोल्को · ला रासा', es: 'Tlatelolco · La Raza', th: 'ตลาเตโลลโก · ลาราซา' },
-  I: { ko: '독토레스·오브레라', en: 'Doctores · Obrera', ja: 'ドクトレス・オブレラ', 'zh-CN': '多克托雷斯·奥布雷拉', 'zh-TW': '多克托雷斯·奧布雷拉', ru: 'Докторес · Обрера', de: 'Doctores · Obrera', hi: 'दोक्तोरेस · ओब्रेरा', es: 'Doctores · Obrera', th: 'ดอกโตเรส · โอเบรรา' },
-  J: { ko: '로마·콘데사', en: 'Roma · Condesa', ja: 'ローマ・コンデサ', 'zh-CN': '罗马·孔德萨', 'zh-TW': '羅馬·孔德薩', ru: 'Рома · Кондеса', de: 'Roma · Condesa', hi: 'रोमा · कोंदेसा', es: 'Roma · Condesa', th: 'โรมา · กอนเดซา' },
-  K: { ko: '폴랑코', en: 'Polanco', ja: 'ポランコ', 'zh-CN': '波兰科', 'zh-TW': '波蘭科', ru: 'Поланко', de: 'Polanco', hi: 'पोलांको', es: 'Polanco', th: 'โปลังโก' },
-  L: { ko: '레포르마·알라메다', en: 'Reforma · Alameda', ja: 'レフォルマ・アラメダ', 'zh-CN': '改革大道·阿拉梅达', 'zh-TW': '改革大道·阿拉梅達', ru: 'Реформа · Аламеда', de: 'Reforma · Alameda', hi: 'रेफ़ॉर्मा · आलामेदा', es: 'Reforma · Alameda', th: 'เรฟอร์มา · อาลาเมดา' },
-  M: { ko: '센트로 이스토리코', en: 'Centro Histórico', ja: '歴史地区(セントロ・イストリコ)', 'zh-CN': '历史中心', 'zh-TW': '歷史中心', ru: 'Исторический центр', de: 'Centro Histórico', hi: 'ऐतिहासिक केंद्र', es: 'Centro Histórico', th: 'ย่านประวัติศาสตร์ (เซนโตรอิสโตริโก)' },
+  A: { ko: '인두스트리알 바예호', en: 'Industrial Vallejo', ja: 'インドゥストリアル・バジェホ', 'zh-CN': '巴列霍工业区', 'zh-TW': '巴列霍工業區', ru: 'Индустриаль-Вальехо', de: 'Industrial Vallejo', hi: 'इंडस्ट्रियल बायेहो', es: 'Industrial Vallejo', th: 'อินดุสเตรียลบาเยโฆ', fr: 'Industrial Vallejo' },
+  B: { ko: '아스카포찰코', en: 'Azcapotzalco', ja: 'アスカポツァルコ', 'zh-CN': '阿斯卡波察尔科', 'zh-TW': '阿斯卡波察爾科', ru: 'Аскапоцалько', de: 'Azcapotzalco', hi: 'आस्कापोत्साल्को', es: 'Azcapotzalco', th: 'อัซกาโปตซัลโก', fr: 'Azcapotzalco' },
+  C: { ko: '리오 콘술라도', en: 'Río Consulado', ja: 'リオ・コンスラド', 'zh-CN': '康苏拉多河', 'zh-TW': '康蘇拉多河', ru: 'Рио-Консуладо', de: 'Río Consulado', hi: 'रियो कॉन्सुलादो', es: 'Río Consulado', th: 'รีโอกอนซูลาโด', fr: 'Río Consulado' },
+  D: { ko: '판티틀란·푸에르토 아에레오', en: 'Pantitlán · Puerto Aéreo', ja: 'パンティトラン・プエルト・アエレオ', 'zh-CN': '潘蒂特兰·机场区', 'zh-TW': '潘蒂特蘭·機場區', ru: 'Пантитлан · Пуэрто-Аэрео', de: 'Pantitlán · Puerto Aéreo', hi: 'पांतितलान · पुएर्तो आएरेओ', es: 'Pantitlán · Puerto Aéreo', th: 'ปันติตลัน · ปูเอร์โตอาเอเรโอ', fr: 'Pantitlán · Puerto Aéreo' },
+  E: { ko: '막달레나 미시우카', en: 'Magdalena Mixiuhca', ja: 'マグダレナ・ミシウカ', 'zh-CN': '马格达莱纳·米修卡', 'zh-TW': '馬格達萊納·米修卡', ru: 'Магдалена-Мишиука', de: 'Magdalena Mixiuhca', hi: 'माग्दालेना मिशिउका', es: 'Magdalena Mixiuhca', th: 'มักดาเลนามิชิอุกา', fr: 'Magdalena Mixiuhca' },
+  F: { ko: '테피토·라 메르세드', en: 'Tepito · La Merced', ja: 'テピート・ラ・メルセド', 'zh-CN': '特皮托·梅塞德', 'zh-TW': '特皮托·梅塞德', ru: 'Тепито · Ла-Мерсед', de: 'Tepito · La Merced', hi: 'तेपीतो · ला मेर्सेद', es: 'Tepito · La Merced', th: 'เตปีโต · ลาเมร์เซด', fr: 'Tepito · La Merced' },
+  G: { ko: '타쿠바·포포틀라', en: 'Tacuba · Popotla', ja: 'タクバ・ポポトラ', 'zh-CN': '塔库巴·波波特拉', 'zh-TW': '塔庫巴·波波特拉', ru: 'Такуба · Попотла', de: 'Tacuba · Popotla', hi: 'टाकुबा · पोपोतला', es: 'Tacuba · Popotla', th: 'ตากูบา · โปโปตลา', fr: 'Tacuba · Popotla' },
+  H: { ko: '틀라텔롤코·라 라사', en: 'Tlatelolco · La Raza', ja: 'トラテロルコ・ラ・ラサ', 'zh-CN': '特拉特洛尔科·拉拉萨', 'zh-TW': '特拉特洛爾科·拉拉薩', ru: 'Тлателолько · Ла-Раса', de: 'Tlatelolco · La Raza', hi: 'त्लातेलोल्को · ला रासा', es: 'Tlatelolco · La Raza', th: 'ตลาเตโลลโก · ลาราซา', fr: 'Tlatelolco · La Raza' },
+  I: { ko: '독토레스·오브레라', en: 'Doctores · Obrera', ja: 'ドクトレス・オブレラ', 'zh-CN': '多克托雷斯·奥布雷拉', 'zh-TW': '多克托雷斯·奧布雷拉', ru: 'Докторес · Обрера', de: 'Doctores · Obrera', hi: 'दोक्तोरेस · ओब्रेरा', es: 'Doctores · Obrera', th: 'ดอกโตเรส · โอเบรรา', fr: 'Doctores · Obrera' },
+  J: { ko: '로마·콘데사', en: 'Roma · Condesa', ja: 'ローマ・コンデサ', 'zh-CN': '罗马·孔德萨', 'zh-TW': '羅馬·孔德薩', ru: 'Рома · Кондеса', de: 'Roma · Condesa', hi: 'रोमा · कोंदेसा', es: 'Roma · Condesa', th: 'โรมา · กอนเดซา', fr: 'Roma · Condesa' },
+  K: { ko: '폴랑코', en: 'Polanco', ja: 'ポランコ', 'zh-CN': '波兰科', 'zh-TW': '波蘭科', ru: 'Поланко', de: 'Polanco', hi: 'पोलांको', es: 'Polanco', th: 'โปลังโก', fr: 'Polanco' },
+  L: { ko: '레포르마·알라메다', en: 'Reforma · Alameda', ja: 'レフォルマ・アラメダ', 'zh-CN': '改革大道·阿拉梅达', 'zh-TW': '改革大道·阿拉梅達', ru: 'Реформа · Аламеда', de: 'Reforma · Alameda', hi: 'रेफ़ॉर्मा · आलामेदा', es: 'Reforma · Alameda', th: 'เรฟอร์มา · อาลาเมดา', fr: 'Reforma · Alameda' },
+  M: { ko: '센트로 이스토리코', en: 'Centro Histórico', ja: '歴史地区(セントロ・イストリコ)', 'zh-CN': '历史中心', 'zh-TW': '歷史中心', ru: 'Исторический центр', de: 'Centro Histórico', hi: 'ऐतिहासिक केंद्र', es: 'Centro Histórico', th: 'ย่านประวัติศาสตร์ (เซนโตรอิสโตริโก)', fr: 'Centre historique' },
 };
 
 type StationText = LocalizedText<{ name: string; fullName?: string }>;
 
-/** Helper to keep compact 10-locale station entries clean (the Spanish name is used for en, de and es) */
+/** Helper to keep compact 11-locale station entries clean (the Spanish name is used for en, de and es) */
 const st = (
   ko: string,
   en: string,
@@ -223,6 +238,7 @@ const st = (
   ru: string,
   hi: string,
   th: string,
+  fr: string,
   de = en,
   es = en
 ): StationText => ({
@@ -236,9 +252,10 @@ const st = (
   hi: { name: hi },
   es: { name: es },
   th: { name: th },
+  fr: { name: fr },
 });
 
-/** Adds 10-locale full names to an `st(...)` entry */
+/** Adds 11-locale full names to an `st(...)` entry */
 const full = (
   entry: StationText,
   ko: string,
@@ -249,6 +266,7 @@ const full = (
   ru: string,
   hi: string,
   th: string,
+  fr: string,
   de = en,
   es = en
 ): StationText => {
@@ -264,128 +282,130 @@ const full = (
     hi: add('hi', hi),
     es: add('es', es),
     th: add('th', th),
+    fr: add('fr', fr),
   };
 };
 
 export const MEXICOCITY_STATION_I18N: Record<string, StationText> = {
   // 45 Playable Cells — ring (Lines 7, 6, 5, 9)
-  tacubaya: st('타쿠바야', 'Tacubaya', 'タクバヤ', '塔库巴亚', '塔庫巴亞', 'Такубая', 'टाकुबाया', 'ตากูบายา'),
-  auditorio: st('아우디토리오', 'Auditorio', 'アウディトリオ', '国家礼堂', '國家禮堂', 'Аудиторио', 'आउडिटोरियो', 'เอาดิโตริโอ'),
-  polanco: st('폴랑코', 'Polanco', 'ポランコ', '波兰科', '波蘭科', 'Поланко', 'पोलांको', 'โปลังโก'),
-  san_joaquin: st('산 호아킨', 'San Joaquín', 'サン・ホアキン', '圣华金', '聖華金', 'Сан-Хоакин', 'सान होआकिन', 'ซานโฆอากิน'),
-  tacuba: st('타쿠바', 'Tacuba', 'タクバ', '塔库巴', '塔庫巴', 'Такуба', 'टाकुबा', 'ตากูบา'),
-  refineria: st('레피네리아', 'Refinería', 'レフィネリア', '炼油厂', '煉油廠', 'Рефинерия', 'रेफ़िनेरिया', 'เรฟิเนรีอา'),
-  aquiles_serdan: st('아킬레스 세르단', 'Aquiles Serdán', 'アキレス・セルダン', '阿基莱斯·塞尔丹', '阿基萊斯·塞爾丹', 'Акилес-Сердан', 'आकिलेस सेर्दान', 'อากิเลสเซร์ดัน'),
-  el_rosario: st('엘 로사리오', 'El Rosario', 'エル・ロサリオ', '埃尔罗萨里奥', '埃爾羅薩里奧', 'Эль-Росарио', 'एल रोसारियो', 'เอลโรซาริโอ'),
-  uam_azcapotzalco: st('UAM-아스카포찰코', 'UAM-Azcapotzalco', 'UAM-アスカポツァルコ', 'UAM-阿斯卡波察尔科', 'UAM-阿斯卡波察爾科', 'УАМ-Аскапоцалько', 'UAM-आस्कापोत्साल्को', 'UAM-อัซกาโปตซัลโก'),
+  tacubaya: st('타쿠바야', 'Tacubaya', 'タクバヤ', '塔库巴亚', '塔庫巴亞', 'Такубая', 'टाकुबाया', 'ตากูบายา', 'Tacubaya'),
+  auditorio: st('아우디토리오', 'Auditorio', 'アウディトリオ', '国家礼堂', '國家禮堂', 'Аудиторио', 'आउडिटोरियो', 'เอาดิโตริโอ', 'Auditorio'),
+  polanco: st('폴랑코', 'Polanco', 'ポランコ', '波兰科', '波蘭科', 'Поланко', 'पोलांको', 'โปลังโก', 'Polanco'),
+  san_joaquin: st('산 호아킨', 'San Joaquín', 'サン・ホアキン', '圣华金', '聖華金', 'Сан-Хоакин', 'सान होआकिन', 'ซานโฆอากิน', 'San Joaquín'),
+  tacuba: st('타쿠바', 'Tacuba', 'タクバ', '塔库巴', '塔庫巴', 'Такуба', 'टाकुबा', 'ตากูบา', 'Tacuba'),
+  refineria: st('레피네리아', 'Refinería', 'レフィネリア', '炼油厂', '煉油廠', 'Рефинерия', 'रेफ़िनेरिया', 'เรฟิเนรีอา', 'Refinería'),
+  aquiles_serdan: st('아킬레스 세르단', 'Aquiles Serdán', 'アキレス・セルダン', '阿基莱斯·塞尔丹', '阿基萊斯·塞爾丹', 'Акилес-Сердан', 'आकिलेस सेर्दान', 'อากิเลสเซร์ดัน', 'Aquiles Serdán'),
+  el_rosario: st('엘 로사리오', 'El Rosario', 'エル・ロサリオ', '埃尔罗萨里奥', '埃爾羅薩里奧', 'Эль-Росарио', 'एल रोसारियो', 'เอลโรซาริโอ', 'El Rosario'),
+  uam_azcapotzalco: st('UAM-아스카포찰코', 'UAM-Azcapotzalco', 'UAM-アスカポツァルコ', 'UAM-阿斯卡波察尔科', 'UAM-阿斯卡波察爾科', 'УАМ-Аскапоцалько', 'UAM-आस्कापोत्साल्को', 'UAM-อัซกาโปตซัลโก', 'UAM-Azcapotzalco'),
   ferreria: full(
-    st('페레리아', 'Ferrería', 'フェレリア', '费雷里亚', '費雷里亞', 'Феррерия', 'फ़ेरेरिया', 'เฟร์เรรีอา'),
-    '페레리아/아레나 시우다드 데 멕시코', 'Ferrería/Arena Ciudad de México', 'フェレリア/アレーナ・シウダー・デ・メヒコ', '费雷里亚/墨西哥城竞技场', '費雷里亞/墨西哥城競技場', 'Феррерия/Арена Сьюдад-де-Мехико', 'फ़ेरेरिया/अरेना स्युदाद दे मेहिको', 'เฟร์เรรีอา/อาเรนาซิวดัดเดเม็กซิโก'
+    st('페레리아', 'Ferrería', 'フェレリア', '费雷里亚', '費雷里亞', 'Феррерия', 'फ़ेरेरिया', 'เฟร์เรรีอา', 'Ferrería'),
+    '페레리아/아레나 시우다드 데 멕시코', 'Ferrería/Arena Ciudad de México', 'フェレリア/アレーナ・シウダー・デ・メヒコ', '费雷里亚/墨西哥城竞技场', '費雷里亞/墨西哥城競技場', 'Феррерия/Арена Сьюдад-де-Мехико', 'फ़ेरेरिया/अरेना स्युदाद दे मेहिको', 'เฟร์เรรีอา/อาเรนาซิวดัดเดเม็กซิโก', 'Ferrería/Arena Ciudad de México'
   ),
-  vallejo: st('바예호', 'Vallejo', 'バジェホ', '巴列霍', '巴列霍', 'Вальехо', 'बायेहो', 'บาเยโฆ'),
+  vallejo: st('바예호', 'Vallejo', 'バジェホ', '巴列霍', '巴列霍', 'Вальехо', 'बायेहो', 'บาเยโฆ', 'Vallejo'),
   instituto_petroleo: full(
-    st('석유연구소', 'Instituto del Petróleo', '石油研究所', '石油研究所', '石油研究所', 'Институт нефти', 'पेट्रोलियम संस्थान', 'สถาบันปิโตรเลียม'),
-    '인스티투토 델 페트롤레오', 'Instituto del Petróleo', 'インスティトゥト・デル・ペトロレオ', '石油研究所', '石油研究所', 'Институто-дель-Петролео', 'इंस्तितूतो देल पेत्रोलेओ', 'อินสติตูโตเดลเปโตรเลโอ'
+    st('석유연구소', 'Instituto del Petróleo', '石油研究所', '石油研究所', '石油研究所', 'Институт нефти', 'पेट्रोलियम संस्थान', 'สถาบันปิโตรเลียม', 'Instituto del Petróleo'),
+    '인스티투토 델 페트롤레오', 'Instituto del Petróleo', 'インスティトゥト・デル・ペトロレオ', '石油研究所', '石油研究所', 'Институто-дель-Петролео', 'इंस्तितूतो देल पेत्रोलेओ', 'อินสติตูโตเดลเปโตรเลโอ', 'Instituto del Petróleo'
   ),
   autobuses_norte: full(
-    st('북부 버스터미널', 'Autobuses del Norte', '北バスターミナル', '北部客运站', '北部客運站', 'Северный автовокзал', 'उत्तरी बस टर्मिनल', 'สถานีขนส่งสายเหนือ'),
-    '아우토부세스 델 노르테', 'Autobuses del Norte', 'アウトブセス・デル・ノルテ', '北部客运站', '北部客運站', 'Аутобусес-дель-Норте', 'आउटोबुसेस देल नॉर्ते', 'เอาโตบูเซสเดลนอร์เต'
+    st('북부 버스터미널', 'Autobuses del Norte', '北バスターミナル', '北部客运站', '北部客運站', 'Северный автовокзал', 'उत्तरी बस टर्मिनल', 'สถานีขนส่งสายเหนือ', 'Autobuses del Norte'),
+    '아우토부세스 델 노르테', 'Autobuses del Norte', 'アウトブセス・デル・ノルテ', '北部客运站', '北部客運站', 'Аутобусес-дель-Норте', 'आउटोबुसेस देल नॉर्ते', 'เอาโตบูเซสเดลนอร์เต', 'Autobuses del Norte'
   ),
-  la_raza: st('라 라사', 'La Raza', 'ラ・ラサ', '拉拉萨', '拉拉薩', 'Ла-Раса', 'ला रासा', 'ลาราซา'),
-  misterios: st('미스테리오스', 'Misterios', 'ミステリオス', '米斯特里奥斯', '米斯特里奧斯', 'Мистериос', 'मिस्तेरियोस', 'มิสเตริโอส'),
-  consulado: st('콘술라도', 'Consulado', 'コンスラド', '康苏拉多', '康蘇拉多', 'Консуладо', 'कॉन्सुलादो', 'กอนซูลาโด'),
-  eduardo_molina: st('에두아르도 몰리나', 'Eduardo Molina', 'エドゥアルド・モリーナ', '爱德华多·莫利纳', '愛德華多·莫利納', 'Эдуардо-Молина', 'एदुआर्दो मोलीना', 'เอดูอาร์โดโมลีนา'),
-  oceania: st('오세아니아', 'Oceanía', 'オセアニア', '大洋洲', '大洋洲', 'Океания', 'ओसेआनिया', 'โอเซอานีอา'),
+  la_raza: st('라 라사', 'La Raza', 'ラ・ラサ', '拉拉萨', '拉拉薩', 'Ла-Раса', 'ला रासा', 'ลาราซา', 'La Raza'),
+  misterios: st('미스테리오스', 'Misterios', 'ミステリオス', '米斯特里奥斯', '米斯特里奧斯', 'Мистериос', 'मिस्तेरियोस', 'มิสเตริโอส', 'Misterios'),
+  consulado: st('콘술라도', 'Consulado', 'コンスラド', '康苏拉多', '康蘇拉多', 'Консуладо', 'कॉन्सुलादो', 'กอนซูลาโด', 'Consulado'),
+  eduardo_molina: st('에두아르도 몰리나', 'Eduardo Molina', 'エドゥアルド・モリーナ', '爱德华多·莫利纳', '愛德華多·莫利納', 'Эдуардо-Молина', 'एदुआर्दो मोलीना', 'เอดูอาร์โดโมลีนา', 'Eduardo Molina'),
+  oceania: st('오세아니아', 'Oceanía', 'オセアニア', '大洋洲', '大洋洲', 'Океания', 'ओसेआनिया', 'โอเซอานีอา', 'Oceanía'),
   terminal_aerea: full(
-    st('공항 터미널', 'Terminal Aérea', '空港ターミナル', '机场航站楼', '機場航廈', 'Аэровокзал', 'हवाई टर्मिनल', 'อาคารผู้โดยสารสนามบิน'),
-    '테르미날 아에레아(공항 1터미널)', 'Terminal Aérea (Airport Terminal 1)', 'テルミナル・アエレア(空港第1ターミナル)', '机场航站楼(1号航站楼)', '機場航廈(第一航廈)', 'Терминаль-Аэреа (терминал 1 аэропорта)', 'तेर्मिनाल आएरेआ (हवाई अड्डा टर्मिनल 1)', 'เตร์มินัลอาเอเรอา (อาคารผู้โดยสาร 1 ของสนามบิน)', 'Terminal Aérea (Flughafen-Terminal 1)', 'Terminal Aérea (Terminal 1 del aeropuerto)'
+    st('공항 터미널', 'Terminal Aérea', '空港ターミナル', '机场航站楼', '機場航廈', 'Аэровокзал', 'हवाई टर्मिनल', 'อาคารผู้โดยสารสนามบิน', 'Terminal Aérea'),
+    '테르미날 아에레아(공항 1터미널)', 'Terminal Aérea (Airport Terminal 1)', 'テルミナル・アエレア(空港第1ターミナル)', '机场航站楼(1号航站楼)', '機場航廈(第一航廈)', 'Терминаль-Аэреа (терминал 1 аэропорта)', 'तेर्मिनाल आएरेआ (हवाई अड्डा टर्मिनल 1)', 'เตร์มินัลอาเอเรอา (อาคารผู้โดยสาร 1 ของสนามบิน)', "Terminal Aérea (terminal 1 de l'aéroport)", 'Terminal Aérea (Flughafen-Terminal 1)', 'Terminal Aérea (Terminal 1 del aeropuerto)'
   ),
-  pantitlan: st('판티틀란', 'Pantitlán', 'パンティトラン', '潘蒂特兰', '潘蒂特蘭', 'Пантитлан', 'पांतितलान', 'ปันติตลัน'),
-  ciudad_deportiva: st('시우다드 데포르티바', 'Ciudad Deportiva', 'シウダー・デポルティバ', '体育城', '體育城', 'Сьюдад-Депортива', 'स्युदाद देपोर्तीवा', 'ซิวดัดเดปอร์ติบา'),
-  mixiuhca: st('미시우카', 'Mixiuhca', 'ミシウカ', '米修卡', '米修卡', 'Мишиука', 'मिशिउका', 'มิชิอุกา'),
-  jamaica: st('하마이카', 'Jamaica', 'ハマイカ', '哈迈卡', '哈邁卡', 'Хамайка', 'हामाइका', 'ฆาไมกา'),
-  chabacano: st('차바카노', 'Chabacano', 'チャバカノ', '查巴卡诺', '查巴卡諾', 'Чабакано', 'चाबाकानो', 'ชาบากาโน'),
-  centro_medico: st('센트로 메디코', 'Centro Médico', 'セントロ・メディコ', '医疗中心', '醫療中心', 'Сентро-Медико', 'सेंट्रो मेदिको', 'เซนโตรเมดิโก'),
-  chilpancingo: st('칠판싱고', 'Chilpancingo', 'チルパンシンゴ', '奇尔潘辛戈', '奇爾潘辛戈', 'Чильпансинго', 'चिल्पांसिंगो', 'ชิลปันซิงโก'),
+  pantitlan: st('판티틀란', 'Pantitlán', 'パンティトラン', '潘蒂特兰', '潘蒂特蘭', 'Пантитлан', 'पांतितलान', 'ปันติตลัน', 'Pantitlán'),
+  ciudad_deportiva: st('시우다드 데포르티바', 'Ciudad Deportiva', 'シウダー・デポルティバ', '体育城', '體育城', 'Сьюдад-Депортива', 'स्युदाद देपोर्तीवा', 'ซิวดัดเดปอร์ติบา', 'Ciudad Deportiva'),
+  mixiuhca: st('미시우카', 'Mixiuhca', 'ミシウカ', '米修卡', '米修卡', 'Мишиука', 'मिशिउका', 'มิชิอุกา', 'Mixiuhca'),
+  jamaica: st('하마이카', 'Jamaica', 'ハマイカ', '哈迈卡', '哈邁卡', 'Хамайка', 'हामाइका', 'ฆาไมกา', 'Jamaica'),
+  chabacano: st('차바카노', 'Chabacano', 'チャバカノ', '查巴卡诺', '查巴卡諾', 'Чабакано', 'चाबाकानो', 'ชาบากาโน', 'Chabacano'),
+  centro_medico: st('센트로 메디코', 'Centro Médico', 'セントロ・メディコ', '医疗中心', '醫療中心', 'Сентро-Медико', 'सेंट्रो मेदिको', 'เซนโตรเมดิโก', 'Centro Médico'),
+  chilpancingo: st('칠판싱고', 'Chilpancingo', 'チルパンシンゴ', '奇尔潘辛戈', '奇爾潘辛戈', 'Чильпансинго', 'चिल्पांसिंगो', 'ชิลปันซิงโก', 'Chilpancingo'),
   // Cells — interior lines
-  chapultepec: st('차풀테펙', 'Chapultepec', 'チャプルテペック', '查普尔特佩克', '查普爾特佩克', 'Чапультепек', 'चापुल्तेपेक', 'ชาปุลเตเปก'),
-  insurgentes: st('인수르헨테스', 'Insurgentes', 'インスルヘンテス', '起义者', '起義者', 'Инсурхентес', 'इंसुरहेंतेस', 'อินซูร์เฆนเตส'),
-  balderas: st('발데라스', 'Balderas', 'バルデラス', '巴尔德拉斯', '巴爾德拉斯', 'Бальдерас', 'बाल्देरास', 'บัลเดรัส'),
-  salto_del_agua: st('살토 델 아과', 'Salto del Agua', 'サルト・デル・アグア', '萨尔托德尔阿瓜', '薩爾托德爾阿瓜', 'Сальто-дель-Агуа', 'साल्तो देल आगुआ', 'ซัลโตเดลอากวา'),
-  pino_suarez: st('피노 수아레스', 'Pino Suárez', 'ピノ・スアレス', '皮诺·苏亚雷斯', '皮諾·蘇亞雷斯', 'Пино-Суарес', 'पीनो सुआरेस', 'ปีโนซัวเรซ'),
-  candelaria: st('칸델라리아', 'Candelaria', 'カンデラリア', '坎德拉里亚', '坎德拉里亞', 'Канделария', 'कांदेलारिया', 'กันเดลาเรีย'),
+  chapultepec: st('차풀테펙', 'Chapultepec', 'チャプルテペック', '查普尔特佩克', '查普爾特佩克', 'Чапультепек', 'चापुल्तेपेक', 'ชาปุลเตเปก', 'Chapultepec'),
+  insurgentes: st('인수르헨테스', 'Insurgentes', 'インスルヘンテス', '起义者', '起義者', 'Инсурхентес', 'इंसुरहेंतेस', 'อินซูร์เฆนเตส', 'Insurgentes'),
+  balderas: st('발데라스', 'Balderas', 'バルデラス', '巴尔德拉斯', '巴爾德拉斯', 'Бальдерас', 'बाल्देरास', 'บัลเดรัส', 'Balderas'),
+  salto_del_agua: st('살토 델 아과', 'Salto del Agua', 'サルト・デル・アグア', '萨尔托德尔阿瓜', '薩爾托德爾阿瓜', 'Сальто-дель-Агуа', 'साल्तो देल आगुआ', 'ซัลโตเดลอากวา', 'Salto del Agua'),
+  pino_suarez: st('피노 수아레스', 'Pino Suárez', 'ピノ・スアレス', '皮诺·苏亚雷斯', '皮諾·蘇亞雷斯', 'Пино-Суарес', 'पीनो सुआरेस', 'ปีโนซัวเรซ', 'Pino Suárez'),
+  candelaria: st('칸델라리아', 'Candelaria', 'カンデラリア', '坎德拉里亚', '坎德拉里亞', 'Канделария', 'कांदेलारिया', 'กันเดลาเรีย', 'Candelaria'),
   san_lazaro: full(
-    st('산 라사로', 'San Lázaro', 'サン・ラサロ', '圣拉萨罗', '聖拉薩羅', 'Сан-Ласаро', 'सान लासारो', 'ซานลาซาโร'),
-    '산 라사로·동부 버스터미널(TAPO)', 'San Lázaro · TAPO Bus Terminal', 'サン・ラサロ・東部バスターミナル(TAPO)', '圣拉萨罗·东部客运站(TAPO)', '聖拉薩羅·東部客運站(TAPO)', 'Сан-Ласаро · автовокзал TAPO', 'सान लासारो · TAPO बस टर्मिनल', 'ซานลาซาโร · สถานีขนส่ง TAPO', 'San Lázaro · Busbahnhof TAPO', 'San Lázaro · TAPO'
+    st('산 라사로', 'San Lázaro', 'サン・ラサロ', '圣拉萨罗', '聖拉薩羅', 'Сан-Ласаро', 'सान लासारो', 'ซานลาซาโร', 'San Lázaro'),
+    '산 라사로·동부 버스터미널(TAPO)', 'San Lázaro · TAPO Bus Terminal', 'サン・ラサロ・東部バスターミナル(TAPO)', '圣拉萨罗·东部客运站(TAPO)', '聖拉薩羅·東部客運站(TAPO)', 'Сан-Ласаро · автовокзал TAPO', 'सान लासारो · TAPO बस टर्मिनल', 'ซานลาซาโร · สถานีขนส่ง TAPO', 'San Lázaro · gare routière TAPO', 'San Lázaro · Busbahnhof TAPO', 'San Lázaro · TAPO'
   ),
-  gomez_farias: st('고메스 파리아스', 'Gómez Farías', 'ゴメス・ファリアス', '戈麦斯·法里亚斯', '戈麥斯·法里亞斯', 'Гомес-Фариас', 'गोमेस फ़ारियास', 'โกเมซฟาเรียส'),
-  normal: st('노르말', 'Normal', 'ノルマル', '师范', '師範', 'Нормаль', 'नॉर्माल', 'นอร์มัล'),
-  revolucion: st('레볼루시온', 'Revolución', 'レボルシオン', '革命', '革命', 'Революсьон', 'रेवोलुसियोन', 'เรโบลูซิออน'),
-  hidalgo: st('이달고', 'Hidalgo', 'イダルゴ', '伊达尔戈', '伊達爾戈', 'Идальго', 'इदाल्गो', 'อิดัลโก'),
-  bellas_artes: st('베야스 아르테스', 'Bellas Artes', 'ベジャス・アルテス', '美术宫', '美術宮', 'Бельяс-Артес', 'बेयास आर्तेस', 'เบยัสอาร์เตส'),
+  gomez_farias: st('고메스 파리아스', 'Gómez Farías', 'ゴメス・ファリアス', '戈麦斯·法里亚斯', '戈麥斯·法里亞斯', 'Гомес-Фариас', 'गोमेस फ़ारियास', 'โกเมซฟาเรียส', 'Gómez Farías'),
+  normal: st('노르말', 'Normal', 'ノルマル', '师范', '師範', 'Нормаль', 'नॉर्माल', 'นอร์มัล', 'Normal'),
+  revolucion: st('레볼루시온', 'Revolución', 'レボルシオン', '革命', '革命', 'Революсьон', 'रेवोलुसियोन', 'เรโบลูซิออน', 'Revolución'),
+  hidalgo: st('이달고', 'Hidalgo', 'イダルゴ', '伊达尔戈', '伊達爾戈', 'Идальго', 'इदाल्गो', 'อิดัลโก', 'Hidalgo'),
+  bellas_artes: st('베야스 아르테스', 'Bellas Artes', 'ベジャス・アルテス', '美术宫', '美術宮', 'Бельяс-Артес', 'बेयास आर्तेस', 'เบยัสอาร์เตส', 'Bellas Artes'),
   zocalo: full(
-    st('소칼로', 'Zócalo', 'ソカロ', '宪法广场', '憲法廣場', 'Сокало', 'सोकालो', 'โซกาโล'),
-    '소칼로/테노치티틀란', 'Zócalo/Tenochtitlan', 'ソカロ/テノチティトラン', '宪法广场/特诺奇蒂特兰', '憲法廣場/特諾奇蒂特蘭', 'Сокало/Теночтитлан', 'सोकालो/तेनोच्तित्लान', 'โซกาโล/เตนอชตีตลัน'
+    st('소칼로', 'Zócalo', 'ソカロ', '宪法广场', '憲法廣場', 'Сокало', 'सोकालो', 'โซกาโล', 'Zócalo'),
+    '소칼로/테노치티틀란', 'Zócalo/Tenochtitlan', 'ソカロ/テノチティトラン', '宪法广场/特诺奇蒂特兰', '憲法廣場/特諾奇蒂特蘭', 'Сокало/Теночтитлан', 'सोकालो/तेनोच्तित्लान', 'โซกาโล/เตนอชตีตลัน', 'Zócalo/Tenochtitlan'
   ),
-  tlatelolco: st('틀라텔롤코', 'Tlatelolco', 'トラテロルコ', '特拉特洛尔科', '特拉特洛爾科', 'Тлателолько', 'त्लातेलोल्को', 'ตลาเตโลลโก'),
-  guerrero: st('게레로', 'Guerrero', 'ゲレロ', '格雷罗', '格雷羅', 'Герреро', 'गेरेरो', 'เกร์เรโร'),
-  hospital_general: st('오스피탈 헤네랄', 'Hospital General', 'オスピタル・ヘネラル', '总医院', '總醫院', 'Оспиталь-Хенераль', 'ओस्पिताल हेनेराल', 'ออสปีตัลเฆเนรัล'),
-  morelos: st('모렐로스', 'Morelos', 'モレロス', '莫雷洛斯', '莫雷洛斯', 'Морелос', 'मोरेलोस', 'โมเรโลส'),
+  tlatelolco: st('틀라텔롤코', 'Tlatelolco', 'トラテロルコ', '特拉特洛尔科', '特拉特洛爾科', 'Тлателолько', 'त्लातेलोल्को', 'ตลาเตโลลโก', 'Tlatelolco'),
+  guerrero: st('게레로', 'Guerrero', 'ゲレロ', '格雷罗', '格雷羅', 'Герреро', 'गेरेरो', 'เกร์เรโร', 'Guerrero'),
+  hospital_general: st('오스피탈 헤네랄', 'Hospital General', 'オスピタル・ヘネラル', '总医院', '總醫院', 'Оспиталь-Хенераль', 'ओस्पिताल हेनेराल', 'ออสปีตัลเฆเนรัล', 'Hospital General'),
+  morelos: st('모렐로스', 'Morelos', 'モレロス', '莫雷洛斯', '莫雷洛斯', 'Морелос', 'मोरेलोस', 'โมเรโลส', 'Morelos'),
   garibaldi: full(
-    st('가리발디', 'Garibaldi', 'ガリバルディ', '加里波第', '加里波第', 'Гарибальди', 'गारीबाल्दी', 'การีบัลดี'),
-    '가리발디/라구니야', 'Garibaldi/Lagunilla', 'ガリバルディ/ラグニージャ', '加里波第/拉古尼亚', '加里波第/拉古尼亞', 'Гарибальди/Лагунилья', 'गारीबाल्दी/लागुनिया', 'การีบัลดี/ลากูนิยา'
+    st('가리발디', 'Garibaldi', 'ガリバルディ', '加里波第', '加里波第', 'Гарибальди', 'गारीबाल्दी', 'การีบัลดี', 'Garibaldi'),
+    '가리발디/라구니야', 'Garibaldi/Lagunilla', 'ガリバルディ/ラグニージャ', '加里波第/拉古尼亚', '加里波第/拉古尼亞', 'Гарибальди/Лагунилья', 'गारीबाल्दी/लागुनिया', 'การีบัลดี/ลากูนิยา', 'Garibaldi/Lagunilla'
   ),
-  tepito: st('테피토', 'Tepito', 'テピート', '特皮托', '特皮托', 'Тепито', 'तेपीतो', 'เตปีโต'),
+  tepito: st('테피토', 'Tepito', 'テピート', '特皮托', '特皮托', 'Тепито', 'तेपीतो', 'เตปีโต', 'Tepito'),
 
   // 36 Omitted Dots — ring
-  constituyentes: st('콘스티투옌테스', 'Constituyentes', 'コンスティトゥジェンテス', '制宪者', '制憲者', 'Конституйентес', 'कॉन्स्टिट्यूयेंटेस', 'กอนสติตูเยนเตส'),
-  camarones: st('카마로네스', 'Camarones', 'カマロネス', '卡马罗内斯', '卡馬羅內斯', 'Камаронес', 'कामारोनेस', 'กามาโรเนส'),
-  tezozomoc: st('테소소목', 'Tezozómoc', 'テソソモク', '特索索莫克', '特索索莫克', 'Тесосомок', 'तेसोसोमोक', 'เตโซโซมอก'),
-  norte_45: st('노르테 45', 'Norte 45', 'ノルテ45', '北45街', '北45街', 'Норте-45', 'नॉर्ते 45', 'นอร์เต 45'),
-  valle_gomez: st('바예 고메스', 'Valle Gómez', 'バジェ・ゴメス', '巴列戈麦斯', '巴列戈麥斯', 'Валье-Гомес', 'बाये गोमेस', 'บาเยโกเมซ'),
-  aragon: st('아라곤', 'Aragón', 'アラゴン', '阿拉贡', '阿拉貢', 'Арагон', 'आरागोन', 'อารากอน'),
-  hangares: st('앙가레스', 'Hangares', 'アンガレス', '机库', '機庫', 'Ангарес', 'आंगारेस', 'อังกาเรส'),
-  puebla: st('푸에블라', 'Puebla', 'プエブラ', '普埃布拉', '普埃布拉', 'Пуэбла', 'पुएब्ला', 'ปวยบลา'),
-  velodromo: st('벨로드로모', 'Velódromo', 'ベロドロモ', '自行车馆', '自行車館', 'Велодромо', 'वेलोड्रोमो', 'เบโลโดรโม'),
-  lazaro_cardenas: st('라사로 카르데나스', 'Lázaro Cárdenas', 'ラサロ・カルデナス', '拉萨罗·卡德纳斯', '拉薩羅·卡德納斯', 'Ласаро-Карденас', 'लासारो कार्देनास', 'ลาซาโรการ์เดนัส'),
-  patriotismo: st('파트리오티스모', 'Patriotismo', 'パトリオティスモ', '帕特里奥蒂斯莫', '帕特里奧蒂斯莫', 'Патриотисмо', 'पात्रियोतिस्मो', 'ปาตรีโอติสโม'),
+  constituyentes: st('콘스티투옌테스', 'Constituyentes', 'コンスティトゥジェンテス', '制宪者', '制憲者', 'Конституйентес', 'कॉन्स्टिट्यूयेंटेस', 'กอนสติตูเยนเตส', 'Constituyentes'),
+  camarones: st('카마로네스', 'Camarones', 'カマロネス', '卡马罗内斯', '卡馬羅內斯', 'Камаронес', 'कामारोनेस', 'กามาโรเนส', 'Camarones'),
+  tezozomoc: st('테소소목', 'Tezozómoc', 'テソソモク', '特索索莫克', '特索索莫克', 'Тесосомок', 'तेसोसोमोक', 'เตโซโซมอก', 'Tezozómoc'),
+  norte_45: st('노르테 45', 'Norte 45', 'ノルテ45', '北45街', '北45街', 'Норте-45', 'नॉर्ते 45', 'นอร์เต 45', 'Norte 45'),
+  valle_gomez: st('바예 고메스', 'Valle Gómez', 'バジェ・ゴメス', '巴列戈麦斯', '巴列戈麥斯', 'Валье-Гомес', 'बाये गोमेस', 'บาเยโกเมซ', 'Valle Gómez'),
+  aragon: st('아라곤', 'Aragón', 'アラゴン', '阿拉贡', '阿拉貢', 'Арагон', 'आरागोन', 'อารากอน', 'Aragón'),
+  hangares: st('앙가레스', 'Hangares', 'アンガレス', '机库', '機庫', 'Ангарес', 'आंगारेस', 'อังกาเรส', 'Hangares'),
+  puebla: st('푸에블라', 'Puebla', 'プエブラ', '普埃布拉', '普埃布拉', 'Пуэбла', 'पुएब्ला', 'ปวยบลา', 'Puebla'),
+  velodromo: st('벨로드로모', 'Velódromo', 'ベロドロモ', '自行车馆', '自行車館', 'Велодромо', 'वेलोड्रोमो', 'เบโลโดรโม', 'Velódromo'),
+  lazaro_cardenas: st('라사로 카르데나스', 'Lázaro Cárdenas', 'ラサロ・カルデナス', '拉萨罗·卡德纳斯', '拉薩羅·卡德納斯', 'Ласаро-Карденас', 'लासारो कार्देनास', 'ลาซาโรการ์เดนัส', 'Lázaro Cárdenas'),
+  patriotismo: st('파트리오티스모', 'Patriotismo', 'パトリオティスモ', '帕特里奥蒂斯莫', '帕特里奧蒂斯莫', 'Патриотисмо', 'पात्रियोतिस्मो', 'ปาตรีโอติสโม', 'Patriotismo'),
   // Dots — Line 1
-  juanacatlan: st('후아나카틀란', 'Juanacatlán', 'フアナカトラン', '胡安纳卡特兰', '胡安納卡特蘭', 'Хуанакатлан', 'हुआनाकातलान', 'ฆัวนากัตลัน'),
-  sevilla: st('세비야', 'Sevilla', 'セビージャ', '塞维利亚', '塞維利亞', 'Севилья', 'सेविया', 'เซบิยา'),
-  cuauhtemoc: st('쿠아우테목', 'Cuauhtémoc', 'クアウテモク', '夸乌特莫克', '夸烏特莫克', 'Куаутемок', 'कुआउतेमोक', 'กวาอูเตมอก'),
-  isabel_la_catolica: st('이사벨 라 카톨리카', 'Isabel la Católica', 'イサベル・ラ・カトリカ', '天主教徒伊莎贝拉', '天主教徒伊莎貝拉', 'Исабель-ла-Католика', 'इसाबेल ला कातोलिका', 'อิซาเบลลากาโตลิกา'),
-  merced: st('메르세드', 'Merced', 'メルセド', '梅塞德', '梅塞德', 'Мерсед', 'मेर्सेद', 'เมร์เซด'),
-  moctezuma: st('목테수마', 'Moctezuma', 'モクテスマ', '蒙特祖马', '蒙特祖馬', 'Моктесума', 'मोक्तेसुमा', 'มอกเตซูมา'),
-  balbuena: st('발부에나', 'Balbuena', 'バルブエナ', '巴尔布埃纳', '巴爾布埃納', 'Бальбуэна', 'बालबुएना', 'บัลบูเอนา'),
-  blvd_puerto_aereo: st('불레바르 푸에르토 아에레오', 'Boulevard Puerto Aéreo', 'ブレバル・プエルト・アエレオ', '机场大道', '機場大道', 'Бульвар-Пуэрто-Аэрео', 'बुलेवार पुएर्तो आएरेओ', 'บูเลบาร์ปูเอร์โตอาเอเรโอ'),
-  zaragoza: st('사라고사', 'Zaragoza', 'サラゴサ', '萨拉戈萨', '薩拉戈薩', 'Сарагоса', 'सारागोसा', 'ซาราโกซา'),
+  juanacatlan: st('후아나카틀란', 'Juanacatlán', 'フアナカトラン', '胡安纳卡特兰', '胡安納卡特蘭', 'Хуанакатлан', 'हुआनाकातलान', 'ฆัวนากัตลัน', 'Juanacatlán'),
+  sevilla: st('세비야', 'Sevilla', 'セビージャ', '塞维利亚', '塞維利亞', 'Севилья', 'सेविया', 'เซบิยา', 'Sevilla'),
+  cuauhtemoc: st('쿠아우테목', 'Cuauhtémoc', 'クアウテモク', '夸乌特莫克', '夸烏特莫克', 'Куаутемок', 'कुआउतेमोक', 'กวาอูเตมอก', 'Cuauhtémoc'),
+  isabel_la_catolica: st('이사벨 라 카톨리카', 'Isabel la Católica', 'イサベル・ラ・カトリカ', '天主教徒伊莎贝拉', '天主教徒伊莎貝拉', 'Исабель-ла-Католика', 'इसाबेल ला कातोलिका', 'อิซาเบลลากาโตลิกา', 'Isabel la Católica'),
+  merced: st('메르세드', 'Merced', 'メルセド', '梅塞德', '梅塞德', 'Мерсед', 'मेर्सेद', 'เมร์เซด', 'Merced'),
+  moctezuma: st('목테수마', 'Moctezuma', 'モクテスマ', '蒙特祖马', '蒙特祖馬', 'Моктесума', 'मोक्तेसुमा', 'มอกเตซูมา', 'Moctezuma'),
+  balbuena: st('발부에나', 'Balbuena', 'バルブエナ', '巴尔布埃纳', '巴爾布埃納', 'Бальбуэна', 'बालबुएना', 'บัลบูเอนา', 'Balbuena'),
+  blvd_puerto_aereo: st('불레바르 푸에르토 아에레오', 'Boulevard Puerto Aéreo', 'ブレバル・プエルト・アエレオ', '机场大道', '機場大道', 'Бульвар-Пуэрто-Аэрео', 'बुलेवार पुएर्तो आएरेओ', 'บูเลบาร์ปูเอร์โตอาเอเรโอ', 'Boulevard Puerto Aéreo'),
+  zaragoza: st('사라고사', 'Zaragoza', 'サラゴサ', '萨拉戈萨', '薩拉戈薩', 'Сарагоса', 'सारागोसा', 'ซาราโกซา', 'Zaragoza'),
   // Dots — Line 2
-  cuitlahuac: st('쿠이틀라우악', 'Cuitláhuac', 'クイトラワク', '奎特拉瓦克', '奎特拉瓦克', 'Куитлауак', 'कुइतलाहुआक', 'กวิตลาวัก'),
-  popotla: st('포포틀라', 'Popotla', 'ポポトラ', '波波特拉', '波波特拉', 'Попотла', 'पोपोतला', 'โปโปตลา'),
-  colegio_militar: st('콜레히오 밀리타르', 'Colegio Militar', 'コレヒオ・ミリタル', '军校', '軍校', 'Колехио-Милитар', 'कोलेहियो मिलितार', 'โกเลฆิโอมิลิตาร์'),
-  san_cosme: st('산 코스메', 'San Cosme', 'サン・コスメ', '圣科斯梅', '聖科斯梅', 'Сан-Косме', 'सान कोस्मे', 'ซานกอสเม'),
-  allende: st('아옌데', 'Allende', 'アジェンデ', '阿连德', '阿連德', 'Альенде', 'आयेंदे', 'อาเยนเด'),
-  san_antonio_abad: st('산 안토니오 아바드', 'San Antonio Abad', 'サン・アントニオ・アバド', '圣安东尼奥阿巴德', '聖安東尼奧阿巴德', 'Сан-Антонио-Абад', 'सान आंतोनियो आबाद', 'ซานอันโตนิโออาบัด'),
+  cuitlahuac: st('쿠이틀라우악', 'Cuitláhuac', 'クイトラワク', '奎特拉瓦克', '奎特拉瓦克', 'Куитлауак', 'कुइतलाहुआक', 'กวิตลาวัก', 'Cuitláhuac'),
+  popotla: st('포포틀라', 'Popotla', 'ポポトラ', '波波特拉', '波波特拉', 'Попотла', 'पोपोतला', 'โปโปตลา', 'Popotla'),
+  colegio_militar: st('콜레히오 밀리타르', 'Colegio Militar', 'コレヒオ・ミリタル', '军校', '軍校', 'Колехио-Милитар', 'कोलेहियो मिलितार', 'โกเลฆิโอมิลิตาร์', 'Colegio Militar'),
+  san_cosme: st('산 코스메', 'San Cosme', 'サン・コスメ', '圣科斯梅', '聖科斯梅', 'Сан-Косме', 'सान कोस्मे', 'ซานกอสเม', 'San Cosme'),
+  allende: st('아옌데', 'Allende', 'アジェンデ', '阿连德', '阿連德', 'Альенде', 'आयेंदे', 'อาเยนเด', 'Allende'),
+  san_antonio_abad: st('산 안토니오 아바드', 'San Antonio Abad', 'サン・アントニオ・アバド', '圣安东尼奥阿巴德', '聖安東尼奧阿巴德', 'Сан-Антонио-Абад', 'सान आंतोनियो आबाद', 'ซานอันโตนิโออาบัด', 'San Antonio Abad'),
   // Dots — Line 3
-  juarez: st('후아레스', 'Juárez', 'フアレス', '华雷斯', '華雷斯', 'Хуарес', 'हुआरेस', 'ฆัวเรซ'),
-  ninos_heroes: st('니뇨스 에로에스', 'Niños Héroes', 'ニーニョス・エロエス', '少年英雄', '少年英雄', 'Ниньос-Эроэс', 'निन्योस एरोएस', 'นิโญสเอโรเอส'),
+  juarez: st('후아레스', 'Juárez', 'フアレス', '华雷斯', '華雷斯', 'Хуарес', 'हुआरेस', 'ฆัวเรซ', 'Juárez'),
+  ninos_heroes: st('니뇨스 에로에스', 'Niños Héroes', 'ニーニョス・エロエス', '少年英雄', '少年英雄', 'Ниньос-Эроэс', 'निन्योस एरोएस', 'นิโญสเอโรเอส', 'Niños Héroes'),
   // Dots — Line 4
-  canal_del_norte: st('카날 델 노르테', 'Canal del Norte', 'カナル・デル・ノルテ', '北运河', '北運河', 'Канал-дель-Норте', 'कानाल देल नॉर्ते', 'กานัลเดลนอร์เต'),
-  fray_servando: st('프라이 세르반도', 'Fray Servando', 'フライ・セルバンド', '弗赖·塞万多', '弗賴·塞萬多', 'Фрай-Сервандо', 'फ़्राय सेर्वांदो', 'ฟรายเซร์บันโด'),
+  canal_del_norte: st('카날 델 노르테', 'Canal del Norte', 'カナル・デル・ノルテ', '北运河', '北運河', 'Канал-дель-Норте', 'कानाल देल नॉर्ते', 'กานัลเดลนอร์เต', 'Canal del Norte'),
+  fray_servando: st('프라이 세르반도', 'Fray Servando', 'フライ・セルバンド', '弗赖·塞万多', '弗賴·塞萬多', 'Фрай-Сервандо', 'फ़्राय सेर्वांदो', 'ฟรายเซร์บันโด', 'Fray Servando'),
   // Dots — Line 8
-  san_juan_de_letran: st('산 후안 데 레트란', 'San Juan de Letrán', 'サン・フアン・デ・レトラン', '圣胡安德莱特兰', '聖胡安德萊特蘭', 'Сан-Хуан-де-Летран', 'सान हुआन दे लेत्रान', 'ซานฆวนเดเลตรัน'),
-  doctores: st('독토레스', 'Doctores', 'ドクトレス', '多克托雷斯', '多克托雷斯', 'Докторес', 'दोक्तोरेस', 'ดอกโตเรส'),
-  obrera: st('오브레라', 'Obrera', 'オブレラ', '奥布雷拉', '奧布雷拉', 'Обрера', 'ओब्रेरा', 'โอเบรรา'),
+  san_juan_de_letran: st('산 후안 데 레트란', 'San Juan de Letrán', 'サン・フアン・デ・レトラン', '圣胡安德莱特兰', '聖胡安德萊特蘭', 'Сан-Хуан-де-Летран', 'सान हुआन दे लेत्रान', 'ซานฆวนเดเลตรัน', 'San Juan de Letrán'),
+  doctores: st('독토레스', 'Doctores', 'ドクトレス', '多克托雷斯', '多克托雷斯', 'Докторес', 'दोक्तोरेस', 'ดอกโตเรส', 'Doctores'),
+  obrera: st('오브레라', 'Obrera', 'オブレラ', '奥布雷拉', '奧布雷拉', 'Обрера', 'ओब्रेरा', 'โอเบรรา', 'Obrera'),
   // Dots — Line B
-  lagunilla: st('라구니야', 'Lagunilla', 'ラグニージャ', '拉古尼亚', '拉古尼亞', 'Лагунилья', 'लागुनिया', 'ลากูนิยา'),
-  ricardo_flores_magon: st('리카르도 플로레스 마곤', 'Ricardo Flores Magón', 'リカルド・フローレス・マゴン', '里卡多·弗洛雷斯·马贡', '里卡多·弗洛雷斯·馬貢', 'Рикардо-Флорес-Магон', 'रिकार्दो फ़्लोरेस मागोन', 'ริการ์โดฟลอเรสมากอน'),
-  romero_rubio: st('로메로 루비오', 'Romero Rubio', 'ロメロ・ルビオ', '罗梅罗·鲁比奥', '羅梅羅·魯比奧', 'Ромеро-Рубио', 'रोमेरो रूबियो', 'โรเมโรรูบิโอ'),
+  lagunilla: st('라구니야', 'Lagunilla', 'ラグニージャ', '拉古尼亚', '拉古尼亞', 'Лагунилья', 'लागुनिया', 'ลากูนิยา', 'Lagunilla'),
+  ricardo_flores_magon: st('리카르도 플로레스 마곤', 'Ricardo Flores Magón', 'リカルド・フローレス・マゴン', '里卡多·弗洛雷斯·马贡', '里卡多·弗洛雷斯·馬貢', 'Рикардо-Флорес-Магон', 'रिकार्दो फ़्लोरेस मागोन', 'ริการ์โดฟลอเรสมากอน', 'Ricardo Flores Magón'),
+  romero_rubio: st('로메로 루비오', 'Romero Rubio', 'ロメロ・ルビオ', '罗梅罗·鲁比奥', '羅梅羅·魯比奧', 'Ромеро-Рубио', 'रोमेरो रूबियो', 'โรเมโรรูบิโอ', 'Romero Rubio'),
 };
 
-type L9 = [string, string, string, string, string, string, string, string, string];
+/** One string per card locale: en, ja, zh-CN, zh-TW, ru, de, hi, es, th, fr */
+type PerLocale = [string, string, string, string, string, string, string, string, string, string];
 
 /** Card amount (core units, 1 unit = MX$1M) as each locale's currency formatter writes it */
-const money = (units: number): L9 => {
+const money = (units: number): PerLocale => {
   const jaZh = (oku: string, man: string, peso: string) =>
     units >= 100
       ? `${units / 100}${oku}${peso}`
@@ -403,11 +423,12 @@ const money = (units: number): L9 => {
     `MX$${units / 10} करोड़`,
     `${units} M MX$`,
     `MX$${units} ล้าน`,
+    `${units}\u00a0M\u00a0MX$`,
   ];
 };
 
 const T = {
-  settle: (): L9 => [
+  settle: (): PerLocale => [
     'Receive an extra fare settlement immediately.',
     '運賃精算をもう1回受け取る。',
     '额外领取一次票款结算。',
@@ -417,8 +438,9 @@ const T = {
     'तुरंत एक अतिरिक्त किराया निपटान प्राप्त करें।',
     'Cobra de inmediato una liquidación de tarifas adicional.',
     'รับรายได้ค่าโดยสารเพิ่มอีก 1 รอบทันที',
+    'Recevez immédiatement un règlement des recettes supplémentaire.',
   ],
-  goto: (n: L9): L9 => [
+  goto: (n: PerLocale): PerLocale => [
     `Advance to ${n[0]}. Pay rent if operated by another player.`,
     `${n[1]}へ移動する。運営社がいれば使用料を支払う。`,
     `前往${n[2]}站。如有运营方须支付使用费。`,
@@ -428,8 +450,9 @@ const T = {
     `${n[6]} पर जाएँ। यदि किसी का है तो किराया दें।`,
     `Avanza hasta ${n[7]}. Si tiene operador, paga la tarifa.`,
     `ไปที่สถานี${n[8]} หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี`,
+    `Avancez jusqu'à ${n[9]}. S'il y a un exploitant, payez la redevance.`,
   ],
-  hub: (): L9 => [
+  hub: (): PerLocale => [
     'Advance to the nearest Transfer Hub. Pay 2× rent if owned.',
     '最寄りの乗換ハブへ移動する。運営社がいれば使用料2倍。',
     '前往最近的换乘枢纽。如有运营方须支付2倍使用费。',
@@ -439,8 +462,9 @@ const T = {
     'निकटतम ट्रांसफ़र हब पर जाएँ। मालिक होने पर दोगुना किराया दें।',
     'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.',
     'ไปยังสถานีชุมทางที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายค่าใช้สถานี 2 เท่า',
+    "Avancez jusqu'au pôle d'échanges le plus proche. S'il y a un exploitant, payez le double de la redevance.",
   ],
-  landmark: (): L9 => [
+  landmark: (): PerLocale => [
     'Advance to the nearest Landmark. If owned, pay dice sum × 10.',
     '最寄りの名所へ移動する。運営社がいればサイコロ合計×10を支払う。',
     '前往最近的地标站。如有运营方须支付骰子点数×10。',
@@ -450,8 +474,9 @@ const T = {
     'निकटतम लैंडमार्क पर जाएँ। मालिक होने पर पासे का योग × 10 दें।',
     'Avanza hasta el lugar emblemático más cercano. Si tiene operador, paga la suma de los dados × 10.',
     'ไปยังแลนด์มาร์กที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายผลรวมลูกเต๋า × 10',
+    "Avancez jusqu'au site emblématique le plus proche. S'il y a un exploitant, payez la somme des dés × 10.",
   ],
-  free: (): L9 => [
+  free: (): PerLocale => [
     'Service Resume Pass. Keep until needed to leave suspension.',
     '運行再開権。運行停止時に使用できる。',
     '复运通行证。停运时可使用。',
@@ -461,8 +486,9 @@ const T = {
     'सेवा बहाली पास। निलंबन हटने तक सुरक्षित रखें।',
     'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.',
     'บัตรกลับมาเดินรถ เก็บไว้ใช้เมื่อถูกระงับการเดินรถ',
+    "Laissez-passer de reprise. Conservez-le pour sortir d'une suspension de service.",
   ],
-  back3: (): L9 => [
+  back3: (): PerLocale => [
     'Move back 3 stations along your recent trail.',
     '通ってきた道を3駅分戻る。',
     '沿途后退3站。',
@@ -472,8 +498,9 @@ const T = {
     'अपने हाल के मार्ग पर 3 स्टेशन पीछे जाएँ।',
     'Retrocede 3 estaciones por tu recorrido reciente.',
     'ถอยกลับไปตามทางเดิม 3 ช่อง',
+    'Reculez de 3 stations sur votre trajet récent.',
   ],
-  jail: (): L9 => [
+  jail: (): PerLocale => [
     'Service Suspended.',
     '運行停止。',
     '暂停运营。',
@@ -483,16 +510,17 @@ const T = {
     'सेवा निलंबित।',
     'Servicio suspendido.',
     'ระงับการเดินรถ',
+    'Service suspendu.',
   ],
-  collect: (units: number): L9 => {
+  collect: (units: number): PerLocale => {
     const m = money(units);
-    return [`Collect ${m[0]}.`, `${m[1]}を受け取る。`, `获得${m[2]}。`, `獲得${m[3]}。`, `Получите ${m[4]}.`, `Erhalte ${m[5]}.`, `${m[6]} प्राप्त करें।`, `Cobra ${m[7]}.`, `รับ ${m[8]}`];
+    return [`Collect ${m[0]}.`, `${m[1]}を受け取る。`, `获得${m[2]}。`, `獲得${m[3]}。`, `Получите ${m[4]}.`, `Erhalte ${m[5]}.`, `${m[6]} प्राप्त करें।`, `Cobra ${m[7]}.`, `รับ ${m[8]}`, `Recevez ${m[9]}.`];
   },
-  pay: (units: number): L9 => {
+  pay: (units: number): PerLocale => {
     const m = money(units);
-    return [`Pay ${m[0]}.`, `${m[1]}を支払う。`, `支付${m[2]}。`, `支付${m[3]}。`, `Заплатите ${m[4]}.`, `Zahle ${m[5]}.`, `${m[6]} दें।`, `Paga ${m[7]}.`, `จ่าย ${m[8]}`];
+    return [`Pay ${m[0]}.`, `${m[1]}を支払う。`, `支付${m[2]}。`, `支付${m[3]}。`, `Заплатите ${m[4]}.`, `Zahle ${m[5]}.`, `${m[6]} दें।`, `Paga ${m[7]}.`, `จ่าย ${m[8]}`, `Payez ${m[9]}.`];
   },
-  payEach: (units: number): L9 => {
+  payEach: (units: number): PerLocale => {
     const m = money(units);
     return [
       `Pay ${m[0]} to every other operator.`,
@@ -504,9 +532,10 @@ const T = {
       `अन्य प्रत्येक ऑपरेटर को ${m[6]} दें।`,
       `Paga ${m[7]} a cada otro operador.`,
       `จ่ายให้ผู้เดินรถรายอื่นรายละ ${m[8]}`,
+      `Payez ${m[9]} à chaque autre exploitant.`,
     ];
   },
-  collectEach: (units: number): L9 => {
+  collectEach: (units: number): PerLocale => {
     const m = money(units);
     return [
       `Collect ${m[0]} from every other operator.`,
@@ -518,9 +547,10 @@ const T = {
       `अन्य प्रत्येक ऑपरेटर से ${m[6]} प्राप्त करें।`,
       `Cobra ${m[7]} de cada otro operador.`,
       `รับจากผู้เดินรถรายอื่นรายละ ${m[8]}`,
+      `Recevez ${m[9]} de chaque autre exploitant.`,
     ];
   },
-  repairs: (level: number, complex: number): L9 => {
+  repairs: (level: number, complex: number): PerLocale => {
     const a = money(level);
     const b = money(complex);
     return [
@@ -533,19 +563,20 @@ const T = {
       `प्रति स्तर ${a[6]} और प्रति कॉम्प्लेक्स ${b[6]} दें।`,
       `Paga ${a[7]} por cada nivel de instalación y ${b[7]} por cada complejo.`,
       `จ่ายระดับการพัฒนาละ ${a[8]} และคอมเพล็กซ์ละ ${b[8]}`,
+      `Payez ${a[9]} par niveau d'équipement et ${b[9]} par complexe.`,
     ];
   },
 };
 
-/** Station names as card destinations, in the order en, ja, zh-CN, zh-TW, ru, de, hi, es, th */
-const ZOCALO: L9 = ['Zócalo', 'ソカロ', '宪法广场', '憲法廣場', 'Сокало', 'Zócalo', 'सोकालो', 'Zócalo', 'โซกาโล'];
-const CHAPULTEPEC: L9 = ['Chapultepec', 'チャプルテペック', '查普尔特佩克', '查普爾特佩克', 'Чапультепек', 'Chapultepec', 'चापुल्तेपेक', 'Chapultepec', 'ชาปุลเตเปก'];
-const TERMINAL_AEREA: L9 = ['Terminal Aérea', '空港ターミナル', '机场航站楼', '機場航廈', 'Аэровокзал', 'Terminal Aérea', 'हवाई टर्मिनल', 'Terminal Aérea', 'อาคารผู้โดยสารสนามบิน'];
-const GARIBALDI: L9 = ['Garibaldi', 'ガリバルディ', '加里波第', '加里波第', 'Гарибальди', 'Garibaldi', 'गारीबाल्दी', 'Garibaldi', 'การีบัลดี'];
+/** Station names as card destinations, in the order en, ja, zh-CN, zh-TW, ru, de, hi, es, th, fr */
+const ZOCALO: PerLocale = ['Zócalo', 'ソカロ', '宪法广场', '憲法廣場', 'Сокало', 'Zócalo', 'सोकालो', 'Zócalo', 'โซกาโล', 'Zócalo'];
+const CHAPULTEPEC: PerLocale = ['Chapultepec', 'チャプルテペック', '查普尔特佩克', '查普爾特佩克', 'Чапультепек', 'Chapultepec', 'चापुल्तेपेक', 'Chapultepec', 'ชาปุลเตเปก', 'Chapultepec'];
+const TERMINAL_AEREA: PerLocale = ['Terminal Aérea', '空港ターミナル', '机场航站楼', '機場航廈', 'Аэровокзал', 'Terminal Aérea', 'हवाई टर्मिनल', 'Terminal Aérea', 'อาคารผู้โดยสารสนามบิน', 'Terminal Aérea'];
+const GARIBALDI: PerLocale = ['Garibaldi', 'ガリバルディ', '加里波第', '加里波第', 'Гарибальди', 'Garibaldi', 'गारीबाल्दी', 'Garibaldi', 'การีบัลดี', 'Garibaldi'];
 
-/** `titles` and `texts` in the order en, ja, zh-CN, zh-TW, ru, de, hi, es, th */
-const card = (titles: L9, texts: L9): LocalizedText<{ title: string; text: string }> => {
-  const locs: LocaleCode[] = ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th'];
+/** `titles` and `texts` in the order en, ja, zh-CN, zh-TW, ru, de, hi, es, th, fr */
+const card = (titles: PerLocale, texts: PerLocale): LocalizedText<{ title: string; text: string }> => {
+  const locs: LocaleCode[] = ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr'];
   const out: LocalizedText<{ title: string; text: string }> = {};
   locs.forEach((loc, i) => {
     out[loc] = { title: titles[i], text: texts[i] };
@@ -565,6 +596,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'विश्व कप उद्घाटन मैच पर देर रात तक सेवा',
       'Servicio nocturno ampliado por la inauguración del Mundial',
       'ขยายเวลาเดินรถคืนพิธีเปิดฟุตบอลโลก',
+      "Service de nuit prolongé pour l'ouverture de la Coupe du monde",
     ],
     T.settle()
   ),
@@ -579,6 +611,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'स्वतंत्रता दिवस की पूर्व संध्या पर एल ग्रीतो',
       'El Grito en la víspera de la Independencia',
       'เอลกรีโตคืนก่อนวันประกาศอิสรภาพ',
+      "El Grito à la veille de l'Indépendance",
     ],
     T.goto(ZOCALO)
   ),
@@ -593,6 +626,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'चापुल्तेपेक महल रात्रि दर्शन',
       'Apertura nocturna del Castillo de Chapultepec',
       'เปิดปราสาทชาปุลเตเปกยามค่ำคืน',
+      'Ouverture nocturne du château de Chapultepec',
     ],
     T.goto(CHAPULTEPEC)
   ),
@@ -607,6 +641,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'बरसात की मूसलाधार बारिश से ट्रैक जलमग्न',
       'Tormenta de temporada de lluvias inunda las vías',
       'พายุฝนฤดูฝนทำให้รางน้ำท่วม',
+      'Une averse de saison des pluies inonde les voies',
     ],
     T.hub()
   ),
@@ -621,6 +656,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'राष्ट्रीय भूकंप अभ्यास',
       'Simulacro Nacional de sismo',
       'ซ้อมรับมือแผ่นดินไหวระดับชาติ',
+      'Exercice national de simulation de séisme',
     ],
     T.hub()
   ),
@@ -635,6 +671,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'मृतकों के दिन की परेड',
       'Desfile de Día de Muertos',
       'ขบวนพาเหรดวันแห่งความตาย',
+      'Défilé du Jour des morts',
     ],
     T.landmark()
   ),
@@ -649,6 +686,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'लूचा लिब्रे विज्ञापन अनुबंध',
       'Contrato publicitario con la lucha libre',
       'สัญญาโฆษณามวยปล้ำลูชาลิเบร',
+      'Contrat publicitaire avec la lucha libre',
     ],
     T.collect(50)
   ),
@@ -663,6 +701,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'प्लेटफ़ॉर्म सुरक्षा अभियान सम्मान',
       'Premio a la campaña de seguridad en andenes',
       'รางวัลรณรงค์ความปลอดภัยบนชานชาลา',
+      'Prix de la campagne de sécurité sur les quais',
     ],
     T.free()
   ),
@@ -677,6 +716,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'रेफ़ॉर्मा मार्च के कारण मार्ग परिवर्तन',
       'Desvío por marcha en Reforma',
       'เบี่ยงเส้นทางเพราะการเดินขบวนบนถนนเรฟอร์มา',
+      'Déviation pour une marche sur Reforma',
     ],
     T.back3()
   ),
@@ -691,6 +731,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'बिजली आपूर्ति ख़राबी से सेवा ठप',
       'Falla eléctrica detiene el servicio',
       'ไฟฟ้าขัดข้องจนต้องหยุดเดินรถ',
+      'Panne de courant, trafic interrompu',
     ],
     T.jail()
   ),
@@ -705,6 +746,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'भूमि धँसाव मरम्मत कार्य',
       'Obras por hundimiento del suelo',
       'ซ่อมแซมจากปัญหาดินทรุดตัว',
+      "Réparations dues à l'affaissement du sol",
     ],
     T.repairs(25, 100)
   ),
@@ -719,6 +761,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'हवाई अड्डे पर नए मार्ग शुरू',
       'Nuevas rutas en el aeropuerto',
       'เปิดเส้นทางบินใหม่ที่สนามบิน',
+      "Nouvelles liaisons à l'aéroport",
     ],
     T.goto(TERMINAL_AEREA)
   ),
@@ -733,6 +776,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'प्लासा गारीबाल्दी में मारियाची उत्सव',
       'Festival de mariachi en la Plaza Garibaldi',
       'เทศกาลมาเรียชีที่ลานการีบัลดี',
+      'Festival de mariachis sur la place Garibaldi',
     ],
     T.goto(GARIBALDI)
   ),
@@ -747,6 +791,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'भूकंपरोधी सुदृढ़ीकरण अनुदान',
       'Subsidio de reforzamiento sísmico',
       'เงินอุดหนุนเสริมความแข็งแรงรับแผ่นดินไหว',
+      'Subvention pour le renforcement parasismique',
     ],
     T.collect(150)
   ),
@@ -761,6 +806,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'मेक्सिको घाटी परिवहन परिषद अध्यक्ष निर्वाचित',
       'Elegido presidente del consejo de transporte del Valle de México',
       'ได้รับเลือกเป็นประธานสภาการขนส่งหุบเขาเม็กซิโก',
+      'Élu président du conseil des transports de la vallée de Mexico',
     ],
     T.payEach(50)
   ),
@@ -775,6 +821,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'सवारी नियम उल्लंघन जुर्माना',
       'Multa por faltas al reglamento de usuarios',
       'ค่าปรับฝ่าฝืนระเบียบการโดยสาร',
+      "Amende pour infraction aux règles d'embarquement",
     ],
     T.pay(15)
   ),
@@ -789,6 +836,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'एकीकृत मोबिलिटी कार्ड निपटान',
       'Liquidación de la tarjeta de movilidad integrada',
       'สรุปยอดบัตรเดินทางร่วม',
+      'Règlement de la carte de mobilité intégrée',
     ],
     T.settle()
   ),
@@ -803,6 +851,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'ट्रांज़िट कार्ड किराया वापसी',
       'Reembolso de tarifa en la tarjeta',
       'เงินคืนค่าโดยสารในบัตรเดินทาง',
+      'Remboursement sur la carte de transport',
     ],
     T.collect(200)
   ),
@@ -817,6 +866,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'पूरे नेटवर्क की सुरक्षा जाँच',
       'Inspección de seguridad en toda la red',
       'ตรวจสอบความปลอดภัยทั่วทั้งระบบ',
+      'Inspection de sécurité sur tout le réseau',
     ],
     T.pay(50)
   ),
@@ -831,6 +881,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'स्टेशन दुकान पट्टा अधिकार बिक्री',
       'Venta de concesiones comerciales en estaciones',
       'ขายสิทธิการเช่าพื้นที่ค้าปลีกในสถานี',
+      'Vente de baux commerciaux en station',
     ],
     T.collect(50)
   ),
@@ -845,6 +896,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'दुर्घटना-मुक्त सुरक्षा सम्मान',
       'Premio a la seguridad sin accidentes',
       'รางวัลความปลอดภัยไร้อุบัติเหตุ',
+      'Prix de sécurité zéro accident',
     ],
     T.free()
   ),
@@ -859,6 +911,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'विशेष सुरक्षा ऑडिट',
       'Auditoría especial de seguridad',
       'ตรวจความปลอดภัยเป็นกรณีพิเศษ',
+      'Audit spécial de sécurité',
     ],
     T.jail()
   ),
@@ -873,6 +926,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'विश्व कप पर्यटन राजस्व हिस्सा',
       'Reparto de ingresos turísticos del Mundial',
       'ส่วนแบ่งรายได้การท่องเที่ยวช่วงฟุตบอลโลก',
+      'Part des recettes touristiques de la Coupe du monde',
     ],
     T.collect(100)
   ),
@@ -887,6 +941,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'ऊर्जा बचत वापसी',
       'Reembolso por ahorro de energía',
       'เงินคืนจากการประหยัดพลังงาน',
+      "Remise pour économies d'énergie",
     ],
     T.collect(20)
   ),
@@ -901,6 +956,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'पहली मेट्रो (1969) की वर्षगाँठ',
       'Aniversario del primer metro (1969)',
       'วันครบรอบรถไฟใต้ดินสายแรก (1969)',
+      'Anniversaire du premier métro (1969)',
     ],
     T.collectEach(10)
   ),
@@ -915,6 +971,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'रेल बीमा परिपक्वता भुगतान',
       'Vencimiento del seguro ferroviario',
       'ประกันภัยระบบรางครบกำหนด',
+      "Échéance de l'assurance ferroviaire",
     ],
     T.collect(100)
   ),
@@ -929,6 +986,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'पीनो सुआरेस में एएकात्ल मंदिर संरक्षण',
       'Conservación del templo de Ehécatl en Pino Suárez',
       'อนุรักษ์วิหารเอเอกัตล์ที่สถานีปีโนซัวเรซ',
+      "Conservation du temple d'Ehécatl à Pino Suárez",
     ],
     T.pay(100)
   ),
@@ -943,6 +1001,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'ट्रेन चालक प्रशिक्षण',
       'Formación de conductores',
       'ฝึกอบรมพนักงานขับรถไฟ',
+      'Formation des conducteurs',
     ],
     T.pay(50)
   ),
@@ -957,6 +1016,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'रात्रि सेवा परामर्श शुल्क',
       'Honorarios de asesoría del servicio nocturno',
       'ค่าที่ปรึกษาการเดินรถช่วงกลางคืน',
+      'Honoraires de conseil sur le service de nuit',
     ],
     T.collect(25)
   ),
@@ -971,6 +1031,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'रबर-टायर ट्रेन ओवरहॉल आदेश',
       'Orden de mantenimiento de trenes de rodadura neumática',
       'คำสั่งซ่อมบำรุงรถไฟล้อยาง',
+      'Révision obligatoire des rames sur pneus',
     ],
     T.repairs(40, 115)
   ),
@@ -985,6 +1046,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'स्टेशन पिक्टोग्राम डिज़ाइन में दूसरा स्थान',
       'Segundo lugar en diseño de pictogramas',
       'รองชนะเลิศรางวัลออกแบบภาพสัญลักษณ์สถานี',
+      'Prix de design des pictogrammes, 2e place',
     ],
     T.collect(10)
   ),
@@ -999,6 +1061,7 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
       'परिवहन निधि वापसी',
       'Reembolso del fondo de transporte',
       'เงินคืนจากกองทุนการขนส่ง',
+      'Remboursement du fonds des transports',
     ],
     T.collect(100)
   ),
