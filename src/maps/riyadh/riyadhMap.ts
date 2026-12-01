@@ -431,7 +431,7 @@ export const RIYADH_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
-  // Placeholder: the release session sets the first UTC day after the push
-  dailySince: '2099-01-01',
+  // First UTC day after the v0.12.0 release (pushed 2026-12-01)
+  dailySince: '2026-12-02',
   cards: CARDS.map((c) => ({ ...c, i18n: RIYADH_CARD_I18N[c.id] })),
 };
