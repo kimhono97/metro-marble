@@ -1,0 +1,20 @@
+name: Idea or feedback
+description: A suggestion for rules, cities, sound, visuals or anything else — or how a game felt.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are read and, when they fit the project's direction, turned into a proposal on the [proposal board](https://github.com/kimhono97/metro-marble/blob/main/docs/PROPOSALS.md). Metro Marble is a non-commercial, serverless web game, so features that need accounts or an always-on game server are out of scope. **You can write in any language.**
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it make better?
+      description: The moment in a game where you missed it, or how it would change play.

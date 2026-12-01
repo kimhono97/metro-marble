@@ -1,0 +1,45 @@
+name: Map data
+description: A station, line colour, route or river/coast on a city map does not match the real network.
+title: "[Map] "
+labels: ["map-data", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Metro Marble draws real networks in a simplified way: only the loop line's stations are board spaces, some intermediate stops are shown as small dots, and stations may be nudged apart so labels stay readable. Reports about wrong names, colours, missing or closed stations and new openings are very welcome. **You can write in any language.**
+
+        For spelling or translation of a name, the "Translation error" form fits better.
+  - type: input
+    id: city
+    attributes:
+      label: City
+      placeholder: seoul, tokyo, paris, ...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is off?
+      multiple: true
+      options:
+        - Station missing, extra or in the wrong place
+        - Line colour
+        - Line route, branch or a new opening / closure
+        - River, coast or water area
+        - Something else
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which station or line, what the game shows, and what the real network has.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: An official operator page, map or other link that shows the correct data.
+  - type: input
+    id: version
+    attributes:
+      label: Game version

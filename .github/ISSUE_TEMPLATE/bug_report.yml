@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the game does not work, freezes or looks broken.
+title: "[Bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. **You can write in any language.**
+        한국어로 써도 됩니다 · 日本語で書いても大丈夫です · 可以用中文填写 · 可以用中文撰寫 · Можно писать по-русски · Du kannst auf Deutsch schreiben · हिन्दी में लिख सकते हैं · Puedes escribir en español · เขียนเป็นภาษาไทยได้ · Vous pouvez écrire en français · يمكنك الكتابة بالعربية
+
+        If you opened this form from the game, the version, city, language and device fields are already filled in. Please do not post room codes, passwords or other private information.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you see? A screenshot or short screen recording helps a lot — you can paste or drag it here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The steps that led to it, e.g. which screen, preset (Classic / Speed / Hyper), single or online play, which station or card.
+      placeholder: |
+        1. Start a Speed game in Tokyo with 3 AI players
+        2. ...
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: Filled in when you come from the game.
+  - type: input
+    id: city
+    attributes:
+      label: City
+      placeholder: seoul, tokyo, paris, ...
+  - type: input
+    id: language
+    attributes:
+      label: Game language
+      placeholder: ko, en, ja, ...
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and browser
+      description: Filled in when you come from the game. Otherwise, e.g. "iPhone 15, Safari" or "Windows, Chrome".

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Play Metro Marble
+    url: https://metro-marble.vercel.app/
+    about: The game itself. Its manual (book icon) explains the rules, and the "Report a problem" button opens these forms with your version and device filled in.
+  - name: Connect an AI agent to an online room
+    url: https://metro-marble.vercel.app/agent-help.md
+    about: Protocol and quickstart for LLM agents (Claude Code, Codex, Antigravity and others).

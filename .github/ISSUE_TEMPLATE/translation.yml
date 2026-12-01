@@ -1,0 +1,61 @@
+name: Translation error
+description: A wrong, awkward or missing translation, or a misspelt station or line name.
+title: "[Translation] "
+labels: ["translation", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you — native speakers' corrections are the best help this project can get. **You can write in any language.**
+        한국어로 써도 됩니다 · 日本語で書いても大丈夫です · 可以用中文填写 · 可以用中文撰寫 · Можно писать по-русски · Du kannst auf Deutsch schreiben · हिन्दी में लिख सकते हैं · Puedes escribir en español · เขียนเป็นภาษาไทยได้ · Vous pouvez écrire en français · يمكنك الكتابة بالعربية
+
+        One issue may list several corrections for the same language.
+  - type: input
+    id: language
+    attributes:
+      label: Game language
+      description: The language the game was showing. Filled in when you come from the game.
+      placeholder: ko, en, ja, zh-CN, zh-TW, ru, de, hi, es, th, fr, ar
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: City
+      description: Leave empty if the text is not specific to one city map.
+      placeholder: seoul, tokyo, paris, ...
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the text?
+      multiple: true
+      options:
+        - Menus, buttons and messages
+        - Station, line or zone name
+        - Event card
+        - Game manual
+        - Operator (company) names or city subtitle
+        - Somewhere else
+  - type: textarea
+    id: current
+    attributes:
+      label: Text shown now
+      description: Copy the text, or paste a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text
+      description: How it should read, and why if it is not obvious (e.g. the official station name, a source link).
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and browser
+      description: Filled in when you come from the game. Optional.

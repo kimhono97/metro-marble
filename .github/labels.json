@@ -1,0 +1,57 @@
+[
+  {
+    "name": "bug",
+    "color": "d73a4a",
+    "description": "Something in the game does not work or looks broken"
+  },
+  {
+    "name": "translation",
+    "color": "5319e7",
+    "description": "Wrong, awkward or missing translation in any language"
+  },
+  {
+    "name": "map-data",
+    "color": "0e8a16",
+    "description": "Station, line colour, route or water data of a city map"
+  },
+  {
+    "name": "question",
+    "color": "d876e3",
+    "description": "A question about rules, online play or agents"
+  },
+  {
+    "name": "idea",
+    "color": "a2eeef",
+    "description": "Idea or feedback; may become a P-### proposal"
+  },
+  {
+    "name": "needs-triage",
+    "color": "fbca04",
+    "description": "New report, not looked at yet"
+  },
+  {
+    "name": "tracked",
+    "color": "1d76db",
+    "description": "Recorded on the ISS-### or P-### board in docs/"
+  },
+  {
+    "name": "duplicate",
+    "color": "cfd3d7",
+    "description": "Already reported"
+  },
+  {
+    "name": "wontfix",
+    "color": "ffffff",
+    "description": "Not planned (see the reply for the reason)"
+  },
+  {
+    "name": "good first issue",
+    "color": "7057ff",
+    "description": "Small and well-described; a good start"
+  },
+  {
+    "name": "help wanted",
+    "color": "008672",
+    "description": "Native speakers or local riders especially welcome"
+  }
+]

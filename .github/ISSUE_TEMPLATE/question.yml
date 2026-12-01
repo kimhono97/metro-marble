@@ -1,0 +1,35 @@
+name: Question
+description: How a rule works, how to play online or with an AI agent, or anything else you are unsure about.
+title: "[Question] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask away — no question is too small. **You can write in any language.**
+        한국어로 써도 됩니다 · 日本語で書いても大丈夫です · 可以用中文填写 · 可以用中文撰寫 · Можно писать по-русски · Du kannst auf Deutsch schreiben · हिन्दी में लिख सकते हैं · Puedes escribir en español · เขียนเป็นภาษาไทยได้ · Vous pouvez écrire en français · يمكنك الكتابة بالعربية
+
+        The in-game manual (book icon) covers the rules, and [agent-help.md](https://metro-marble.vercel.app/agent-help.md) covers connecting an AI agent to an online room.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+  - type: input
+    id: city
+    attributes:
+      label: City
+  - type: input
+    id: language
+    attributes:
+      label: Game language
+  - type: textarea
+    id: environment
+    attributes:
+      label: Device and browser
+      description: Filled in when you come from the game. Optional.
