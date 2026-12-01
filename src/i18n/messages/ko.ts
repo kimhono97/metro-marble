@@ -323,8 +323,6 @@ export const KO_MESSAGES = {
   'city.delhiSub': '핑크라인 환상선 + 델리 메트로',
   'city.sydney': '시드니',
   'city.sydneySub': '시티 서클 순환선 + 하버 철도',
-  'city.mexicocity': '멕시코시티',
-  'city.mexicocitySub': '12개 노선 고밀도 메트로',
   'city.saopaulo': '상파울루',
   'city.saopauloSub': '상파울루 메트로 + CPTM',
   'city.bangkok': '방콕',

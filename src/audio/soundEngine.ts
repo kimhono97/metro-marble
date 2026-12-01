@@ -473,6 +473,26 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     targetRms: 0.1,
   },
 
+  // Mexico City: huapango lilt in D major (D - G - A7 - D) — arpa jarocha over a leona bass, zapateado taps
+  mexicocity: {
+    tempoMs: 150,
+    timbre: 'harp',
+    melody: [
+      81, null, 78, null, 74, null, 78, 81, null, 86, null, null, 85, null, 83, null,
+      83, null, 79, null, 74, null, 79, 83, null, 86, null, null, 83, null, null, null,
+      85, null, 81, null, 79, null, 76, null, 79, null, 81, null, null, null, null, null,
+      78, null, 76, null, 74, null, null, null, 69, null, 74, null, null, null, null, null,
+    ],
+    bass: [
+      50, null, null, null, null, null, 57, null, 50, null, null, null, 57, null, null, null,
+      43, null, null, null, null, null, 50, null, 43, null, null, null, 50, null, null, null,
+      45, null, null, null, null, null, 52, null, 45, null, null, null, 52, null, null, null,
+      50, null, null, null, null, null, 45, null, 50, null, null, null, 45, null, null, null,
+    ],
+    perc: ['K', null, 'T', 'T', null, 'T', 'K', null, 'T', null, 'T', null, 'K', null, 'T', null],
+    targetRms: 0.1,
+  },
+
   default: {
     tempoMs: 185,
     timbre: 'lounge',

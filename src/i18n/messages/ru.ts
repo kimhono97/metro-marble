@@ -322,8 +322,6 @@ export const RU_MESSAGES: MessageDict = {
   'city.delhiSub': 'Кольцо Розовой линии + метро Дели',
   'city.sydney': 'Сидней',
   'city.sydneySub': 'Кольцо City Circle + Sydney Trains',
-  'city.mexicocity': 'Мехико',
-  'city.mexicocitySub': 'Плотная сеть метро из 12 линий',
   'city.saopaulo': 'Сан-Паулу',
   'city.saopauloSub': 'Метро Сан-Паулу + CPTM',
   'city.bangkok': 'Бангкок',

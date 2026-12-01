@@ -21,6 +21,7 @@ import { BERLIN_MAP, BERLIN_READABILITY_NUDGES } from '../src/maps/berlin/berlin
 import { DELHI_MAP, DELHI_READABILITY_NUDGES } from '../src/maps/delhi/delhiMap';
 import { MADRID_MAP, MADRID_READABILITY_NUDGES } from '../src/maps/madrid/madridMap';
 import { NEWYORK_MAP, NEWYORK_READABILITY_NUDGES } from '../src/maps/newyork/newyorkMap';
+import { MEXICOCITY_MAP, MEXICOCITY_READABILITY_NUDGES } from '../src/maps/mexicocity/mexicocityMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -1574,6 +1575,7 @@ describe('Added water features keep stations readable (ISS-044)', () => {
   const cases = [
     { map: SEOUL_MAP, waterways: ['jungnangcheon', 'tancheon'], bodies: ['seokchon-lake'] },
     { map: TOKYO_MAP, waterways: ['imperial-palace-moat'], bodies: ['shinobazu-pond'] },
+    { map: MEXICOCITY_MAP, waterways: [], bodies: ['lago_chapultepec', 'lago_mayor'] },
   ];
 
   for (const { map, waterways, bodies } of cases) {
@@ -1898,6 +1900,167 @@ describe('New York Map (7 · G · A/C stitched ring + 6 Lines & Ferry) Invariant
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, NEWYORK_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Mexico City Map (Lines 7 · 6 · 5 · 9 stitched ring + 6 Lines) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 45 playable cells, 36 dots, 13 zones, 32 cards, the stitched ring with HQs on it, and zero stations in water', () => {
+    const graph = new MapGraph(MEXICOCITY_MAP);
+    expect(graph.cellIds).toHaveLength(45);
+    expect(Object.keys(MEXICOCITY_MAP.stations)).toHaveLength(81);
+    expect(MEXICOCITY_MAP.zones).toHaveLength(13);
+    expect(MEXICOCITY_MAP.cards).toHaveLength(32);
+    expect(MEXICOCITY_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = MEXICOCITY_MAP.lines.find((l) => l.id === MEXICOCITY_MAP.loopLineId)!;
+    expect(loop.isLoop).toBe(true);
+    for (const hq of MEXICOCITY_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(MEXICOCITY_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on the loop or at an interchange
+    for (const line of MEXICOCITY_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = MEXICOCITY_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Mexico City terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of MEXICOCITY_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = MEXICOCITY_MAP.stations[stId];
+        expect(st?.isCell, `Mexico City zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    for (const river of MEXICOCITY_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(MEXICOCITY_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Mexico City station ${st.id} sits on ${river.name}`).toBeGreaterThan(halfWidth);
+      }
+    }
+    expect(MEXICOCITY_MAP.waterBodies?.map((b) => b.id)).toEqual(['lago_chapultepec', 'lago_mayor']);
+  });
+
+  it('draws the stitched ring in its four real lines, joined at official transfer stations', () => {
+    const ring = MEXICOCITY_MAP.lines.find((l) => l.id === MEXICOCITY_MAP.loopLineId)!;
+    expect(ring.segments?.map((s) => [s.id, s.from, s.color])).toEqual([
+      ['seg7', 'tacubaya', '#E46724'],
+      ['seg6', 'el_rosario', '#CC0033'],
+      ['seg5', 'instituto_petroleo', '#FDC100'],
+      ['seg9', 'pantitlan', '#A0644E'],
+    ]);
+    const starts = ring.segments!.map((s) => ring.stations.indexOf(s.from));
+    expect(starts.every((i) => i >= 0)).toBe(true);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    // Joints are playable cells (STC transfer stations), never omitted dots
+    for (const s of ring.segments!) expect(MEXICOCITY_MAP.stations[s.from]?.isCell, `joint ${s.from}`).toBe(true);
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = MEXICOCITY_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(MEXICOCITY_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of MEXICOCITY_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of MEXICOCITY_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 45 Mexico City cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(MEXICOCITY_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Mexico City ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(MEXICOCITY_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(MEXICOCITY_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Mexico City match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: MEXICOCITY_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: MEXICOCITY_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: MEXICOCITY_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: MEXICOCITY_MAP }),
+    ];
+    const session = new GameSession({
+      map: MEXICOCITY_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19690904,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: MEXICOCITY_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, MEXICOCITY_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
