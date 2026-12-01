@@ -345,7 +345,7 @@ export const CAIRO_STATION_I18N: Record<string, StationText> = {
   nargues: st('나르기스', 'El Narges', 'ナルギス', '纳尔吉斯', '納爾吉斯', 'Наргис', 'El Narges', 'नरगिस', 'El Narges', 'นัรกิส', 'El Narges', 'النرجس'),
   one_ninety: full(
     st('원 나인티', 'One Ninety', 'ワン・ナインティ', 'One Ninety', 'One Ninety', 'Уан-Найнти', 'One Ninety', 'वन नाइंटी', 'One Ninety', 'วันไนน์ตี', 'One Ninety', 'وان ناينتي'),
-    '원 나인티(링로드 BRT 환승)', 'One Ninety (Ring Road BRT)', 'ワン・ナインティ(環状道路BRT乗換)', 'One Ninety(环路BRT换乘)', 'One Ninety(環路BRT轉乘)', 'Уан-Найнти (пересадка на BRT Кольцевой дороги)', 'One Ninety (Umstieg zum Ringstraßen-BRT)', 'वन नाइंटी (रिंग रोड BRT इंटरचेंज)', 'One Ninety (transbordo al BRT de la Circunvalación)', 'วันไนน์ตี (เปลี่ยนไป BRT ถนนวงแหวน)', 'One Ninety (correspondance BRT du périphérique)', 'وان ناينتي (تبادلية الأتوبيس الترددي على الدائري)'
+    '원 나인티·BRT 탄타위 원수', 'One Ninety · BRT Marshal Tantawi', 'ワン・ナインティ・BRTタンターウィ元帥', 'One Ninety·BRT坦塔维元帅', 'One Ninety·BRT坦塔維元帥', 'Уан-Найнти · BRT Маршал Тантави', 'One Ninety · BRT Marschall Tantawi', 'वन नाइंटी · BRT मार्शल तंतावी', 'One Ninety · BRT Mariscal Tantawi', 'วันไนน์ตี · BRT จอมพลฏ็อนฏอวี', 'One Ninety · BRT Maréchal Tantaoui', 'وان ناينتي · المشير طنطاوي (الأتوبيس الترددي)'
   ),
   tantawi: st('탄타위 원수', 'Marshal Tantawi', 'タンターウィ元帥', '坦塔维元帅', '坦塔維元帥', 'Маршал Тантави', 'Marschall Tantawi', 'मार्शल तंतावी', 'Mariscal Tantawi', 'จอมพลฏ็อนฏอวี', 'Maréchal Tantaoui', 'المشير طنطاوي'),
   ahmed_ismail: st('아흐메드 이스마일 원수', 'Marshal Ahmed Ismail', 'アフマド・イスマイル元帥', '艾哈迈德·伊斯梅尔元帅', '艾哈邁德·伊斯梅爾元帥', 'Маршал Ахмед Исмаил', 'Marschall Ahmed Ismail', 'मार्शल अहमद इस्माइल', 'Mariscal Ahmed Ismail', 'จอมพลอะห์มัด อิสมาอีล', 'Maréchal Ahmed Ismaïl', 'المشير أحمد إسماعيل'),

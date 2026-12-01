@@ -26,8 +26,8 @@ import {
  * LRT east to Badr and south to the Arts & Culture City in the New Administrative Capital, and the
  * East Nile Monorail (phase 2 opened 2026-06-27) back west through New Cairo and Nasr City to
  * Cairo Stadium. The Ring Road BRT crosses it from Adly Mansour to One Ninety, the monorail's Ring
- * Road station; its Marshal Tantawy stop stands on the Ring Road about 800 m away and is merged
- * into that cell (interchange-complex rule).
+ * Road station; its El-Mosher Tantawy stop stands on the Ring Road an 825 m walk away and is
+ * merged into that cell under both names (interchange-complex rule).
  *
  * The Nile ring is the second loop, as in Moscow and Beijing: Line 2 (Al Shohadaa → Cairo
  * University), Line 3's Imbaba branch (Cairo University → Kit Kat → Nasser) and Line 1 (Nasser →
@@ -91,8 +91,11 @@ const CELL_GEO: Record<string, { name: string; fullName: string; lat: number; ln
   beit_al_watan: { name: '베이트 엘와탄', fullName: '베이트 엘와탄', lat: 30.02684, lng: 31.56059 },
   lotus: { name: '로터스', fullName: '로터스', lat: 30.01322, lng: 31.51952 },
   nargues: { name: '나르기스', fullName: '나르기스', lat: 30.02553, lng: 31.45995 },
-  // The monorail's Ring Road station, with the BRT's Marshal Tantawy stop merged in
-  one_ninety: { name: '원 나인티', fullName: '원 나인티(링로드 BRT 환승)', lat: 30.0163, lng: 31.40897 },
+  // The monorail's Ring Road station ("Ring Road – New Cairo" on the official monorail page, which
+  // names a BRT connection there) with the BRT's El-Mosher Tantawy stop on the Ring Road, an 825 m
+  // walk away, merged in under both names (interchange-complex rule; the stop is 1.74 km from the
+  // monorail's own Marshal Tantawi station, too far to be its interchange)
+  one_ninety: { name: '원 나인티', fullName: '원 나인티·BRT 탄타위 원수', lat: 30.0163, lng: 31.40897 },
   tantawi: { name: '탄타위 원수', fullName: '탄타위 원수', lat: 30.01916, lng: 31.3833 },
   ahmed_ismail: { name: '아흐메드 이스마일 원수', fullName: '아흐메드 이스마일 원수', lat: 30.04549, lng: 31.34642 },
   azhar_university: { name: '알아즈하르 대학교', fullName: '알아즈하르 대학교', lat: 30.05376, lng: 31.32479 },
