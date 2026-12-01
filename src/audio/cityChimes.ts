@@ -139,6 +139,14 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 783.99, offset: 0.32, duration: 0.34, gain: 0.16 },
     { wave: 'triangle', freq: 293.66, offset: 0.32, duration: 0.34, gain: 0.05 },
   ],
+  // Cairo: a qanun figure in maqam Kurd — D5 and the half step up to E flat, then the leap to G5,
+  // over a soft D4 (Riyadh's Hijaz climbs through the augmented second instead)
+  cairo: [
+    { wave: 'triangle', freq: 587.33, offset: 0.0, duration: 0.1, gain: 0.12 },
+    { wave: 'triangle', freq: 622.25, offset: 0.1, duration: 0.12, gain: 0.12 },
+    { wave: 'sine', freq: 783.99, offset: 0.24, duration: 0.38, gain: 0.16 },
+    { wave: 'triangle', freq: 293.66, offset: 0.24, duration: 0.38, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

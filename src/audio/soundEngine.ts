@@ -12,6 +12,7 @@ import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
 import { BANGKOK_THEME } from './tracks/bangkokActs';
 import { PARIS_THEME } from './tracks/parisActs';
 import { RIYADH_THEME } from './tracks/riyadhActs';
+import { CAIRO_THEME } from './tracks/cairoActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -503,6 +504,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Riyadh: the ardah call in maqam Hijaz on D over the chorus fifth, a D drone, tabl and tar (the
   // opening of the three-act score's Act A)
   riyadh: RIYADH_THEME,
+  // Cairo: the takht's nay and oud in maqam Kurd on D over a D–A drone, riq and darbuka (the
+  // opening of the three-act score's Act A)
+  cairo: CAIRO_THEME,
 
   default: {
     tempoMs: 185,
