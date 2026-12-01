@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocaleCode, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames } from '../localeOverlay';
 
 export const BANGKOK_MAP_I18N: LocalizedText<{
   name: string;
@@ -16,6 +17,7 @@ export const BANGKOK_MAP_I18N: LocalizedText<{
   es: { name: 'Bangkok', subtitle: 'Anillo de la Línea Azul del MRT + BTS, Airport Rail Link y barco exprés · 45 estaciones', currencyUnit: 'M' },
   th: { name: 'กรุงเทพฯ', subtitle: 'วงแหวน MRT สายสีน้ำเงิน + BTS · แอร์พอร์ต เรล ลิงก์ · เรือด่วน · 45 สถานี', currencyUnit: 'ล้าน' },
   fr: { name: 'Bangkok', subtitle: 'Boucle de la ligne bleue du MRT + BTS, Airport Rail Link et bateau express · 45 stations', currencyUnit: 'M' },
+  ar: { name: 'بانكوك', subtitle: 'حلقة الخط الأزرق MRT + BTS وقطار المطار والقارب السريع · 45 محطة', currencyUnit: 'مليون' },
 };
 
 // Strictly fictional operators (never BTS, BTSC, BEM, MRT, MRTA, SRT, Airport Rail Link, Asia Era One,
@@ -120,6 +122,15 @@ export const BANGKOK_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Tramway Mousson', 'Mango Express', 'Ligne Golden Mount', 'Rail Ayutthaya',
     ],
   },
+  ar: {
+    defaultHuman: 'سكك تشاو فرايا',
+    defaultGuest: 'لوتس للنقل',
+    aiPool: [
+      'لوتس للنقل', 'كرونغ مترو', 'خط سيام', 'سكة حديد راتاناكوسين',
+      'ناغا إكسبريس', 'ثونبوري الكهربائية', 'أوركيد للتنقل', 'سكك كلونغ',
+      'ترام المونسون', 'مانغو إكسبريس', 'خط الجبل الذهبي', 'سكك أيوتايا',
+    ],
+  },
 };
 
 export const BANGKOK_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -134,6 +145,7 @@ export const BANGKOK_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   es: { A: 'Piphat · ranat ek y khong wong', B: 'Luk thung y mor lam · phin y khaen', C: 'Piphat × mor lam' },
   th: { A: 'ปี่พาทย์ · ระนาดเอกและฆ้องวง', B: 'ลูกทุ่งและหมอลำ · พิณและแคน', C: 'ปี่พาทย์ × หมอลำ' },
   fr: { A: 'Piphat · ranat ek et khong wong', B: 'Luk thung et mor lam · phin et khaen', C: 'Piphat × mor lam' },
+  ar: { A: 'بيفات · رانات إيك وخونغ وونغ', B: 'لوك ثونغ ومور لام · بين وخين', C: 'بيفات × مور لام' },
 };
 
 export const BANGKOK_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -149,32 +161,33 @@ export const BANGKOK_WATER_I18N: Record<string, LocalizedText<string>> = {
     es: 'Río Chao Phraya',
     th: 'แม่น้ำเจ้าพระยา',
     fr: 'Fleuve Chao Phraya',
+    ar: 'نهر تشاو فرايا',
   },
 };
 
 export const BANGKOK_LINE_I18N: Record<string, LocalizedText<string>> = {
-  BL: { ko: 'MRT 블루라인', en: 'MRT Blue Line', ja: 'MRTブルーライン', 'zh-CN': 'MRT蓝线', 'zh-TW': 'MRT藍線', ru: 'Синяя линия MRT', de: 'MRT Blaue Linie', hi: 'MRT ब्लू लाइन', es: 'Línea Azul del MRT', th: 'รถไฟฟ้า MRT สายสีน้ำเงิน', fr: 'Ligne bleue du MRT' },
-  BLT: { ko: 'MRT 블루라인(타프라–방와)', en: 'MRT Blue Line (Tha Phra–Bang Wa)', ja: 'MRTブルーライン(タープラ–バーンワー)', 'zh-CN': 'MRT蓝线(他帕–曼瓦)', 'zh-TW': 'MRT藍線(他帕–曼瓦)', ru: 'Синяя линия MRT (Тхапхра — Бангва)', de: 'MRT Blaue Linie (Tha Phra–Bang Wa)', hi: 'MRT ब्लू लाइन (था फ्रा–बांग वा)', es: 'Línea Azul del MRT (Tha Phra–Bang Wa)', th: 'รถไฟฟ้า MRT สายสีน้ำเงิน (ท่าพระ–บางหว้า)', fr: 'Ligne bleue du MRT (Tha Phra–Bang Wa)' },
-  SUK: { ko: 'BTS 쑤쿰윗선', en: 'BTS Sukhumvit Line', ja: 'BTSスクムウィット線', 'zh-CN': 'BTS素坤逸线', 'zh-TW': 'BTS素坤逸線', ru: 'Линия Сукхумвит BTS', de: 'BTS Sukhumvit-Linie', hi: 'BTS सुखुमवित लाइन', es: 'Línea Sukhumvit del BTS', th: 'รถไฟฟ้าบีทีเอส สายสุขุมวิท', fr: 'Ligne Sukhumvit du BTS' },
-  SIL: { ko: 'BTS 씰롬선', en: 'BTS Silom Line', ja: 'BTSシーロム線', 'zh-CN': 'BTS是隆线', 'zh-TW': 'BTS是隆線', ru: 'Линия Силом BTS', de: 'BTS Silom-Linie', hi: 'BTS सीलोम लाइन', es: 'Línea Silom del BTS', th: 'รถไฟฟ้าบีทีเอส สายสีลม', fr: 'Ligne Silom du BTS' },
-  ARL: { ko: '공항철도', en: 'Airport Rail Link', ja: 'エアポート・レール・リンク', 'zh-CN': '机场快线', 'zh-TW': '機場快線', ru: 'Аэропорт Рейл Линк', de: 'Airport Rail Link', hi: 'एयरपोर्ट रेल लिंक', es: 'Airport Rail Link', th: 'แอร์พอร์ต เรล ลิงก์', fr: 'Airport Rail Link' },
-  BOAT: { ko: '짜오프라야 익스프레스 보트', en: 'Chao Phraya Express Boat', ja: 'チャオプラヤー・エクスプレス・ボート', 'zh-CN': '昭披耶河快船', 'zh-TW': '昭披耶河快船', ru: 'Экспресс-катер по Чаупхрае', de: 'Chao-Phraya-Expressboot', hi: 'चाओ फ्राया एक्सप्रेस बोट', es: 'Barco Exprés del Chao Phraya', th: 'เรือด่วนเจ้าพระยา', fr: 'Bateau express du Chao Phraya' },
+  BL: { ko: 'MRT 블루라인', en: 'MRT Blue Line', ja: 'MRTブルーライン', 'zh-CN': 'MRT蓝线', 'zh-TW': 'MRT藍線', ru: 'Синяя линия MRT', de: 'MRT Blaue Linie', hi: 'MRT ब्लू लाइन', es: 'Línea Azul del MRT', th: 'รถไฟฟ้า MRT สายสีน้ำเงิน', fr: 'Ligne bleue du MRT', ar: 'الخط الأزرق MRT' },
+  BLT: { ko: 'MRT 블루라인(타프라–방와)', en: 'MRT Blue Line (Tha Phra–Bang Wa)', ja: 'MRTブルーライン(タープラ–バーンワー)', 'zh-CN': 'MRT蓝线(他帕–曼瓦)', 'zh-TW': 'MRT藍線(他帕–曼瓦)', ru: 'Синяя линия MRT (Тхапхра — Бангва)', de: 'MRT Blaue Linie (Tha Phra–Bang Wa)', hi: 'MRT ब्लू लाइन (था फ्रा–बांग वा)', es: 'Línea Azul del MRT (Tha Phra–Bang Wa)', th: 'รถไฟฟ้า MRT สายสีน้ำเงิน (ท่าพระ–บางหว้า)', fr: 'Ligne bleue du MRT (Tha Phra–Bang Wa)', ar: 'الخط الأزرق MRT (تا فرا–بانغ وا)' },
+  SUK: { ko: 'BTS 쑤쿰윗선', en: 'BTS Sukhumvit Line', ja: 'BTSスクムウィット線', 'zh-CN': 'BTS素坤逸线', 'zh-TW': 'BTS素坤逸線', ru: 'Линия Сукхумвит BTS', de: 'BTS Sukhumvit-Linie', hi: 'BTS सुखुमवित लाइन', es: 'Línea Sukhumvit del BTS', th: 'รถไฟฟ้าบีทีเอส สายสุขุมวิท', fr: 'Ligne Sukhumvit du BTS', ar: 'خط سوخومفيت BTS' },
+  SIL: { ko: 'BTS 씰롬선', en: 'BTS Silom Line', ja: 'BTSシーロム線', 'zh-CN': 'BTS是隆线', 'zh-TW': 'BTS是隆線', ru: 'Линия Силом BTS', de: 'BTS Silom-Linie', hi: 'BTS सीलोम लाइन', es: 'Línea Silom del BTS', th: 'รถไฟฟ้าบีทีเอส สายสีลม', fr: 'Ligne Silom du BTS', ar: 'خط سيلوم BTS' },
+  ARL: { ko: '공항철도', en: 'Airport Rail Link', ja: 'エアポート・レール・リンク', 'zh-CN': '机场快线', 'zh-TW': '機場快線', ru: 'Аэропорт Рейл Линк', de: 'Airport Rail Link', hi: 'एयरपोर्ट रेल लिंक', es: 'Airport Rail Link', th: 'แอร์พอร์ต เรล ลิงก์', fr: 'Airport Rail Link', ar: 'قطار المطار' },
+  BOAT: { ko: '짜오프라야 익스프레스 보트', en: 'Chao Phraya Express Boat', ja: 'チャオプラヤー・エクスプレス・ボート', 'zh-CN': '昭披耶河快船', 'zh-TW': '昭披耶河快船', ru: 'Экспресс-катер по Чаупхрае', de: 'Chao-Phraya-Expressboot', hi: 'चाओ फ्राया एक्सप्रेस बोट', es: 'Barco Exprés del Chao Phraya', th: 'เรือด่วนเจ้าพระยา', fr: 'Bateau express du Chao Phraya', ar: 'قارب تشاو فرايا السريع' },
 };
 
 export const BANGKOK_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '방와·딸랏플루', en: 'Bang Wa · Talat Phlu', ja: 'バーンワー・タラートプルー', 'zh-CN': '曼瓦·哒叻普', 'zh-TW': '曼瓦·噠叻普', ru: 'Бангва · Талатпхлу', de: 'Bang Wa · Talat Phlu', hi: 'बांग वा · तलात फ्लू', es: 'Bang Wa · Talat Phlu', th: 'บางหว้า · ตลาดพลู', fr: 'Bang Wa · Talat Phlu' },
-  B: { ko: '짜란싸닛웡', en: 'Charan Sanit Wong', ja: 'チャランサニットウォン', 'zh-CN': '乍伦沙尼旺', 'zh-TW': '乍倫沙尼旺', ru: 'Чарансанитвонг', de: 'Charan Sanit Wong', hi: 'चरन सनित वोंग', es: 'Charan Sanit Wong', th: 'จรัญสนิทวงศ์', fr: 'Charan Sanit Wong' },
-  C: { ko: '방쓰', en: 'Bang Sue', ja: 'バーンスー', 'zh-CN': '挽赐', 'zh-TW': '挽賜', ru: 'Бангсы', de: 'Bang Sue', hi: 'बांग सू', es: 'Bang Sue', th: 'บางซื่อ', fr: 'Bang Sue' },
-  D: { ko: '톤부리 강변', en: 'Thon Buri Riverside', ja: 'トンブリー川沿い', 'zh-CN': '吞武里河畔', 'zh-TW': '吞武里河畔', ru: 'Набережная Тхонбури', de: 'Thon-Buri-Ufer', hi: 'थोन बुरी नदी तट', es: 'Ribera de Thon Buri', th: 'ริมน้ำฝั่งธนบุรี', fr: 'Berges de Thon Buri' },
-  E: { ko: '후아이쾅', en: 'Huai Khwang', ja: 'フワイクワーン', 'zh-CN': '汇权', 'zh-TW': '匯權', ru: 'Хуайкхванг', de: 'Huai Khwang', hi: 'हुआई ख्वांग', es: 'Huai Khwang', th: 'ห้วยขวาง', fr: 'Huai Khwang' },
-  F: { ko: '짜뚜짝·아리', en: 'Chatuchak · Ari', ja: 'チャトゥチャック・アーリー', 'zh-CN': '乍都乍·阿里', 'zh-TW': '乍都乍·阿里', ru: 'Чатучак · Ари', de: 'Chatuchak · Ari', hi: 'चतुचक · आरी', es: 'Chatuchak · Ari', th: 'จตุจักร · อารีย์', fr: 'Chatuchak · Ari' },
-  G: { ko: '야오와랏', en: 'Yaowarat', ja: 'ヤワラート', 'zh-CN': '耀华力', 'zh-TW': '耀華力', ru: 'Яоварат', de: 'Yaowarat', hi: 'याओवारात', es: 'Yaowarat', th: 'เยาวราช', fr: 'Yaowarat' },
-  H: { ko: '라따나꼬신', en: 'Rattanakosin', ja: 'ラッタナコーシン', 'zh-CN': '拉达那哥欣', 'zh-TW': '拉達那哥欣', ru: 'Раттанакосин', de: 'Rattanakosin', hi: 'रत्तनकोसिन', es: 'Rattanakosin', th: 'รัตนโกสินทร์', fr: 'Rattanakosin' },
-  I: { ko: '파야타이·프라람 9', en: 'Phaya Thai · Rama 9', ja: 'パヤータイ・プララーム9', 'zh-CN': '披耶泰·拍喃九', 'zh-TW': '披耶泰·拍喃九', ru: 'Пхаятхай · Пхрарам 9', de: 'Phaya Thai · Rama 9', hi: 'फया थाई · फ्रा राम 9', es: 'Phaya Thai · Rama 9', th: 'พญาไท · พระราม 9', fr: 'Phaya Thai · Rama 9' },
-  J: { ko: '방락 강변', en: 'Bang Rak Riverside', ja: 'バーンラック川沿い', 'zh-CN': '挽叻河畔', 'zh-TW': '挽叻河畔', ru: 'Набережная Банграк', de: 'Bang-Rak-Ufer', hi: 'बांग राक नदी तट', es: 'Ribera de Bang Rak', th: 'ริมน้ำบางรัก', fr: 'Berges de Bang Rak' },
-  K: { ko: '씰롬·룸피니', en: 'Silom · Lumphini', ja: 'シーロム・ルンピニー', 'zh-CN': '是隆·伦披尼', 'zh-TW': '是隆·倫披尼', ru: 'Силом · Лумпхини', de: 'Silom · Lumphini', hi: 'सीलोम · लुम्फिनी', es: 'Silom · Lumphini', th: 'สีลม · ลุมพินี', fr: 'Silom · Lumphini' },
-  L: { ko: '쑤쿰윗', en: 'Sukhumvit', ja: 'スクムウィット', 'zh-CN': '素坤逸', 'zh-TW': '素坤逸', ru: 'Сукхумвит', de: 'Sukhumvit', hi: 'सुखुमवित', es: 'Sukhumvit', th: 'สุขุมวิท', fr: 'Sukhumvit' },
-  M: { ko: '싸얌·랏차쁘라쏭', en: 'Siam · Ratchaprasong', ja: 'サイアム・ラーチャプラソン', 'zh-CN': '暹罗·叻差巴颂', 'zh-TW': '暹羅·叻差巴頌', ru: 'Сиам · Ратчапрасонг', de: 'Siam · Ratchaprasong', hi: 'स्याम · रत्चप्रासोंग', es: 'Siam · Ratchaprasong', th: 'สยาม · ราชประสงค์', fr: 'Siam · Ratchaprasong' },
+  A: { ko: '방와·딸랏플루', en: 'Bang Wa · Talat Phlu', ja: 'バーンワー・タラートプルー', 'zh-CN': '曼瓦·哒叻普', 'zh-TW': '曼瓦·噠叻普', ru: 'Бангва · Талатпхлу', de: 'Bang Wa · Talat Phlu', hi: 'बांग वा · तलात फ्लू', es: 'Bang Wa · Talat Phlu', th: 'บางหว้า · ตลาดพลู', fr: 'Bang Wa · Talat Phlu', ar: 'بانغ وا · تالات فلو' },
+  B: { ko: '짜란싸닛웡', en: 'Charan Sanit Wong', ja: 'チャランサニットウォン', 'zh-CN': '乍伦沙尼旺', 'zh-TW': '乍倫沙尼旺', ru: 'Чарансанитвонг', de: 'Charan Sanit Wong', hi: 'चरन सनित वोंग', es: 'Charan Sanit Wong', th: 'จรัญสนิทวงศ์', fr: 'Charan Sanit Wong', ar: 'تشاران سانيت وونغ' },
+  C: { ko: '방쓰', en: 'Bang Sue', ja: 'バーンスー', 'zh-CN': '挽赐', 'zh-TW': '挽賜', ru: 'Бангсы', de: 'Bang Sue', hi: 'बांग सू', es: 'Bang Sue', th: 'บางซื่อ', fr: 'Bang Sue', ar: 'بانغ سو' },
+  D: { ko: '톤부리 강변', en: 'Thon Buri Riverside', ja: 'トンブリー川沿い', 'zh-CN': '吞武里河畔', 'zh-TW': '吞武里河畔', ru: 'Набережная Тхонбури', de: 'Thon-Buri-Ufer', hi: 'थोन बुरी नदी तट', es: 'Ribera de Thon Buri', th: 'ริมน้ำฝั่งธนบุรี', fr: 'Berges de Thon Buri', ar: 'ضفة ثونبوري' },
+  E: { ko: '후아이쾅', en: 'Huai Khwang', ja: 'フワイクワーン', 'zh-CN': '汇权', 'zh-TW': '匯權', ru: 'Хуайкхванг', de: 'Huai Khwang', hi: 'हुआई ख्वांग', es: 'Huai Khwang', th: 'ห้วยขวาง', fr: 'Huai Khwang', ar: 'هواي خوانغ' },
+  F: { ko: '짜뚜짝·아리', en: 'Chatuchak · Ari', ja: 'チャトゥチャック・アーリー', 'zh-CN': '乍都乍·阿里', 'zh-TW': '乍都乍·阿里', ru: 'Чатучак · Ари', de: 'Chatuchak · Ari', hi: 'चतुचक · आरी', es: 'Chatuchak · Ari', th: 'จตุจักร · อารีย์', fr: 'Chatuchak · Ari', ar: 'تشاتوتشاك · آري' },
+  G: { ko: '야오와랏', en: 'Yaowarat', ja: 'ヤワラート', 'zh-CN': '耀华力', 'zh-TW': '耀華力', ru: 'Яоварат', de: 'Yaowarat', hi: 'याओवारात', es: 'Yaowarat', th: 'เยาวราช', fr: 'Yaowarat', ar: 'ياوارات' },
+  H: { ko: '라따나꼬신', en: 'Rattanakosin', ja: 'ラッタナコーシン', 'zh-CN': '拉达那哥欣', 'zh-TW': '拉達那哥欣', ru: 'Раттанакосин', de: 'Rattanakosin', hi: 'रत्तनकोसिन', es: 'Rattanakosin', th: 'รัตนโกสินทร์', fr: 'Rattanakosin', ar: 'راتاناكوسين' },
+  I: { ko: '파야타이·프라람 9', en: 'Phaya Thai · Rama 9', ja: 'パヤータイ・プララーム9', 'zh-CN': '披耶泰·拍喃九', 'zh-TW': '披耶泰·拍喃九', ru: 'Пхаятхай · Пхрарам 9', de: 'Phaya Thai · Rama 9', hi: 'फया थाई · फ्रा राम 9', es: 'Phaya Thai · Rama 9', th: 'พญาไท · พระราม 9', fr: 'Phaya Thai · Rama 9', ar: 'فايا تاي · راما 9' },
+  J: { ko: '방락 강변', en: 'Bang Rak Riverside', ja: 'バーンラック川沿い', 'zh-CN': '挽叻河畔', 'zh-TW': '挽叻河畔', ru: 'Набережная Банграк', de: 'Bang-Rak-Ufer', hi: 'बांग राक नदी तट', es: 'Ribera de Bang Rak', th: 'ริมน้ำบางรัก', fr: 'Berges de Bang Rak', ar: 'ضفة بانغ راك' },
+  K: { ko: '씰롬·룸피니', en: 'Silom · Lumphini', ja: 'シーロム・ルンピニー', 'zh-CN': '是隆·伦披尼', 'zh-TW': '是隆·倫披尼', ru: 'Силом · Лумпхини', de: 'Silom · Lumphini', hi: 'सीलोम · लुम्फिनी', es: 'Silom · Lumphini', th: 'สีลม · ลุมพินี', fr: 'Silom · Lumphini', ar: 'سيلوم · لومبيني' },
+  L: { ko: '쑤쿰윗', en: 'Sukhumvit', ja: 'スクムウィット', 'zh-CN': '素坤逸', 'zh-TW': '素坤逸', ru: 'Сукхумвит', de: 'Sukhumvit', hi: 'सुखुमवित', es: 'Sukhumvit', th: 'สุขุมวิท', fr: 'Sukhumvit', ar: 'سوخومفيت' },
+  M: { ko: '싸얌·랏차쁘라쏭', en: 'Siam · Ratchaprasong', ja: 'サイアム・ラーチャプラソン', 'zh-CN': '暹罗·叻差巴颂', 'zh-TW': '暹羅·叻差巴頌', ru: 'Сиам · Ратчапрасонг', de: 'Siam · Ratchaprasong', hi: 'स्याम · रत्चप्रासोंग', es: 'Siam · Ratchaprasong', th: 'สยาม · ราชประสงค์', fr: 'Siam · Ratchaprasong', ar: 'سيام · راتشابراسونغ' },
 };
 
 type StationText = LocalizedText<{ name: string; fullName?: string }>;
@@ -399,6 +412,7 @@ const baht = (core: number): EffectText => {
     es: `${m} M ฿`,
     th: `฿${m} ล้าน`,
     fr: `${m}\u00a0M\u00a0฿`,
+    ar: `${m} مليون ฿`,
   };
 };
 
@@ -414,6 +428,7 @@ const SETTLE: EffectText = {
   es: 'Cobra de inmediato una liquidación de tarifas adicional.',
   th: 'รับรายได้ค่าโดยสารเพิ่มอีก 1 รอบทันที',
   fr: 'Recevez immédiatement un règlement des recettes supplémentaire.',
+  ar: 'احصل فورًا على تسوية أجرة إضافية واحدة',
 };
 
 const NEAREST_HUB: EffectText = {
@@ -427,6 +442,7 @@ const NEAREST_HUB: EffectText = {
   es: 'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.',
   th: 'ไปยังสถานีชุมทางที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายค่าใช้สถานี 2 เท่า',
   fr: "Avancez jusqu'au pôle d'échanges le plus proche. S'il y a un exploitant, payez le double de la redevance.",
+  ar: 'انتقل إلى أقرب محطة تبادل. إن كان لها مشغّل فادفع ضعف رسوم الاستخدام',
 };
 
 const NEAREST_LANDMARK: EffectText = {
@@ -440,6 +456,7 @@ const NEAREST_LANDMARK: EffectText = {
   es: 'Avanza hasta el lugar emblemático más cercano. Si tiene operador, paga la suma de los dados × 10.',
   th: 'ไปยังแลนด์มาร์กที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายผลรวมลูกเต๋า × 10',
   fr: "Avancez jusqu'au site emblématique le plus proche. S'il y a un exploitant, payez la somme des dés × 10.",
+  ar: 'انتقل إلى أقرب معلم. إن كان له مشغّل فادفع مجموع النرد × 10',
 };
 
 const FREE_CARD: EffectText = {
@@ -453,6 +470,7 @@ const FREE_CARD: EffectText = {
   es: 'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.',
   th: 'บัตรกลับมาเดินรถ เก็บไว้ใช้เมื่อถูกระงับการเดินรถ',
   fr: "Laissez-passer de reprise. Conservez-le pour sortir d'une suspension de service.",
+  ar: 'تصريح الاستئناف. احتفظ به لاستخدامه عند إيقاف الخدمة',
 };
 
 const BACK_3: EffectText = {
@@ -466,6 +484,7 @@ const BACK_3: EffectText = {
   es: 'Retrocede 3 estaciones por tu recorrido reciente.',
   th: 'ถอยกลับไปตามทางเดิม 3 ช่อง',
   fr: 'Reculez de 3 stations sur votre trajet récent.',
+  ar: 'ارجع 3 محطات في الطريق الذي جئت منه',
 };
 
 const JAIL: EffectText = {
@@ -479,6 +498,7 @@ const JAIL: EffectText = {
   es: 'Servicio suspendido.',
   th: 'ระงับการเดินรถ',
   fr: 'Service suspendu.',
+  ar: 'إيقاف الخدمة',
 };
 
 /**
@@ -496,7 +516,8 @@ const gotoText = (
   hi: string,
   es: string,
   th: string,
-  fr: string
+  fr: string,
+  ar: string
 ): EffectText => ({
   en: `Advance to ${en}. Pay rent if operated by another player.`,
   ja: `${ja}へ移動する。運営社がいれば使用料を支払う。`,
@@ -508,6 +529,7 @@ const gotoText = (
   es: `Avanza hasta ${es}. Si tiene operador, paga la tarifa.`,
   th: `ไปที่${th} หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี`,
   fr: `Avancez ${fr}. S'il y a un exploitant, payez la redevance.`,
+  ar: `انتقل إلى محطة ${ar}. إن كان لها مشغّل فادفع رسوم الاستخدام`,
 });
 
 const collect = (core: number): EffectText => {
@@ -523,6 +545,7 @@ const collect = (core: number): EffectText => {
     es: `Cobra ${a.es}.`,
     th: `รับ ${a.th}`,
     fr: `Recevez ${a.fr}.`,
+    ar: `احصل على ${a.ar}`,
   };
 };
 
@@ -539,6 +562,7 @@ const pay = (core: number): EffectText => {
     es: `Paga ${a.es}.`,
     th: `จ่าย ${a.th}`,
     fr: `Payez ${a.fr}.`,
+    ar: `ادفع ${a.ar}`,
   };
 };
 
@@ -555,6 +579,7 @@ const payEach = (core: number): EffectText => {
     es: `Paga ${a.es} a cada otro operador.`,
     th: `จ่ายให้ผู้เดินรถรายอื่นรายละ ${a.th}`,
     fr: `Payez ${a.fr} à chaque autre exploitant.`,
+    ar: `ادفع ${a.ar} لكل مشغّل آخر`,
   };
 };
 
@@ -571,6 +596,7 @@ const collectEach = (core: number): EffectText => {
     es: `Cobra ${a.es} de cada otro operador.`,
     th: `รับจากผู้เดินรถรายอื่นรายละ ${a.th}`,
     fr: `Recevez ${a.fr} de chaque autre exploitant.`,
+    ar: `احصل على ${a.ar} من كل مشغّل آخر`,
   };
 };
 
@@ -588,6 +614,7 @@ const repairs = (perLevel: number, perComplex: number): EffectText => {
     es: `Paga ${a.es} por cada nivel de instalación y ${b.es} por cada complejo.`,
     th: `จ่ายระดับการพัฒนาละ ${a.th} และคอมเพล็กซ์ละ ${b.th}`,
     fr: `Payez ${a.fr} par niveau d'équipement et ${b.fr} par complexe.`,
+    ar: `ادفع ${a.ar} عن كل مستوى تطوير و ${b.ar} عن كل مجمّع`,
   };
 };
 
@@ -632,7 +659,7 @@ export const BANGKOK_CARD_I18N: Record<string, CardText> = {
     'Service spécial des congés de Songkran'
   ),
   'bkk-news-2': card(
-    gotoText('Tha Chang', 'ターチャーン', '塔昌码头', '塔昌碼頭', 'на Тхачанг', 'nach Tha Chang', 'था चांग', 'Tha Chang', 'ท่าเรือท่าช้าง', "jusqu'à l'embarcadère Tha Chang"),
+    gotoText('Tha Chang', 'ターチャーン', '塔昌码头', '塔昌碼頭', 'на Тхачанг', 'nach Tha Chang', 'था चांग', 'Tha Chang', 'ท่าเรือท่าช้าง', "jusqu'à l'embarcadère Tha Chang", 'تا تشانغ'),
     'Rattanakosin Heritage Festival',
     'ラッタナコーシン文化遺産祭',
     '拉达那哥欣文化遗产节',
@@ -645,7 +672,7 @@ export const BANGKOK_CARD_I18N: Record<string, CardText> = {
     'Festival du patrimoine de Rattanakosin'
   ),
   'bkk-news-3': card(
-    gotoText('Victory Monument', '戦勝記念塔', '胜利纪念碑站', '勝利紀念碑站', 'к Монументу Победы', 'zum Siegesdenkmal', 'विक्ट्री मॉन्यूमेंट', 'el Monumento a la Victoria', 'สถานีอนุสาวรีย์ชัยสมรภูมิ', "jusqu'au Monument de la Victoire"),
+    gotoText('Victory Monument', '戦勝記念塔', '胜利纪念碑站', '勝利紀念碑站', 'к Монументу Победы', 'zum Siegesdenkmal', 'विक्ट्री मॉन्यूमेंट', 'el Monumento a la Victoria', 'สถานีอนุสาวรีย์ชัยสมรภูมิ', "jusqu'au Monument de la Victoire", 'نصب النصر'),
     'Victory Monument Van Stop Relocated',
     '戦勝記念塔の乗合バン乗り場移転',
     '胜利纪念碑小巴站迁移',
@@ -762,7 +789,7 @@ export const BANGKOK_CARD_I18N: Record<string, CardText> = {
     'Modernisation des pompes de drainage pour la saison des pluies'
   ),
   'bkk-news-12': card(
-    gotoText('Bang Sue', 'バーンスー', '挽赐站', '挽賜站', 'на Бангсы', 'nach Bang Sue', 'बांग सू', 'Bang Sue', 'สถานีบางซื่อ', "jusqu'à Bang Sue"),
+    gotoText('Bang Sue', 'バーンスー', '挽赐站', '挽賜站', 'на Бангсы', 'nach Bang Sue', 'बांग सू', 'Bang Sue', 'สถานีบางซื่อ', "jusqu'à Bang Sue", 'بانغ سو'),
     'More Long-Distance Trains at Krung Thep Aphiwat',
     'クルンテープ・アピワットの長距離列車増発',
     '阿皮瓦中央车站长途列车加开',
@@ -775,7 +802,7 @@ export const BANGKOK_CARD_I18N: Record<string, CardText> = {
     'Plus de trains grandes lignes à Krung Thep Aphiwat'
   ),
   'bkk-news-13': card(
-    gotoText('Wat Mangkon', 'ワットマンコン', '龙莲寺站', '龍蓮寺站', 'на Ват Мангкон', 'nach Wat Mangkon', 'वाट मंगकोन', 'Wat Mangkon', 'สถานีวัดมังกร', "jusqu'à Wat Mangkon"),
+    gotoText('Wat Mangkon', 'ワットマンコン', '龙莲寺站', '龍蓮寺站', 'на Ват Мангкон', 'nach Wat Mangkon', 'वाट मंगकोन', 'Wat Mangkon', 'สถานีวัดมังกร', "jusqu'à Wat Mangkon", 'وات مانغكون'),
     'Yaowarat Chinese New Year Parade',
     'ヤワラートの春節パレード',
     '耀华力春节游行',
@@ -1035,3 +1062,105 @@ export const BANGKOK_CARD_I18N: Record<string, CardText> = {
     'Remboursement du fonds des transports'
   ),
 };
+
+// ---- Arabic (ar) ----------------------------------------------------------------------------
+const AR_STATIONS: Record<string, string | readonly [string, string]> = {
+  tha_phra: 'تا فرا',
+  fai_chai: 'فاي تشاي',
+  bang_yi_khan: 'بانغ يي خان',
+  bang_phlat: 'بانغ فلات',
+  bang_pho: ['بانغ فو', 'بانغ فو · رصيف بانغ فو'],
+  tao_poon: 'تاو بون',
+  bang_sue: ['بانغ سو', 'بانغ سو · محطة كرونغ ثيب أفيوات المركزية'],
+  kamphaeng_phet: 'كامفينغ فيت',
+  chatuchak_park: ['حديقة تشاتوتشاك', 'حديقة تشاتوتشاك · مو تشيت'],
+  lat_phrao: 'لات فراو',
+  sutthisan: 'سوتيسان',
+  huai_khwang: 'هواي خوانغ',
+  tcc: 'المركز الثقافي التايلندي',
+  phra_ram_9: 'فرا رام 9',
+  phetchaburi: ['فيتشابوري', 'فيتشابوري · ماكاسان'],
+  sukhumvit: ['سوخومفيت', 'سوخومفيت · أسوك'],
+  qsncc: ['مركز سيريكيت للمؤتمرات', 'مركز الملكة سيريكيت الوطني للمؤتمرات'],
+  lumphini: 'لومبيني',
+  si_lom: ['سي لوم', 'سي لوم · سالا دينغ'],
+  sam_yan: 'سام يان',
+  hua_lamphong: 'هوا لامفونغ',
+  wat_mangkon: 'وات مانغكون',
+  sanam_chai: 'سانام تشاي',
+  itsaraphap: 'إتسارافاب',
+  ari: 'آري',
+  victory_monument: 'نصب النصر',
+  phaya_thai: 'فايا تاي',
+  siam: 'سيام',
+  chit_lom: 'تشيت لوم',
+  nana: 'نانا',
+  ratchadamri: 'راتشادامري',
+  chong_nonsi: 'تشونغ نونسي',
+  surasak: 'سوراساك',
+  saphan_taksin: ['سافان تاكسين', 'سافان تاكسين · رصيف ساتون'],
+  krung_thon_buri: 'كرونغ ثون بوري',
+  wongwian_yai: 'وونغويان ياي',
+  talat_phlu: 'تالات فلو',
+  bang_wa: 'بانغ وا',
+  ratchaprarop: 'راتشابراروب',
+  thewet: ['ثيويت', 'رصيف ثيويت'],
+  phra_arthit: ['فرا أتيت', 'رصيف فرا أتيت'],
+  tha_chang: ['تا تشانغ', 'رصيف تا تشانغ · القصر الكبير'],
+  tha_tien: ['تا تيان', 'رصيف تا تيان'],
+  ratchawong: ['راتشاوونغ', 'رصيف راتشاوونغ'],
+  si_phraya: ['سي فرايا', 'رصيف سي فرايا'],
+  charan_13: 'تشاران 13',
+  bang_khun_non: 'بانغ خون نون',
+  sirindhorn: 'سيريندهورن',
+  bang_o: 'بانغ أو',
+  phahon_yothin: 'فاهون يوثين',
+  ratchadaphisek: 'راتشادافيسيك',
+  khlong_toei: 'كلونغ توي',
+  sam_yot: 'سام يوت',
+  bang_phai: 'بانغ فاي',
+  saphan_khwai: 'سافان خواي',
+  sanam_pao: 'سانام باو',
+  ratchathewi: 'راتشاتيوي',
+  phloen_chit: 'فلوين تشيت',
+  saint_louis: 'سانت لويس',
+  pho_nimit: 'فو نيميت',
+  wutthakat: 'ووتاكات',
+  sang_hi: 'سانغ هي',
+};
+const AR_CARDS: Record<string, readonly [string, string]> = {
+  'bkk-news-1': ['تشغيل خاص في عطلة سونغكران', SETTLE.ar],
+  'bkk-news-2': ['مهرجان تراث راتاناكوسين', 'انتقل إلى محطة تا تشانغ. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'bkk-news-3': ['نقل موقف الحافلات الصغيرة عند نصب النصر', 'انتقل إلى محطة نصب النصر. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'bkk-news-4': ['أمطار موسمية غزيرة تُغرق القضبان', NEAREST_HUB.ar],
+  'bkk-news-5': ['إنذار PM2.5 يضيف قطارات إضافية', NEAREST_HUB.ar],
+  'bkk-news-6': ['مهرجان فوانيس لوي كراثونغ', NEAREST_LANDMARK.ar],
+  'bkk-news-7': ['عقد إعلاني مع سوق تشاتوتشاك الأسبوعي', collect(50).ar],
+  'bkk-news-8': ['جائزة حملة الأبواب الحاجبة على الأرصفة', FREE_CARD.ar],
+  'bkk-news-9': ['طرق غارقة تحوّل مسار الحافلة المكوكية', BACK_3.ar],
+  'bkk-news-10': ['عطل في الإشارات يوقف الخدمة', JAIL.ar],
+  'bkk-news-11': ['تحديث مضخات التصريف لموسم الأمطار', repairs(25, 100).ar],
+  'bkk-news-12': ['مزيد من قطارات المسافات الطويلة في كرونغ ثيب أفيوات', 'انتقل إلى محطة بانغ سو. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'bkk-news-13': ['موكب رأس السنة الصينية في ياوارات', 'انتقل إلى محطة وات مانغكون. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'bkk-news-14': ['منحة الوقاية من الفيضانات', collect(150).ar],
+  'bkk-news-15': ['انتخابك رئيسًا لمجلس النقل الإقليمي', payEach(50).ar],
+  'bkk-news-16': ['غرامة التهرب من دفع الأجرة', pay(15).ar],
+  'bkk-notice-1': ['إقرار إعادة هيكلة الأجور', SETTLE.ar],
+  'bkk-notice-2': ['استرداد تسوية بطاقة النقل الموحدة', collect(200).ar],
+  'bkk-notice-3': ['فحص سلامة شامل للشبكة', pay(50).ar],
+  'bkk-notice-4': ['بيع عقود إيجار المتاجر في المحطات', collect(50).ar],
+  'bkk-notice-5': ['تنويه لانعدام الحوادث', FREE_CARD.ar],
+  'bkk-notice-6': ['تدقيق سلامة خاص', JAIL.ar],
+  'bkk-notice-7': ['حصة من إيرادات بطاقة السياح', collect(100).ar],
+  'bkk-notice-8': ['استرداد توفير الطاقة', collect(20).ar],
+  'bkk-notice-9': ['ذكرى افتتاح سكاي ترين (1999)', collectEach(10).ar],
+  'bkk-notice-10': ['استحقاق تأمين النقل', collect(100).ar],
+  'bkk-notice-11': ['صون محطة هوا لامفونغ', pay(100).ar],
+  'bkk-notice-12': ['تدريب سائقي القطارات', pay(50).ar],
+  'bkk-notice-13': ['رسوم استشارات الخدمة الليلية', collect(25).ar],
+  'bkk-notice-14': ['أمر بتركيب مصاعد في كل المحطات', repairs(40, 115).ar],
+  'bkk-notice-15': ['وصيف جائزة أجمل محطة', collect(10).ar],
+  'bkk-notice-16': ['استرداد من صندوق النقل', collect(100).ar],
+};
+addLocaleStationNames(BANGKOK_STATION_I18N, 'ar', AR_STATIONS, 'bangkok');
+addLocaleCards(BANGKOK_CARD_I18N, 'ar', AR_CARDS, 'bangkok');

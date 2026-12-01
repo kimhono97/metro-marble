@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -143,6 +143,24 @@ describe('Thai currency formatting', () => {
   });
 });
 
+describe('Arabic currency formatting', () => {
+  const newyork = CITY_MAPS.find((m) => m.id === 'newyork')!;
+  const seoul = CITY_MAPS.find((m) => m.id === 'seoul')!;
+
+  it('writes Western digits, then مليون / مليار, then the symbol, with the sign kept left of the digits', () => {
+    expect(formatCurrency(1500, newyork, 'ar')).toBe('90 مليون $');
+    expect(formatCurrency(1500, seoul, 'ar')).toBe('150 مليار ₩');
+    expect(formatCurrency(-25, newyork, 'ar')).toBe('\u200e-1.5 مليون $');
+    expect(formatCurrency(25, newyork, 'ar', { showSign: true })).toBe('\u200e+1.5 مليون $');
+    expect(formatCurrency(0, newyork, 'ar')).toBe('0 $');
+    const small = { ...newyork, currency: { code: 'USD', symbol: '$', unitValue: 5_000 } };
+    expect(formatCurrency(100, small, 'ar')).toBe('500,000 $');
+    // the Saudi riyal is written ر.س in Arabic
+    const sar = { ...newyork, currency: { code: 'SAR', symbol: 'SAR', unitValue: 200_000 } };
+    expect(formatCurrency(60, sar, 'ar')).toBe('12 مليون ر.س');
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
@@ -196,6 +214,9 @@ const REAL_OPERATOR_BRANDS = [
   'STC', 'Sistema de Transporte Colectivo', 'Metro CDMX', 'Metrobús', 'Metrobus', 'Tren Ligero', 'Cablebús',
   'Suburbano', 'Trolebús', 'Mexibús', 'RTP', 'ADO', 'AICM', 'Interurbano', '멕시코시티 메트로', 'メキシコシティ地下鉄',
   '墨西哥城地铁', '墨西哥城地鐵', 'Метро Мехико',
+  // Riyadh / Saudi Arabia
+  'Riyadh Metro', 'Riyadh Bus', 'قطار الرياض', 'مترو الرياض', 'حافلات الرياض', 'RCRC', 'CAMCO', 'SAPTCO', 'سابتكو', 'RATP',
+  'Alstom', 'Darb', 'درب', 'Saudi Railway', 'メトロ・リヤド', '리야드 메트로', '利雅得地铁', '利雅得地鐵',
   // Bangkok / Thailand
   'BTS', 'BTSC', 'BEM', 'MRTA', 'SRT', 'Airport Rail Link', 'Asia Era One', 'Chao Phraya Express', 'Skytrain', 'Rabbit',
   'รถไฟฟ้ามหานคร', 'บีทีเอส', 'การรถไฟแห่งประเทศไทย', 'เรือด่วนเจ้าพระยา', 'แอร์พอร์ต เรล ลิงก์', '방콕 메트로', 'バンコク・メトロ',
@@ -248,5 +269,9 @@ describe('French currency formatting', () => {
     // Other cities keep their own symbol
     expect(formatCurrency(50, CITY_MAPS.find((m) => m.id === 'seoul')!, 'fr')).toBe(`5${nb}Md${nb}₩`);
     expect(formatCurrency(15, CITY_MAPS.find((m) => m.id === 'mexicocity')!, 'fr')).toBe(`15${nb}M${nb}MX$`);
+    // A symbol written in letters also goes last (SAR 200,000 per core unit)
+    const riyadh = CITY_MAPS.find((m) => m.id === 'riyadh')!;
+    expect(formatCurrency(60, riyadh, 'fr')).toBe(`12${nb}M${nb}SAR`);
+    expect(formatCurrency(3, riyadh, 'fr')).toBe(`600${nnb}000${nb}SAR`);
   });
 });

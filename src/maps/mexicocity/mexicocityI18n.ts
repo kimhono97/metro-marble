@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocaleCode, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames } from '../localeOverlay';
 
 export const MEXICOCITY_MAP_I18N: LocalizedText<{
   name: string;
@@ -16,6 +17,7 @@ export const MEXICOCITY_MAP_I18N: LocalizedText<{
   es: { name: 'Ciudad de México', subtitle: 'Anillo de las Líneas 7 · 6 · 5 · 9 + 6 líneas · 45 estaciones', currencyUnit: 'M' },
   th: { name: 'เม็กซิโกซิตี', subtitle: 'วงแหวนสาย 7 · 6 · 5 · 9 + 6 สาย · 45 สถานี', currencyUnit: 'ล้าน' },
   fr: { name: 'Mexico', subtitle: 'Anneau des lignes 7 · 6 · 5 · 9 + 6 lignes · 45 stations', currencyUnit: 'M' },
+  ar: { name: 'مدينة مكسيكو', subtitle: 'حلقة الخطوط 7 · 6 · 5 · 9 + 6 خطوط · 45 محطة', currencyUnit: 'مليون' },
 };
 
 // Strictly fictional operators (never STC / Metro CDMX, Metrobús, Tren Ligero, Cablebús, Tren
@@ -120,6 +122,15 @@ export const MEXICOCITY_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Tramway Ahuehuete', 'Ligne Sierra Madre', 'Jacaranda Transit', 'Rail Popocatépetl',
     ],
   },
+  ar: {
+    defaultHuman: 'سكك الأزتك',
+    defaultGuest: 'تينوتش للنقل',
+    aiPool: [
+      'تينوتش للنقل', 'خط أناواك', 'كيتسال إكسبريس', 'سوكالو الكهربائية',
+      'ريفورما إكسبريس', 'سكة حديد تلالوك', 'سكك مارياتشي', 'كويواكان للتنقل',
+      'ترام أويويتي', 'خط سييرا مادري', 'خاكاراندا للنقل', 'سكك بوبوكاتبتل',
+    ],
+  },
 };
 
 export const MEXICOCITY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -134,6 +145,7 @@ export const MEXICOCITY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = 
   es: { A: 'Son jarocho y huapango', B: 'Cumbia sonidera', C: 'Final de cumbia con metales de mariachi' },
   th: { A: 'ซนฆาโรโชและวาปังโก', B: 'คุมเบียโซนิเดรา', C: 'ฟินาเลคุมเบียเครื่องเป่ามาเรียชี' },
   fr: { A: 'Son jarocho et huapango', B: 'Cumbia sonidera', C: 'Final cumbia aux cuivres mariachi' },
+  ar: { A: 'سون خاروتشو وهوابانغو', B: 'كومبيا سونيديرا', C: 'ختام كومبيا بنحاسيات المارياتشي' },
 };
 
 export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -149,6 +161,7 @@ export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
     es: 'Lago de Chapultepec',
     th: 'ทะเลสาบชาปุลเตเปก',
     fr: 'Lac de Chapultepec',
+    ar: 'بحيرة تشابولتيبيك',
   },
   lago_mayor: {
     ko: '차풀테펙 대호수',
@@ -162,6 +175,7 @@ export const MEXICOCITY_WATER_I18N: Record<string, LocalizedText<string>> = {
     es: 'Lago Mayor de Chapultepec',
     th: 'ทะเลสาบใหญ่ชาปุลเตเปก',
     fr: 'Grand lac de Chapultepec',
+    ar: 'البحيرة الكبرى في تشابولتيبيك',
   },
 };
 
@@ -178,6 +192,7 @@ const lineName = (n: string): LocalizedText<string> => ({
   es: `Línea ${n}`,
   th: `สาย ${n}`,
   fr: `Ligne ${n}`,
+  ar: `الخط ${n}`,
 });
 
 export const MEXICOCITY_LINE_I18N: Record<string, LocalizedText<string>> = {
@@ -193,6 +208,7 @@ export const MEXICOCITY_LINE_I18N: Record<string, LocalizedText<string>> = {
     es: 'Anillo (Líneas 7 · 6 · 5 · 9)',
     th: 'วงแหวน (สาย 7 · 6 · 5 · 9)',
     fr: 'Anneau (lignes 7 · 6 · 5 · 9)',
+    ar: 'الحلقة (الخطوط 7 · 6 · 5 · 9)',
   },
   L1: lineName('1'),
   L2: lineName('2'),
@@ -211,19 +227,19 @@ export const MEXICOCITY_SEGMENT_I18N: Record<string, LocalizedText<string>> = {
 };
 
 export const MEXICOCITY_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '인두스트리알 바예호', en: 'Industrial Vallejo', ja: 'インドゥストリアル・バジェホ', 'zh-CN': '巴列霍工业区', 'zh-TW': '巴列霍工業區', ru: 'Индустриаль-Вальехо', de: 'Industrial Vallejo', hi: 'इंडस्ट्रियल बायेहो', es: 'Industrial Vallejo', th: 'อินดุสเตรียลบาเยโฆ', fr: 'Industrial Vallejo' },
-  B: { ko: '아스카포찰코', en: 'Azcapotzalco', ja: 'アスカポツァルコ', 'zh-CN': '阿斯卡波察尔科', 'zh-TW': '阿斯卡波察爾科', ru: 'Аскапоцалько', de: 'Azcapotzalco', hi: 'आस्कापोत्साल्को', es: 'Azcapotzalco', th: 'อัซกาโปตซัลโก', fr: 'Azcapotzalco' },
-  C: { ko: '리오 콘술라도', en: 'Río Consulado', ja: 'リオ・コンスラド', 'zh-CN': '康苏拉多河', 'zh-TW': '康蘇拉多河', ru: 'Рио-Консуладо', de: 'Río Consulado', hi: 'रियो कॉन्सुलादो', es: 'Río Consulado', th: 'รีโอกอนซูลาโด', fr: 'Río Consulado' },
-  D: { ko: '판티틀란·푸에르토 아에레오', en: 'Pantitlán · Puerto Aéreo', ja: 'パンティトラン・プエルト・アエレオ', 'zh-CN': '潘蒂特兰·机场区', 'zh-TW': '潘蒂特蘭·機場區', ru: 'Пантитлан · Пуэрто-Аэрео', de: 'Pantitlán · Puerto Aéreo', hi: 'पांतितलान · पुएर्तो आएरेओ', es: 'Pantitlán · Puerto Aéreo', th: 'ปันติตลัน · ปูเอร์โตอาเอเรโอ', fr: 'Pantitlán · Puerto Aéreo' },
-  E: { ko: '막달레나 미시우카', en: 'Magdalena Mixiuhca', ja: 'マグダレナ・ミシウカ', 'zh-CN': '马格达莱纳·米修卡', 'zh-TW': '馬格達萊納·米修卡', ru: 'Магдалена-Мишиука', de: 'Magdalena Mixiuhca', hi: 'माग्दालेना मिशिउका', es: 'Magdalena Mixiuhca', th: 'มักดาเลนามิชิอุกา', fr: 'Magdalena Mixiuhca' },
-  F: { ko: '테피토·라 메르세드', en: 'Tepito · La Merced', ja: 'テピート・ラ・メルセド', 'zh-CN': '特皮托·梅塞德', 'zh-TW': '特皮托·梅塞德', ru: 'Тепито · Ла-Мерсед', de: 'Tepito · La Merced', hi: 'तेपीतो · ला मेर्सेद', es: 'Tepito · La Merced', th: 'เตปีโต · ลาเมร์เซด', fr: 'Tepito · La Merced' },
-  G: { ko: '타쿠바·포포틀라', en: 'Tacuba · Popotla', ja: 'タクバ・ポポトラ', 'zh-CN': '塔库巴·波波特拉', 'zh-TW': '塔庫巴·波波特拉', ru: 'Такуба · Попотла', de: 'Tacuba · Popotla', hi: 'टाकुबा · पोपोतला', es: 'Tacuba · Popotla', th: 'ตากูบา · โปโปตลา', fr: 'Tacuba · Popotla' },
-  H: { ko: '틀라텔롤코·라 라사', en: 'Tlatelolco · La Raza', ja: 'トラテロルコ・ラ・ラサ', 'zh-CN': '特拉特洛尔科·拉拉萨', 'zh-TW': '特拉特洛爾科·拉拉薩', ru: 'Тлателолько · Ла-Раса', de: 'Tlatelolco · La Raza', hi: 'त्लातेलोल्को · ला रासा', es: 'Tlatelolco · La Raza', th: 'ตลาเตโลลโก · ลาราซา', fr: 'Tlatelolco · La Raza' },
-  I: { ko: '독토레스·오브레라', en: 'Doctores · Obrera', ja: 'ドクトレス・オブレラ', 'zh-CN': '多克托雷斯·奥布雷拉', 'zh-TW': '多克托雷斯·奧布雷拉', ru: 'Докторес · Обрера', de: 'Doctores · Obrera', hi: 'दोक्तोरेस · ओब्रेरा', es: 'Doctores · Obrera', th: 'ดอกโตเรส · โอเบรรา', fr: 'Doctores · Obrera' },
-  J: { ko: '로마·콘데사', en: 'Roma · Condesa', ja: 'ローマ・コンデサ', 'zh-CN': '罗马·孔德萨', 'zh-TW': '羅馬·孔德薩', ru: 'Рома · Кондеса', de: 'Roma · Condesa', hi: 'रोमा · कोंदेसा', es: 'Roma · Condesa', th: 'โรมา · กอนเดซา', fr: 'Roma · Condesa' },
-  K: { ko: '폴랑코', en: 'Polanco', ja: 'ポランコ', 'zh-CN': '波兰科', 'zh-TW': '波蘭科', ru: 'Поланко', de: 'Polanco', hi: 'पोलांको', es: 'Polanco', th: 'โปลังโก', fr: 'Polanco' },
-  L: { ko: '레포르마·알라메다', en: 'Reforma · Alameda', ja: 'レフォルマ・アラメダ', 'zh-CN': '改革大道·阿拉梅达', 'zh-TW': '改革大道·阿拉梅達', ru: 'Реформа · Аламеда', de: 'Reforma · Alameda', hi: 'रेफ़ॉर्मा · आलामेदा', es: 'Reforma · Alameda', th: 'เรฟอร์มา · อาลาเมดา', fr: 'Reforma · Alameda' },
-  M: { ko: '센트로 이스토리코', en: 'Centro Histórico', ja: '歴史地区(セントロ・イストリコ)', 'zh-CN': '历史中心', 'zh-TW': '歷史中心', ru: 'Исторический центр', de: 'Centro Histórico', hi: 'ऐतिहासिक केंद्र', es: 'Centro Histórico', th: 'ย่านประวัติศาสตร์ (เซนโตรอิสโตริโก)', fr: 'Centre historique' },
+  A: { ko: '인두스트리알 바예호', en: 'Industrial Vallejo', ja: 'インドゥストリアル・バジェホ', 'zh-CN': '巴列霍工业区', 'zh-TW': '巴列霍工業區', ru: 'Индустриаль-Вальехо', de: 'Industrial Vallejo', hi: 'इंडस्ट्रियल बायेहो', es: 'Industrial Vallejo', th: 'อินดุสเตรียลบาเยโฆ', fr: 'Industrial Vallejo', ar: 'إندوستريال باييخو' },
+  B: { ko: '아스카포찰코', en: 'Azcapotzalco', ja: 'アスカポツァルコ', 'zh-CN': '阿斯卡波察尔科', 'zh-TW': '阿斯卡波察爾科', ru: 'Аскапоцалько', de: 'Azcapotzalco', hi: 'आस्कापोत्साल्को', es: 'Azcapotzalco', th: 'อัซกาโปตซัลโก', fr: 'Azcapotzalco', ar: 'أزكابوتزالكو' },
+  C: { ko: '리오 콘술라도', en: 'Río Consulado', ja: 'リオ・コンスラド', 'zh-CN': '康苏拉多河', 'zh-TW': '康蘇拉多河', ru: 'Рио-Консуладо', de: 'Río Consulado', hi: 'रियो कॉन्सुलादो', es: 'Río Consulado', th: 'รีโอกอนซูลาโด', fr: 'Río Consulado', ar: 'ريو كونسولادو' },
+  D: { ko: '판티틀란·푸에르토 아에레오', en: 'Pantitlán · Puerto Aéreo', ja: 'パンティトラン・プエルト・アエレオ', 'zh-CN': '潘蒂特兰·机场区', 'zh-TW': '潘蒂特蘭·機場區', ru: 'Пантитлан · Пуэрто-Аэрео', de: 'Pantitlán · Puerto Aéreo', hi: 'पांतितलान · पुएर्तो आएरेओ', es: 'Pantitlán · Puerto Aéreo', th: 'ปันติตลัน · ปูเอร์โตอาเอเรโอ', fr: 'Pantitlán · Puerto Aéreo', ar: 'بانتيتلان · بويرتو آيريو' },
+  E: { ko: '막달레나 미시우카', en: 'Magdalena Mixiuhca', ja: 'マグダレナ・ミシウカ', 'zh-CN': '马格达莱纳·米修卡', 'zh-TW': '馬格達萊納·米修卡', ru: 'Магдалена-Мишиука', de: 'Magdalena Mixiuhca', hi: 'माग्दालेना मिशिउका', es: 'Magdalena Mixiuhca', th: 'มักดาเลนามิชิอุกา', fr: 'Magdalena Mixiuhca', ar: 'ماغدالينا ميشيوكا' },
+  F: { ko: '테피토·라 메르세드', en: 'Tepito · La Merced', ja: 'テピート・ラ・メルセド', 'zh-CN': '特皮托·梅塞德', 'zh-TW': '特皮托·梅塞德', ru: 'Тепито · Ла-Мерсед', de: 'Tepito · La Merced', hi: 'तेपीतो · ला मेर्सेद', es: 'Tepito · La Merced', th: 'เตปีโต · ลาเมร์เซด', fr: 'Tepito · La Merced', ar: 'تيبيتو · لا ميرسيد' },
+  G: { ko: '타쿠바·포포틀라', en: 'Tacuba · Popotla', ja: 'タクバ・ポポトラ', 'zh-CN': '塔库巴·波波特拉', 'zh-TW': '塔庫巴·波波特拉', ru: 'Такуба · Попотла', de: 'Tacuba · Popotla', hi: 'टाकुबा · पोपोतला', es: 'Tacuba · Popotla', th: 'ตากูบา · โปโปตลา', fr: 'Tacuba · Popotla', ar: 'تاكوبا · بوبوتلا' },
+  H: { ko: '틀라텔롤코·라 라사', en: 'Tlatelolco · La Raza', ja: 'トラテロルコ・ラ・ラサ', 'zh-CN': '特拉特洛尔科·拉拉萨', 'zh-TW': '特拉特洛爾科·拉拉薩', ru: 'Тлателолько · Ла-Раса', de: 'Tlatelolco · La Raza', hi: 'त्लातेलोल्को · ला रासा', es: 'Tlatelolco · La Raza', th: 'ตลาเตโลลโก · ลาราซา', fr: 'Tlatelolco · La Raza', ar: 'تلاتيلولكو · لا راسا' },
+  I: { ko: '독토레스·오브레라', en: 'Doctores · Obrera', ja: 'ドクトレス・オブレラ', 'zh-CN': '多克托雷斯·奥布雷拉', 'zh-TW': '多克托雷斯·奧布雷拉', ru: 'Докторес · Обрера', de: 'Doctores · Obrera', hi: 'दोक्तोरेस · ओब्रेरा', es: 'Doctores · Obrera', th: 'ดอกโตเรส · โอเบรรา', fr: 'Doctores · Obrera', ar: 'دوكتوريس · أوبريرا' },
+  J: { ko: '로마·콘데사', en: 'Roma · Condesa', ja: 'ローマ・コンデサ', 'zh-CN': '罗马·孔德萨', 'zh-TW': '羅馬·孔德薩', ru: 'Рома · Кондеса', de: 'Roma · Condesa', hi: 'रोमा · कोंदेसा', es: 'Roma · Condesa', th: 'โรมา · กอนเดซา', fr: 'Roma · Condesa', ar: 'روما · كونديسا' },
+  K: { ko: '폴랑코', en: 'Polanco', ja: 'ポランコ', 'zh-CN': '波兰科', 'zh-TW': '波蘭科', ru: 'Поланко', de: 'Polanco', hi: 'पोलांको', es: 'Polanco', th: 'โปลังโก', fr: 'Polanco', ar: 'بولانكو' },
+  L: { ko: '레포르마·알라메다', en: 'Reforma · Alameda', ja: 'レフォルマ・アラメダ', 'zh-CN': '改革大道·阿拉梅达', 'zh-TW': '改革大道·阿拉梅達', ru: 'Реформа · Аламеда', de: 'Reforma · Alameda', hi: 'रेफ़ॉर्मा · आलामेदा', es: 'Reforma · Alameda', th: 'เรฟอร์มา · อาลาเมดา', fr: 'Reforma · Alameda', ar: 'ريفورما · ألاميدا' },
+  M: { ko: '센트로 이스토리코', en: 'Centro Histórico', ja: '歴史地区(セントロ・イストリコ)', 'zh-CN': '历史中心', 'zh-TW': '歷史中心', ru: 'Исторический центр', de: 'Centro Histórico', hi: 'ऐतिहासिक केंद्र', es: 'Centro Histórico', th: 'ย่านประวัติศาสตร์ (เซนโตรอิสโตริโก)', fr: 'Centre historique', ar: 'المركز التاريخي' },
 };
 
 type StationText = LocalizedText<{ name: string; fullName?: string }>;
@@ -1066,3 +1082,124 @@ export const MEXICOCITY_CARD_I18N: Record<string, LocalizedText<{ title: string;
     T.collect(100)
   ),
 };
+
+// ---- Arabic (ar) ----------------------------------------------------------------------------
+const AR_STATIONS: Record<string, string | readonly [string, string]> = {
+  tacubaya: 'تاكوبايا',
+  auditorio: 'أوديتوريو',
+  polanco: 'بولانكو',
+  san_joaquin: 'سان خواكين',
+  tacuba: 'تاكوبا',
+  refineria: 'ريفينيريا',
+  aquiles_serdan: 'أكيليس سيردان',
+  el_rosario: 'إل روساريو',
+  uam_azcapotzalco: 'UAM-أزكابوتزالكو',
+  ferreria: ['فيريريا', 'فيريريا/أرينا سيوداد دي ميخيكو'],
+  vallejo: 'باييخو',
+  instituto_petroleo: ['معهد البترول', 'إنستيتوتو ديل بيتروليو'],
+  autobuses_norte: ['محطة حافلات الشمال', 'أوتوبوسيس ديل نورتي'],
+  la_raza: 'لا راسا',
+  misterios: 'ميستيريوس',
+  consulado: 'كونسولادو',
+  eduardo_molina: 'إدواردو مولينا',
+  oceania: 'أوسيانيا',
+  terminal_aerea: ['مبنى المطار', 'تيرمينال آيريا (مبنى الركاب 1 في المطار)'],
+  pantitlan: 'بانتيتلان',
+  ciudad_deportiva: 'سيوداد ديبورتيفا',
+  mixiuhca: 'ميشيوكا',
+  jamaica: 'خامايكا',
+  chabacano: 'تشاباكانو',
+  centro_medico: 'سنترو ميديكو',
+  chilpancingo: 'تشيلبانسينغو',
+  chapultepec: 'تشابولتيبيك',
+  insurgentes: 'إنسورخينتيس',
+  balderas: 'بالديراس',
+  salto_del_agua: 'سالتو ديل أغوا',
+  pino_suarez: 'بينو سواريس',
+  candelaria: 'كانديلاريا',
+  san_lazaro: ['سان لاسارو', 'سان لاسارو · محطة حافلات TAPO'],
+  gomez_farias: 'غوميس فارياس',
+  normal: 'نورمال',
+  revolucion: 'ريفولوسيون',
+  hidalgo: 'إيدالغو',
+  bellas_artes: 'بيياس أرتيس',
+  zocalo: ['سوكالو', 'سوكالو/تينوتشتيتلان'],
+  tlatelolco: 'تلاتيلولكو',
+  guerrero: 'غيريرو',
+  hospital_general: 'أوسبيتال خينيرال',
+  morelos: 'موريلوس',
+  garibaldi: ['غاريبالدي', 'غاريبالدي/لاغونيا'],
+  tepito: 'تيبيتو',
+  constituyentes: 'كونستيتويينتيس',
+  camarones: 'كامارونيس',
+  tezozomoc: 'تيسوسوموك',
+  norte_45: 'نورتي 45',
+  valle_gomez: 'باييه غوميس',
+  aragon: 'أراغون',
+  hangares: 'أنغاريس',
+  puebla: 'بويبلا',
+  velodromo: 'بيلودرومو',
+  lazaro_cardenas: 'لاسارو كارديناس',
+  patriotismo: 'باتريوتيسمو',
+  juanacatlan: 'خواناكاتلان',
+  sevilla: 'سيبيا',
+  cuauhtemoc: 'كواوتيموك',
+  isabel_la_catolica: 'إيسابيل لا كاتوليكا',
+  merced: 'ميرسيد',
+  moctezuma: 'موكتيسوما',
+  balbuena: 'بالبوينا',
+  blvd_puerto_aereo: 'بوليفار بويرتو آيريو',
+  zaragoza: 'ساراغوسا',
+  cuitlahuac: 'كويتلاواك',
+  popotla: 'بوبوتلا',
+  colegio_militar: 'كوليخيو ميليتار',
+  san_cosme: 'سان كوسمي',
+  allende: 'أيندي',
+  san_antonio_abad: 'سان أنطونيو أباد',
+  juarez: 'خواريس',
+  ninos_heroes: 'نينيوس إيرويس',
+  canal_del_norte: 'كانال ديل نورتي',
+  fray_servando: 'فراي سيرفاندو',
+  san_juan_de_letran: 'سان خوان دي ليتران',
+  doctores: 'دوكتوريس',
+  obrera: 'أوبريرا',
+  lagunilla: 'لاغونيا',
+  ricardo_flores_magon: 'ريكاردو فلوريس ماغون',
+  romero_rubio: 'روميرو روبيو',
+};
+const AR_CARDS: Record<string, readonly [string, string]> = {
+  'mx-news-1': ['تمديد التشغيل ليلة افتتاح كأس العالم', 'احصل فورًا على تسوية أجرة إضافية واحدة'],
+  'mx-news-2': ['صيحة الاستقلال (إل غريتو) عشية العيد', 'انتقل إلى محطة سوكالو. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'mx-news-3': ['افتتاح ليلي لقلعة تشابولتيبيك', 'انتقل إلى محطة تشابولتيبيك. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'mx-news-4': ['أمطار الموسم المطير تُغرق القضبان', 'انتقل إلى أقرب محطة تبادل. إن كان لها مشغّل فادفع ضعف رسوم الاستخدام'],
+  'mx-news-5': ['تمرين وطني على الإخلاء من الزلازل', 'انتقل إلى أقرب محطة تبادل. إن كان لها مشغّل فادفع ضعف رسوم الاستخدام'],
+  'mx-news-6': ['موكب يوم الموتى', 'انتقل إلى أقرب معلم. إن كان له مشغّل فادفع مجموع النرد × 10'],
+  'mx-news-7': ['عقد إعلاني مع المصارعة الحرة (لوتشا ليبري)', 'احصل على 50 مليون MX$'],
+  'mx-news-8': ['جائزة حملة السلامة على الأرصفة', 'تصريح الاستئناف. احتفظ به لاستخدامه عند إيقاف الخدمة'],
+  'mx-news-9': ['تحويل المسار بسبب مسيرة في ريفورما', 'ارجع 3 محطات في الطريق الذي جئت منه'],
+  'mx-news-10': ['انقطاع الكهرباء يوقف الخدمة', 'إيقاف الخدمة'],
+  'mx-news-11': ['إصلاحات هبوط التربة', 'ادفع 25 مليون MX$ عن كل مستوى تطوير و 100 مليون MX$ عن كل مجمّع'],
+  'mx-news-12': ['افتتاح خطوط جديدة في المطار', 'انتقل إلى محطة مبنى المطار. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'mx-news-13': ['مهرجان المارياتشي في ساحة غاريبالدي', 'انتقل إلى محطة غاريبالدي. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'mx-news-14': ['منحة التدعيم ضد الزلازل', 'احصل على 150 مليون MX$'],
+  'mx-news-15': ['انتخابك رئيسًا لمجلس النقل في وادي المكسيك', 'ادفع 50 مليون MX$ لكل مشغّل آخر'],
+  'mx-news-16': ['غرامة مخالفة قواعد الركوب', 'ادفع 15 مليون MX$'],
+  'mx-notice-1': ['تسوية بطاقة التنقل الموحدة', 'احصل فورًا على تسوية أجرة إضافية واحدة'],
+  'mx-notice-2': ['استرداد أجرة بطاقة النقل', 'احصل على 200 مليون MX$'],
+  'mx-notice-3': ['فحص سلامة شامل للشبكة', 'ادفع 50 مليون MX$'],
+  'mx-notice-4': ['بيع عقود إيجار المتاجر في المحطات', 'احصل على 50 مليون MX$'],
+  'mx-notice-5': ['جائزة السلامة لانعدام الحوادث', 'تصريح الاستئناف. احتفظ به لاستخدامه عند إيقاف الخدمة'],
+  'mx-notice-6': ['تدقيق سلامة خاص', 'إيقاف الخدمة'],
+  'mx-notice-7': ['حصة من إيرادات سياحة كأس العالم', 'احصل على 100 مليون MX$'],
+  'mx-notice-8': ['استرداد توفير الطاقة', 'احصل على 20 مليون MX$'],
+  'mx-notice-9': ['ذكرى افتتاح أول مترو (1969)', 'احصل على 10 مليون MX$ من كل مشغّل آخر'],
+  'mx-notice-10': ['استحقاق تأمين السكك الحديدية', 'احصل على 100 مليون MX$'],
+  'mx-notice-11': ['صون معبد إيهيكاتل في بينو سواريس', 'ادفع 100 مليون MX$'],
+  'mx-notice-12': ['تدريب سائقي القطارات', 'ادفع 50 مليون MX$'],
+  'mx-notice-13': ['رسوم استشارات الخدمة الليلية', 'احصل على 25 مليون MX$'],
+  'mx-notice-14': ['أمر صيانة القطارات ذات الإطارات المطاطية', 'ادفع 40 مليون MX$ عن كل مستوى تطوير و 115 مليون MX$ عن كل مجمّع'],
+  'mx-notice-15': ['المركز الثاني في جائزة تصميم رموز المحطات', 'احصل على 10 مليون MX$'],
+  'mx-notice-16': ['استرداد من صندوق النقل', 'احصل على 100 مليون MX$'],
+};
+addLocaleStationNames(MEXICOCITY_STATION_I18N, 'ar', AR_STATIONS, 'mexicocity');
+addLocaleCards(MEXICOCITY_CARD_I18N, 'ar', AR_CARDS, 'mexicocity');

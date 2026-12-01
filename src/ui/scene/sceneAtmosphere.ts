@@ -49,6 +49,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   mexicocity: '#e4007c', // Rosa mexicano
   bangkok: '#e879f9',   // Orchid fuchsia (pink taxis, night markets)
   paris: '#818cf8',     // L'heure bleue periwinkle over the Seine
+  riyadh: '#10b981',    // Emerald (the flag green over the desert night)
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

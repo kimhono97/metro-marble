@@ -32,6 +32,16 @@ export interface LabelPlacement {
 export interface LabelText {
   name: string;
   price: string;
+  /**
+   * Between name and price on a one-line label (default a space). Arabic uses "، " so a name
+   * ending in a number does not run into the price ("أولجيرو 4، 18 مليار ₩").
+   */
+  joiner?: string;
+}
+
+/** One-line label text: name, joiner, price */
+export function singleLineLabel(text: LabelText): string {
+  return `${text.name}${text.joiner ?? ' '}${text.price}`;
 }
 
 export interface LabelSite {
@@ -59,6 +69,15 @@ const DEVANAGARI = /[ऀ-ॿ]/;
 const THAI_MARK = /[ัิ-ฺ็-๎]/;
 const THAI_VOWEL = /[ะาำเ-ๅ]/;
 const THAI = /[ก-๛]/;
+/**
+ * Arabic, fitted to Noto Sans Arabic bold (Chrome, 2026-12-01, 29 station names): joined letters vary
+ * with their shape, so three classes — alef, lam and the other non-connecting letters ~0.38 em, the
+ * wide teeth and loops (س ش ص ض ط ظ ق ف ك غ ع خ ح ج) ~0.73 em, the rest ~0.50 em; harakat take none.
+ */
+const ARABIC_MARK = /[ً-ٰٟ]/;
+const ARABIC_NARROW = /[اأإآلرزودذةء]/;
+const ARABIC_WIDE = /[سشصضطظقفكغعخحج]/;
+const ARABIC = /[؀-ۿ]/;
 const NARROW = /[\s.,·:;'!|ijlrtI1()[\]₩¥€£$₽]/;
 
 /**
@@ -81,6 +100,10 @@ function rawTextEm(text: string): number {
     else if (THAI_MARK.test(ch)) continue;
     else if (THAI_VOWEL.test(ch)) em += 0.42;
     else if (THAI.test(ch)) em += 0.62;
+    else if (ARABIC_MARK.test(ch)) continue;
+    else if (ARABIC_NARROW.test(ch)) em += 0.38;
+    else if (ARABIC_WIDE.test(ch)) em += 0.73;
+    else if (ARABIC.test(ch)) em += 0.5;
     else if (NARROW.test(ch)) em += 0.3;
     else if (/[A-ZМШЩЖЮФ@mwMW]/.test(ch)) em += 0.78;
     else em += 0.58;
@@ -143,7 +166,7 @@ export function labelBox(site: { x: number; z: number }, c: Candidate, text: Lab
   const lineGap = LABEL_LINE_HEIGHT_EM * fontSize;
   const w = c.twoLine
     ? Math.max(estimateTextEm(text.name), estimateTextEm(text.price)) * fontSize
-    : estimateTextEm(`${text.name} ${text.price}`) * fontSize;
+    : estimateTextEm(singleLineLabel(text)) * fontSize;
   const width = Math.max(1.8 * scale, w);
   const lx = site.x + c.dx * scale;
   // Two-line labels above the station grow upward so the second line stays clear of the circle

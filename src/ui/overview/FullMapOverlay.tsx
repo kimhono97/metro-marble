@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { CityMapSpec, GameState, StationSpec, getCurrentPrice, getMarketFactor } from '../../core';
-import { useI18n } from '../../i18n';
+import { isRtlLocale, useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
 import { lineRuns } from '../lineSegments';
@@ -10,6 +10,7 @@ import {
   LABEL_LINE_HEIGHT_EM,
   LabelPlacement,
   LabelText,
+  singleLineLabel,
 } from './labelPlacement';
 
 /**
@@ -44,7 +45,12 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   pan = [0, 0],
   isSmallScreen = false,
 }) => {
-  const { stationName, money } = useI18n();
+  const { stationName, money, locale } = useI18n();
+  // The map never mirrors (direction="ltr" on the root); right-to-left labels set their own direction,
+  // which swaps what text-anchor start/end mean, so the solver's anchors are swapped back for them.
+  const rtlLabels = isRtlLocale(locale);
+  const labelAnchor = (a: 'start' | 'middle' | 'end') =>
+    rtlLabels && a !== 'middle' ? (a === 'start' ? 'end' : 'start') : a;
   const bounds = useMemo(() => {
     const sts = Object.values(map.stations);
     const xs = sts.map((s) => s.x);
@@ -82,10 +88,11 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
       m[st.id] = {
         name: displayName,
         price: `${money(price, map)}${factor >= 1.05 ? '▲' : factor <= 0.95 ? '▼' : ''}`,
+        joiner: rtlLabels ? '، ' : ' ',
       };
     }
     return m;
-  }, [cellStations, state, map, isSmallScreen, zoom, stationName, money]);
+  }, [cellStations, state, map, isSmallScreen, zoom, stationName, money, rtlLabels]);
 
   const playerMarkerBoxes = useMemo<Box[]>(() => {
     const boxes: Box[] = [];
@@ -140,6 +147,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   return (
     <svg
       viewBox={`${vx} ${vy} ${vw} ${vh}`}
+      direction="ltr"
       style={{ width: '100%', height: '100%', display: 'block', userSelect: 'none' }}
     >
       {/* Water Bodies (Bays / Oceans) & Reclaimed Islands */}
@@ -273,7 +281,8 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
               key={`lbl-${st.id}`}
               x={p.x}
               y={p.y}
-              textAnchor={p.anchor}
+              textAnchor={labelAnchor(p.anchor)}
+              direction={rtlLabels ? 'rtl' : 'ltr'}
               fontSize={labelFontSize}
               fontWeight="700"
               fill={isHighlighted ? '#fdba74' : '#f1f5f9'}
@@ -292,7 +301,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
                   </tspan>
                 </>
               ) : (
-                `${labelTextById[st.id].name} ${labelTextById[st.id].price}`
+                singleLineLabel(labelTextById[st.id])
               )}
             </text>
           );

@@ -11,6 +11,7 @@ import type { BgmThemeId } from '../core/types';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
 import { BANGKOK_THEME } from './tracks/bangkokActs';
 import { PARIS_THEME } from './tracks/parisActs';
+import { RIYADH_THEME } from './tracks/riyadhActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -499,6 +500,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   bangkok: BANGKOK_THEME,
   // Paris: the bal-musette waltz theme on the accordion with the oom-pah-pah (Act A's opening)
   paris: PARIS_THEME,
+  // Riyadh: the ardah call in maqam Hijaz on D over the chorus fifth, a D drone, tabl and tar (the
+  // opening of the three-act score's Act A)
+  riyadh: RIYADH_THEME,
 
   default: {
     tempoMs: 185,

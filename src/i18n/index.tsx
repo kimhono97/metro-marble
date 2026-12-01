@@ -20,6 +20,7 @@ import { HI_MESSAGES } from './messages/hi';
 import { ES_MESSAGES } from './messages/es';
 import { TH_MESSAGES } from './messages/th';
 import { FR_MESSAGES } from './messages/fr';
+import { AR_MESSAGES } from './messages/ar';
 
 export type { LocaleCode, MessageKey };
 
@@ -36,6 +37,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'es', label: 'Español' },
   { code: 'th', label: 'ไทย' },
   { code: 'fr', label: 'Français' },
+  { code: 'ar', label: 'العربية' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -50,7 +52,24 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   es: ES_MESSAGES,
   th: TH_MESSAGES,
   fr: FR_MESSAGES,
+  ar: AR_MESSAGES,
 };
+
+/** Locales written right to left: the UI mirrors (`<html dir="rtl">`); maps and the globe do not */
+const RTL_LOCALES: ReadonlySet<LocaleCode> = new Set<LocaleCode>(['ar']);
+
+export function isRtlLocale(locale: LocaleCode): boolean {
+  return RTL_LOCALES.has(locale);
+}
+
+/**
+ * BCP 47 tag for `Intl` / `toLocaleString`. Arabic keeps Western digits and the Gregorian calendar
+ * (`ar-SA` alone would switch to Arabic-Indic digits and the Umm al-Qura calendar), matching the
+ * digits used everywhere else in the game.
+ */
+export function intlLocaleTag(locale: LocaleCode): string {
+  return locale === 'ar' ? 'ar-u-nu-latn' : locale;
+}
 
 export function translate(
   locale: LocaleCode,
@@ -100,23 +119,46 @@ export function formatCurrency(
   }
 
   const { symbol, unitValue } = map.currency;
+  // A symbol written in letters (SAR) needs a space before the number when it comes first: "SAR 12M"
+  const prefix = /[A-Za-z]$/.test(symbol) ? `${symbol} ` : symbol;
   const absVal = absCore * unitValue;
-  if (absVal === 0) return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' ? `0 ${symbol}` : `${sign}${symbol}0`;
+  if (absVal === 0) {
+    if (locale === 'ar') return `0 ${arabicCurrencySymbol(map)}`;
+    return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' ? `0 ${symbol}` : `${sign}${prefix}0`;
+  }
+
+  if (locale === 'ar') {
+    // Arabic: Western digits, scale word and symbol after the number ("12 مليون ر.س", "1.5 مليار $");
+    // below a million the full grouped amount. A left-to-right mark keeps the sign on the left of
+    // the digits inside right-to-left text.
+    const fmt = (n: number) => n.toLocaleString('en-US');
+    const arSymbol = arabicCurrencySymbol(map);
+    const arSign = sign ? `\u200e${sign}` : '';
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${arSign}${fmt(b)} مليار ${arSymbol}`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${arSign}${fmt(m)} مليون ${arSymbol}`;
+    }
+    return `${arSign}${fmt(Math.round(absVal))} ${arSymbol}`;
+  }
 
   if (locale === 'en') {
     if (absVal >= 1_000_000_000) {
       const b = Number((absVal / 1_000_000_000).toFixed(2));
-      return `${sign}${symbol}${b.toLocaleString()}B`;
+      return `${sign}${prefix}${b.toLocaleString()}B`;
     }
     if (absVal >= 1_000_000) {
       const m = Number((absVal / 1_000_000).toFixed(2));
-      return `${sign}${symbol}${m.toLocaleString()}M`;
+      return `${sign}${prefix}${m.toLocaleString()}M`;
     }
     if (absVal >= 1_000) {
       const k = Math.round(absVal / 1_000);
-      return `${sign}${symbol}${k.toLocaleString()}K`;
+      return `${sign}${prefix}${k.toLocaleString()}K`;
     }
-    return `${sign}${symbol}${Math.round(absVal).toLocaleString()}`;
+    return `${sign}${prefix}${Math.round(absVal).toLocaleString()}`;
   }
 
   if (locale === 'ru') {
@@ -175,13 +217,13 @@ export function formatCurrency(
     const fmt = (n: number) => n.toLocaleString('en-IN');
     if (absVal >= 10_000_000) {
       const crore = Number((absVal / 10_000_000).toFixed(2));
-      return `${sign}${symbol}${fmt(crore)} करोड़`;
+      return `${sign}${prefix}${fmt(crore)} करोड़`;
     }
     if (absVal >= 100_000) {
       const lakh = Number((absVal / 100_000).toFixed(2));
-      return `${sign}${symbol}${fmt(lakh)} लाख`;
+      return `${sign}${prefix}${fmt(lakh)} लाख`;
     }
-    return `${sign}${symbol}${fmt(Math.round(absVal))}`;
+    return `${sign}${prefix}${fmt(Math.round(absVal))}`;
   }
 
   if (locale === 'th') {
@@ -190,9 +232,9 @@ export function formatCurrency(
     const fmt = (n: number) => n.toLocaleString('th-TH');
     if (absVal >= 1_000_000) {
       const m = Number((absVal / 1_000_000).toFixed(2));
-      return `${sign}${symbol}${fmt(m)} ล้าน`;
+      return `${sign}${prefix}${fmt(m)} ล้าน`;
     }
-    return `${sign}${symbol}${fmt(Math.round(absVal))}`;
+    return `${sign}${prefix}${fmt(Math.round(absVal))}`;
   }
 
   if (locale === 'fr') {
@@ -218,13 +260,18 @@ export function formatCurrency(
 
   if (absVal >= 100_000_000) {
     const eok = Number((absVal / 100_000_000).toFixed(2));
-    return `${sign}${symbol}${eok.toLocaleString()}${eokUnit}`;
+    return `${sign}${prefix}${eok.toLocaleString()}${eokUnit}`;
   }
   if (absVal >= 10_000) {
     const man = Math.round(absVal / 10_000);
-    return `${sign}${symbol}${man.toLocaleString()}${manUnit}`;
+    return `${sign}${prefix}${man.toLocaleString()}${manUnit}`;
   }
-  return `${sign}${symbol}${Math.round(absVal).toLocaleString()}`;
+  return `${sign}${prefix}${Math.round(absVal).toLocaleString()}`;
+}
+
+/** Arabic writes the Saudi riyal as ر.س; other currencies keep their symbol */
+function arabicCurrencySymbol(map: CityMapSpec): string {
+  return map.currency?.code === 'SAR' ? 'ر.س' : map.currency?.symbol ?? '';
 }
 
 export function getLocalizedStationName(
@@ -337,6 +384,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('es')) return 'es';
   if (lower.startsWith('th')) return 'th';
   if (lower.startsWith('fr')) return 'fr';
+  if (lower.startsWith('ar')) return 'ar';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||
@@ -408,6 +456,7 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
+      document.documentElement.dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
       document.title = translate(locale, 'app.documentTitle');
     }
   }, [locale]);
