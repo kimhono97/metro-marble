@@ -2,6 +2,8 @@
 
 [P-017](../PROPOSALS.md)의 근거 자료입니다. 규칙은 바꾸지 않았고, 벤치마크에 실험 시나리오만 추가해 비교했습니다.
 
+> **2026-12-01 채택.** Speed가 강제 환승이 되면서 벤치마크 시나리오 이름이 바뀌었습니다: 이 문서의 `speed` → 지금의 `speed-choice`, `speed-forced` → 지금의 `speed`, `speed-forced-monopoly` → 지금의 `speed-monopoly`. 아래 명령을 지금 코드로 재현하려면 새 이름을 쓰면 됩니다(같은 시드에서 결과가 같음을 확인). 채택 후 Speed 기준선은 [기준선 문서의 Speed 재측정 절](./balance-baseline-2026-11-30.md#speed-재측정-2026-12-01-p-017-강제-환승).
+
 ## 조건
 
 - 코드: main `102870c`(v0.12.2 + 라벨 목록) + 벤치마크 변경(실험 시나리오 `speed-forced`·`speed-forced-monopoly`, 환승 노출·결정 부담 지표 추가, 게임 코드 변경 없음).
