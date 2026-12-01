@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'bangkok']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -112,6 +112,23 @@ describe('Hindi currency formatting', () => {
   });
 });
 
+describe('Thai currency formatting', () => {
+  const bangkok = CITY_MAPS.find((m) => m.id === 'bangkok')!;
+
+  it('puts the baht sign first and counts in ล้าน (millions) with grouped digits', () => {
+    // ฿2,000,000 per core unit
+    expect(formatCurrency(60, bangkok, 'th')).toBe('฿120 ล้าน');
+    expect(formatCurrency(1500, bangkok, 'th')).toBe('฿3,000 ล้าน');
+    expect(formatCurrency(1, bangkok, 'th')).toBe('฿2 ล้าน');
+    expect(formatCurrency(-25, bangkok, 'th')).toBe('-฿50 ล้าน');
+    expect(formatCurrency(0, bangkok, 'th')).toBe('฿0');
+    // Below a million the full grouped amount; other cities keep their own symbol
+    const small = { ...bangkok, currency: { code: 'THB', symbol: '฿', unitValue: 5_000 } };
+    expect(formatCurrency(100, small, 'th')).toBe('฿500,000');
+    expect(formatCurrency(1500, CITY_MAPS.find((m) => m.id === 'newyork')!, 'th')).toBe('$90 ล้าน');
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
@@ -161,6 +178,9 @@ const REAL_OPERATOR_BRANDS = [
   'MTA', 'NYC Transit', 'New York City Transit', 'NYC Ferry', 'PATH', 'LIRR', 'Long Island Rail Road', 'Metro-North',
   'Amtrak', 'NJ Transit', 'Staten Island Railway', '뉴욕 지하철', '뉴욕 메트로', 'ニューヨーク市地下鉄', '纽约地铁', '紐約地鐵',
   'Нью-Йоркский метрополитен',
+  // Bangkok / Thailand
+  'BTS', 'BTSC', 'BEM', 'MRTA', 'SRT', 'Airport Rail Link', 'Asia Era One', 'Chao Phraya Express', 'Skytrain', 'Rabbit',
+  'รถไฟฟ้ามหานคร', 'บีทีเอส', 'การรถไฟแห่งประเทศไทย', 'เรือด่วนเจ้าพระยา', 'แอร์พอร์ต เรล ลิงก์', '방콕 메트로', 'バンコク・メトロ',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {

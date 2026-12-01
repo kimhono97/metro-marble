@@ -30,7 +30,9 @@ export type LandmarkKind =
   | 'palacio_real'
   | 'puerta_de_alcala'
   | 'empire_state'
-  | 'brooklyn_bridge';
+  | 'brooklyn_bridge'
+  | 'wat_arun'
+  | 'democracy_monument';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -81,6 +83,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   newyork: [
     { id: 'empire_state', x: -3.5, z: -14.3 },
     { id: 'brooklyn_bridge', x: -8.3, z: 7.95, rotationY: -0.55 },
+  ],
+  bangkok: [
+    // On the Thon Buri bank across the river from Tha Tien, as the real temple faces Wat Pho
+    { id: 'wat_arun', x: -11.6, z: 6.2 },
+    // Ratchadamnoen Avenue, in the railless old town between the river piers and the BTS
+    { id: 'democracy_monument', x: -5.1, z: 2.1, rotationY: 0.3 },
   ],
 };
 
@@ -638,6 +646,75 @@ const LandmarkMesh: React.FC<{
           ))}
         </group>
       );
+    case 'wat_arun':
+      return (
+        <group>
+          {/* Terraced base */}
+          <mesh position={[0, 0.12, 0]} castShadow>
+            <boxGeometry args={[1.1, 0.24, 1.1]} />
+            <meshStandardMaterial color="#e7e5e4" emissive="#fef3c7" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          {/* Central prang: tapering tiers of porcelain-studded stucco */}
+          {[
+            [0.34, 0.3, 0.42, 0.42],
+            [0.27, 0.22, 0.34, 0.78],
+            [0.2, 0.15, 0.28, 1.09],
+            [0.13, 0.08, 0.24, 1.35],
+          ].map(([bottom, top, h, y], i) => (
+            <mesh key={i} position={[0, y, 0]} castShadow>
+              <cylinderGeometry args={[top, bottom, h, 8]} />
+              <meshStandardMaterial color={i % 2 ? '#f5f5f4' : '#e2e8f0'} emissive="#fde68a" emissiveIntensity={lamp * 0.35} />
+            </mesh>
+          ))}
+          {/* Spire */}
+          <mesh position={[0, 1.66, 0]}>
+            <coneGeometry args={[0.06, 0.4, 8]} />
+            <meshStandardMaterial color="#facc15" emissive="#fde047" emissiveIntensity={beacon * 0.6} />
+          </mesh>
+          {/* Four satellite prangs at the corners */}
+          {[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([ox, oz], i) => (
+            <group key={i} position={[ox, 0.24, oz]}>
+              <mesh position={[0, 0.2, 0]} castShadow>
+                <cylinderGeometry args={[0.06, 0.1, 0.4, 8]} />
+                <meshStandardMaterial color="#e7e5e4" emissive="#fef3c7" emissiveIntensity={lamp * 0.3} />
+              </mesh>
+              <mesh position={[0, 0.48, 0]}>
+                <coneGeometry args={[0.05, 0.18, 8]} />
+                <meshStandardMaterial color="#facc15" />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
+
+    case 'democracy_monument':
+      return (
+        <group>
+          {/* Round plinth */}
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <cylinderGeometry args={[0.62, 0.66, 0.16, 20]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.8} />
+          </mesh>
+          {/* Four wing-shaped pylons round the centre */}
+          {[0, 1, 2, 3].map((i) => (
+            <group key={i} rotation={[0, (i * Math.PI) / 2, 0]}>
+              <mesh position={[0, 0.62, 0.42]} castShadow>
+                <boxGeometry args={[0.1, 1.08, 0.3]} />
+                <meshStandardMaterial color="#f1f5f9" emissive="#fef9c3" emissiveIntensity={lamp * 0.35} />
+              </mesh>
+            </group>
+          ))}
+          {/* Central turret with the gilded tray on top */}
+          <mesh position={[0, 0.42, 0]} castShadow>
+            <cylinderGeometry args={[0.2, 0.24, 0.52, 12]} />
+            <meshStandardMaterial color="#e2e8f0" />
+          </mesh>
+          <mesh position={[0, 0.74, 0]}>
+            <cylinderGeometry args={[0.16, 0.12, 0.1, 12]} />
+            <meshStandardMaterial color="#f59e0b" emissive="#fbbf24" emissiveIntensity={beacon * 0.5} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -905,6 +982,30 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     hi: 'ब्रुकलिन ब्रिज',
     es: 'Puente de Brooklyn',
     th: 'สะพานบรุกลิน',
+  },
+  wat_arun: {
+    ko: '왓아룬',
+    en: 'Wat Arun',
+    ja: 'ワット・アルン',
+    'zh-CN': '郑王庙',
+    'zh-TW': '鄭王廟',
+    ru: 'Ват Арун',
+    de: 'Wat Arun',
+    hi: 'वाट अरुण',
+    es: 'Wat Arun',
+    th: 'วัดอรุณราชวราราม',
+  },
+  democracy_monument: {
+    ko: '민주기념탑',
+    en: 'Democracy Monument',
+    ja: '民主記念塔',
+    'zh-CN': '民主纪念碑',
+    'zh-TW': '民主紀念碑',
+    ru: 'Монумент демократии',
+    de: 'Demokratiedenkmal',
+    hi: 'लोकतंत्र स्मारक',
+    es: 'Monumento a la Democracia',
+    th: 'อนุสาวรีย์ประชาธิปไตย',
   },
 };
 
