@@ -204,78 +204,85 @@ const LINES_RAW: SubwayLineSpec[] = [
 ];
 
 const ZONES: ZoneSpec[] = [
-  { id: 'A', name: '바드르', color: '#8B5A2B', stations: ['badr', 'el_robaiky', 'hadayek_al_assema'] },
-  { id: 'B', name: '엘쇼루크', color: '#5BA4CF', stations: ['future', 'el_shorouk', 'new_heliopolis'] },
-  { id: 'C', name: '엘노즈하·엘오부르', color: '#E06D94', stations: ['hesham_barakat', 'omar_ibn_el_khattab', 'el_obour'] },
-  { id: 'D', name: '아바시야·나스르 시티', color: '#F08C2E', stations: ['abbassia', 'fair_zone', 'azhar_university'] },
-  { id: 'E', name: '아타바·칸 엘칼릴리', color: '#D94343', stations: ['bab_el_shaaria', 'attaba', 'mohamed_naguib'] },
-  { id: 'F', name: '기자·도키', color: '#E8C53A', stations: ['cairo_university', 'el_behoos', 'dokki'] },
-  { id: 'G', name: '나스르 시티 남부', color: '#3FA36C', stations: ['ahmed_ismail', 'tantawi', 'one_ninety'] },
-  { id: 'H', name: '모한데신', color: '#8E5AD1', stations: ['bulaq_el_dakrour', 'wadi_el_nil', 'gamaat_el_dowal'] },
-  { id: 'I', name: '헬리오폴리스', color: '#2F8F9D', stations: ['al_ahram', 'heliopolis_sq', 'nadi_el_shams'] },
-  { id: 'J', name: '뉴 카이로', color: '#4A7BD0', stations: ['police_academy', 'suez_road', 'nargues', 'lotus'] },
-  { id: 'K', name: '다운타운', color: '#C2577A', stations: ['maspero', 'orabi', 'nasser'] },
-  { id: 'L', name: '신행정수도', color: '#3949AB', stations: ['r1', 'beit_al_watan', 'arts_culture', 'capital_airport'] },
-  { id: 'M', name: '자말렉·임바바', color: '#1E2A78', stations: ['tawfikia', 'kit_kat', 'safaa_hegazy'] },
+  { id: 'A', name: '나스르 시티', color: '#8B5A2B', stations: ['tantawi', 'azhar_university', 'ahmed_ismail'] },
+  { id: 'B', name: '헬리오폴리스', color: '#5BA4CF', stations: ['nadi_el_shams', 'al_ahram', 'heliopolis_sq'] },
+  { id: 'C', name: '다운타운', color: '#E06D94', stations: ['orabi', 'mohamed_naguib', 'nasser', 'attaba'] },
+  { id: 'D', name: '뉴 카이로', color: '#F08C2E', stations: ['nargues', 'beit_al_watan', 'lotus'] },
+  { id: 'E', name: '기자·도키', color: '#D94343', stations: ['cairo_university', 'dokki', 'el_behoos'] },
+  { id: 'F', name: '자말렉·임바바', color: '#E8C53A', stations: ['maspero', 'tawfikia', 'kit_kat', 'safaa_hegazy'] },
+  { id: 'G', name: '모한데신', color: '#3FA36C', stations: ['bulaq_el_dakrour', 'gamaat_el_dowal', 'wadi_el_nil'] },
+  { id: 'H', name: '엘노즈하·엘오부르', color: '#8E5AD1', stations: ['el_obour', 'hesham_barakat', 'omar_ibn_el_khattab'] },
+  { id: 'I', name: '신행정수도', color: '#2F8F9D', stations: ['arts_culture', 'capital_airport', 'r1'] },
+  { id: 'J', name: '엘쇼루크', color: '#4A7BD0', stations: ['new_heliopolis', 'future', 'el_shorouk'] },
+  { id: 'K', name: '바드르', color: '#C2577A', stations: ['hadayek_al_assema', 'el_robaiky', 'badr'] },
+  { id: 'L', name: '링로드', color: '#3949AB', stations: ['suez_road', 'police_academy', 'one_ninety'] },
+  { id: 'M', name: '아바시야·밥 엘샤리야', color: '#1E2A78', stations: ['fair_zone', 'abbassia', 'bab_el_shaaria'] },
 ];
 
-// Paris's thirteen-zone ladder as the starting point; zones J (New Cairo) and L (New Capital) have
-// four stations. The order is provisional until the landing-rate scan.
+// Paris's thirteen-zone ladder, zones ordered by measured landing rate (stops per cell, 4 × medium,
+// Classic / Speed / Hyper × 120 games, docs/qa): the busiest zones are the cheapest and the quietest
+// the dearest, so a deed's expected return evens out. Nasr City, Heliopolis and downtown see 1.2–1.3×
+// the mean; Line 3's Nasser – Stadium link (0.1–0.3×) and the BRT's Suez Road and Police Academy
+// (≤ 0.1×), reached only by stopping at Cairo Stadium or Adly Mansour, are the top two zones.
+// Downtown (C) and Zamalek · Imbaba (F) have four stations. Developed rents run above Paris's: facility
+// levels 2–3 at 110% and 4–5 at 115%. At 100% the weak → medium AI step averaged 1.2 pp in Speed and
+// 3.5–3.8 pp in Classic and Trade over four seeds; at 115% for levels 2–3 Speed and Hyper bankrupted
+// 10% of operators (docs/qa).
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  badr: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 145, 205], houseCost: 50 },
-  el_robaiky: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 26, 76, 160, 225], houseCost: 50 },
-  hadayek_al_assema: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 30, 88, 185, 260], houseCost: 50 },
+  tantawi: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 24, 70, 167, 236], houseCost: 50 },
+  azhar_university: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 29, 84, 184, 259], houseCost: 50 },
+  ahmed_ismail: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 33, 97, 213, 299], houseCost: 50 },
   // Zone B
-  future: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 34, 104, 200, 280], houseCost: 50 },
-  el_shorouk: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 37, 112, 215, 295], houseCost: 50 },
-  new_heliopolis: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 42, 124, 230, 315], houseCost: 50 },
+  nadi_el_shams: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 37, 114, 230, 322], houseCost: 50 },
+  al_ahram: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 41, 123, 247, 339], houseCost: 50 },
+  heliopolis_sq: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 46, 136, 265, 362], houseCost: 50 },
   // Zone C
-  hesham_barakat: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 54, 164, 305, 415], houseCost: 50 },
-  omar_ibn_el_khattab: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 61, 180, 335, 440], houseCost: 50 },
-  el_obour: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 77, 228, 405, 505], houseCost: 50 },
+  orabi: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 59, 180, 351, 477], houseCost: 50 },
+  mohamed_naguib: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 67, 198, 385, 506], houseCost: 50 },
+  nasser: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 85, 251, 466, 581], houseCost: 50 },
+  attaba: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 85, 251, 466, 581], houseCost: 50 },
   // Zone D
-  abbassia: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 115, 344, 605, 735], houseCost: 100 },
-  fair_zone: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 645, 780], houseCost: 100 },
-  azhar_university: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 645, 780], houseCost: 100 },
+  nargues: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 127, 378, 696, 845], houseCost: 100 },
+  beit_al_watan: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 138, 409, 742, 897], houseCost: 100 },
+  lotus: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 138, 409, 742, 897], houseCost: 100 },
   // Zone E
-  bab_el_shaaria: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 124, 364, 630, 775], houseCost: 100 },
-  attaba: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 138, 384, 670, 860], houseCost: 100 },
-  mohamed_naguib: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 147, 404, 700, 890], houseCost: 100 },
+  cairo_university: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 136, 400, 725, 891], houseCost: 100 },
+  dokki: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 152, 422, 770, 989], houseCost: 100 },
+  el_behoos: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 162, 444, 805, 1023], houseCost: 100 },
   // Zone F
-  cairo_university: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 780, 985], houseCost: 100 },
-  el_behoos: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 780, 985], houseCost: 100 },
-  dokki: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 172, 472, 795, 1005], houseCost: 100 },
+  maspero: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 183, 502, 897, 1133], houseCost: 100 },
+  tawfikia: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 183, 502, 897, 1133], houseCost: 100 },
+  kit_kat: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 189, 519, 914, 1156], houseCost: 100 },
+  safaa_hegazy: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 189, 519, 914, 1156], houseCost: 100 },
   // Zone G
-  ahmed_ismail: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 212, 576, 960, 1200], houseCost: 150 },
-  tantawi: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 228, 616, 1025, 1280], houseCost: 150 },
-  one_ninety: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 244, 664, 1080, 1320], houseCost: 150 },
+  bulaq_el_dakrour: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 233, 634, 1104, 1380], houseCost: 150 },
+  gamaat_el_dowal: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 251, 678, 1179, 1472], houseCost: 150 },
+  wadi_el_nil: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 268, 730, 1242, 1518], houseCost: 150 },
   // Zone H
-  bulaq_el_dakrour: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 232, 628, 1040, 1290], houseCost: 150 },
-  wadi_el_nil: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 248, 676, 1095, 1330], houseCost: 150 },
-  gamaat_el_dowal: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 268, 724, 1135, 1360], houseCost: 150 },
+  el_obour: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 255, 691, 1196, 1483], houseCost: 150 },
+  hesham_barakat: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 273, 744, 1259, 1529], houseCost: 150 },
+  omar_ibn_el_khattab: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 295, 796, 1305, 1564], houseCost: 150 },
   // Zone I
-  al_ahram: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 316, 788, 1210, 1430], houseCost: 150 },
-  heliopolis_sq: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 336, 820, 1250, 1470], houseCost: 150 },
-  nadi_el_shams: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 340, 828, 1260, 1485], houseCost: 150 },
+  arts_culture: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 348, 867, 1392, 1644], houseCost: 150 },
+  capital_airport: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 370, 902, 1438, 1690], houseCost: 150 },
+  r1: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 374, 911, 1449, 1708], houseCost: 150 },
   // Zone J
-  police_academy: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1320, 1560], houseCost: 200 },
-  suez_road: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1320, 1560], houseCost: 200 },
-  nargues: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 378, 896, 1360, 1600], houseCost: 200 },
-  lotus: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 400, 920, 1405, 1630], houseCost: 200 },
+  new_heliopolis: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 394, 950, 1518, 1794], houseCost: 200 },
+  future: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 416, 986, 1564, 1840], houseCost: 200 },
+  el_shorouk: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 440, 1012, 1616, 1874], houseCost: 200 },
   // Zone K
-  maspero: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 436, 980, 1475, 1725], houseCost: 200 },
-  orabi: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 452, 1012, 1520, 1775], houseCost: 200 },
-  nasser: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 472, 1048, 1570, 1825], houseCost: 200 },
+  hadayek_al_assema: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 480, 1078, 1696, 1984], houseCost: 200 },
+  el_robaiky: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 497, 1113, 1748, 2041], houseCost: 200 },
+  badr: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 519, 1153, 1805, 2099], houseCost: 200 },
   // Zone L
-  r1: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 488, 1080, 1610, 1870], houseCost: 200 },
-  beit_al_watan: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 488, 1080, 1610, 1870], houseCost: 200 },
-  arts_culture: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 504, 1108, 1650, 1915], houseCost: 200 },
-  capital_airport: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 520, 1136, 1690, 1960], houseCost: 200 },
+  suez_road: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 537, 1188, 1851, 2151], houseCost: 200 },
+  police_academy: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 554, 1219, 1897, 2202], houseCost: 200 },
+  one_ninety: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 572, 1250, 1943, 2254], houseCost: 200 },
   // Zone M
-  tawfikia: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 552, 1252, 1875, 2190], houseCost: 200 },
-  kit_kat: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1990, 2330], houseCost: 200 },
-  safaa_hegazy: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 612, 1432, 2175, 2560], houseCost: 200 },
+  fair_zone: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 607, 1377, 2156, 2519], houseCost: 200 },
+  abbassia: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 634, 1452, 2289, 2680], houseCost: 200 },
+  bab_el_shaaria: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 673, 1575, 2501, 2944], houseCost: 200 },
 
   // 4 Transfer Hubs
   sadat: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] }, // Lines 1 and 2 under Tahrir Square
@@ -592,8 +599,11 @@ export const CAIRO_MAP: CityMapSpec = {
   })),
   stations: buildCairoStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: CAIRO_ZONE_I18N[z.id] })),
-  // Provisional: two streets on each system of the east loop, until the HQ scan
-  hqCandidates: ['heliopolis_sq', 'omar_ibn_el_khattab', 'el_shorouk', 'el_robaiky', 'lotus', 'ahmed_ismail'],
+  // HQ scan (all 22 east-loop streets, Classic / Speed / Hyper × 440 games × 2 seeds, then sets of six
+  // with --hqs × 5 scenarios × 2 seeds, docs/qa): two on each system, spread round the loop. One
+  // Ninety (34–60%), R1 (21–44%) and Hesham Barakat (31–45%) win too often and stay out; Badr ran
+  // 30–41% in a set and gave way to New Heliopolis. Omar Ibn El Khattab still runs warm in Hyper (38–40%)
+  hqCandidates: ['heliopolis_sq', 'omar_ibn_el_khattab', 'new_heliopolis', 'capital_airport', 'nargues', 'ahmed_ismail'],
   waterways: [],
   waterBodies: WATER_BODIES.map((wb) => ({ ...wb, i18n: CAIRO_WATER_I18N.nile })),
   islands: ISLANDS,

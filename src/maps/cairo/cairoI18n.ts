@@ -216,19 +216,19 @@ export const CAIRO_SEGMENT_I18N: Record<string, LocalizedText<string>> = {
 };
 
 export const CAIRO_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: loc12(['바드르', 'Badr', 'バドル', '巴德尔', '巴德爾', 'Бадр', 'Badr', 'बद्र', 'Badr', 'บัดร์', 'Badr', 'بدر']),
-  B: loc12(['엘쇼루크', 'El Shorouk', 'エル・シュルーク', '舒鲁克', '舒魯克', 'Эш-Шурук', 'El Shorouk', 'अश-शुरूक़', 'El Shorouk', 'อัชชุรูก', 'El Chorouk', 'الشروق']),
-  C: loc12(['엘노즈하·엘오부르', 'El Nozha · El Obour', 'ヌズハ・オブール', '努兹哈·奥布尔', '努茲哈·奧布爾', 'Эн-Нузха · Эль-Обур', 'El Nozha · El Obour', 'नुज़हा · ओबूर', 'El Nozha · El Obour', 'นุซฮะฮ์ · อุบูร', 'El Nozha · El Obour', 'النزهة · العبور']),
-  D: loc12(['아바시야·나스르 시티', 'Abbassia · Nasr City', 'アッバーシーヤ・ナスルシティ', '阿巴西亚·纳斯尔城', '阿巴西亞·納斯爾城', 'Аббасия · Наср-Сити', 'Abbassia · Nasr City', 'अब्बासिया · नस्र सिटी', 'Abbassia · Nasr City', 'อับบาซียะฮ์ · นัสร์ซิตี', 'Abbassia · Nasr City', 'العباسية · مدينة نصر']),
-  E: loc12(['아타바·칸 엘칼릴리', 'Attaba · Khan el-Khalili', 'アタバ・ハーン・ハリーリ', '阿塔巴·汗哈利利', '阿塔巴·汗哈利利', 'Атаба · Хан-эль-Халили', 'Attaba · Khan el-Khalili', 'अताबा · ख़ान अल-ख़लीली', 'Attaba · Jan el-Jalili', 'อะตะบะฮ์ · ข่านอัลเคาะลีลี', 'Attaba · Khan el-Khalili', 'العتبة · خان الخليلي']),
-  F: loc12(['기자·도키', 'Giza · Dokki', 'ギザ・ドッキ', '吉萨·多基', '吉薩·多基', 'Гиза · Докки', 'Gizeh · Dokki', 'गीज़ा · दुक़्क़ी', 'Guiza · Dokki', 'กีซา · ดกกี', 'Gizeh · Dokki', 'الجيزة · الدقي']),
-  G: loc12(['나스르 시티 남부', 'Southern Nasr City', 'ナスルシティ南部', '纳斯尔城南部', '納斯爾城南部', 'Южный Наср-Сити', 'Nasr City Süd', 'दक्षिणी नस्र सिटी', 'Nasr City Sur', 'นัสร์ซิตีตอนใต้', 'Nasr City sud', 'جنوب مدينة نصر']),
-  H: loc12(['모한데신', 'Mohandessin', 'モハンデシーン', '莫汉德辛', '莫漢德辛', 'Мохандисин', 'Mohandessin', 'मोहनदेसीन', 'Mohandessin', 'โมฮันเดสซีน', 'Mohandessin', 'المهندسين']),
-  I: loc12(['헬리오폴리스', 'Heliopolis', 'ヘリオポリス', '赫利奥波利斯', '赫利奧波利斯', 'Гелиополис', 'Heliopolis', 'हेलियोपोलिस', 'Heliópolis', 'เฮลิโอโปลิส', 'Héliopolis', 'مصر الجديدة']),
-  J: loc12(['뉴 카이로', 'New Cairo', 'ニューカイロ', '新开罗', '新開羅', 'Новый Каир', 'Neu-Kairo', 'न्यू काहिरा', 'Nuevo Cairo', 'นิวไคโร', 'Nouveau Caire', 'القاهرة الجديدة']),
-  K: loc12(['다운타운', 'Downtown', 'ダウンタウン', '开罗市中心', '開羅市中心', 'Центр города', 'Innenstadt', 'डाउनटाउन', 'Centro', 'ดาวน์ทาวน์', 'Centre-ville', 'وسط البلد']),
-  L: loc12(['신행정수도', 'New Administrative Capital', '新行政首都', '新行政首都', '新行政首都', 'Новая административная столица', 'Neue Verwaltungshauptstadt', 'नई प्रशासनिक राजधानी', 'Nueva Capital Administrativa', 'เมืองหลวงแห่งใหม่', 'Nouvelle capitale administrative', 'العاصمة الإدارية الجديدة']),
-  M: loc12(['자말렉·임바바', 'Zamalek · Imbaba', 'ザマレク・インババ', '扎马雷克·因巴巴', '扎馬雷克·因巴巴', 'Замалек · Имбаба', 'Zamalek · Imbaba', 'ज़मालेक · इम्बाबा', 'Zamalek · Imbaba', 'ซามาเล็ก · อิมบาบา', 'Zamalek · Imbaba', 'الزمالك · إمبابة']),
+  A: loc12(['나스르 시티', 'Nasr City', 'ナスルシティ', '纳斯尔城', '納斯爾城', 'Наср-Сити', 'Nasr City', 'नस्र सिटी', 'Nasr City', 'นัสร์ซิตี', 'Nasr City', 'مدينة نصر']),
+  B: loc12(['헬리오폴리스', 'Heliopolis', 'ヘリオポリス', '赫利奥波利斯', '赫利奧波利斯', 'Гелиополис', 'Heliopolis', 'हेलियोपोलिस', 'Heliópolis', 'เฮลิโอโปลิส', 'Héliopolis', 'مصر الجديدة']),
+  C: loc12(['다운타운', 'Downtown', 'ダウンタウン', '开罗市中心', '開羅市中心', 'Центр города', 'Innenstadt', 'डाउनटाउन', 'Centro', 'ดาวน์ทาวน์', 'Centre-ville', 'وسط البلد']),
+  D: loc12(['뉴 카이로', 'New Cairo', 'ニューカイロ', '新开罗', '新開羅', 'Новый Каир', 'Neu-Kairo', 'न्यू काहिरा', 'Nuevo Cairo', 'นิวไคโร', 'Nouveau Caire', 'القاهرة الجديدة']),
+  E: loc12(['기자·도키', 'Giza · Dokki', 'ギザ・ドッキ', '吉萨·多基', '吉薩·多基', 'Гиза · Докки', 'Gizeh · Dokki', 'गीज़ा · दुक़्क़ी', 'Guiza · Dokki', 'กีซา · ดกกี', 'Gizeh · Dokki', 'الجيزة · الدقي']),
+  F: loc12(['자말렉·임바바', 'Zamalek · Imbaba', 'ザマレク・インババ', '扎马雷克·因巴巴', '扎馬雷克·因巴巴', 'Замалек · Имбаба', 'Zamalek · Imbaba', 'ज़मालेक · इम्बाबा', 'Zamalek · Imbaba', 'ซามาเล็ก · อิมบาบา', 'Zamalek · Imbaba', 'الزمالك · إمبابة']),
+  G: loc12(['모한데신', 'Mohandessin', 'モハンデシーン', '莫汉德辛', '莫漢德辛', 'Мохандисин', 'Mohandessin', 'मोहनदेसीन', 'Mohandessin', 'โมฮันเดสซีน', 'Mohandessin', 'المهندسين']),
+  H: loc12(['엘노즈하·엘오부르', 'El Nozha · El Obour', 'ヌズハ・オブール', '努兹哈·奥布尔', '努茲哈·奧布爾', 'Эн-Нузха · Эль-Обур', 'El Nozha · El Obour', 'नुज़हा · ओबूर', 'El Nozha · El Obour', 'นุซฮะฮ์ · อุบูร', 'El Nozha · El Obour', 'النزهة · العبور']),
+  I: loc12(['신행정수도', 'New Administrative Capital', '新行政首都', '新行政首都', '新行政首都', 'Новая административная столица', 'Neue Verwaltungshauptstadt', 'नई प्रशासनिक राजधानी', 'Nueva Capital Administrativa', 'เมืองหลวงแห่งใหม่', 'Nouvelle capitale administrative', 'العاصمة الإدارية الجديدة']),
+  J: loc12(['엘쇼루크', 'El Shorouk', 'エル・シュルーク', '舒鲁克', '舒魯克', 'Эш-Шурук', 'El Shorouk', 'अश-शुरूक़', 'El Shorouk', 'อัชชุรูก', 'El Chorouk', 'الشروق']),
+  K: loc12(['바드르', 'Badr', 'バドル', '巴德尔', '巴德爾', 'Бадр', 'Badr', 'बद्र', 'Badr', 'บัดร์', 'Badr', 'بدر']),
+  L: loc12(['링로드', 'Ring Road', '環状道路', '环路', '環路', 'Кольцевая дорога', 'Ringstraße', 'रिंग रोड', 'Circunvalación', 'ถนนวงแหวน', 'Périphérique', 'الطريق الدائري']),
+  M: loc12(['아바시야·밥 엘샤리야', 'Abbassia · Bab El Shaaria', 'アッバーシーヤ・バーブ・エッシャアリーヤ', '阿巴西亚·沙利亚门', '阿巴西亞·沙利亞門', 'Аббасия · Баб-эш-Шаария', 'Abbassia · Bab El Shaaria', 'अब्बासिया · बाब अश-शारिया', 'Abbassia · Bab El Shaaria', 'อับบาซียะฮ์ · บาบ อัชชะอ์รียะฮ์', 'Abbassia · Bab el-Chaaria', 'العباسية · باب الشعرية']),
 };
 
 export const CAIRO_WATER_I18N: Record<string, LocalizedText<string>> = {
