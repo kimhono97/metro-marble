@@ -520,8 +520,15 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     if (view !== 'hub' && soundRoomOpen) closeSoundRoom();
   }, [view, soundRoomOpen, closeSoundRoom]);
 
-  // Auto-select nearest available city map using browser GPS (non-blocking, once per session)
+  // Auto-select nearest available city map using browser GPS (non-blocking, once per session).
+  // Runs once per mount: `globeCities` is rebuilt on every language change, and re-running would
+  // throw a city the player already picked back to the GPS city (ISS-078). A late GPS answer
+  // does not override a city the player picked meanwhile either.
+  const gpsAutoSelectDone = useRef(false);
+  const playerPickedCity = useRef(false);
   useEffect(() => {
+    if (gpsAutoSelectDone.current) return;
+    gpsAutoSelectDone.current = true;
     if (initialConfig?.map.id) return;
     if (typeof navigator === 'undefined' || !navigator.geolocation) return;
     const GPS_KEY = 'metro-marble-gps-city';
@@ -551,6 +558,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        if (playerPickedCity.current) return;
         const { latitude, longitude } = pos.coords;
         const avail = globeCities.filter((c) => c.available);
         if (avail.length === 0) return;
@@ -602,6 +610,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
+    playerPickedCity.current = true;
     setFocusedGlobeCityId(city.id);
     if (city.available) {
       setSelectedMapId(city.id);
