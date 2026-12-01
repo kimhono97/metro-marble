@@ -25,6 +25,16 @@
     "description": "Idea or feedback; may become a P-### proposal"
   },
   {
+    "name": "accessibility",
+    "color": "f143ab",
+    "description": "Barrier affecting people with disabilities"
+  },
+  {
+    "name": "documentation",
+    "color": "0075ca",
+    "description": "Improvements or additions to documentation"
+  },
+  {
     "name": "needs-triage",
     "color": "fbca04",
     "description": "New report, not looked at yet"
