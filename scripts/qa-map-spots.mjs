@@ -61,7 +61,7 @@ try {
   for (const [i, name] of names.entries()) {
     await page.keyboard.press('m');
     await page.waitForTimeout(500);
-    const label = page.locator('svg text').filter({ hasText: new RegExp(`^${escapeRe(name)}[\\s،]`) }).first();
+    const label = page.locator('svg text').filter({ hasText: new RegExp(`^${escapeRe(name)}([\\s،\\d]|$)`) }).first();
     if ((await label.count()) === 0) {
       console.warn(`! station label not found in 2D map: ${name}`);
       await page.keyboard.press('Escape');
