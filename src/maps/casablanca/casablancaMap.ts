@@ -513,6 +513,6 @@ export const CASABLANCA_MAP: CityMapSpec = {
     },
   ],
   // Placeholder: the first UTC day after the release, set when the push date is known
-  dailySince: '2099-01-01',
+  dailySince: '2026-12-02',
   cards: CARDS.map((c) => ({ ...c, i18n: CASABLANCA_CARD_I18N[c.id] })),
 };

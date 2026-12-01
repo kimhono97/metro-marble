@@ -615,6 +615,6 @@ export const CAIRO_MAP: CityMapSpec = {
     },
   ],
   // Placeholder until the release that ships Cairo sets the first UTC day after it
-  dailySince: '2099-01-01',
+  dailySince: '2026-12-02',
   cards: CARDS.map((c) => ({ ...c, i18n: CAIRO_CARD_I18N[c.id] })),
 };
