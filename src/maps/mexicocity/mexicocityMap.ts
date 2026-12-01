@@ -240,60 +240,62 @@ const ZONES: ZoneSpec[] = [
 ];
 
 // Madrid's ladder (0.74 dots per cell, close to this board's 0.80) with one more step between its
-// K and L for the thirteenth zone; all-three-station zones, developed rents at ~80% (NEW_CITY_GUIDE §7).
+// K and L for the thirteenth zone, developed rents (facility level 2 and up) at 80% of Madrid's: the
+// 37-step ring pays the fare settlement less often and the thirteenth zone adds rent, so at Madrid's
+// rents Hyper bankrupted 13–17% of operators (Madrid ~4–5%); at 80% about 4%.
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  ferreria: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 28, 80, 145, 205], houseCost: 50 },
-  vallejo: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 32, 95, 160, 225], houseCost: 50 },
-  instituto_petroleo: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 38, 110, 185, 260], houseCost: 50 },
+  ferreria: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 116, 164], houseCost: 50 },
+  vallejo: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 26, 76, 128, 180], houseCost: 50 },
+  instituto_petroleo: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 30, 88, 148, 208], houseCost: 50 },
   // Zone B
-  aquiles_serdan: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 42, 130, 200, 280], houseCost: 50 },
-  uam_azcapotzalco: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 46, 140, 215, 295], houseCost: 50 },
-  el_rosario: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 52, 155, 230, 315], houseCost: 50 },
+  aquiles_serdan: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 34, 104, 160, 224], houseCost: 50 },
+  uam_azcapotzalco: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 37, 112, 172, 236], houseCost: 50 },
+  el_rosario: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 42, 124, 184, 252], houseCost: 50 },
   // Zone C
-  misterios: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 68, 205, 305, 415], houseCost: 50 },
-  eduardo_molina: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 76, 225, 335, 440], houseCost: 50 },
-  consulado: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 96, 285, 405, 505], houseCost: 50 },
+  misterios: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 54, 164, 244, 332], houseCost: 50 },
+  eduardo_molina: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 61, 180, 268, 352], houseCost: 50 },
+  consulado: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 77, 228, 324, 404], houseCost: 50 },
   // Zone D
-  gomez_farias: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 144, 430, 605, 735], houseCost: 100 },
-  oceania: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 156, 465, 645, 780], houseCost: 100 },
-  pantitlan: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 156, 465, 645, 780], houseCost: 100 },
+  gomez_farias: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 115, 344, 484, 588], houseCost: 100 },
+  oceania: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
+  pantitlan: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
   // Zone E
-  ciudad_deportiva: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 155, 455, 630, 775], houseCost: 100 },
-  mixiuhca: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 172, 480, 670, 860], houseCost: 100 },
-  jamaica: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 184, 505, 700, 890], houseCost: 100 },
+  ciudad_deportiva: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 124, 364, 504, 620], houseCost: 100 },
+  mixiuhca: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 138, 384, 536, 688], houseCost: 100 },
+  jamaica: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 147, 404, 560, 712], houseCost: 100 },
   // Zone F
-  morelos: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 208, 570, 780, 985], houseCost: 100 },
-  candelaria: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 208, 570, 780, 985], houseCost: 100 },
-  tepito: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 215, 590, 795, 1005], houseCost: 100 },
+  morelos: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
+  candelaria: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
+  tepito: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 172, 472, 636, 804], houseCost: 100 },
   // Zone G
-  refineria: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 265, 720, 960, 1200], houseCost: 150 },
-  normal: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 285, 770, 1025, 1280], houseCost: 150 },
-  tacuba: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 305, 830, 1080, 1320], houseCost: 150 },
+  refineria: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 212, 576, 768, 960], houseCost: 150 },
+  normal: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 228, 616, 820, 1024], houseCost: 150 },
+  tacuba: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 244, 664, 864, 1056], houseCost: 150 },
   // Zone H
-  la_raza: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 290, 785, 1040, 1290], houseCost: 150 },
-  guerrero: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 310, 845, 1095, 1330], houseCost: 150 },
-  tlatelolco: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 335, 905, 1135, 1360], houseCost: 150 },
+  la_raza: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 232, 628, 832, 1032], houseCost: 150 },
+  guerrero: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 248, 676, 876, 1064], houseCost: 150 },
+  tlatelolco: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 268, 724, 908, 1088], houseCost: 150 },
   // Zone I
-  chabacano: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 395, 985, 1210, 1430], houseCost: 150 },
-  hospital_general: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 420, 1025, 1250, 1470], houseCost: 150 },
-  salto_del_agua: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 425, 1035, 1260, 1485], houseCost: 150 },
+  chabacano: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 316, 788, 968, 1144], houseCost: 150 },
+  hospital_general: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 336, 820, 1000, 1176], houseCost: 150 },
+  salto_del_agua: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 340, 828, 1008, 1188], houseCost: 150 },
   // Zone J
-  chilpancingo: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 448, 1080, 1320, 1560], houseCost: 200 },
-  centro_medico: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 472, 1120, 1360, 1600], houseCost: 200 },
-  insurgentes: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 500, 1150, 1405, 1630], houseCost: 200 },
+  chilpancingo: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1056, 1248], houseCost: 200 },
+  centro_medico: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 378, 896, 1088, 1280], houseCost: 200 },
+  insurgentes: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 400, 920, 1124, 1304], houseCost: 200 },
   // Zone K
-  san_joaquin: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 545, 1225, 1475, 1725], houseCost: 200 },
-  auditorio: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 565, 1265, 1520, 1775], houseCost: 200 },
-  polanco: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 590, 1310, 1570, 1825], houseCost: 200 },
+  san_joaquin: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 436, 980, 1180, 1380], houseCost: 200 },
+  auditorio: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 452, 1012, 1216, 1420], houseCost: 200 },
+  polanco: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 472, 1048, 1256, 1460], houseCost: 200 },
   // Zone L
-  revolucion: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 610, 1350, 1610, 1870], houseCost: 200 },
-  balderas: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 630, 1385, 1650, 1915], houseCost: 200 },
-  hidalgo: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 650, 1420, 1690, 1960], houseCost: 200 },
+  revolucion: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 488, 1080, 1288, 1496], houseCost: 200 },
+  balderas: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 504, 1108, 1320, 1532], houseCost: 200 },
+  hidalgo: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 520, 1136, 1352, 1568], houseCost: 200 },
   // Zone M
-  garibaldi: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 690, 1565, 1875, 2190], houseCost: 200 },
-  pino_suarez: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 720, 1650, 1990, 2330], houseCost: 200 },
-  bellas_artes: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 765, 1790, 2175, 2560], houseCost: 200 },
+  garibaldi: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 552, 1252, 1500, 1752], houseCost: 200 },
+  pino_suarez: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1592, 1864], houseCost: 200 },
+  bellas_artes: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 612, 1432, 1740, 2048], houseCost: 200 },
 
   // 4 Major Transfer Hubs (long-distance terminals)
   autobuses_norte: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] }, // Terminal Central del Norte
@@ -513,8 +515,12 @@ export const MEXICOCITY_MAP: CityMapSpec = {
   })),
   stations: buildMexicoCityStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: MEXICOCITY_ZONE_I18N[z.id] })),
-  // Provisional: one or two ordinary ring streets per segment, to be settled by the HQ scan
-  hqCandidates: ['polanco', 'uam_azcapotzalco', 'vallejo', 'consulado', 'ciudad_deportiva', 'chilpancingo'],
+  // HQ scan (all 23 ring streets at 80% rents, then sets A–H with --hqs, docs/qa): six ring streets
+  // over all four segments. HQs in Polanco's zone (Polanco, San Joaquín) scan fine alone but win
+  // about half the Hyper games among six. Swapping Oceanía for Eduardo Molina evens the HQ win rates
+  // further but flattens the weak → medium AI step (Speed 1, Trade 3, Takeover 2 pp over two seeds,
+  // against 6, 11 and 7 pp with Oceanía), so Oceanía stays; it runs hot in Speed (~35–40%)
+  hqCandidates: ['tacuba', 'el_rosario', 'instituto_petroleo', 'misterios', 'oceania', 'jamaica'],
   waterways: [],
   waterBodies: [
     {
