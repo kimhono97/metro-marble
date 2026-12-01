@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'casablanca']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -158,6 +158,10 @@ describe('Arabic currency formatting', () => {
     // the Saudi riyal is written ر.س in Arabic
     const sar = { ...newyork, currency: { code: 'SAR', symbol: 'SAR', unitValue: 200_000 } };
     expect(formatCurrency(60, sar, 'ar')).toBe('12 مليون ر.س');
+    // and the Moroccan dirham د.م. (MAD 500,000 per core unit)
+    const casablanca = CITY_MAPS.find((m) => m.id === 'casablanca')!;
+    expect(formatCurrency(1500, casablanca, 'ar')).toBe('750 مليون د.م.');
+    expect(formatCurrency(15, casablanca, 'ar')).toBe('7.5 مليون د.م.');
   });
 });
 
@@ -217,6 +221,10 @@ const REAL_OPERATOR_BRANDS = [
   // Riyadh / Saudi Arabia
   'Riyadh Metro', 'Riyadh Bus', 'قطار الرياض', 'مترو الرياض', 'حافلات الرياض', 'RCRC', 'CAMCO', 'SAPTCO', 'سابتكو', 'RATP',
   'Alstom', 'Darb', 'درب', 'Saudi Railway', 'メトロ・リヤド', '리야드 메트로', '利雅得地铁', '利雅得地鐵',
+  // Casablanca / Morocco
+  'Casa Tramway', 'Casatramway', 'Casabusway', 'Casa Transports', 'RATP Dev', 'ONCF', 'Al Boraq', 'البراق',
+  'Al Bidaoui', 'البيضاوي', 'Alsa', "M'dina Bus", 'CTM', 'Supratours', 'ترامواي الدار البيضاء', '카사 트램',
+  'カサ・トラムウェイ', '卡萨有轨电车', '卡薩路面電車',
   // Bangkok / Thailand
   'BTS', 'BTSC', 'BEM', 'MRTA', 'SRT', 'Airport Rail Link', 'Asia Era One', 'Chao Phraya Express', 'Skytrain', 'Rabbit',
   'รถไฟฟ้ามหานคร', 'บีทีเอส', 'การรถไฟแห่งประเทศไทย', 'เรือด่วนเจ้าพระยา', 'แอร์พอร์ต เรล ลิงก์', '방콕 메트로', 'バンコク・メトロ',
@@ -273,5 +281,9 @@ describe('French currency formatting', () => {
     const riyadh = CITY_MAPS.find((m) => m.id === 'riyadh')!;
     expect(formatCurrency(60, riyadh, 'fr')).toBe(`12${nb}M${nb}SAR`);
     expect(formatCurrency(3, riyadh, 'fr')).toBe(`600${nnb}000${nb}SAR`);
+    // MAD 500,000 per core unit
+    const casablanca = CITY_MAPS.find((m) => m.id === 'casablanca')!;
+    expect(formatCurrency(1500, casablanca, 'fr')).toBe(`750${nb}M${nb}MAD`);
+    expect(formatCurrency(15, casablanca, 'fr')).toBe(`7,5${nb}M${nb}MAD`);
   });
 });

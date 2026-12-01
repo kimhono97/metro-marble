@@ -38,7 +38,9 @@ export type LandmarkKind =
   | 'eiffel_tower'
   | 'sacre_coeur'
   | 'kingdom_centre'
-  | 'masmak';
+  | 'masmak'
+  | 'hassan_ii_mosque'
+  | 'twin_center';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -113,6 +115,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'kingdom_centre', x: -13.3, z: 0.8 },
     // Ad Dirah, the old town between Qasr Al Hokm and the Orange Line
     { id: 'masmak', x: -5.8, z: 17.6, rotationY: 0.2 },
+  ],
+  casablanca: [
+    // On its platform over the Atlantic at the north-west edge of the Old Medina, off the tram network
+    { id: 'hassan_ii_mosque', x: -15.3, z: -12.3 },
+    // Boulevard Zerktouni in Maârif, just west of the T1 ring between Place Mohammed V and Abdelmoumen
+    { id: 'twin_center', x: -15.5, z: -3.6 },
   ],
 };
 
@@ -954,6 +962,68 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+
+    case 'hassan_ii_mosque':
+      return (
+        <group>
+          {/* The prayer hall on its seaside platform, under green-tiled roofs */}
+          <mesh position={[0, 0.14, 0.3]} castShadow>
+            <boxGeometry args={[1.1, 0.28, 0.7]} />
+            <meshStandardMaterial color="#f5efe0" roughness={0.6} emissive="#fef3c7" emissiveIntensity={lamp * 0.15} />
+          </mesh>
+          <mesh position={[0, 0.32, 0.3]}>
+            <boxGeometry args={[0.9, 0.08, 0.5]} />
+            <meshStandardMaterial color="#15803d" roughness={0.5} />
+          </mesh>
+          {/* The square minaret: a cream shaft with a green zellige band and a lantern on top */}
+          <group position={[0, 0, -0.32]}>
+            <mesh position={[0, 1.15, 0]} castShadow>
+              <boxGeometry args={[0.26, 2.3, 0.26]} />
+              <meshStandardMaterial color="#f1e8d4" roughness={0.55} emissive="#fde68a" emissiveIntensity={lamp * 0.2} />
+            </mesh>
+            <mesh position={[0, 1.95, 0]}>
+              <boxGeometry args={[0.27, 0.3, 0.27]} />
+              <meshStandardMaterial color="#0f766e" roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 2.45, 0]} castShadow>
+              <boxGeometry args={[0.14, 0.3, 0.14]} />
+              <meshStandardMaterial color="#f1e8d4" roughness={0.55} />
+            </mesh>
+            <mesh position={[0, 2.66, 0]}>
+              <coneGeometry args={[0.08, 0.14, 4]} />
+              <meshStandardMaterial color="#15803d" roughness={0.4} />
+            </mesh>
+            {/* The laser beam from the top, pointing east towards Mecca at night */}
+            <mesh position={[0.9, 2.62, 0]} rotation={[0, 0, Math.PI / 2 - 0.04]}>
+              <cylinderGeometry args={[0.012, 0.012, 1.8, 6]} />
+              <meshStandardMaterial color="#bbf7d0" emissive="#4ade80" emissiveIntensity={beacon * 1.1} transparent opacity={Math.min(0.85, beacon * 0.7)} />
+            </mesh>
+          </group>
+        </group>
+      );
+
+    case 'twin_center':
+      return (
+        <group>
+          {/* Two identical square towers on a shared podium, with pyramid crowns lit at night */}
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <boxGeometry args={[0.95, 0.2, 0.5]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.3} roughness={0.5} />
+          </mesh>
+          {[-0.24, 0.24].map((ox) => (
+            <group key={ox} position={[ox, 0, 0]}>
+              <mesh position={[0, 0.95, 0]} castShadow>
+                <boxGeometry args={[0.3, 1.7, 0.3]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.45} roughness={0.3} emissive="#a3e635" emissiveIntensity={lamp * 0.12} />
+              </mesh>
+              <mesh position={[0, 1.9, 0]} rotation={[0, Math.PI / 4, 0]}>
+                <coneGeometry args={[0.2, 0.22, 4]} />
+                <meshStandardMaterial color="#e2e8f0" emissive="#fef9c3" emissiveIntensity={beacon * 0.6} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      );
   }
 };
 
@@ -1377,6 +1447,34 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     th: 'ป้อมมัสมัก',
     fr: 'Fort de Masmak',
     ar: 'قصر المصمك',
+  },
+  hassan_ii_mosque: {
+    ko: '하산 2세 모스크',
+    en: 'Hassan II Mosque',
+    ja: 'ハッサン2世モスク',
+    'zh-CN': '哈桑二世清真寺',
+    'zh-TW': '哈桑二世清真寺',
+    ru: 'Мечеть Хасана II',
+    de: 'Hassan-II.-Moschee',
+    hi: 'हसन द्वितीय मस्जिद',
+    es: 'Mezquita Hassan II',
+    th: 'มัสยิดฮัสซันที่ 2',
+    fr: 'Mosquée Hassan II',
+    ar: 'مسجد الحسن الثاني',
+  },
+  twin_center: {
+    ko: '트윈 센터',
+    en: 'Twin Center',
+    ja: 'ツインセンター',
+    'zh-CN': '双子中心',
+    'zh-TW': '雙子中心',
+    ru: 'Твин-центр',
+    de: 'Twin Center',
+    hi: 'ट्विन सेंटर',
+    es: 'Twin Center',
+    th: 'ทวินเซ็นเตอร์',
+    fr: 'Twin Center',
+    ar: 'توين سنتر',
   },
 };
 

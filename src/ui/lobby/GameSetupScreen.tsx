@@ -498,14 +498,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: 55.2708,
         available: false,
       },
-      {
-        id: 'casablanca',
-        name: t('city.casablanca'),
-        subtitle: t('city.casablancaSub'),
-        lat: 33.5731,
-        lng: -7.5898,
-        available: false,
-      },
     ].filter((c) => !playableIds.has(c.id));
     return [...playable, ...upcoming];
   }, [mapName, mapSubtitle, t]);
