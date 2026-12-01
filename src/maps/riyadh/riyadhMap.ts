@@ -413,8 +413,11 @@ export const RIYADH_MAP: CityMapSpec = {
   })),
   stations: buildRiyadhStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: RIYADH_ZONE_I18N[z.id] })),
-  // Provisional, spread over the three ring segments; fixed by the HQ scan
-  hqCandidates: ['as_salhiyah', 'jarir', 'khurais', 'al_hamra', 'uthman', 'kfd2'],
+  // HQ scan (all 21 ring streets, Classic / Speed / Hyper × 2 seeds × 840 games, then sets A–D with
+  // --hqs × 5 scenarios × 2 seeds, docs/qa): six ring streets over all three segments, none of them
+  // right after a dot. Al Urubah (Hyper 49%) and Uthman Bin Affan Rd (Classic / Trade 36–41% in a
+  // set) are landing magnets and stay out; Ar Rabi still runs warm (31–34%)
+  hqCandidates: ['kfd2', 'moi', 'al_hilla', 'jarir', 'al_hamra', 'ar_rabi'],
   waterways: [],
   attributions: [
     {
