@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames } from '../localeOverlay';
 
 export const MADRID_MAP_I18N: LocalizedText<{
   name: string;
@@ -15,6 +16,7 @@ export const MADRID_MAP_I18N: LocalizedText<{
   hi: { name: 'मैड्रिड', subtitle: 'लाइन 6 सर्कुलर + 9 लाइनें · 42 स्टेशन', currencyUnit: 'करोड़' },
   es: { name: 'Madrid', subtitle: 'Línea 6 Circular + 9 líneas · 42 estaciones', currencyUnit: 'M' },
   th: { name: 'มาดริด', subtitle: 'สาย 6 วงแหวน + 9 สาย · 42 สถานี', currencyUnit: 'ล้าน' },
+  ar: { name: 'مدريد', subtitle: 'الخط 6 الدائري + 9 خطوط · 42 محطة', currencyUnit: 'مليون' },
 };
 
 // Strictly fictional operators (never Metro de Madrid, Renfe, EMT Madrid, CRTM)
@@ -109,6 +111,15 @@ export const MADRID_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'มายอร์แทรมเวย์', 'กัสเตยานาเรล', 'อัลกาลาเอ็กซ์เพรส', 'เซียร์ราไลน์',
     ],
   },
+  ar: {
+    defaultHuman: 'سكك قشتالة',
+    defaultGuest: 'ترانزيت أيبيريا',
+    aiPool: [
+      'ترانزيت أيبيريا', 'سكك سيبيليس', 'إكسبريس سول', 'خط ريتيرو',
+      'تنقّل مانثاناريس', 'سكك غران فيا', 'ترانزيت أتوتشا', 'سالامانكا الكهربائية',
+      'ترام مايور', 'سكك كاستيانا', 'إكسبريس ألكالا', 'خط سييرا',
+    ],
+  },
 };
 
 export const MADRID_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -122,6 +133,7 @@ export const MADRID_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   hi: { A: 'स्पेनिश गिटार रुम्बा', B: 'मैड्रिड इंडी इलेक्ट्रो', C: 'इलेक्ट्रो फ़्लेमेंको फिनाले' },
   es: { A: 'Rumba de guitarra española', B: 'Indie electro madrileño', C: 'Final electro flamenco' },
   th: { A: 'รุมบ้ากีตาร์สเปน', B: 'อินดี้อิเล็กโทรมาดริด', C: 'ฟินาเลอิเล็กโทรฟลาเมงโก' },
+  ar: { A: 'رومبا الغيتار الإسباني', B: 'إلكترو مستقل مدريدي', C: 'ختام إلكترو فلامنكو' },
 };
 
 export const MADRID_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -136,35 +148,36 @@ export const MADRID_WATER_I18N: Record<string, LocalizedText<string>> = {
     hi: 'मंज़ानारेस नदी',
     es: 'Río Manzanares',
     th: 'แม่น้ำมันซานาเรส',
+    ar: 'نهر مانثاناريس',
   },
 };
 
 export const MADRID_LINE_I18N: Record<string, LocalizedText<string>> = {
-  L6: { ko: '6호선(순환)', en: 'Line 6 (Circular)', ja: '6号線(環状)', 'zh-CN': '6号线(环线)', 'zh-TW': '6號線(環線)', ru: 'Линия 6 (Кольцевая)', de: 'Linie 6 (Ring)', hi: 'लाइन 6 (सर्कुलर)', es: 'Línea 6 (Circular)', th: 'สาย 6 (วงแหวน)' },
-  L1: { ko: '1호선', en: 'Line 1', ja: '1号線', 'zh-CN': '1号线', 'zh-TW': '1號線', ru: 'Линия 1', de: 'Linie 1', hi: 'लाइन 1', es: 'Línea 1', th: 'สาย 1' },
-  L2: { ko: '2호선', en: 'Line 2', ja: '2号線', 'zh-CN': '2号线', 'zh-TW': '2號線', ru: 'Линия 2', de: 'Linie 2', hi: 'लाइन 2', es: 'Línea 2', th: 'สาย 2' },
-  L3: { ko: '3호선', en: 'Line 3', ja: '3号線', 'zh-CN': '3号线', 'zh-TW': '3號線', ru: 'Линия 3', de: 'Linie 3', hi: 'लाइन 3', es: 'Línea 3', th: 'สาย 3' },
-  L4: { ko: '4호선', en: 'Line 4', ja: '4号線', 'zh-CN': '4号线', 'zh-TW': '4號線', ru: 'Линия 4', de: 'Linie 4', hi: 'लाइन 4', es: 'Línea 4', th: 'สาย 4' },
-  L5: { ko: '5호선', en: 'Line 5', ja: '5号線', 'zh-CN': '5号线', 'zh-TW': '5號線', ru: 'Линия 5', de: 'Linie 5', hi: 'लाइन 5', es: 'Línea 5', th: 'สาย 5' },
-  L7: { ko: '7호선', en: 'Line 7', ja: '7号線', 'zh-CN': '7号线', 'zh-TW': '7號線', ru: 'Линия 7', de: 'Linie 7', hi: 'लाइन 7', es: 'Línea 7', th: 'สาย 7' },
-  L9: { ko: '9호선', en: 'Line 9', ja: '9号線', 'zh-CN': '9号线', 'zh-TW': '9號線', ru: 'Линия 9', de: 'Linie 9', hi: 'लाइन 9', es: 'Línea 9', th: 'สาย 9' },
-  L10: { ko: '10호선', en: 'Line 10', ja: '10号線', 'zh-CN': '10号线', 'zh-TW': '10號線', ru: 'Линия 10', de: 'Linie 10', hi: 'लाइन 10', es: 'Línea 10', th: 'สาย 10' },
-  R: { ko: '라말 셔틀', en: 'Ramal Shuttle', ja: 'ラマル支線', 'zh-CN': '拉马尔支线', 'zh-TW': '拉馬爾支線', ru: 'Линия Рамаль', de: 'Ramal', hi: 'रामाल शटल', es: 'Ramal (R)', th: 'สายรามัล (ชัตเทิล)' },
+  L6: { ko: '6호선(순환)', en: 'Line 6 (Circular)', ja: '6号線(環状)', 'zh-CN': '6号线(环线)', 'zh-TW': '6號線(環線)', ru: 'Линия 6 (Кольцевая)', de: 'Linie 6 (Ring)', hi: 'लाइन 6 (सर्कुलर)', es: 'Línea 6 (Circular)', th: 'สาย 6 (วงแหวน)', ar: 'الخط 6 (الدائري)' },
+  L1: { ko: '1호선', en: 'Line 1', ja: '1号線', 'zh-CN': '1号线', 'zh-TW': '1號線', ru: 'Линия 1', de: 'Linie 1', hi: 'लाइन 1', es: 'Línea 1', th: 'สาย 1', ar: 'الخط 1' },
+  L2: { ko: '2호선', en: 'Line 2', ja: '2号線', 'zh-CN': '2号线', 'zh-TW': '2號線', ru: 'Линия 2', de: 'Linie 2', hi: 'लाइन 2', es: 'Línea 2', th: 'สาย 2', ar: 'الخط 2' },
+  L3: { ko: '3호선', en: 'Line 3', ja: '3号線', 'zh-CN': '3号线', 'zh-TW': '3號線', ru: 'Линия 3', de: 'Linie 3', hi: 'लाइन 3', es: 'Línea 3', th: 'สาย 3', ar: 'الخط 3' },
+  L4: { ko: '4호선', en: 'Line 4', ja: '4号線', 'zh-CN': '4号线', 'zh-TW': '4號線', ru: 'Линия 4', de: 'Linie 4', hi: 'लाइन 4', es: 'Línea 4', th: 'สาย 4', ar: 'الخط 4' },
+  L5: { ko: '5호선', en: 'Line 5', ja: '5号線', 'zh-CN': '5号线', 'zh-TW': '5號線', ru: 'Линия 5', de: 'Linie 5', hi: 'लाइन 5', es: 'Línea 5', th: 'สาย 5', ar: 'الخط 5' },
+  L7: { ko: '7호선', en: 'Line 7', ja: '7号線', 'zh-CN': '7号线', 'zh-TW': '7號線', ru: 'Линия 7', de: 'Linie 7', hi: 'लाइन 7', es: 'Línea 7', th: 'สาย 7', ar: 'الخط 7' },
+  L9: { ko: '9호선', en: 'Line 9', ja: '9号線', 'zh-CN': '9号线', 'zh-TW': '9號線', ru: 'Линия 9', de: 'Linie 9', hi: 'लाइन 9', es: 'Línea 9', th: 'สาย 9', ar: 'الخط 9' },
+  L10: { ko: '10호선', en: 'Line 10', ja: '10号線', 'zh-CN': '10号线', 'zh-TW': '10號線', ru: 'Линия 10', de: 'Linie 10', hi: 'लाइन 10', es: 'Línea 10', th: 'สาย 10', ar: 'الخط 10' },
+  R: { ko: '라말 셔틀', en: 'Ramal Shuttle', ja: 'ラマル支線', 'zh-CN': '拉马尔支线', 'zh-TW': '拉馬爾支線', ru: 'Линия Рамаль', de: 'Ramal', hi: 'रामाल शटल', es: 'Ramal (R)', th: 'สายรามัล (ชัตเทิล)', ar: 'خط رامال (مكوكي)' },
 };
 
 export const MADRID_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '카라반첼·오포르토', en: 'Carabanchel · Oporto', ja: 'カラバンチェル・オポルト', 'zh-CN': '卡拉班切尔·奥波尔托', 'zh-TW': '卡拉班切爾·奧波爾托', ru: 'Карабанчель · Опорто', de: 'Carabanchel · Oporto', hi: 'काराबांचेल · ओपोर्तो', es: 'Carabanchel · Oporto', th: 'การาบันเชล · โอปอร์โต' },
-  B: { ko: '라티나·엑스트레마두라', en: 'Latina · Extremadura', ja: 'ラティーナ・エストレマドゥーラ', 'zh-CN': '拉丁区·埃斯特雷马杜拉', 'zh-TW': '拉丁區·埃斯特雷馬杜拉', ru: 'Латина · Эстремадура', de: 'Latina · Extremadura', hi: 'लातीना · एक्सत्रेमादुरा', es: 'Latina · Extremadura', th: 'ลาตีนา · เอซเตรมาดูรา' },
-  C: { ko: '아르간수엘라·델리시아스', en: 'Arganzuela · Delicias', ja: 'アルガンスエラ・デリシアス', 'zh-CN': '阿尔甘苏埃拉·德利西亚斯', 'zh-TW': '阿爾甘蘇埃拉·德利西亞斯', ru: 'Аргансуэла · Делисьяс', de: 'Arganzuela · Delicias', hi: 'आर्गांज़ुएला · देलीसियास', es: 'Arganzuela · Delicias', th: 'อาร์กันซูเอลา · เดลิเซียส' },
-  D: { ko: '파시피코·사인스', en: 'Pacífico · Sainz', ja: 'パシフィコ・サインス', 'zh-CN': '帕西菲科·赛因斯', 'zh-TW': '帕西菲科·賽因斯', ru: 'Пасифико · Саинс', de: 'Pacífico · Sainz', hi: 'पासीफ़िको · साइंज़', es: 'Pacífico · Sainz', th: 'ปาซีฟีโก · ไซนซ์' },
-  E: { ko: '몽클로아·대학도시', en: 'Moncloa · University', ja: 'モンクロア・大学都市', 'zh-CN': '蒙克洛亚·大学城', 'zh-TW': '蒙克洛亞·大學城', ru: 'Монклоа · Университет', de: 'Moncloa · Universität', hi: 'मोंक्लोआ · विश्वविद्यालय', es: 'Moncloa · Universitaria', th: 'มองโกลอา · มหาวิทยาลัย' },
-  F: { ko: '참베리·콰트로 카미노스', en: 'Chamberí · Cuatro Caminos', ja: 'チャンベリ・クアトロ・カミノス', 'zh-CN': '钱贝里·四路广场', 'zh-TW': '錢貝里·四路廣場', ru: 'Чамбери · Куатро-Каминос', de: 'Chamberí · Cuatro Caminos', hi: 'चाम्बेरी · क्वात्रो कामिनोस', es: 'Chamberí · Cuatro Caminos', th: 'ชัมเบรี · กวาโตรกามีโนส' },
-  G: { ko: '엠바하도레스·아토차', en: 'Embajadores · Atocha', ja: 'エンバハドーレス・アトーチャ', 'zh-CN': '大使区·阿托查', 'zh-TW': '大使區·阿托查', ru: 'Эмбахадорес · Аточа', de: 'Embajadores · Atocha', hi: 'एम्बाहादोरेस · अटोचा', es: 'Embajadores · Atocha', th: 'เอมบาฆาโดเรส · อาโตชา' },
-  H: { ko: '아르궤예스·라 라티나', en: 'Argüelles · La Latina', ja: 'アルグエリェス・ラ・ラティーナ', 'zh-CN': '阿尔圭耶斯·拉丁老城', 'zh-TW': '阿爾圭耶斯·拉丁老城', ru: 'Аргуэльес · Ла-Латина', de: 'Argüelles · La Latina', hi: 'आर्गुएयेस · ला लातीना', es: 'Argüelles · La Latina', th: 'อาร์กูเอเยส · ลาลาตีนา' },
-  I: { ko: '말라사냐·빌바오', en: 'Malasaña · Bilbao', ja: 'マラサーニャ・ビルバオ', 'zh-CN': '马拉萨尼亚·毕尔巴鄂', 'zh-TW': '馬拉薩尼亞·畢爾包', ru: 'Маласанья · Бильбао', de: 'Malasaña · Bilbao', hi: 'मालासान्या · बिलबाओ', es: 'Malasaña · Bilbao', th: 'มาลาซาญา · บิลบาโอ' },
-  J: { ko: '카스테야나·디에고 데 레온', en: 'Castellana · Diego de León', ja: 'カステリャーナ・ディエゴ', 'zh-CN': '卡斯蒂利亚·莱昂', 'zh-TW': '卡斯提亞·萊昂', ru: 'Кастельяна · Диего-де-Леон', de: 'Castellana · Diego de León', hi: 'कास्तेयाना · दिएगो दे लेओन', es: 'Castellana · Diego de León', th: 'กัสเตยานา · ดิเอโกเดเลออน' },
-  K: { ko: '살라망카·고야', en: 'Salamanca · Goya', ja: 'サラマンカ・ゴヤ', 'zh-CN': '萨拉曼卡·戈雅', 'zh-TW': '薩拉曼卡·戈雅', ru: 'Саламанка · Гойя', de: 'Salamanca · Goya', hi: 'सलामांका · गोया', es: 'Salamanca · Goya', th: 'ซาลามังกา · โกยา' },
-  L: { ko: '그란 비아·세라노', en: 'Gran Vía · Serrano', ja: 'グラン・ビア・セラーノ', 'zh-CN': '格兰大道·塞拉诺', 'zh-TW': '格蘭大道·塞拉諾', ru: 'Гран-Виа · Серрано', de: 'Gran Vía · Serrano', hi: 'ग्रान विया · सेरानो', es: 'Gran Vía · Serrano', th: 'กรันบีอา · เซร์ราโน' },
+  A: { ko: '카라반첼·오포르토', en: 'Carabanchel · Oporto', ja: 'カラバンチェル・オポルト', 'zh-CN': '卡拉班切尔·奥波尔托', 'zh-TW': '卡拉班切爾·奧波爾托', ru: 'Карабанчель · Опорто', de: 'Carabanchel · Oporto', hi: 'काराबांचेल · ओपोर्तो', es: 'Carabanchel · Oporto', th: 'การาบันเชล · โอปอร์โต', ar: 'كارابانتشيل · أوبورتو' },
+  B: { ko: '라티나·엑스트레마두라', en: 'Latina · Extremadura', ja: 'ラティーナ・エストレマドゥーラ', 'zh-CN': '拉丁区·埃斯特雷马杜拉', 'zh-TW': '拉丁區·埃斯特雷馬杜拉', ru: 'Латина · Эстремадура', de: 'Latina · Extremadura', hi: 'लातीना · एक्सत्रेमादुरा', es: 'Latina · Extremadura', th: 'ลาตีนา · เอซเตรมาดูรา', ar: 'لاتينا · إكستريمادورا' },
+  C: { ko: '아르간수엘라·델리시아스', en: 'Arganzuela · Delicias', ja: 'アルガンスエラ・デリシアス', 'zh-CN': '阿尔甘苏埃拉·德利西亚斯', 'zh-TW': '阿爾甘蘇埃拉·德利西亞斯', ru: 'Аргансуэла · Делисьяс', de: 'Arganzuela · Delicias', hi: 'आर्गांज़ुएला · देलीसियास', es: 'Arganzuela · Delicias', th: 'อาร์กันซูเอลา · เดลิเซียส', ar: 'أرغانثويلا · ديليسياس' },
+  D: { ko: '파시피코·사인스', en: 'Pacífico · Sainz', ja: 'パシフィコ・サインス', 'zh-CN': '帕西菲科·赛因斯', 'zh-TW': '帕西菲科·賽因斯', ru: 'Пасифико · Саинс', de: 'Pacífico · Sainz', hi: 'पासीफ़िको · साइंज़', es: 'Pacífico · Sainz', th: 'ปาซีฟีโก · ไซนซ์', ar: 'باسيفيكو · ساينث' },
+  E: { ko: '몽클로아·대학도시', en: 'Moncloa · University', ja: 'モンクロア・大学都市', 'zh-CN': '蒙克洛亚·大学城', 'zh-TW': '蒙克洛亞·大學城', ru: 'Монклоа · Университет', de: 'Moncloa · Universität', hi: 'मोंक्लोआ · विश्वविद्यालय', es: 'Moncloa · Universitaria', th: 'มองโกลอา · มหาวิทยาลัย', ar: 'مونكلوا · المدينة الجامعية' },
+  F: { ko: '참베리·콰트로 카미노스', en: 'Chamberí · Cuatro Caminos', ja: 'チャンベリ・クアトロ・カミノス', 'zh-CN': '钱贝里·四路广场', 'zh-TW': '錢貝里·四路廣場', ru: 'Чамбери · Куатро-Каминос', de: 'Chamberí · Cuatro Caminos', hi: 'चाम्बेरी · क्वात्रो कामिनोस', es: 'Chamberí · Cuatro Caminos', th: 'ชัมเบรี · กวาโตรกามีโนส', ar: 'تشامبيري · كواترو كامينوس' },
+  G: { ko: '엠바하도레스·아토차', en: 'Embajadores · Atocha', ja: 'エンバハドーレス・アトーチャ', 'zh-CN': '大使区·阿托查', 'zh-TW': '大使區·阿托查', ru: 'Эмбахадорес · Аточа', de: 'Embajadores · Atocha', hi: 'एम्बाहादोरेस · अटोचा', es: 'Embajadores · Atocha', th: 'เอมบาฆาโดเรส · อาโตชา', ar: 'إمباخادوريس · أتوتشا' },
+  H: { ko: '아르궤예스·라 라티나', en: 'Argüelles · La Latina', ja: 'アルグエリェス・ラ・ラティーナ', 'zh-CN': '阿尔圭耶斯·拉丁老城', 'zh-TW': '阿爾圭耶斯·拉丁老城', ru: 'Аргуэльес · Ла-Латина', de: 'Argüelles · La Latina', hi: 'आर्गुएयेस · ला लातीना', es: 'Argüelles · La Latina', th: 'อาร์กูเอเยส · ลาลาตีนา', ar: 'أرغويس · لا لاتينا' },
+  I: { ko: '말라사냐·빌바오', en: 'Malasaña · Bilbao', ja: 'マラサーニャ・ビルバオ', 'zh-CN': '马拉萨尼亚·毕尔巴鄂', 'zh-TW': '馬拉薩尼亞·畢爾包', ru: 'Маласанья · Бильбао', de: 'Malasaña · Bilbao', hi: 'मालासान्या · बिलबाओ', es: 'Malasaña · Bilbao', th: 'มาลาซาญา · บิลบาโอ', ar: 'مالاسانيا · بلباو' },
+  J: { ko: '카스테야나·디에고 데 레온', en: 'Castellana · Diego de León', ja: 'カステリャーナ・ディエゴ', 'zh-CN': '卡斯蒂利亚·莱昂', 'zh-TW': '卡斯提亞·萊昂', ru: 'Кастельяна · Диего-де-Леон', de: 'Castellana · Diego de León', hi: 'कास्तेयाना · दिएगो दे लेओन', es: 'Castellana · Diego de León', th: 'กัสเตยานา · ดิเอโกเดเลออน', ar: 'كاستيانا · دييغو دي ليون' },
+  K: { ko: '살라망카·고야', en: 'Salamanca · Goya', ja: 'サラマンカ・ゴヤ', 'zh-CN': '萨拉曼卡·戈雅', 'zh-TW': '薩拉曼卡·戈雅', ru: 'Саламанка · Гойя', de: 'Salamanca · Goya', hi: 'सलामांका · गोया', es: 'Salamanca · Goya', th: 'ซาลามังกา · โกยา', ar: 'سالامانكا · غويا' },
+  L: { ko: '그란 비아·세라노', en: 'Gran Vía · Serrano', ja: 'グラン・ビア・セラーノ', 'zh-CN': '格兰大道·塞拉诺', 'zh-TW': '格蘭大道·塞拉諾', ru: 'Гран-Виа · Серрано', de: 'Gran Vía · Serrano', hi: 'ग्रान विया · सेरानो', es: 'Gran Vía · Serrano', th: 'กรันบีอา · เซร์ราโน', ar: 'غران فيا · سيرانو' },
 };
 
 /** Helper to keep compact 10-locale station entries clean */
@@ -650,3 +663,118 @@ export const MADRID_CARD_I18N: Record<string, LocalizedText<{ title: string; tex
     ['เงินคืนจากกองทุนขนส่งสาธารณะ', 'รับ €6 ล้าน']
   ),
 };
+
+// ---- Arabic (ar) -----------------------------------------------------------------------------
+const AR_STATIONS: Record<string, string | readonly [string, string]> = {
+  cuatro_caminos: 'كواترو كامينوس',
+  nuevos_ministerios: 'نويبوس مينيستيريوس',
+  avenida_de_america: 'أبينيدا دي أمريكا',
+  diego_de_leon: 'دييغو دي ليون',
+  manuel_becerra: 'مانويل بيثيرا',
+  sainz_de_baranda: 'ساينث دي باراندا',
+  conde_de_casal: 'كوندي دي كاسال',
+  pacifico: 'باسيفيكو',
+  mendez_alvaro: 'مينديث ألبارو',
+  legazpi: 'ليغاثبي',
+  plaza_eliptica: 'بلاثا إليبتيكا',
+  oporto: 'أوبورتو',
+  laguna: 'لاغونا',
+  alto_de_extremadura: 'ألتو دي إكستريمادورا',
+  principe_pio: 'برينسيبي بيو',
+  arguelles: 'أرغويس',
+  moncloa: 'مونكلوا',
+  ciudad_universitaria: 'المدينة الجامعية',
+  guzman_el_bueno: 'غوثمان إل بوينو',
+  canal: 'كانال',
+  gregorio_maranon: 'غريغوريو مارانيون',
+  san_bernardo: 'سان برناردو',
+  bilbao: 'بلباو',
+  alonso_martinez: 'ألونسو مارتينيث',
+  tribunal: 'تريبونال',
+  serrano: 'سيرانو',
+  nunez_de_balboa: 'نونييث دي بالبوا',
+  goya: 'غويا',
+  principe_de_vergara: 'برينسيبي دي بيرغارا',
+  retiro: 'ريتيرو',
+  plaza_de_espana: 'ساحة إسبانيا',
+  callao: 'كاياو',
+  gran_via: 'غران فيا',
+  opera: 'أوبرا',
+  sol: 'سول',
+  estacion_del_arte: 'إستاسيون ديل آرتي',
+  atocha: 'أتوتشا',
+  la_latina: 'لا لاتينا',
+  embajadores: 'إمباخادوريس',
+  delicias: 'ديليسياس',
+  piramides: 'بيراميديس',
+  marques_de_vadillo: 'ماركيس دي باديو',
+  republica_argentina: 'ريبوبليكا أرخنتينا',
+  odonnell: 'أودونيل',
+  arganzuela_planetario: 'أرغانثويلا-بلانيتاريو',
+  usera: 'أوسيرا',
+  opanel: 'أوبانيل',
+  carpetana: 'كاربيتانا',
+  lucero: 'لوثيرو',
+  puerta_del_angel: 'بويرتا ديل أنخيل',
+  vicente_aleixandre: 'بيثينتي أليكساندري',
+  rios_rosas: 'ريوس روساس',
+  iglesia: 'إغليسيا',
+  tirso_de_molina: 'تيرسو دي مولينا',
+  anton_martin: 'أنطون مارتين',
+  menendez_pelayo: 'مينينديث بيلايو',
+  quevedo: 'كيبيدو',
+  santo_domingo: 'سانتو دومينغو',
+  sevilla: 'إشبيلية',
+  banco_de_espana: 'بنك إسبانيا',
+  ventura_rodriguez: 'بينتورا رودريغيث',
+  lavapies: 'لابابييس',
+  palos_de_la_frontera: 'بالوس دي لا فرونتيرا',
+  colon: 'كولون',
+  velazquez: 'بيلاثكيث',
+  lista: 'ليستا',
+  ruben_dario: 'روبين داريو',
+  chueca: 'تشويكا',
+  puerta_de_toledo: 'بوابة طليطلة',
+  urgel: 'أورخيل',
+  islas_filipinas: 'جزر الفلبين',
+  alonso_cano: 'ألونسو كانو',
+  ibiza: 'إيبيزا',
+};
+
+const AR_CARDS: Record<string, readonly [string, string]> = {
+  'es-news-1': ['خدمة خاصة لمهرجان سان إيسيدرو', 'احصل فورًا على تسوية أجرة إضافية واحدة'],
+  'es-news-2': ['ذروة ركاب القطار فائق السرعة في أتوتشا', 'انتقل إلى محطة أتوتشا. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'es-news-3': ['سوق إل راسترو يوم الأحد', 'انتقل إلى محطة لا لاتينا. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'es-news-4': ['ذروة الصباح على الخط الدائري', 'انتقل إلى أقرب محطة تبادل. إن كان لها مشغّل فادفع ضعف رسوم الاستخدام'],
+  'es-news-5': ['ذروة المساء على الخط الدائري', 'انتقل إلى أقرب محطة تبادل. إن كان لها مشغّل فادفع ضعف رسوم الاستخدام'],
+  'es-news-6': ['ليلة ريتيرو والأوبرا الملكية', 'انتقل إلى أقرب معلم. إن كان له مشغّل فادفع مجموع النرد × 10'],
+  'es-news-7': ['صفقة شاشات العرض الرقمية في المحطات', 'احصل على 3 مليون €'],
+  'es-news-8': ['جائزة التميز في الالتزام بالمواعيد', 'تصريح الاستئناف. احتفظ به لاستخدامه عند إيقاف الخدمة'],
+  'es-news-9': ['تأخير بسبب ضبط الإشارات', 'ارجع 3 محطات في الطريق الذي جئت منه'],
+  'es-news-10': ['فحص طارئ للسكة', 'إيقاف الخدمة'],
+  'es-news-11': ['تحديث التبريد الصيفي', 'ادفع 1.5 مليون € عن كل مستوى تطوير و 6 مليون € عن كل مجمّع'],
+  'es-news-12': ['العد التنازلي لرأس السنة في سول', 'انتقل إلى محطة سول. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'es-news-13': ['موسم التسوق في سيرانو', 'انتقل إلى محطة سيرانو. إن كان لها مشغّل فادفع رسوم الاستخدام'],
+  'es-news-14': ['منحة النقل الأخضر', 'احصل على 9 مليون €'],
+  'es-news-15': ['انتخابك رئيسًا لاتحاد النقل الأيبيري', 'ادفع 3 مليون € لكل مشغّل آخر'],
+  'es-news-16': ['غرامة تجاوز السرعة', 'ادفع 900,000 €'],
+  'es-notice-1': ['إقرار تعديل الأجرة', 'احصل فورًا على تسوية أجرة إضافية واحدة'],
+  'es-notice-2': ['استرداد مقاصة بطاقة النقل', 'احصل على 12 مليون €'],
+  'es-notice-3': ['تدقيق سلامة دقيق', 'ادفع 3 مليون €'],
+  'es-notice-4': ['بيع حصة في متاجر المحطات', 'احصل على 3 مليون €'],
+  'es-notice-5': ['تكريم لانعدام الحوادث', 'تصريح الاستئناف. احتفظ به لاستخدامه عند إيقاف الخدمة'],
+  'es-notice-6': ['تفتيش سلامة خاص', 'إيقاف الخدمة'],
+  'es-notice-7': ['حصة من إيرادات بطاقة السياحة', 'احصل على 6 مليون €'],
+  'es-notice-8': ['استرداد ضريبة بلدية', 'احصل على 1.2 مليون €'],
+  'es-notice-9': ['ذكرى افتتاح الخط', 'احصل على 600,000 € من كل مشغّل آخر'],
+  'es-notice-10': ['استحقاق تأمين النقل', 'احصل على 6 مليون €'],
+  'es-notice-11': ['إلزام بأبواب الأرصفة الزجاجية', 'ادفع 6 مليون €'],
+  'es-notice-12': ['تدريب أكاديمية السائقين', 'ادفع 3 مليون €'],
+  'es-notice-13': ['رسوم استشارة القطار فائق السرعة', 'احصل على 1.5 مليون €'],
+  'es-notice-14': ['أمر بتهيئة المحطات لذوي الإعاقة', 'ادفع 2.4 مليون € عن كل مستوى تطوير و 6.9 مليون € عن كل مجمّع'],
+  'es-notice-15': ['المركز الثاني في جائزة خدمة الركاب', 'احصل على 600,000 €'],
+  'es-notice-16': ['استرداد من صندوق النقل العام', 'احصل على 6 مليون €'],
+};
+
+addLocaleStationNames(MADRID_STATION_I18N, 'ar', AR_STATIONS, 'madrid');
+addLocaleCards(MADRID_CARD_I18N, 'ar', AR_CARDS, 'madrid');
