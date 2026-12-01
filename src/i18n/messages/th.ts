@@ -71,7 +71,7 @@ export const TH_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'คลาสสิก',
   'lobby.preset.classicDesc': 'มาตรฐาน 30 รอบ · บังคับเปลี่ยนสาย · พัฒนาเมื่อครบโซน',
   'lobby.preset.speed': 'สปีด',
-  'lobby.preset.speedDesc': '20 รอบ · เลือกสายเอง · พัฒนาอิสระ · สรุปรายได้ทุก 3 ตา',
+  'lobby.preset.speedDesc': '20 รอบ · บังคับเปลี่ยนสาย · พัฒนาอิสระ · สรุปรายได้ทุก 3 ตา',
   'lobby.preset.hyper': 'ไฮเปอร์',
   'lobby.preset.hyperDesc': 'ทวนเข็มนาฬิกา · เลือกสายเอง · เทกโอเวอร์ · แลกเปลี่ยน · ตลาด ±40%',
   'lobby.rulesModalBtn': 'กติกาโดยละเอียด',

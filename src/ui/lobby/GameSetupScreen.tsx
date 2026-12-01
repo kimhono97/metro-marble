@@ -633,7 +633,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     } else if (preset === 'speed') {
       setMaxRounds(20);
       setLoopDirection('cw');
-      setTransferMode('choice');
+      setTransferMode('forced');
       setMarketVolatility('standard');
       setStartingCash(1500);
       setBuildRule('free');
@@ -673,7 +673,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     if (
       maxRounds === 20 &&
       loopDirection === 'cw' &&
-      transferMode === 'choice' &&
+      transferMode === 'forced' &&
       marketVolatility === 'standard' &&
       startingCash === 1500 &&
       buildRule === 'free' &&

@@ -64,7 +64,7 @@ export const RU_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'Классика',
   'lobby.preset.classicDesc': 'Стандарт: 30 раундов · Обязательная пересадка · Стройка при монополии',
   'lobby.preset.speed': 'Блиц',
-  'lobby.preset.speedDesc': '20 раундов · Пересадка по выбору · Свободная стройка · Расчёт раз в 3 хода',
+  'lobby.preset.speedDesc': '20 раундов · Обязательная пересадка · Свободная стройка · Расчёт раз в 3 хода',
   'lobby.preset.hyper': 'Гипер',
   'lobby.preset.hyperDesc': 'Против часовой · Выбор · Поглощение · Обмен · Рынок ±40%',
   'lobby.rulesModalBtn': 'Подробные правила',

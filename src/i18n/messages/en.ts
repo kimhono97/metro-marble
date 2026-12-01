@@ -64,7 +64,7 @@ export const EN_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'Classic',
   'lobby.preset.classicDesc': 'Standard 30R · Forced Transfer · Monopoly Build',
   'lobby.preset.speed': 'Speed',
-  'lobby.preset.speedDesc': '20R · Choice Transfer · Free Build · 3-Turn Settle',
+  'lobby.preset.speedDesc': '20R · Forced Transfer · Free Build · 3-Turn Settle',
   'lobby.preset.hyper': 'Hyper',
   'lobby.preset.hyperDesc': 'CCW · Choice · Takeover · Trade · ±40% Market',
   'lobby.rulesModalBtn': 'Detailed Rules',

@@ -64,7 +64,7 @@ export const FR_MESSAGES: MessageDict = {
   'lobby.preset.classic': 'Classique',
   'lobby.preset.classicDesc': '30 manches · Correspondance forcée · Monopole requis',
   'lobby.preset.speed': 'Rapide',
-  'lobby.preset.speedDesc': '20 manches · Corresp. au choix · Construction libre · Règl. / 3 tours',
+  'lobby.preset.speedDesc': '20 manches · Corresp. forcée · Construction libre · Règl. / 3 tours',
   'lobby.preset.hyper': 'Hyper',
   'lobby.preset.hyperDesc': 'Antihoraire · Choix · OPA · Échange · Marché ±40 %',
   'lobby.rulesModalBtn': 'Règles détaillées',

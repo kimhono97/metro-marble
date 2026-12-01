@@ -48,14 +48,15 @@ type ScenarioId =
   | 'hyper'
   | 'trade'
   | 'takeover'
-  | 'speed-forced'
-  | 'speed-forced-monopoly';
+  | 'speed-choice'
+  | 'speed-monopoly';
 
 /**
  * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes).
- * `speed-forced` (P-017: Speed with forced transfers) and `speed-forced-monopoly` (the same with
- * Classic's monopoly build rule, to see what free build does in a 20-round game) are experiments,
- * not lobby presets; they only run when asked for with --scenarios.
+ * `speed-choice` (Speed before P-017, with choice transfers) and `speed-monopoly` (Speed with
+ * Classic's monopoly build rule, to see what free build does in a 20-round game) are references,
+ * not lobby presets; they only run when asked for with --scenarios. (While P-017 was measured they
+ * were `speed` and `speed-forced-monopoly`, and today's `speed` was `speed-forced`.)
  */
 const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
   classic: { preset: 'classic' },
@@ -63,8 +64,8 @@ const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
   hyper: HYPER_RULE_OVERRIDES,
   trade: { preset: 'custom', enableTrade: true },
   takeover: { preset: 'custom', enableTakeover: true },
-  'speed-forced': { ...SPEED_RULE_OVERRIDES, transferMode: 'forced' },
-  'speed-forced-monopoly': { ...SPEED_RULE_OVERRIDES, transferMode: 'forced', buildRule: 'monopoly' },
+  'speed-choice': { ...SPEED_RULE_OVERRIDES, transferMode: 'choice' },
+  'speed-monopoly': { ...SPEED_RULE_OVERRIDES, buildRule: 'monopoly' },
 };
 const DEFAULT_SCENARIOS: ScenarioId[] = ['classic', 'speed', 'hyper', 'trade', 'takeover'];
 

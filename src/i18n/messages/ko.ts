@@ -66,7 +66,7 @@ export const KO_MESSAGES = {
   'lobby.preset.classic': '클래식',
   'lobby.preset.classicDesc': '검증된 표준 30R · 강제 환승 · 독점 건설',
   'lobby.preset.speed': '스피드',
-  'lobby.preset.speedDesc': '20R · 선택 환승 · 자유 건설 · 3턴 정산',
+  'lobby.preset.speedDesc': '20R · 강제 환승 · 자유 건설 · 3턴 정산',
   'lobby.preset.hyper': '하이퍼',
   'lobby.preset.hyperDesc': '역방향 · 선택 환승 · 적대적 인수 · 역 거래 · 급변 ±40%',
   'lobby.rulesModalBtn': '세부 규칙 설정',

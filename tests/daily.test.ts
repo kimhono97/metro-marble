@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DAILY_AI_DIFFICULTIES,
   DAILY_EPOCH,
+  DAILY_RULE_CHANGES,
   GameSession,
+  SPEED_RULE_OVERRIDES,
   ReplayRecord,
   buildReplayRecord,
   dateKeyToDayNumber,
@@ -120,6 +122,38 @@ describe('daily challenge schedule (P-004)', () => {
     expect(result?.players).toBe(4);
     expect(result?.rank).toBeGreaterThanOrEqual(1);
   }, 30_000);
+});
+
+describe('daily challenge rule changes (P-017: Speed forced transfers)', () => {
+  it('Speed dates before the change keep choice transfers; from the change on they are forced', () => {
+    expect(SPEED_RULE_OVERRIDES.transferMode).toBe('forced');
+    const change = DAILY_RULE_CHANGES.find((c) => c.before.transferMode === 'choice')!;
+    expect(change.since).toBe('2026-12-07');
+    const before = dateKeyToDayNumber(change.since)! - 1;
+    for (const [date, variant, transfer] of [
+      ['2026-11-27', 'speed', 'choice'],
+      ['2026-12-04', 'speed', 'choice'],
+      ['2026-12-05', 'speedTrade', 'choice'],
+      ['2026-12-06', 'hyper', 'choice'],
+      ['2026-12-07', 'speed', 'forced'],
+      ['2026-12-12', 'speedTrade', 'forced'],
+      ['2026-12-13', 'hyper', 'choice'],
+    ] as const) {
+      const c = getDailyChallenge(date, MAP_IDS)!;
+      expect([date, c.variant, c.rules.transferMode]).toEqual([date, variant, transfer]);
+    }
+    expect(dayNumberToDateKey(before)).toBe('2026-12-06');
+  });
+
+  it('a rule change keeps the challenge version and differs only in the patched rules', () => {
+    const old = getDailyChallenge('2026-12-04', MAP_IDS)!;
+    const next = getDailyChallenge('2026-12-07', MAP_IDS)!;
+    expect(old.version).toBe(next.version);
+    const { transferMode: oldTransfer, ...oldRest } = old.rules;
+    const { transferMode: newTransfer, ...newRest } = next.rules;
+    expect([oldTransfer, newTransfer]).toEqual(['choice', 'forced']);
+    expect(oldRest).toEqual(newRest);
+  });
 });
 
 function result(rank: number, worth: number): DailyResult {
