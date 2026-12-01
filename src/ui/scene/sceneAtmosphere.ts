@@ -48,6 +48,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   newyork: '#4ade80',   // Statue of Liberty copper-patina green
   mexicocity: '#e4007c', // Rosa mexicano
   bangkok: '#e879f9',   // Orchid fuchsia (pink taxis, night markets)
+  paris: '#818cf8',     // L'heure bleue periwinkle over the Seine
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

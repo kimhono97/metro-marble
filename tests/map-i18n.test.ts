@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -229,4 +229,24 @@ describe('Three-act BGM styles cover every active locale', () => {
       expect(missing).toEqual([]);
     });
   }
+});
+
+describe('French currency formatting', () => {
+  const paris = CITY_MAPS.find((m) => m.id === 'paris')!;
+  const nb = '\u00a0';
+  const nnb = '\u202f';
+
+  it('uses a decimal comma, M / Md and the symbol after the number', () => {
+    // €60,000 per core unit
+    expect(formatCurrency(1500, paris, 'fr')).toBe(`90${nb}M${nb}€`);
+    expect(formatCurrency(25, paris, 'fr')).toBe(`1,5${nb}M${nb}€`);
+    expect(formatCurrency(20000, paris, 'fr')).toBe(`1,2${nb}Md${nb}€`);
+    expect(formatCurrency(-50, paris, 'fr')).toBe(`-3${nb}M${nb}€`);
+    expect(formatCurrency(0, paris, 'fr')).toBe(`0${nb}€`);
+    // Below a million the full amount, grouped with a narrow no-break space
+    expect(formatCurrency(1, paris, 'fr')).toBe(`60${nnb}000${nb}€`);
+    // Other cities keep their own symbol
+    expect(formatCurrency(50, CITY_MAPS.find((m) => m.id === 'seoul')!, 'fr')).toBe(`5${nb}Md${nb}₩`);
+    expect(formatCurrency(15, CITY_MAPS.find((m) => m.id === 'mexicocity')!, 'fr')).toBe(`15${nb}M${nb}MX$`);
+  });
 });

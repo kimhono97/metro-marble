@@ -23,6 +23,7 @@ import { MADRID_MAP, MADRID_READABILITY_NUDGES } from '../src/maps/madrid/madrid
 import { NEWYORK_MAP, NEWYORK_READABILITY_NUDGES } from '../src/maps/newyork/newyorkMap';
 import { MEXICOCITY_MAP, MEXICOCITY_READABILITY_NUDGES } from '../src/maps/mexicocity/mexicocityMap';
 import { BANGKOK_MAP, BANGKOK_READABILITY_NUDGES } from '../src/maps/bangkok/bangkokMap';
+import { PARIS_MAP, PARIS_READABILITY_NUDGES } from '../src/maps/paris/parisMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -2253,6 +2254,167 @@ describe('Bangkok Map (MRT Blue Line loop + tail, BTS, ARL & river boat) Invaria
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, BANGKOK_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Paris Map (Lines 2 + 6 ring, Lines 1, 3, 4, 5, 10, 14 & the Seine) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const inPoly = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  it('has 46 playable cells, 60 dots, 13 zones, 32 cards, a 49-stop ring with HQs on it, and zero stations in the Seine', () => {
+    const graph = new MapGraph(PARIS_MAP);
+    expect(graph.cellIds).toHaveLength(46);
+    expect(Object.keys(PARIS_MAP.stations)).toHaveLength(106);
+    expect(PARIS_MAP.zones).toHaveLength(13);
+    expect(PARIS_MAP.cards).toHaveLength(32);
+    expect(PARIS_MAP.hqCandidates).toHaveLength(6);
+
+    const ring = PARIS_MAP.lines.find((l) => l.id === PARIS_MAP.loopLineId)!;
+    expect(ring.isLoop).toBe(true);
+    expect(ring.stations).toHaveLength(49);
+    expect(PARIS_MAP.lines.filter((l) => l.isLoop)).toHaveLength(1);
+    for (const hq of PARIS_MAP.hqCandidates) {
+      expect(ring.stations).toContain(hq);
+      expect(PARIS_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+    // Stitched at the only two Line 2 / Line 6 joints
+    expect(ring.segments?.map((s) => s.from)).toEqual(['etoile', 'nation']);
+
+    // Every non-loop line ends on the ring or at an interchange
+    for (const line of PARIS_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = PARIS_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Paris terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    // 12 three-station zones and the four-station top zone
+    expect(PARIS_MAP.zones.map((z) => z.stations.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4]);
+    for (const zone of PARIS_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = PARIS_MAP.stations[stId];
+        expect(st?.isCell, `Paris zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    // Distance from the French edition of the original game: its four railway stations are not hubs
+    const hubs = Object.values(PARIS_MAP.stations).filter((s) => s.deed?.kind === 'hub').map((s) => s.id);
+    expect(hubs.sort()).toEqual(['chatelet', 'etoile', 'gare_d_austerlitz', 'gare_de_l_est']);
+
+    // No station in the Seine unless it stands on an island; Cité stands on the Île de la Cité
+    const islands = PARIS_MAP.islands ?? [];
+    for (const st of Object.values(PARIS_MAP.stations)) {
+      const wet = (PARIS_MAP.waterBodies ?? []).some((wb) => inPoly(st.x, st.z, wb.polygon));
+      if (wet) {
+        expect(islands.some((isl) => inPoly(st.x, st.z, isl.polygon)), `Paris station ${st.id} is in the Seine`).toBe(true);
+      }
+    }
+    const cite = PARIS_MAP.stations.cite;
+    expect(inPoly(cite.x, cite.z, islands.find((i) => i.id === 'ile_de_la_cite')!.polygon)).toBe(true);
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = PARIS_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(PARIS_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of PARIS_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of PARIS_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 46 Paris cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(PARIS_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Paris ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(PARIS_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(PARIS_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Paris match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: PARIS_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: PARIS_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: PARIS_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: PARIS_MAP }),
+    ];
+    const session = new GameSession({
+      map: PARIS_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19000719,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: PARIS_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, PARIS_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
