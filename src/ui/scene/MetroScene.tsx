@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
+import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
 import {
   detectDeviceGraphicsProfile,
@@ -636,6 +637,20 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     () => Object.values(map.stations).filter((s) => !s.isCell),
     [map.stations]
   );
+  // Track geometry per colour run, stable across renders so the 3D meshes are built once per map
+  const trackRuns = useMemo(
+    () =>
+      map.lines.flatMap((line) =>
+        lineRuns(line).map((run) => ({
+          key: run.key,
+          color: run.color,
+          mode: run.mode,
+          isLoop: line.isLoop,
+          points: run.stations.map((id) => [map.stations[id].x, map.stations[id].z] as [number, number]),
+        }))
+      ),
+    [map]
+  );
 
   const playersByStation = useMemo(() => {
     const grouped: Record<string, number[]> = {};
@@ -728,24 +743,16 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       )}
 
       {/* Subway Lines */}
-      {map.lines.flatMap((line) =>
-        lineRuns(line).map((run) => {
-          const pts: [number, number, number][] = run.stations.map((id) => {
-            const st = map.stations[id];
-            return [st.x, line.isLoop ? 0.14 : 0.11, st.z];
-          });
-          return (
-            <Line
-              key={run.key}
-              points={pts}
-              color={run.color}
-              lineWidth={line.isLoop ? 4.5 : 2.8}
-              transparent
-              opacity={0.92}
-            />
-          );
-        })
-      )}
+      {trackRuns.map((run) => (
+        <TransitRunMesh
+          key={run.key}
+          points={run.points}
+          color={run.color}
+          mode={run.mode}
+          isLoop={run.isLoop}
+          structures={gfx.landmarks}
+        />
+      ))}
 
       {/* Omitted Intermediate Station Dots + Subtle Labels */}
       {dotStations.map((st) => {

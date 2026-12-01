@@ -142,6 +142,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '트램 순환 링(T1·T2·T4)',
     color: T1_COLOR,
     isLoop: true,
+    mode: 'tram',
     stations: RING_STATIONS,
     segments: [
       { id: 't1', from: 'okba', name: '트램 T1', color: T1_COLOR },
@@ -154,6 +155,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '트램 T3',
     color: T3_COLOR,
     isLoop: false,
+    mode: 'tram',
     stations: [
       'diouri', 'victoire', 'zerktouni', 'habous', 'garage_allal', 'derb_sultan', 'derb_chorfa', 'doukkali',
       'afriquia', 'dar_touzani', 'bd_mohammed_vi', 'six_novembre', 'ennaciri', 'jardin_alesco', 'lalla_meriem',
@@ -165,6 +167,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '트램 T4',
     color: T4_COLOR,
     isLoop: false,
+    mode: 'tram',
     stations: ['mohammed_v', 'mers_sultan', 'victoire', 'gironde', 'ifni', 'ain_borja', 'oulad_ziane', 'derb_milan'],
   },
   {
@@ -172,6 +175,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: '트램 T2',
     color: T2_COLOR,
     isLoop: false,
+    mode: 'tram',
     stations: ['derb_milan', 'cim_achouhada', 'hay_adil', 'ibn_tachfine', 'kissariat', 'ali_yaata'],
   },
 ];

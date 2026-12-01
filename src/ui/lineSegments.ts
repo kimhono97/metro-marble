@@ -1,4 +1,4 @@
-import type { SubwayLineSegmentSpec, SubwayLineSpec } from '../core/types';
+import type { SubwayLineSegmentSpec, SubwayLineSpec, TransitMode } from '../core/types';
 
 /** A stretch of a line drawn in one colour */
 export interface LineRun {
@@ -6,6 +6,8 @@ export interface LineRun {
   color: string;
   /** Station ids in order; a closed loop repeats its first station at the end */
   stations: string[];
+  /** How the run is drawn: the segment's mode, else the line's, else `metro` */
+  mode: TransitMode;
 }
 
 function segmentStarts(line: SubwayLineSpec): number[] {
@@ -22,7 +24,7 @@ export function lineRuns(line: SubwayLineSpec): LineRun[] {
   const n = line.stations.length;
   if (!segs || segs.length === 0 || n === 0) {
     const stations = line.isLoop && n > 0 ? [...line.stations, line.stations[0]] : line.stations;
-    return [{ key: line.id, color: line.color, stations }];
+    return [{ key: line.id, color: line.color, stations, mode: line.mode ?? 'metro' }];
   }
   const starts = segmentStarts(line);
   return segs.map((seg, k) => {
@@ -35,7 +37,7 @@ export function lineRuns(line: SubwayLineSpec): LineRun[] {
       if (!line.isLoop && i === n - 1) break;
       i = (i + 1) % n;
     }
-    return { key: `${line.id}:${seg.id}`, color: seg.color, stations: ids };
+    return { key: `${line.id}:${seg.id}`, color: seg.color, stations: ids, mode: seg.mode ?? line.mode ?? 'metro' };
   });
 }
 
@@ -58,7 +60,7 @@ function segmentOfEdge(line: SubwayLineSpec, i: number): SubwayLineSegmentSpec |
 }
 
 function asLine(line: SubwayLineSpec, seg: SubwayLineSegmentSpec | undefined): SubwayLineSpec {
-  return seg ? { ...line, name: seg.name, i18n: seg.i18n, color: seg.color } : line;
+  return seg ? { ...line, name: seg.name, i18n: seg.i18n, color: seg.color, mode: seg.mode ?? line.mode } : line;
 }
 
 /**

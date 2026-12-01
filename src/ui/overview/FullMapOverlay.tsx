@@ -4,6 +4,7 @@ import { isRtlLocale, useI18n } from '../../i18n';
 import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
 import { lineRuns } from '../lineSegments';
+import { transitStrokes2D } from '../transitModes';
 import {
   Box,
   computeLabelPlacements,
@@ -187,22 +188,30 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
 
       {/* Subway Lines */}
       {map.lines.flatMap((line) =>
-        lineRuns(line).map((run) => (
-          <polyline
-            key={run.key}
-            points={run.stations
-              .map((id) => {
-                const s = map.stations[id];
-                return `${s.x},${s.z}`;
-              })
-              .join(' ')}
-            fill="none"
-            stroke={run.color}
-            strokeWidth={line.isLoop ? 0.34 : 0.2}
-            strokeLinejoin="round"
-            opacity={0.9}
-          />
-        ))
+        lineRuns(line).map((run) => {
+          const points = run.stations
+            .map((id) => {
+              const s = map.stations[id];
+              return `${s.x},${s.z}`;
+            })
+            .join(' ');
+          return (
+            <g key={run.key} opacity={0.9}>
+              {transitStrokes2D(run.mode, line.isLoop ? 0.34 : 0.2).map((layer, i) => (
+                <polyline
+                  key={i}
+                  points={points}
+                  fill="none"
+                  stroke={layer.color ?? run.color}
+                  strokeWidth={layer.width}
+                  strokeDasharray={layer.dash}
+                  strokeLinecap={layer.cap}
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
+          );
+        })
       )}
 
       {/* Playable Cells */}

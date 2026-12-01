@@ -166,6 +166,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     // The operator tells its services apart by flag colour only; the orange flag stands in
     color: '#F28C28',
     isLoop: false,
+    mode: 'ferry',
     stations: ['bang_pho', 'sang_hi', 'thewet', 'phra_arthit', 'tha_chang', 'tha_tien', 'ratchawong', 'si_phraya', 'saphan_taksin'],
   },
 ];

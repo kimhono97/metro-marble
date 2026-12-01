@@ -181,6 +181,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     // NYC Ferry publishes no line colour for the East River route; a harbour cyan stands in
     color: '#38BDF8',
     isLoop: false,
+    mode: 'ferry',
     stations: ['vernon_jackson', 'ferry_greenpoint', 'ferry_n_williamsburg', 'ferry_s_williamsburg', 'york_st'],
   },
 ];

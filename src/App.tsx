@@ -76,6 +76,7 @@ import {
 } from './i18n';
 import { RoomSeat, RoomSnapshot, generateClientId, generateRoomCode } from './multiplayer/protocol';
 import { lineViewAt } from './ui/lineSegments';
+import { RouteModeIcon } from './ui/transitModes';
 
 // The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
 const GameManualModal = React.lazy(() =>
@@ -2721,6 +2722,7 @@ export function App() {
                     style={{ borderColor: curLine?.color ?? '#38bdf8' }}
                   >
                     <span className="dot" style={{ background: curLine?.color ?? '#38bdf8' }} />
+                    <RouteModeIcon mode={curLine?.mode} />
                     {lineName(curLine) || activeP.lineId} → {nextStop(activeP.lineId, activeP.dir)}
                   </span>
                   {setRouteActs.map((act) => {
@@ -2738,6 +2740,7 @@ export function App() {
                         onClick={() => handleAction(act)}
                       >
                         <span className="dot" style={{ background: ln?.color ?? '#64748b' }} />
+                        <RouteModeIcon mode={ln?.mode} />
                         {lineName(ln) || act.lineId} → {nextStop(act.lineId, act.dir)}
                       </button>
                     );

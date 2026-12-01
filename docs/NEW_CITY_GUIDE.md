@@ -83,8 +83,9 @@ add dots but widen the board.
   (`from` station, name, official colour); the scene, full map, inspector badges and route chips
   then draw and name each stretch separately (New York 7 · G · A/C, Mexico City 7 · 6 · 5 · 9,
   Casablanca tram T1 · T2 · T4, `src/ui/lineSegments.ts`). A line or segment can also carry a
-  render-only `mode` (`TransitMode`; `metro` when absent, a segment overrides its line): Cairo
-  marks its LRT, monorail and BRT. Game logic never reads it.
+  render-only `mode` (`TransitMode`; `metro` when absent, a segment overrides its line) that the
+  2D and 3D boards and the route chips draw by kind; tag every tram, LRT, monorail, BRT and ferry
+  line (Cairo, Casablanca, London DLR, the New York and Bangkok ferries). Game logic never reads it.
 - **Self-crossing loop** (Bangkok's ρ-shaped Blue Line): only the closed loop is `isLoop`; the tail
   beyond the crossing station is a separate non-loop line ending there, so no engine change is
   needed. A river boat service can be a crossing line like any other (Bangkok's Chao Phraya boat).

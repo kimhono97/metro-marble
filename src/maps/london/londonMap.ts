@@ -272,6 +272,7 @@ const LINES_RAW: SubwayLineSpec[] = [
     name: 'DLR',
     color: '#00A4A7',
     isLoop: false,
+    mode: 'lrt',
     stations: [
       'tower_hill', 'shadwell', 'limehouse', 'westferry', 'poplar',
       'all_saints', 'langdon_park', 'devons_road', 'bow_church', 'pudding_mill_lane',
