@@ -165,57 +165,62 @@ const ZONES: ZoneSpec[] = [
   { id: 'L', name: '알우루드', color: '#1E2A78', stations: ['al_wurud', 'king_abdulaziz_rd', 'moe'] },
 ];
 
-// Madrid's twelve-zone ladder with developed rents (facility level 2 and up) at 80%, as Mexico City
-// (a 37-step stitched ring) needed: Riyadh's ring is 35 steps with the fewest dots of any board.
+// Madrid's twelve-zone ladder with developed rents (facility level 2 and up) at 90%. Riyadh's few dots
+// make the cell right after a dot a landing magnet in the direction of travel (King Fahad Library
+// 3.4–3.8× the mean stops in clockwise presets) while the inner Red and Green lines see 0.1–0.7×: the
+// two strongest magnets are the landmarks, the busy Blue north is priced low and the quiet inner lines
+// carry the top zones. With the top zone on the Blue north, Speed bankrupted 28–31% of operators. At
+// 80% developed rents the weak → medium AI step closed in Trade (3.3 pp over four seeds); at 100%
+// Speed bankruptcy rose to 5% and Hyper's beginner → weak step fell to 1.8 pp (docs/qa).
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  al_murabba: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 116, 164], houseCost: 50 },
-  al_hilla: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 26, 76, 128, 180], houseCost: 50 },
-  as_salhiyah: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 30, 88, 148, 208], houseCost: 50 },
+  al_murabba: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 24, 72, 130, 184], houseCost: 50 },
+  al_hilla: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 30, 86, 144, 202], houseCost: 50 },
+  as_salhiyah: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 34, 100, 166, 234], houseCost: 50 },
   // Zone B
-  al_murooj: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 34, 104, 160, 224], houseCost: 50 },
-  kfd2: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 37, 112, 172, 236], houseCost: 50 },
-  stc: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 42, 124, 184, 252], houseCost: 50 },
+  al_murooj: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 38, 116, 180, 252], houseCost: 50 },
+  kfd2: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 42, 126, 194, 266], houseCost: 50 },
+  stc: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 48, 140, 208, 284], houseCost: 50 },
   // Zone C
-  granada: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 54, 164, 244, 332], houseCost: 50 },
-  uthman: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 61, 180, 268, 352], houseCost: 50 },
-  ar_rabi: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 77, 228, 324, 404], houseCost: 50 },
+  granada: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 60, 184, 274, 374], houseCost: 50 },
+  uthman: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 68, 202, 302, 396], houseCost: 50 },
+  ar_rabi: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 86, 256, 364, 454], houseCost: 50 },
   // Zone D
-  mod: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 115, 344, 484, 588], houseCost: 100 },
-  mewa: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
-  mof: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
+  mod: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 130, 388, 544, 662], houseCost: 100 },
+  mewa: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 140, 418, 580, 702], houseCost: 100 },
+  mof: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 140, 418, 580, 702], houseCost: 100 },
   // Zone E
-  officers_club: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 124, 364, 504, 620], houseCost: 100 },
-  gosi: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 138, 384, 536, 688], houseCost: 100 },
-  al_wizarat: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 147, 404, 560, 712], houseCost: 100 },
+  officers_club: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 140, 410, 568, 698], houseCost: 100 },
+  gosi: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 156, 432, 604, 774], houseCost: 100 },
+  al_wizarat: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 166, 454, 630, 800], houseCost: 100 },
   // Zone F
-  al_wurud_2: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
-  al_urubah: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
-  moi: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 172, 472, 636, 804], houseCost: 100 },
+  al_wurud_2: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 186, 512, 702, 886], houseCost: 100 },
+  al_urubah: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 186, 512, 702, 886], houseCost: 100 },
+  moi: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 194, 532, 716, 904], houseCost: 100 },
   // Zone G
-  al_andalus: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 212, 576, 768, 960], houseCost: 150 },
-  al_hamra: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 228, 616, 820, 1024], houseCost: 150 },
-  al_yarmuk: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 244, 664, 864, 1056], houseCost: 150 },
+  al_andalus: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 238, 648, 864, 1080], houseCost: 150 },
+  al_hamra: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 256, 692, 922, 1152], houseCost: 150 },
+  al_yarmuk: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 274, 748, 972, 1188], houseCost: 150 },
   // Zone H
-  al_malaz: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 232, 628, 832, 1032], houseCost: 150 },
-  jarir: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 248, 676, 876, 1064], houseCost: 150 },
-  al_rajhi: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 268, 724, 908, 1088], houseCost: 150 },
+  al_malaz: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 260, 706, 936, 1160], houseCost: 150 },
+  jarir: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 280, 760, 986, 1196], houseCost: 150 },
+  al_rajhi: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 302, 814, 1022, 1224], houseCost: 150 },
   // Zone I
-  harun_ar_rashid: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 316, 788, 968, 1144], houseCost: 150 },
-  as_salam: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 336, 820, 1000, 1176], houseCost: 150 },
-  khurais: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 340, 828, 1008, 1188], houseCost: 150 },
+  harun_ar_rashid: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 356, 886, 1088, 1288], houseCost: 150 },
+  as_salam: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 378, 922, 1124, 1324], houseCost: 150 },
+  khurais: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 382, 932, 1134, 1336], houseCost: 150 },
   // Zone J
-  salahaddin: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1056, 1248], houseCost: 200 },
-  sulimaniyah: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 378, 896, 1088, 1280], houseCost: 200 },
-  abu_dhabi_sq: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 400, 920, 1124, 1304], houseCost: 200 },
+  salahaddin: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 402, 972, 1188, 1404], houseCost: 200 },
+  sulimaniyah: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 426, 1008, 1224, 1440], houseCost: 200 },
+  abu_dhabi_sq: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 450, 1036, 1264, 1468], houseCost: 200 },
   // Zone K
-  an_nuzhah: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 436, 980, 1180, 1380], houseCost: 200 },
-  exhibition: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 452, 1012, 1216, 1420], houseCost: 200 },
-  kbw: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 472, 1048, 1256, 1460], houseCost: 200 },
+  an_nuzhah: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 490, 1102, 1328, 1552], houseCost: 200 },
+  exhibition: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 508, 1138, 1368, 1598], houseCost: 200 },
+  kbw: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 532, 1180, 1412, 1642], houseCost: 200 },
   // Zone L
-  al_wurud: { kind: 'street', groupId: 'L', price: 370, rent: [52, 236, 552, 1252, 1500, 1752], houseCost: 200 },
-  king_abdulaziz_rd: { kind: 'street', groupId: 'L', price: 380, rent: [56, 244, 576, 1320, 1592, 1864], houseCost: 200 },
-  moe: { kind: 'street', groupId: 'L', price: 400, rent: [64, 256, 612, 1432, 1740, 2048], houseCost: 200 },
+  al_wurud: { kind: 'street', groupId: 'L', price: 370, rent: [52, 236, 620, 1408, 1688, 1972], houseCost: 200 },
+  king_abdulaziz_rd: { kind: 'street', groupId: 'L', price: 380, rent: [56, 244, 648, 1484, 1792, 2096], houseCost: 200 },
+  moe: { kind: 'street', groupId: 'L', price: 400, rent: [64, 256, 688, 1612, 1958, 2304], houseCost: 200 },
 
   // 4 Transfer Hubs: the three joints of the ring and the railway station
   kafd: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] }, // Blue, Purple and the Yellow airport line
