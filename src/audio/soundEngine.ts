@@ -10,6 +10,7 @@ import { PercHit, PluckTimbre, ThemePattern, stepsToNextChord, stepsToNextNote }
 import type { BgmThemeId } from '../core/types';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
 import { BANGKOK_THEME } from './tracks/bangkokActs';
+import { RIYADH_THEME } from './tracks/riyadhActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -496,6 +497,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Bangkok: a piphat-style ranat ek phrase in G pentatonic over the khong wong yai, a G drone,
   // taphon and ching (the opening of the three-act score's Act A)
   bangkok: BANGKOK_THEME,
+  // Riyadh: the ardah call in maqam Hijaz on D over the chorus fifth, a D drone, tabl and tar (the
+  // opening of the three-act score's Act A)
+  riyadh: RIYADH_THEME,
 
   default: {
     tempoMs: 185,
