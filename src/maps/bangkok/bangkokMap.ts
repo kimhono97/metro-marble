@@ -188,7 +188,11 @@ const ZONES: ZoneSpec[] = [
 
 /**
  * Deed ladder: Delhi's thirteen-zone ladder (developed rents at 80%, its four-station J cut to
- * three stations). Provisional — tuned by scripts/balance-benchmark.ts.
+ * three stations). Nearly every loop stop is a cell (0.38 dots per cell), so trains land on the
+ * dear zones about twice as often as on Seoul's (Speed / Hyper, 4 × medium AI: 2.2–4.4 stops per
+ * station in F, G, K and L against Seoul's top zones' 1.1–2.0). Their developed rents are cut
+ * further: F and K to 80%, L to 75%, G to 85%, E to 90%, C, D and J to 95%. The river-pier zone
+ * H stays: the boat is a side branch and its piers see few stops.
  */
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
@@ -200,25 +204,25 @@ const DEEDS: Record<string, DeedSpec> = {
   bang_yi_khan: { kind: 'street', groupId: 'B', price: 100, rent: [4, 15, 50, 150, 225, 310], houseCost: 50 },
   bang_phlat: { kind: 'street', groupId: 'B', price: 100, rent: [4, 15, 50, 150, 225, 310], houseCost: 50 },
   // Zone C
-  bang_pho: { kind: 'street', groupId: 'C', price: 110, rent: [6, 25, 70, 205, 305, 415], houseCost: 50 },
-  tao_poon: { kind: 'street', groupId: 'C', price: 120, rent: [7, 30, 75, 225, 335, 440], houseCost: 50 },
-  kamphaeng_phet: { kind: 'street', groupId: 'C', price: 130, rent: [8, 30, 95, 290, 410, 505], houseCost: 50 },
+  bang_pho: { kind: 'street', groupId: 'C', price: 110, rent: [6, 25, 65, 195, 290, 395], houseCost: 50 },
+  tao_poon: { kind: 'street', groupId: 'C', price: 120, rent: [7, 30, 70, 215, 320, 420], houseCost: 50 },
+  kamphaeng_phet: { kind: 'street', groupId: 'C', price: 130, rent: [8, 30, 90, 275, 390, 480], houseCost: 50 },
   // Zone D
-  itsaraphap: { kind: 'street', groupId: 'D', price: 130, rent: [12, 50, 145, 430, 610, 735], houseCost: 100 },
-  krung_thon_buri: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
-  saphan_taksin: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 155, 470, 650, 780], houseCost: 100 },
+  itsaraphap: { kind: 'street', groupId: 'D', price: 130, rent: [12, 50, 140, 410, 580, 700], houseCost: 100 },
+  krung_thon_buri: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 145, 445, 620, 740], houseCost: 100 },
+  saphan_taksin: { kind: 'street', groupId: 'D', price: 140, rent: [13, 50, 145, 445, 620, 740], houseCost: 100 },
   // Zone E
-  sutthisan: { kind: 'street', groupId: 'E', price: 150, rent: [13, 40, 120, 360, 505, 620], houseCost: 100 },
-  huai_khwang: { kind: 'street', groupId: 'E', price: 160, rent: [14, 45, 135, 385, 535, 690], houseCost: 100 },
-  tcc: { kind: 'street', groupId: 'E', price: 170, rent: [16, 50, 150, 410, 560, 710], houseCost: 100 },
+  sutthisan: { kind: 'street', groupId: 'E', price: 150, rent: [13, 35, 110, 325, 455, 560], houseCost: 100 },
+  huai_khwang: { kind: 'street', groupId: 'E', price: 160, rent: [14, 40, 120, 345, 480, 620], houseCost: 100 },
+  tcc: { kind: 'street', groupId: 'E', price: 170, rent: [16, 45, 135, 370, 505, 640], houseCost: 100 },
   // Zone F
-  chatuchak_park: { kind: 'street', groupId: 'F', price: 180, rent: [18, 55, 170, 455, 625, 790], houseCost: 100 },
-  lat_phrao: { kind: 'street', groupId: 'F', price: 180, rent: [18, 55, 170, 455, 625, 790], houseCost: 100 },
-  ari: { kind: 'street', groupId: 'F', price: 190, rent: [20, 65, 170, 470, 635, 805], houseCost: 100 },
+  chatuchak_park: { kind: 'street', groupId: 'F', price: 180, rent: [18, 45, 135, 365, 500, 630], houseCost: 100 },
+  lat_phrao: { kind: 'street', groupId: 'F', price: 180, rent: [18, 45, 135, 365, 500, 630], houseCost: 100 },
+  ari: { kind: 'street', groupId: 'F', price: 190, rent: [20, 50, 135, 375, 510, 645], houseCost: 100 },
   // Zone G
-  sanam_chai: { kind: 'street', groupId: 'G', price: 200, rent: [26, 105, 280, 760, 1015, 1270], houseCost: 150 },
-  wat_mangkon: { kind: 'street', groupId: 'G', price: 210, rent: [27, 110, 300, 830, 1075, 1310], houseCost: 150 },
-  ratchawong: { kind: 'street', groupId: 'G', price: 220, rent: [29, 115, 320, 895, 1120, 1345], houseCost: 150 },
+  sanam_chai: { kind: 'street', groupId: 'G', price: 200, rent: [26, 90, 240, 645, 865, 1080], houseCost: 150 },
+  wat_mangkon: { kind: 'street', groupId: 'G', price: 210, rent: [27, 95, 255, 705, 915, 1115], houseCost: 150 },
+  ratchawong: { kind: 'street', groupId: 'G', price: 220, rent: [29, 100, 270, 760, 950, 1145], houseCost: 150 },
   // Zone H
   thewet: { kind: 'street', groupId: 'H', price: 220, rent: [26, 105, 290, 785, 1040, 1290], houseCost: 150 },
   phra_arthit: { kind: 'street', groupId: 'H', price: 230, rent: [28, 110, 310, 850, 1095, 1330], houseCost: 150 },
@@ -228,17 +232,17 @@ const DEEDS: Record<string, DeedSpec> = {
   ratchaprarop: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 425, 1025, 1250, 1470], houseCost: 150 },
   phra_ram_9: { kind: 'street', groupId: 'I', price: 260, rent: [35, 140, 430, 1035, 1260, 1485], houseCost: 150 },
   // Zone J
-  si_phraya: { kind: 'street', groupId: 'J', price: 280, rent: [38, 120, 350, 840, 1030, 1220], houseCost: 200 },
-  surasak: { kind: 'street', groupId: 'J', price: 290, rent: [40, 126, 366, 876, 1062, 1248], houseCost: 200 },
-  chong_nonsi: { kind: 'street', groupId: 'J', price: 300, rent: [42, 132, 390, 900, 1098, 1272], houseCost: 200 },
+  si_phraya: { kind: 'street', groupId: 'J', price: 280, rent: [38, 115, 330, 800, 980, 1160], houseCost: 200 },
+  surasak: { kind: 'street', groupId: 'J', price: 290, rent: [40, 120, 350, 830, 1010, 1185], houseCost: 200 },
+  chong_nonsi: { kind: 'street', groupId: 'J', price: 300, rent: [42, 125, 370, 855, 1045, 1210], houseCost: 200 },
   // Zone K
-  si_lom: { kind: 'street', groupId: 'K', price: 300, rent: [42, 135, 400, 920, 1130, 1305], houseCost: 200 },
-  sam_yan: { kind: 'street', groupId: 'K', price: 310, rent: [43, 150, 440, 990, 1190, 1390], houseCost: 200 },
-  lumphini: { kind: 'street', groupId: 'K', price: 330, rent: [48, 160, 470, 1050, 1255, 1460], houseCost: 200 },
+  si_lom: { kind: 'street', groupId: 'K', price: 300, rent: [42, 110, 320, 735, 905, 1045], houseCost: 200 },
+  sam_yan: { kind: 'street', groupId: 'K', price: 310, rent: [43, 120, 350, 790, 950, 1110], houseCost: 200 },
+  lumphini: { kind: 'street', groupId: 'K', price: 330, rent: [48, 130, 375, 840, 1005, 1170], houseCost: 200 },
   // Zone L
-  sukhumvit: { kind: 'street', groupId: 'L', price: 330, rent: [48, 130, 385, 850, 1020, 1185], houseCost: 200 },
-  qsncc: { kind: 'street', groupId: 'L', price: 340, rent: [52, 135, 395, 885, 1055, 1220], houseCost: 200 },
-  nana: { kind: 'street', groupId: 'L', price: 350, rent: [56, 145, 415, 925, 1100, 1280], houseCost: 200 },
+  sukhumvit: { kind: 'street', groupId: 'L', price: 330, rent: [48, 100, 290, 640, 765, 890], houseCost: 200 },
+  qsncc: { kind: 'street', groupId: 'L', price: 340, rent: [52, 100, 295, 665, 790, 915], houseCost: 200 },
+  nana: { kind: 'street', groupId: 'L', price: 350, rent: [56, 110, 310, 695, 825, 960], houseCost: 200 },
   // Zone M
   siam: { kind: 'street', groupId: 'M', price: 360, rent: [60, 180, 530, 1200, 1430, 1665], houseCost: 200 },
   chit_lom: { kind: 'street', groupId: 'M', price: 380, rent: [66, 190, 550, 1255, 1500, 1750], houseCost: 200 },
@@ -511,8 +515,11 @@ export const BANGKOK_MAP: CityMapSpec = {
   lines: LINES_RAW.map((l) => ({ ...l, i18n: BANGKOK_LINE_I18N[l.id] })),
   stations: buildBangkokStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: BANGKOK_ZONE_I18N[z.id] })),
-  // Provisional, spread round the loop; fixed by the HQ scan (scripts/hq-scan.ts)
-  hqCandidates: ['bang_yi_khan', 'tao_poon', 'lat_phrao', 'tcc', 'lumphini', 'itsaraphap'],
+  // HQ scan (all 21 ordinary loop streets, 80 games each, then sets of six at the final rents,
+  // docs/qa): six stations spread round the loop whose win rates stay closest to 25% across the
+  // five scenarios. Lumphini (53% in Speed), Wat Mangkon (55% in Hyper) and Tha Phra, the tail
+  // junction (6% in Hyper), are left out
+  hqCandidates: ['bang_yi_khan', 'kamphaeng_phet', 'huai_khwang', 'sukhumvit', 'si_lom', 'itsaraphap'],
   waterways: WATER.map((w) => ({ ...w, i18n: BANGKOK_WATER_I18N[w.id] })),
   attributions: [
     {
