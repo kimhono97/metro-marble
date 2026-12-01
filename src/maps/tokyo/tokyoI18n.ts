@@ -50,6 +50,11 @@ export const TOKYO_MAP_I18N: LocalizedText<{
     subtitle: 'Línea circular Yamanote + 16 líneas de Metro, Toei y la bahía · 56 estaciones de transbordo',
     currencyUnit: 'M',
   },
+  th: {
+    name: 'โตเกียว',
+    subtitle: 'สายวงแหวนยามาโนเตะ + สายเมโทร โทเอ และอ่าว 16 สาย · สถานีเปลี่ยนสาย 56 แห่ง',
+    currencyUnit: 'ล้าน',
+  },
 };
 
 /** Styles of Tokyo's three BGM acts (lobby sound room) */
@@ -63,6 +68,7 @@ export const TOKYO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   de: { A: 'Koto · Miyako-bushi', B: 'City-Pop', C: 'Koto × City-Pop' },
   hi: { A: 'कोतो · मियाको-बुशी', B: 'सिटी पॉप', C: 'कोतो × सिटी पॉप' },
   es: { A: 'Koto · Miyako-bushi', B: 'City Pop', C: 'Koto × City Pop' },
+  th: { A: 'โคโตะ · มิยาโกะบูชิ', B: 'ซิตีป็อป', C: 'โคโตะ × ซิตีป็อป' },
 };
 
 export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
@@ -228,44 +234,62 @@ export const TOKYO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Tranvía Odaiba',
     ],
   },
+  th: {
+    defaultHuman: 'นิฮมบาชิเมโทร',
+    defaultGuest: 'ยามาโนเตะเรล',
+    aiPool: [
+      'ยามาโนเตะเรล',
+      'กินซะเอ็กซ์เพรส',
+      'ชิบูยะทรานซิต',
+      'ชินจูกุเรล',
+      'สุมิดะไลน์',
+      'อากิบะอิเล็กทริก',
+      'รปปงงิโมบิลิตี',
+      'อูเอโนะทรานซิต',
+      'ชินางาวะเรล',
+      'มารุโนอูจิเมโทร',
+      'อิเกบูกูโระไลน์',
+      'โอไดบะแทรม',
+    ],
+  },
 };
 
 export const TOKYO_LINE_I18N: Record<string, LocalizedText<string>> = {
-  JY: { ko: '야마노테선', en: 'Yamanote Line', ja: '山手線', 'zh-CN': '山手线', 'zh-TW': '山手線', ru: 'Линия Яманотэ', de: 'Yamanote-Linie', hi: 'यामानोते लाइन', es: 'Línea Yamanote' },
-  G: { ko: '긴자선', en: 'Ginza Line', ja: '銀座線', 'zh-CN': '银座线', 'zh-TW': '銀座線', ru: 'Линия Гиндза', de: 'Ginza-Linie', hi: 'गिंज़ा लाइन', es: 'Línea Ginza' },
-  M: { ko: '마루노우치선', en: 'Marunouchi Line', ja: '丸ノ内線', 'zh-CN': '丸之内线', 'zh-TW': '丸之內線', ru: 'Линия Маруноути', de: 'Marunouchi-Linie', hi: 'मारुनोउची लाइन', es: 'Línea Marunouchi' },
-  H: { ko: '히비야선', en: 'Hibiya Line', ja: '日比谷線', 'zh-CN': '日比谷线', 'zh-TW': '日比谷線', ru: 'Линия Хибия', de: 'Hibiya-Linie', hi: 'हिबिया लाइन', es: 'Línea Hibiya' },
-  C: { ko: '치요다선', en: 'Chiyoda Line', ja: '千代田線', 'zh-CN': '千代田线', 'zh-TW': '千代田線', ru: 'Линия Тиёда', de: 'Chiyoda-Linie', hi: 'चियोदा लाइन', es: 'Línea Chiyoda' },
-  Z: { ko: '한조몬선', en: 'Hanzomon Line', ja: '半蔵門線', 'zh-CN': '半藏门线', 'zh-TW': '半藏門線', ru: 'Линия Хандзомон', de: 'Hanzomon-Linie', hi: 'हांज़ोमोन लाइन', es: 'Línea Hanzomon' },
-  N: { ko: '남보쿠선', en: 'Namboku Line', ja: '南北線', 'zh-CN': '南北线', 'zh-TW': '南北線', ru: 'Линия Намбоку', de: 'Namboku-Linie', hi: 'नाम्बोकु लाइन', es: 'Línea Namboku' },
-  Y: { ko: '유라쿠초선', en: 'Yurakucho Line', ja: '有楽町線', 'zh-CN': '有乐町线', 'zh-TW': '有樂町線', ru: 'Линия Юракутё', de: 'Yurakucho-Linie', hi: 'युराकुचो लाइन', es: 'Línea Yurakucho' },
-  T: { ko: '토자이선', en: 'Tozai Line', ja: '東西線', 'zh-CN': '东西线', 'zh-TW': '東西線', ru: 'Линия Тодзай', de: 'Tozai-Linie', hi: 'तोज़ाई लाइन', es: 'Línea Tozai' },
-  A: { ko: '아사쿠사선', en: 'Asakusa Line', ja: '浅草線', 'zh-CN': '浅草线', 'zh-TW': '淺草線', ru: 'Линия Асакуса', de: 'Asakusa-Linie', hi: 'आसाकुसा लाइन', es: 'Línea Asakusa' },
-  Ew: { ko: '오에도선(서)', en: 'Oedo Line (W)', ja: '大江戸線(西)', 'zh-CN': '大江户线(西)', 'zh-TW': '大江戶線(西)', ru: 'Линия Оэдо (З)', de: 'Oedo-Linie (W)', hi: 'ओएदो लाइन (पश्चिम)', es: 'Línea Oedo (O)' },
-  Ee: { ko: '오에도선(동)', en: 'Oedo Line (E)', ja: '大江戸線(東)', 'zh-CN': '大江户线(东)', 'zh-TW': '大江戶線(東)', ru: 'Линия Оэдо (В)', de: 'Oedo-Linie (O)', hi: 'ओएदो लाइन (पूर्व)', es: 'Línea Oedo (E)' },
-  I: { ko: '미타선', en: 'Mita Line', ja: '三田線', 'zh-CN': '三田线', 'zh-TW': '三田線', ru: 'Линия Мита', de: 'Mita-Linie', hi: 'मिता लाइन', es: 'Línea Mita' },
-  S: { ko: '신주쿠선', en: 'Shinjuku Line', ja: '新宿線', 'zh-CN': '新宿线', 'zh-TW': '新宿線', ru: 'Линия Синдзюку', de: 'Shinjuku-Linie', hi: 'शिंजुकु लाइन', es: 'Línea Shinjuku' },
-  JB: { ko: '주오·소부선', en: 'Chuo-Sobu Line', ja: '中央・総武線', 'zh-CN': '中央·总武线', 'zh-TW': '中央·總武線', ru: 'Линия Тюо-Собу', de: 'Chuo-Sobu-Linie', hi: 'चूओ-सोबू लाइन', es: 'Línea Chuo-Sobu' },
-  U: { ko: '유리카모메', en: 'Yurikamome', ja: 'ゆりかもめ', 'zh-CN': '百合海鸥号', 'zh-TW': '百合海鷗號', ru: 'Юрикамомэ', de: 'Yurikamome', hi: 'युरिकामोमे', es: 'Yurikamome' },
-  R: { ko: '린카이선', en: 'Rinkai Line', ja: 'りんかい線', 'zh-CN': '临海线', 'zh-TW': '臨海線', ru: 'Линия Ринкай', de: 'Rinkai-Linie', hi: 'रिंकाई लाइन', es: 'Línea Rinkai' },
+  JY: { ko: '야마노테선', en: 'Yamanote Line', ja: '山手線', 'zh-CN': '山手线', 'zh-TW': '山手線', ru: 'Линия Яманотэ', de: 'Yamanote-Linie', hi: 'यामानोते लाइन', es: 'Línea Yamanote', th: 'สายยามาโนเตะ' },
+  G: { ko: '긴자선', en: 'Ginza Line', ja: '銀座線', 'zh-CN': '银座线', 'zh-TW': '銀座線', ru: 'Линия Гиндза', de: 'Ginza-Linie', hi: 'गिंज़ा लाइन', es: 'Línea Ginza', th: 'สายกินซะ' },
+  M: { ko: '마루노우치선', en: 'Marunouchi Line', ja: '丸ノ内線', 'zh-CN': '丸之内线', 'zh-TW': '丸之內線', ru: 'Линия Маруноути', de: 'Marunouchi-Linie', hi: 'मारुनोउची लाइन', es: 'Línea Marunouchi', th: 'สายมารุโนอูจิ' },
+  H: { ko: '히비야선', en: 'Hibiya Line', ja: '日比谷線', 'zh-CN': '日比谷线', 'zh-TW': '日比谷線', ru: 'Линия Хибия', de: 'Hibiya-Linie', hi: 'हिबिया लाइन', es: 'Línea Hibiya', th: 'สายฮิบิยะ' },
+  C: { ko: '치요다선', en: 'Chiyoda Line', ja: '千代田線', 'zh-CN': '千代田线', 'zh-TW': '千代田線', ru: 'Линия Тиёда', de: 'Chiyoda-Linie', hi: 'चियोदा लाइन', es: 'Línea Chiyoda', th: 'สายจิโยดะ' },
+  Z: { ko: '한조몬선', en: 'Hanzomon Line', ja: '半蔵門線', 'zh-CN': '半藏门线', 'zh-TW': '半藏門線', ru: 'Линия Хандзомон', de: 'Hanzomon-Linie', hi: 'हांज़ोमोन लाइन', es: 'Línea Hanzomon', th: 'สายฮันโซมง' },
+  N: { ko: '남보쿠선', en: 'Namboku Line', ja: '南北線', 'zh-CN': '南北线', 'zh-TW': '南北線', ru: 'Линия Намбоку', de: 'Namboku-Linie', hi: 'नाम्बोकु लाइन', es: 'Línea Namboku', th: 'สายนัมโบกุ' },
+  Y: { ko: '유라쿠초선', en: 'Yurakucho Line', ja: '有楽町線', 'zh-CN': '有乐町线', 'zh-TW': '有樂町線', ru: 'Линия Юракутё', de: 'Yurakucho-Linie', hi: 'युराकुचो लाइन', es: 'Línea Yurakucho', th: 'สายยูรากูโจ' },
+  T: { ko: '토자이선', en: 'Tozai Line', ja: '東西線', 'zh-CN': '东西线', 'zh-TW': '東西線', ru: 'Линия Тодзай', de: 'Tozai-Linie', hi: 'तोज़ाई लाइन', es: 'Línea Tozai', th: 'สายโทไซ' },
+  A: { ko: '아사쿠사선', en: 'Asakusa Line', ja: '浅草線', 'zh-CN': '浅草线', 'zh-TW': '淺草線', ru: 'Линия Асакуса', de: 'Asakusa-Linie', hi: 'आसाकुसा लाइन', es: 'Línea Asakusa', th: 'สายอาซากูซะ' },
+  Ew: { ko: '오에도선(서)', en: 'Oedo Line (W)', ja: '大江戸線(西)', 'zh-CN': '大江户线(西)', 'zh-TW': '大江戶線(西)', ru: 'Линия Оэдо (З)', de: 'Oedo-Linie (W)', hi: 'ओएदो लाइन (पश्चिम)', es: 'Línea Oedo (O)', th: 'สายโอเอโดะ (ตะวันตก)' },
+  Ee: { ko: '오에도선(동)', en: 'Oedo Line (E)', ja: '大江戸線(東)', 'zh-CN': '大江户线(东)', 'zh-TW': '大江戶線(東)', ru: 'Линия Оэдо (В)', de: 'Oedo-Linie (O)', hi: 'ओएदो लाइन (पूर्व)', es: 'Línea Oedo (E)', th: 'สายโอเอโดะ (ตะวันออก)' },
+  I: { ko: '미타선', en: 'Mita Line', ja: '三田線', 'zh-CN': '三田线', 'zh-TW': '三田線', ru: 'Линия Мита', de: 'Mita-Linie', hi: 'मिता लाइन', es: 'Línea Mita', th: 'สายมิตะ' },
+  S: { ko: '신주쿠선', en: 'Shinjuku Line', ja: '新宿線', 'zh-CN': '新宿线', 'zh-TW': '新宿線', ru: 'Линия Синдзюку', de: 'Shinjuku-Linie', hi: 'शिंजुकु लाइन', es: 'Línea Shinjuku', th: 'สายชินจูกุ' },
+  JB: { ko: '주오·소부선', en: 'Chuo-Sobu Line', ja: '中央・総武線', 'zh-CN': '中央·总武线', 'zh-TW': '中央·總武線', ru: 'Линия Тюо-Собу', de: 'Chuo-Sobu-Linie', hi: 'चूओ-सोबू लाइन', es: 'Línea Chuo-Sobu', th: 'สายชูโอ-โซบุ' },
+  U: { ko: '유리카모메', en: 'Yurikamome', ja: 'ゆりかもめ', 'zh-CN': '百合海鸥号', 'zh-TW': '百合海鷗號', ru: 'Юрикамомэ', de: 'Yurikamome', hi: 'युरिकामोमे', es: 'Yurikamome', th: 'ยูริกาโมเมะ' },
+  R: { ko: '린카이선', en: 'Rinkai Line', ja: 'りんかい線', 'zh-CN': '临海线', 'zh-TW': '臨海線', ru: 'Линия Ринкай', de: 'Rinkai-Linie', hi: 'रिंकाई लाइन', es: 'Línea Rinkai', th: 'สายรินไก' },
 };
 
 export const TOKYO_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '스가모·북부', en: 'Sugamo · North', ja: '巣鴨・北部', 'zh-CN': '巢鸭·北部', 'zh-TW': '巢鴨·北部', ru: 'Сугамо · Север', de: 'Sugamo · Nord', hi: 'सुगामो · उत्तर', es: 'Sugamo · Norte' },
-  B: { ko: '고탄다·메구로', en: 'Gotanda · Meguro', ja: '五反田・目黒', 'zh-CN': '五反田·目黑', 'zh-TW': '五反田·目黑', ru: 'Готанда · Мэгуро', de: 'Gotanda · Meguro', hi: 'गोतांदा · मेगुरो', es: 'Gotanda · Meguro' },
-  C: { ko: '분쿄·오차노미즈', en: 'Bunkyo · Ochanomizu', ja: '文京・御茶ノ水', 'zh-CN': '文京·御茶之水', 'zh-TW': '文京·御茶之水', ru: 'Бункё · Отяномидзу', de: 'Bunkyo · Ochanomizu', hi: 'बुंक्यो · ओचानोमिज़ु', es: 'Bunkyo · Ochanomizu' },
-  D: { ko: '이이다바시·쿠단', en: 'Iidabashi · Kudan', ja: '飯田橋・九段', 'zh-CN': '饭田桥·九段', 'zh-TW': '飯田橋·九段', ru: 'Иидабаси · Кудан', de: 'Iidabashi · Kudan', hi: 'इइदाबाशी · कुदान', es: 'Iidabashi · Kudan' },
-  E: { ko: '칸다·아키하바라', en: 'Kanda · Akihabara', ja: '神田・秋葉原', 'zh-CN': '神田·秋叶原', 'zh-TW': '神田·秋葉原', ru: 'Канда · Акихабара', de: 'Kanda · Akihabara', hi: 'कांदा · आकिहाबारा', es: 'Kanda · Akihabara' },
-  F: { ko: '시나가와·베이', en: 'Shinagawa · Bay', ja: '品川・ベイ', 'zh-CN': '品川·海湾', 'zh-TW': '品川·海灣', ru: 'Синагава · Залив', de: 'Shinagawa · Bucht', hi: 'शिनागावा · खाड़ी', es: 'Shinagawa · Bahía' },
-  G: { ko: '요츠야·신주쿠동', en: 'Yotsuya · Shinjuku E', ja: '四ツ谷・新宿東', 'zh-CN': '四谷·新宿东', 'zh-TW': '四谷·新宿東', ru: 'Ёцуя · Вост. Синдзюку', de: 'Yotsuya · Shinjuku-Ost', hi: 'योत्सुया · पूर्वी शिंजुकु', es: 'Yotsuya · Shinjuku Este' },
-  H: { ko: '하라주쿠·오모테산도', en: 'Harajuku · Omotesando', ja: '原宿・表参道', 'zh-CN': '原宿·表参道', 'zh-TW': '原宿·表參道', ru: 'Харадзюку · Омотэсандо', de: 'Harajuku · Omotesando', hi: 'हाराजुकु · ओमोतेसांदो', es: 'Harajuku · Omotesando' },
-  I: { ko: '롯폰기·아자부', en: 'Roppongi · Azabu', ja: '六本木・麻布', 'zh-CN': '六本木·麻布', 'zh-TW': '六本木·麻布', ru: 'Роппонги · Адзабу', de: 'Roppongi · Azabu', hi: 'रोप्पोंगी · अज़ाबु', es: 'Roppongi · Azabu' },
-  J: { ko: '아카사카·나가타초', en: 'Akasaka · Nagatacho', ja: '赤坂・永田町', 'zh-CN': '赤坂·永田町', 'zh-TW': '赤坂·永田町', ru: 'Акасака · Нагататё', de: 'Akasaka · Nagatacho', hi: 'आकासाका · नागाताचो', es: 'Akasaka · Nagatacho' },
-  K: { ko: '마루노우치·히비야', en: 'Marunouchi · Hibiya', ja: '丸の内・日比谷', 'zh-CN': '丸之内·日比谷', 'zh-TW': '丸之內·日比谷', ru: 'Маруноути · Хибия', de: 'Marunouchi · Hibiya', hi: 'मारुनोउची · हिबिया', es: 'Marunouchi · Hibiya' },
-  L: { ko: '긴자·니혼바시', en: 'Ginza · Nihombashi', ja: '銀座・日本橋', 'zh-CN': '银座·日本桥', 'zh-TW': '銀座·日本橋', ru: 'Гиндза · Нихомбаси', de: 'Ginza · Nihombashi', hi: 'गिंज़ा · निहोनबाशी', es: 'Ginza · Nihombashi' },
-  M: { ko: '스미다·몬젠', en: 'Sumida · Monzen', ja: '隅田・門前', 'zh-CN': '隅田·门前', 'zh-TW': '隅田·門前', ru: 'Сумида · Мондзэн', de: 'Sumida · Monzen', hi: 'सुमिदा · मोनज़ेन', es: 'Sumida · Monzen' },
-  N: { ko: '아사쿠사·스카이트리', en: 'Asakusa · Skytree', ja: '浅草・スカイツリー', 'zh-CN': '浅草·晴空塔', 'zh-TW': '淺草·晴空塔', ru: 'Асакуса · Скайтри', de: 'Asakusa · Skytree', hi: 'आसाकुसा · स्काईट्री', es: 'Asakusa · Skytree' },
-  O: { ko: '오다이바·토요스', en: 'Odaiba · Toyosu', ja: 'お台場・豊洲', 'zh-CN': '台场·丰洲', 'zh-TW': '台場·豐洲', ru: 'Одайба · Тоёсу', de: 'Odaiba · Toyosu', hi: 'ओदाइबा · तोयोसु', es: 'Odaiba · Toyosu' },
+  A: { ko: '스가모·북부', en: 'Sugamo · North', ja: '巣鴨・北部', 'zh-CN': '巢鸭·北部', 'zh-TW': '巢鴨·北部', ru: 'Сугамо · Север', de: 'Sugamo · Nord', hi: 'सुगामो · उत्तर', es: 'Sugamo · Norte', th: 'ซูงาโมะ · ตอนเหนือ' },
+  B: { ko: '고탄다·메구로', en: 'Gotanda · Meguro', ja: '五反田・目黒', 'zh-CN': '五反田·目黑', 'zh-TW': '五反田·目黑', ru: 'Готанда · Мэгуро', de: 'Gotanda · Meguro', hi: 'गोतांदा · मेगुरो', es: 'Gotanda · Meguro', th: 'โกตันดะ · เมงูโระ' },
+  C: { ko: '분쿄·오차노미즈', en: 'Bunkyo · Ochanomizu', ja: '文京・御茶ノ水', 'zh-CN': '文京·御茶之水', 'zh-TW': '文京·御茶之水', ru: 'Бункё · Отяномидзу', de: 'Bunkyo · Ochanomizu', hi: 'बुंक्यो · ओचानोमिज़ु', es: 'Bunkyo · Ochanomizu', th: 'บุงเกียว · โอจาโนมิซุ' },
+  D: { ko: '이이다바시·쿠단', en: 'Iidabashi · Kudan', ja: '飯田橋・九段', 'zh-CN': '饭田桥·九段', 'zh-TW': '飯田橋·九段', ru: 'Иидабаси · Кудан', de: 'Iidabashi · Kudan', hi: 'इइदाबाशी · कुदान', es: 'Iidabashi · Kudan', th: 'อีดาบาชิ · คุดัง' },
+  E: { ko: '칸다·아키하바라', en: 'Kanda · Akihabara', ja: '神田・秋葉原', 'zh-CN': '神田·秋叶原', 'zh-TW': '神田·秋葉原', ru: 'Канда · Акихабара', de: 'Kanda · Akihabara', hi: 'कांदा · आकिहाबारा', es: 'Kanda · Akihabara', th: 'คันดะ · อากิฮาบาระ' },
+  F: { ko: '시나가와·베이', en: 'Shinagawa · Bay', ja: '品川・ベイ', 'zh-CN': '品川·海湾', 'zh-TW': '品川·海灣', ru: 'Синагава · Залив', de: 'Shinagawa · Bucht', hi: 'शिनागावा · खाड़ी', es: 'Shinagawa · Bahía', th: 'ชินางาวะ · อ่าว' },
+  G: { ko: '요츠야·신주쿠동', en: 'Yotsuya · Shinjuku E', ja: '四ツ谷・新宿東', 'zh-CN': '四谷·新宿东', 'zh-TW': '四谷·新宿東', ru: 'Ёцуя · Вост. Синдзюку', de: 'Yotsuya · Shinjuku-Ost', hi: 'योत्सुया · पूर्वी शिंजुकु', es: 'Yotsuya · Shinjuku Este', th: 'โยตสึยะ · ชินจูกุตะวันออก' },
+  H: { ko: '하라주쿠·오모테산도', en: 'Harajuku · Omotesando', ja: '原宿・表参道', 'zh-CN': '原宿·表参道', 'zh-TW': '原宿·表參道', ru: 'Харадзюку · Омотэсандо', de: 'Harajuku · Omotesando', hi: 'हाराजुकु · ओमोतेसांदो', es: 'Harajuku · Omotesando', th: 'ฮาราจูกุ · โอโมเตะซันโด' },
+  I: { ko: '롯폰기·아자부', en: 'Roppongi · Azabu', ja: '六本木・麻布', 'zh-CN': '六本木·麻布', 'zh-TW': '六本木·麻布', ru: 'Роппонги · Адзабу', de: 'Roppongi · Azabu', hi: 'रोप्पोंगी · अज़ाबु', es: 'Roppongi · Azabu', th: 'รปปงงิ · อาซาบุ' },
+  J: { ko: '아카사카·나가타초', en: 'Akasaka · Nagatacho', ja: '赤坂・永田町', 'zh-CN': '赤坂·永田町', 'zh-TW': '赤坂·永田町', ru: 'Акасака · Нагататё', de: 'Akasaka · Nagatacho', hi: 'आकासाका · नागाताचो', es: 'Akasaka · Nagatacho', th: 'อากาซากะ · นางาตาโจ' },
+  K: { ko: '마루노우치·히비야', en: 'Marunouchi · Hibiya', ja: '丸の内・日比谷', 'zh-CN': '丸之内·日比谷', 'zh-TW': '丸之內·日比谷', ru: 'Маруноути · Хибия', de: 'Marunouchi · Hibiya', hi: 'मारुनोउची · हिबिया', es: 'Marunouchi · Hibiya', th: 'มารุโนอูจิ · ฮิบิยะ' },
+  L: { ko: '긴자·니혼바시', en: 'Ginza · Nihombashi', ja: '銀座・日本橋', 'zh-CN': '银座·日本桥', 'zh-TW': '銀座·日本橋', ru: 'Гиндза · Нихомбаси', de: 'Ginza · Nihombashi', hi: 'गिंज़ा · निहोनबाशी', es: 'Ginza · Nihombashi', th: 'กินซะ · นิฮมบาชิ' },
+  M: { ko: '스미다·몬젠', en: 'Sumida · Monzen', ja: '隅田・門前', 'zh-CN': '隅田·门前', 'zh-TW': '隅田·門前', ru: 'Сумида · Мондзэн', de: 'Sumida · Monzen', hi: 'सुमिदा · मोनज़ेन', es: 'Sumida · Monzen', th: 'สุมิดะ · มนเซ็ง' },
+  N: { ko: '아사쿠사·스카이트리', en: 'Asakusa · Skytree', ja: '浅草・スカイツリー', 'zh-CN': '浅草·晴空塔', 'zh-TW': '淺草·晴空塔', ru: 'Асакуса · Скайтри', de: 'Asakusa · Skytree', hi: 'आसाकुसा · स्काईट्री', es: 'Asakusa · Skytree', th: 'อาซากูซะ · สกายทรี' },
+  O: { ko: '오다이바·토요스', en: 'Odaiba · Toyosu', ja: 'お台場・豊洲', 'zh-CN': '台场·丰洲', 'zh-TW': '台場·豐洲', ru: 'Одайба · Тоёсу', de: 'Odaiba · Toyosu', hi: 'ओदाइबा · तोयोसु', es: 'Odaiba · Toyosu', th: 'โอไดบะ · โทโยซุ' },
 };
 
 type StationEntry = LocalizedText<{ name: string; fullName?: string }>;
@@ -280,11 +304,13 @@ const st = (
   de: string,
   hi: string,
   es: string,
+  th: string,
   enFull?: string,
   ruFull?: string,
   deFull?: string,
   hiFull?: string,
-  esFull?: string
+  esFull?: string,
+  thFull?: string
 ): StationEntry => ({
   ko: { name: ko },
   en: enFull ? { name: en, fullName: enFull } : { name: en },
@@ -295,170 +321,171 @@ const st = (
   de: deFull ? { name: de, fullName: deFull } : { name: de },
   hi: hiFull ? { name: hi, fullName: hiFull } : { name: hi },
   es: esFull ? { name: es, fullName: esFull } : { name: es },
+  th: thFull ? { name: th, fullName: thFull } : { name: th },
 });
 
 export const TOKYO_STATION_I18N: Record<string, StationEntry> = {
   // Yamanote Loop (21 cells)
-  tokyo: st('도쿄', 'Tokyo', '東京', '东京', '東京', 'Токио', 'Tokio', 'टोक्यो', 'Tokio', undefined, undefined, 'Bahnhof Tokio', 'टोक्यो स्टेशन', 'Estación de Tokio'),
-  yurakucho: st('유라쿠초', 'Yurakucho', '有楽町', '有乐町', '有樂町', 'Юракутё', 'Yurakucho', 'युराकुचो', 'Yurakucho'),
-  shimbashi: st('신바시', 'Shimbashi', '新橋', '新桥', '新橋', 'Симбаси', 'Shimbashi', 'शिम्बाशी', 'Shimbashi'),
-  hamamatsucho: st('하마마츠초', 'Hamamatsucho', '浜松町', '滨松町', '濱松町', 'Хамамацутё', 'Hamamatsucho', 'हामामात्सुचो', 'Hamamatsucho'),
-  tamachi: st('타마치', 'Tamachi', '田町', '田町', '田町', 'Тамати', 'Tamachi', 'तामाची', 'Tamachi'),
-  shinagawa: st('시나가와', 'Shinagawa', '品川', '品川', '品川', 'Синагава', 'Shinagawa', 'शिनागावा', 'Shinagawa'),
-  gotanda: st('고탄다', 'Gotanda', '五反田', '五反田', '五反田', 'Готанда', 'Gotanda', 'गोतांदा', 'Gotanda'),
-  meguro: st('메구로', 'Meguro', '目黒', '目黑', '目黑', 'Мэгуро', 'Meguro', 'मेगुरो', 'Meguro'),
-  ebisu: st('에비스', 'Ebisu', '恵比寿', '惠比寿', '惠比壽', 'Эбису', 'Ebisu', 'एबिसु', 'Ebisu'),
-  shibuya: st('시부야', 'Shibuya', '渋谷', '涩谷', '澀谷', 'Сибуя', 'Shibuya', 'शिबुया', 'Shibuya'),
-  harajuku: st('하라주쿠', 'Harajuku', '原宿', '原宿', '原宿', 'Харадзюку', 'Harajuku', 'हाराजुकु', 'Harajuku'),
-  yoyogi: st('요요기', 'Yoyogi', '代々木', '代代木', '代代木', 'Ёёги', 'Yoyogi', 'योयोगी', 'Yoyogi'),
-  shinjuku: st('신주쿠', 'Shinjuku', '新宿', '新宿', '新宿', 'Синдзюку', 'Shinjuku', 'शिंजुकु', 'Shinjuku'),
-  takadanobaba: st('타카다노바바', 'Takadanobaba', '高田馬場', '高田马场', '高田馬場', 'Такаданобаба', 'Takadanobaba', 'ताकादानोबाबा', 'Takadanobaba'),
-  ikebukuro: st('이케부쿠로', 'Ikebukuro', '池袋', '池袋', '池袋', 'Икэбукуро', 'Ikebukuro', 'इकेबुकुरो', 'Ikebukuro'),
-  sugamo: st('스가모', 'Sugamo', '巣鴨', '巢鸭', '巢鴨', 'Сугамо', 'Sugamo', 'सुगामो', 'Sugamo'),
-  komagome: st('코마고메', 'Komagome', '駒込', '驹込', '駒込', 'Комагомэ', 'Komagome', 'कोमागोमे', 'Komagome'),
-  nishinippori: st('니시닛포리', 'Nishi-Nippori', '西日暮里', '西日暮里', '西日暮里', 'Ниси-Ниппори', 'Nishi-Nippori', 'निशि-निप्पोरी', 'Nishi-Nippori'),
-  ueno: st('우에노', 'Ueno', '上野', '上野', '上野', 'Уэно', 'Ueno', 'उएनो', 'Ueno'),
-  akihabara: st('아키하바라', 'Akihabara', '秋葉原', '秋叶原', '秋葉原', 'Акихабара', 'Akihabara', 'आकिहाबारा', 'Akihabara'),
-  kanda: st('칸다', 'Kanda', '神田', '神田', '神田', 'Канда', 'Kanda', 'कांदा', 'Kanda'),
+  tokyo: st('도쿄', 'Tokyo', '東京', '东京', '東京', 'Токио', 'Tokio', 'टोक्यो', 'Tokio', 'โตเกียว', undefined, undefined, 'Bahnhof Tokio', 'टोक्यो स्टेशन', 'Estación de Tokio', 'สถานีโตเกียว'),
+  yurakucho: st('유라쿠초', 'Yurakucho', '有楽町', '有乐町', '有樂町', 'Юракутё', 'Yurakucho', 'युराकुचो', 'Yurakucho', 'ยูรากูโจ'),
+  shimbashi: st('신바시', 'Shimbashi', '新橋', '新桥', '新橋', 'Симбаси', 'Shimbashi', 'शिम्बाशी', 'Shimbashi', 'ชิมบาชิ'),
+  hamamatsucho: st('하마마츠초', 'Hamamatsucho', '浜松町', '滨松町', '濱松町', 'Хамамацутё', 'Hamamatsucho', 'हामामात्सुचो', 'Hamamatsucho', 'ฮามามัตสึโจ'),
+  tamachi: st('타마치', 'Tamachi', '田町', '田町', '田町', 'Тамати', 'Tamachi', 'तामाची', 'Tamachi', 'ทามาจิ'),
+  shinagawa: st('시나가와', 'Shinagawa', '品川', '品川', '品川', 'Синагава', 'Shinagawa', 'शिनागावा', 'Shinagawa', 'ชินางาวะ'),
+  gotanda: st('고탄다', 'Gotanda', '五反田', '五反田', '五反田', 'Готанда', 'Gotanda', 'गोतांदा', 'Gotanda', 'โกตันดะ'),
+  meguro: st('메구로', 'Meguro', '目黒', '目黑', '目黑', 'Мэгуро', 'Meguro', 'मेगुरो', 'Meguro', 'เมงูโระ'),
+  ebisu: st('에비스', 'Ebisu', '恵比寿', '惠比寿', '惠比壽', 'Эбису', 'Ebisu', 'एबिसु', 'Ebisu', 'เอบิซุ'),
+  shibuya: st('시부야', 'Shibuya', '渋谷', '涩谷', '澀谷', 'Сибуя', 'Shibuya', 'शिबुया', 'Shibuya', 'ชิบูยะ'),
+  harajuku: st('하라주쿠', 'Harajuku', '原宿', '原宿', '原宿', 'Харадзюку', 'Harajuku', 'हाराजुकु', 'Harajuku', 'ฮาราจูกุ'),
+  yoyogi: st('요요기', 'Yoyogi', '代々木', '代代木', '代代木', 'Ёёги', 'Yoyogi', 'योयोगी', 'Yoyogi', 'โยโยงิ'),
+  shinjuku: st('신주쿠', 'Shinjuku', '新宿', '新宿', '新宿', 'Синдзюку', 'Shinjuku', 'शिंजुकु', 'Shinjuku', 'ชินจูกุ'),
+  takadanobaba: st('타카다노바바', 'Takadanobaba', '高田馬場', '高田马场', '高田馬場', 'Такаданобаба', 'Takadanobaba', 'ताकादानोबाबा', 'Takadanobaba', 'ทากาดาโนบาบะ'),
+  ikebukuro: st('이케부쿠로', 'Ikebukuro', '池袋', '池袋', '池袋', 'Икэбукуро', 'Ikebukuro', 'इकेबुकुरो', 'Ikebukuro', 'อิเกบูกูโระ'),
+  sugamo: st('스가모', 'Sugamo', '巣鴨', '巢鸭', '巢鴨', 'Сугамо', 'Sugamo', 'सुगामो', 'Sugamo', 'ซูงาโมะ'),
+  komagome: st('코마고메', 'Komagome', '駒込', '驹込', '駒込', 'Комагомэ', 'Komagome', 'कोमागोमे', 'Komagome', 'โคมาโงเมะ'),
+  nishinippori: st('니시닛포리', 'Nishi-Nippori', '西日暮里', '西日暮里', '西日暮里', 'Ниси-Ниппори', 'Nishi-Nippori', 'निशि-निप्पोरी', 'Nishi-Nippori', 'นิชิ-นิปโปริ'),
+  ueno: st('우에노', 'Ueno', '上野', '上野', '上野', 'Уэно', 'Ueno', 'उएनो', 'Ueno', 'อูเอโนะ'),
+  akihabara: st('아키하바라', 'Akihabara', '秋葉原', '秋叶原', '秋葉原', 'Акихабара', 'Akihabara', 'आकिहाबारा', 'Akihabara', 'อากิฮาบาระ'),
+  kanda: st('칸다', 'Kanda', '神田', '神田', '神田', 'Канда', 'Kanda', 'कांदा', 'Kanda', 'คันดะ'),
 
   // Interior transfer stations (23 cells)
-  omotesando: st('오모테산도', 'Omotesando', '表参道', '表参道', '表參道', 'Омотэсандо', 'Omotesando', 'ओमोतेसांदो', 'Omotesando'),
-  aoyama1: st('아오야마1초메', 'Aoyama-1', '青山一丁目', '青山一丁目', '青山一丁目', 'Аояма-1', 'Aoyama-1', 'आओयामा-1', 'Aoyama-1', 'Aoyama-itchome', 'Аояма-иттёмэ', 'Aoyama-itchome', 'आओयामा-इत्चोमे', 'Aoyama-itchome'),
-  roppongi: st('롯폰기', 'Roppongi', '六本木', '六本木', '六本木', 'Роппонги', 'Roppongi', 'रोप्पोंगी', 'Roppongi'),
-  azabujuban: st('아자부주반', 'Azabu-Juban', '麻布十番', '麻布十番', '麻布十番', 'Адзабу-Дзюбан', 'Azabu-Juban', 'अज़ाबु-जूबान', 'Azabu-Juban'),
-  akasakamitsuke: st('아카사카미츠케', 'Akasaka-m.', '赤坂見附', '赤坂见附', '赤坂見附', 'Акасака-м.', 'Akasaka-m.', 'आकासाका-मि.', 'Akasaka-m.', 'Akasaka-mitsuke', 'Акасака-мицукэ', 'Akasaka-mitsuke', 'आकासाका-मित्सुके', 'Akasaka-mitsuke'),
-  tameikesanno: st('타메이케산노', 'Tameike-S.', '溜池山王', '溜池山王', '溜池山王', 'Тамэикэ-С.', 'Tameike-S.', 'तामेइके-सा.', 'Tameike-S.', 'Tameike-Sanno', 'Тамэикэ-Санно', 'Tameike-Sanno', 'तामेइके-सान्नो', 'Tameike-Sanno'),
-  nagatacho: st('나가타초', 'Nagatacho', '永田町', '永田町', '永田町', 'Нагататё', 'Nagatacho', 'नागाताचो', 'Nagatacho'),
-  kokkaigijidomae: st('국회의사당앞', 'Kokkai-g.', '国会議事堂前', '国会议事堂前', '國會議事堂前', 'Коккай-г.', 'Kokkai-g.', 'कोक्काई-गि.', 'Kokkai-g.', 'Kokkai-gijidomae', 'Коккай-гидзидомаэ', 'Kokkai-gijidomae', 'कोक्काई-गिजिदोमाए', 'Kokkai-gijidomae'),
-  kasumigaseki: st('카스미가세키', 'Kasumigaseki', '霞ケ関', '霞关', '霞關', 'Касумигасэки', 'Kasumigaseki', 'कासुमिगासेकी', 'Kasumigaseki'),
-  hibiya: st('히비야', 'Hibiya', '日比谷', '日比谷', '日比谷', 'Хибия', 'Hibiya', 'हिबिया', 'Hibiya'),
-  ginza: st('긴자', 'Ginza', '銀座', '银座', '銀座', 'Гиндза', 'Ginza', 'गिंज़ा', 'Ginza'),
-  nihombashi: st('니혼바시', 'Nihombashi', '日本橋', '日本桥', '日本橋', 'Нихомбаси', 'Nihombashi', 'निहोनबाशी', 'Nihombashi'),
-  kayabacho: st('카야바초', 'Kayabacho', '茅場町', '茅场町', '茅場町', 'Каябатё', 'Kayabacho', 'कायाबाचो', 'Kayabacho'),
-  otemachi: st('오테마치', 'Otemachi', '大手町', '大手町', '大手町', 'Отэмати', 'Otemachi', 'ओतेमाची', 'Otemachi'),
-  shinjuku3: st('신주쿠3초메', 'Shinjuku-3', '新宿三丁目', '新宿三丁目', '新宿三丁目', 'Синдзюку-3', 'Shinjuku-3', 'शिंजुकु-3', 'Shinjuku-3', 'Shinjuku-sanchome', 'Синдзюку-сантёмэ', 'Shinjuku-sanchome', 'शिंजुकु-सानचोमे', 'Shinjuku-sanchome'),
-  yotsuya: st('요츠야', 'Yotsuya', '四ツ谷', '四谷', '四谷', 'Ёцуя', 'Yotsuya', 'योत्सुया', 'Yotsuya'),
-  ichigaya: st('이치가야', 'Ichigaya', '市ケ谷', '市谷', '市谷', 'Итигая', 'Ichigaya', 'इचिगाया', 'Ichigaya'),
-  iidabashi: st('이이다바시', 'Iidabashi', '飯田橋', '饭田桥', '飯田橋', 'Иидабаси', 'Iidabashi', 'इइदाबाशी', 'Iidabashi'),
-  kudanshita: st('쿠단시타', 'Kudanshita', '九段下', '九段下', '九段下', 'Кудансита', 'Kudanshita', 'कुदानशिता', 'Kudanshita'),
-  jimbocho: st('진보초', 'Jimbocho', '神保町', '神保町', '神保町', 'Дзимботё', 'Jimbocho', 'जिम्बोचो', 'Jimbocho'),
-  ochanomizu: st('오차노미즈', 'Ochanomizu', '御茶ノ水', '御茶之水', '御茶之水', 'Отяномидзу', 'Ochanomizu', 'ओचानोमिज़ु', 'Ochanomizu'),
-  hongo3: st('혼고3초메', 'Hongo-3', '本郷三丁目', '本乡三丁目', '本鄉三丁目', 'Хонго-3', 'Hongo-3', 'होंगो-3', 'Hongo-3', 'Hongo-sanchome', 'Хонго-сантёмэ', 'Hongo-sanchome', 'होंगो-सानचोमे', 'Hongo-sanchome'),
-  korakuen: st('코라쿠엔', 'Korakuen', '後楽園', '后乐园', '後樂園', 'Коракуэн', 'Korakuen', 'कोराकुएन', 'Korakuen'),
+  omotesando: st('오모테산도', 'Omotesando', '表参道', '表参道', '表參道', 'Омотэсандо', 'Omotesando', 'ओमोतेसांदो', 'Omotesando', 'โอโมเตะซันโด'),
+  aoyama1: st('아오야마1초메', 'Aoyama-1', '青山一丁目', '青山一丁目', '青山一丁目', 'Аояма-1', 'Aoyama-1', 'आओयामा-1', 'Aoyama-1', 'อาโอยามะ-1', 'Aoyama-itchome', 'Аояма-иттёмэ', 'Aoyama-itchome', 'आओयामा-इत्चोमे', 'Aoyama-itchome', 'อาโอยามะ-อิตโจเมะ'),
+  roppongi: st('롯폰기', 'Roppongi', '六本木', '六本木', '六本木', 'Роппонги', 'Roppongi', 'रोप्पोंगी', 'Roppongi', 'รปปงงิ'),
+  azabujuban: st('아자부주반', 'Azabu-Juban', '麻布十番', '麻布十番', '麻布十番', 'Адзабу-Дзюбан', 'Azabu-Juban', 'अज़ाबु-जूबान', 'Azabu-Juban', 'อาซาบุ-จูบัง'),
+  akasakamitsuke: st('아카사카미츠케', 'Akasaka-m.', '赤坂見附', '赤坂见附', '赤坂見附', 'Акасака-м.', 'Akasaka-m.', 'आकासाका-मि.', 'Akasaka-m.', 'อากาซากะ-มิตสึเกะ', 'Akasaka-mitsuke', 'Акасака-мицукэ', 'Akasaka-mitsuke', 'आकासाका-मित्सुके', 'Akasaka-mitsuke'),
+  tameikesanno: st('타메이케산노', 'Tameike-S.', '溜池山王', '溜池山王', '溜池山王', 'Тамэикэ-С.', 'Tameike-S.', 'तामेइके-सा.', 'Tameike-S.', 'ทาเมอิเกะ-ซันโน', 'Tameike-Sanno', 'Тамэикэ-Санно', 'Tameike-Sanno', 'तामेइके-सान्नो', 'Tameike-Sanno'),
+  nagatacho: st('나가타초', 'Nagatacho', '永田町', '永田町', '永田町', 'Нагататё', 'Nagatacho', 'नागाताचो', 'Nagatacho', 'นางาตาโจ'),
+  kokkaigijidomae: st('국회의사당앞', 'Kokkai-g.', '国会議事堂前', '国会议事堂前', '國會議事堂前', 'Коккай-г.', 'Kokkai-g.', 'कोक्काई-गि.', 'Kokkai-g.', 'คกไก-กิจิโดมาเอะ', 'Kokkai-gijidomae', 'Коккай-гидзидомаэ', 'Kokkai-gijidomae', 'कोक्काई-गिजिदोमाए', 'Kokkai-gijidomae'),
+  kasumigaseki: st('카스미가세키', 'Kasumigaseki', '霞ケ関', '霞关', '霞關', 'Касумигасэки', 'Kasumigaseki', 'कासुमिगासेकी', 'Kasumigaseki', 'คาซูมิงาเซกิ'),
+  hibiya: st('히비야', 'Hibiya', '日比谷', '日比谷', '日比谷', 'Хибия', 'Hibiya', 'हिबिया', 'Hibiya', 'ฮิบิยะ'),
+  ginza: st('긴자', 'Ginza', '銀座', '银座', '銀座', 'Гиндза', 'Ginza', 'गिंज़ा', 'Ginza', 'กินซะ'),
+  nihombashi: st('니혼바시', 'Nihombashi', '日本橋', '日本桥', '日本橋', 'Нихомбаси', 'Nihombashi', 'निहोनबाशी', 'Nihombashi', 'นิฮมบาชิ'),
+  kayabacho: st('카야바초', 'Kayabacho', '茅場町', '茅场町', '茅場町', 'Каябатё', 'Kayabacho', 'कायाबाचो', 'Kayabacho', 'คายาบาโจ'),
+  otemachi: st('오테마치', 'Otemachi', '大手町', '大手町', '大手町', 'Отэмати', 'Otemachi', 'ओतेमाची', 'Otemachi', 'โอเตมาจิ'),
+  shinjuku3: st('신주쿠3초메', 'Shinjuku-3', '新宿三丁目', '新宿三丁目', '新宿三丁目', 'Синдзюку-3', 'Shinjuku-3', 'शिंजुकु-3', 'Shinjuku-3', 'ชินจูกุ-3', 'Shinjuku-sanchome', 'Синдзюку-сантёмэ', 'Shinjuku-sanchome', 'शिंजुकु-सानचोमे', 'Shinjuku-sanchome', 'ชินจูกุ-ซันโจเมะ'),
+  yotsuya: st('요츠야', 'Yotsuya', '四ツ谷', '四谷', '四谷', 'Ёцуя', 'Yotsuya', 'योत्सुया', 'Yotsuya', 'โยตสึยะ'),
+  ichigaya: st('이치가야', 'Ichigaya', '市ケ谷', '市谷', '市谷', 'Итигая', 'Ichigaya', 'इचिगाया', 'Ichigaya', 'อิจิงายะ'),
+  iidabashi: st('이이다바시', 'Iidabashi', '飯田橋', '饭田桥', '飯田橋', 'Иидабаси', 'Iidabashi', 'इइदाबाशी', 'Iidabashi', 'อีดาบาชิ'),
+  kudanshita: st('쿠단시타', 'Kudanshita', '九段下', '九段下', '九段下', 'Кудансита', 'Kudanshita', 'कुदानशिता', 'Kudanshita', 'คุดันชิตะ'),
+  jimbocho: st('진보초', 'Jimbocho', '神保町', '神保町', '神保町', 'Дзимботё', 'Jimbocho', 'जिम्बोचो', 'Jimbocho', 'จิมโบโจ'),
+  ochanomizu: st('오차노미즈', 'Ochanomizu', '御茶ノ水', '御茶之水', '御茶之水', 'Отяномидзу', 'Ochanomizu', 'ओचानोमिज़ु', 'Ochanomizu', 'โอจาโนมิซุ'),
+  hongo3: st('혼고3초메', 'Hongo-3', '本郷三丁目', '本乡三丁目', '本鄉三丁目', 'Хонго-3', 'Hongo-3', 'होंगो-3', 'Hongo-3', 'ฮนโง-3', 'Hongo-sanchome', 'Хонго-сантёмэ', 'Hongo-sanchome', 'होंगो-सानचोमे', 'Hongo-sanchome', 'ฮนโง-ซันโจเมะ'),
+  korakuen: st('코라쿠엔', 'Korakuen', '後楽園', '后乐园', '後樂園', 'Коракуэн', 'Korakuen', 'कोराकुएन', 'Korakuen', 'โคราคุเอ็ง'),
 
   // East Tokyo / Across Sumida River transfer stations (7 new playable cells)
-  asakusa: st('아사쿠사', 'Asakusa', '浅草', '浅草', '淺草', 'Асакуса', 'Asakusa', 'आसाकुसा', 'Asakusa'),
-  oshiage: st('오시아게', 'Oshiage', '押上', '押上', '押上', 'Осиагэ', 'Oshiage', 'ओशिआगे', 'Oshiage', 'Oshiage (Skytree)', 'Осиагэ (Скайтри)', 'Oshiage (Skytree)', 'ओशिआगे (स्काईट्री)', 'Oshiage (Skytree)'),
-  kinshicho: st('긴시초', 'Kinshicho', '錦糸町', '锦糸町', '錦糸町', 'Кинситё', 'Kinshicho', 'किंशिचो', 'Kinshicho'),
-  morishita: st('모리시타', 'Morishita', '森下', '森下', '森下', 'Морисита', 'Morishita', 'मोरिशिता', 'Morishita'),
-  kiyosumishirakawa: st('기요스미시라카와', 'Kiyosumi-S.', '清澄白河', '清澄白河', '清澄白河', 'Киёсуми-С.', 'Kiyosumi-S.', 'कियोसुमि-शि.', 'Kiyosumi-S.', 'Kiyosumi-shirakawa', 'Киёсуми-Сиракава', 'Kiyosumi-shirakawa', 'कियोसुमि-शिराकावा', 'Kiyosumi-shirakawa'),
-  monzennakacho: st('몬젠나카초', 'Monzen-N.', '門前仲町', '门前仲町', '門前仲町', 'Мондзэн-Н.', 'Monzen-N.', 'मोनज़ेन-ना.', 'Monzen-N.', 'Monzen-nakacho', 'Мондзэн-Накатё', 'Monzen-nakacho', 'मोनज़ेन-नाकाचो', 'Monzen-nakacho'),
-  tsukishima: st('츠키시마', 'Tsukishima', '月島', '月岛', '月島', 'Цукисима', 'Tsukishima', 'त्सुकिशिमा', 'Tsukishima'),
+  asakusa: st('아사쿠사', 'Asakusa', '浅草', '浅草', '淺草', 'Асакуса', 'Asakusa', 'आसाकुसा', 'Asakusa', 'อาซากูซะ'),
+  oshiage: st('오시아게', 'Oshiage', '押上', '押上', '押上', 'Осиагэ', 'Oshiage', 'ओशिआगे', 'Oshiage', 'โอชิอาเงะ', 'Oshiage (Skytree)', 'Осиагэ (Скайтри)', 'Oshiage (Skytree)', 'ओशिआगे (स्काईट्री)', 'Oshiage (Skytree)', 'โอชิอาเงะ (สกายทรี)'),
+  kinshicho: st('긴시초', 'Kinshicho', '錦糸町', '锦糸町', '錦糸町', 'Кинситё', 'Kinshicho', 'किंशिचो', 'Kinshicho', 'คินชิโจ'),
+  morishita: st('모리시타', 'Morishita', '森下', '森下', '森下', 'Морисита', 'Morishita', 'मोरिशिता', 'Morishita', 'โมริชิตะ'),
+  kiyosumishirakawa: st('기요스미시라카와', 'Kiyosumi-S.', '清澄白河', '清澄白河', '清澄白河', 'Киёсуми-С.', 'Kiyosumi-S.', 'कियोसुमि-शि.', 'Kiyosumi-S.', 'คิโยซูมิ-ชิรากาวะ', 'Kiyosumi-shirakawa', 'Киёсуми-Сиракава', 'Kiyosumi-shirakawa', 'कियोसुमि-शिराकावा', 'Kiyosumi-shirakawa'),
+  monzennakacho: st('몬젠나카초', 'Monzen-N.', '門前仲町', '门前仲町', '門前仲町', 'Мондзэн-Н.', 'Monzen-N.', 'मोनज़ेन-ना.', 'Monzen-N.', 'มนเซ็ง-นากาโจ', 'Monzen-nakacho', 'Мондзэн-Накатё', 'Monzen-nakacho', 'मोनज़ेन-नाकाचो', 'Monzen-nakacho'),
+  tsukishima: st('츠키시마', 'Tsukishima', '月島', '月岛', '月島', 'Цукисима', 'Tsukishima', 'त्सुकिशिमा', 'Tsukishima', 'สึกิชิมะ'),
 
   // Intermediate omitted stops (dots — 51 real Tokyo stations)
-  takanawagw: st('타카나와GW', 'Takanawa GW', '高輪ゲートウェイ', '高轮Gateway', '高輪Gateway', 'Таканава GW', 'Takanawa GW', 'ताकानावा गेटवे', 'Takanawa GW'),
-  osaki: st('오사키', 'Osaki', '大崎', '大崎', '大崎', 'Осаки', 'Osaki', 'ओसाकी', 'Osaki'),
-  shinokubo: st('신오쿠보', 'Shin-Okubo', '新大久保', '新大久保', '新大久保', 'Син-Окубо', 'Shin-Okubo', 'शिन-ओकुबो', 'Shin-Okubo'),
-  mejiro: st('메지로', 'Mejiro', '目白', '目白', '目白', 'Мэдзиро', 'Mejiro', 'मेजिरो', 'Mejiro'),
-  otsuka: st('오츠카', 'Otsuka', '大塚', '大冢', '大塚', 'Оцука', 'Otsuka', 'ओत्सुका', 'Otsuka'),
-  tabata: st('타바타', 'Tabata', '田端', '田端', '田端', 'Табата', 'Tabata', 'ताबाता', 'Tabata'),
-  nippori: st('닛포리', 'Nippori', '日暮里', '日暮里', '日暮里', 'Ниппори', 'Nippori', 'निप्पोरी', 'Nippori'),
-  uguisudani: st('우구이스다니', 'Uguisudani', '鶯谷', '莺谷', '鶯谷', 'Угуисудани', 'Uguisudani', 'उगुइसुदानी', 'Uguisudani'),
-  okachimachi: st('오카치마치', 'Okachimachi', '御徒町', '御徒町', '御徒町', 'Окатимати', 'Okachimachi', 'ओकाचिमाची', 'Okachimachi'),
-  gaiemmae: st('가이엔마에', 'Gaiemmae', '外苑前', '外苑前', '外苑前', 'Гаиэммаэ', 'Gaiemmae', 'गाइएम्माए', 'Gaiemmae'),
-  toranomon: st('토라노몬', 'Toranomon', '虎ノ門', '虎之门', '虎之門', 'Тораномон', 'Toranomon', 'तोरानोमोन', 'Toranomon'),
-  kyobashi: st('교바시', 'Kyobashi', '京橋', '京桥', '京橋', 'Кёбаси', 'Kyobashi', 'क्योबाशी', 'Kyobashi'),
-  mitsukoshimae: st('미츠코시마에', 'Mitsukoshimae', '三越前', '三越前', '三越前', 'Мицукосимаэ', 'Mitsukoshimae', 'मित्सुकोशिमाए', 'Mitsukoshimae'),
-  suehirocho: st('스에히로초', 'Suehirocho', '末広町', '末广町', '末廣町', 'Суэхиротё', 'Suehirocho', 'सुएहिरोचो', 'Suehirocho'),
-  uenohirokoji: st('우에노히로코지', 'Ueno-hirokoji', '上野広小路', '上野广小路', '上野廣小路', 'Уэно-хирокодзи', 'Ueno-hirokoji', 'उएनो-हिरोकोजी', 'Ueno-hirokoji'),
-  shinjukugyoemmae: st('신주쿠교엔마에', 'Shinjuku-gyoen', '新宿御苑前', '新宿御苑前', '新宿御苑前', 'Синдзюку-гёэн', 'Shinjuku-gyoen', 'शिंजुकु-ग्योएन', 'Shinjuku-gyoen'),
-  yotsuya3: st('요츠야3초메', 'Yotsuya-3', '四谷三丁目', '四谷三丁目', '四谷三丁目', 'Ёцуя-3', 'Yotsuya-3', 'योत्सुया-3', 'Yotsuya-3'),
-  awajicho: st('아와지초', 'Awajicho', '淡路町', '淡路町', '淡路町', 'Авадзитё', 'Awajicho', 'आवाजिचो', 'Awajicho'),
-  myogadani: st('묘가다니', 'Myogadani', '茗荷谷', '茗荷谷', '茗荷谷', 'Мёгадани', 'Myogadani', 'म्योगादानी', 'Myogadani'),
-  shinotsuka: st('신오츠카', 'Shin-Otsuka', '新大塚', '新大冢', '新大塚', 'Син-Оцука', 'Shin-Otsuka', 'शिन-ओत्सुका', 'Shin-Otsuka'),
-  hiroo: st('히로오', 'Hiro-o', '広尾', '广尾', '廣尾', 'Хироо', 'Hiro-o', 'हिरो-ओ', 'Hiro-o'),
-  kamiyacho: st('카미야초', 'Kamiyacho', '神谷町', '神谷町', '神谷町', 'Камиятё', 'Kamiyacho', 'कामियाचो', 'Kamiyacho'),
-  toranomonhills: st('토라노몬힐스', 'Toranomon Hills', '虎ノ門ヒルズ', '虎之门之丘', '虎之門之丘', 'Тораномон Хиллз', 'Toranomon Hills', 'तोरानोमोन हिल्स', 'Toranomon Hills'),
-  higashiginza: st('히가시긴자', 'Higashi-Ginza', '東銀座', '东银座', '東銀座', 'Хигаси-Гиндза', 'Higashi-Ginza', 'हिगाशि-गिंज़ा', 'Higashi-Ginza'),
-  tsukiji: st('츠키지', 'Tsukiji', '築地', '筑地', '築地', 'Цукидзи', 'Tsukiji', 'त्सुकिजी', 'Tsukiji'),
-  hatchobori: st('핫초보리', 'Hatchobori', '八丁堀', '八丁堀', '八丁堀', 'Хаттёбори', 'Hatchobori', 'हात्चोबोरी', 'Hatchobori'),
-  ningyocho: st('닌교초', 'Ningyocho', '人形町', '人形町', '人形町', 'Нингётё', 'Ningyocho', 'निंग्योचो', 'Ningyocho'),
-  kodemmacho: st('코덴마초', 'Kodemmacho', '小伝馬町', '小传马町', '小傳馬町', 'Кодэмматё', 'Kodemmacho', 'कोदेम्माचो', 'Kodemmacho'),
-  nakaokachimachi: st('나카오카치마치', 'Naka-Okachimachi', '仲御徒町', '仲御徒町', '仲御徒町', 'Нака-Окатимати', 'Naka-Okachimachi', 'नाका-ओकाचिमाची', 'Naka-Okachimachi'),
-  nogizaka: st('노기자카', 'Nogizaka', '乃木坂', '乃木坂', '乃木坂', 'Ногидзака', 'Nogizaka', 'नोगिज़ाका', 'Nogizaka'),
-  akasaka: st('아카사카', 'Akasaka', '赤坂', '赤坂', '赤坂', 'Акасака', 'Akasaka', 'आकासाका', 'Akasaka'),
-  nijubashimae: st('니주바시마에', 'Nijubashimae', '二重橋前', '二重桥前', '二重橋前', 'Нидзюбасимаэ', 'Nijubashimae', 'निजूबाशिमाए', 'Nijubashimae'),
-  shinochanomizu: st('신오차노미즈', 'Shin-Ochanomizu', '新御茶ノ水', '新御茶之水', '新御茶之水', 'Син-Отяномидзу', 'Shin-Ochanomizu', 'शिन-ओचानोमिज़ु', 'Shin-Ochanomizu'),
-  yushima: st('유시마', 'Yushima', '湯島', '汤岛', '湯島', 'Юсима', 'Yushima', 'युशिमा', 'Yushima'),
-  nezu: st('네즈', 'Nezu', '根津', '根津', '根津', 'Нэдзу', 'Nezu', 'नेज़ु', 'Nezu'),
-  sendagi: st('센다기', 'Sendagi', '千駄木', '千驮木', '千駄木', 'Сэндаги', 'Sendagi', 'सेंदागी', 'Sendagi'),
-  hanzomon: st('한조몬', 'Hanzomon', '半蔵門', '半藏门', '半藏門', 'Хандзомон', 'Hanzomon', 'हांज़ोमोन', 'Hanzomon'),
-  shirokanedai: st('시로카네다이', 'Shirokanedai', '白金台', '白金台', '白金台', 'Сироканэдай', 'Shirokanedai', 'शिरोकानेदाई', 'Shirokanedai'),
-  shirokanetakanawa: st('시로카네타카나와', 'Shirokane-T.', '白金高輪', '白金高轮', '白金高輪', 'Сироканэ-Т.', 'Shirokane-T.', 'शिरोकाने-ताकानावा', 'Shirokane-T.'),
-  roppongi1: st('롯폰기1초메', 'Roppongi-1', '六本木一丁目', '六本木一丁目', '六本木一丁目', 'Роппонги-1', 'Roppongi-1', 'रोप्पोंगी-1', 'Roppongi-1'),
-  todaimae: st('토다이마에', 'Todaimae', '東大前', '东大前', '東大前', 'Тодаймаэ', 'Todaimae', 'तोदाइमाए', 'Todaimae'),
-  honkomagome: st('혼코마고메', 'Hon-Komagome', '本駒込', '本驹込', '本駒込', 'Хон-Комагомэ', 'Hon-Komagome', 'होन-कोमागोमे', 'Hon-Komagome'),
-  higashiikebukuro: st('히가시이케부쿠로', 'Higashi-Ikebukuro', '東池袋', '东池袋', '東池袋', 'Хигаси-Икэбукуро', 'Higashi-Ikebukuro', 'हिगाशि-इकेबुकुरो', 'Higashi-Ikebukuro'),
-  gokokuji: st('고코쿠지', 'Gokokuji', '護国寺', '护国寺', '護國寺', 'Гококудзи', 'Gokokuji', 'गोकोकुजी', 'Gokokuji'),
-  edogawabashi: st('에도가와바시', 'Edogawabashi', '江戸川橋', '江户川桥', '江戶川橋', 'Эдогавабаси', 'Edogawabashi', 'एदोगावाबाशी', 'Edogawabashi'),
-  kojimachi: st('코지마치', 'Kojimachi', '麹町', '麹町', '麴町', 'Кодзимати', 'Kojimachi', 'कोजिमाची', 'Kojimachi'),
-  sakuradamon: st('사쿠라다몬', 'Sakuradamon', '桜田門', '樱田门', '櫻田門', 'Сакурадамон', 'Sakuradamon', 'साकुरादामोन', 'Sakuradamon'),
-  akabanebashi: st('아카바네바시', 'Akabanebashi', '赤羽橋', '赤羽桥', '赤羽橋', 'Акабанэбаси', 'Akabanebashi', 'आकाबानेबाशी', 'Akabanebashi'),
-  kokuritsukyogijo: st('국립경기장', 'Kokuritsu-K.', '国立競技場', '国立竞技场', '國立競技場', 'Кокурицу-К.', 'Kokuritsu-K.', 'कोकुरित्सु-क्योगिजो', 'Kokuritsu-K.'),
-  higashishinjuku: st('히가시신주쿠', 'Higashi-Shinjuku', '東新宿', '东新宿', '東新宿', 'Хигаси-Синдзюку', 'Higashi-Shinjuku', 'हिगाशि-शिंजुकु', 'Higashi-Shinjuku'),
-  wakamatsukawada: st('와카마츠카와다', 'Wakamatsu-K.', '若松河田', '若松河田', '若松河田', 'Вакамацу-К.', 'Wakamatsu-K.', 'वाकामात्सु-कावादा', 'Wakamatsu-K.'),
-  ushigomeyanagicho: st('우시고메야나기초', 'Ushigome-Y.', '牛込柳町', '牛込柳町', '牛込柳町', 'Усигомэ-Я.', 'Ushigome-Y.', 'उशिगोमे-यानागिचो', 'Ushigome-Y.'),
-  ushigomekagurazaka: st('우시고메카구라자카', 'Ushigome-K.', '牛込神楽坂', '牛込神乐坂', '牛込神樂坂', 'Усигомэ-К.', 'Ushigome-K.', 'उशिगोमे-कागुराज़ाका', 'Ushigome-K.'),
-  shibakoen: st('시바코엔', 'Shibakoen', '芝公園', '芝公园', '芝公園', 'Сибакоэн', 'Shibakoen', 'शिबाकोएन', 'Shibakoen'),
-  onarimon: st('오나리몬', 'Onarimon', '御成門', '御成门', '御成門', 'Онаримон', 'Onarimon', 'ओनारिमोन', 'Onarimon'),
-  uchisaiwaicho: st('우치사이와이초', 'Uchisaiwaicho', '内幸町', '内幸町', '內幸町', 'Утисайвайтё', 'Uchisaiwaicho', 'उचिसाइवाइचो', 'Uchisaiwaicho'),
-  suidobashi: st('스이도바시', 'Suidobashi', '水道橋', '水道桥', '水道橋', 'Суйдобаси', 'Suidobashi', 'सुइदोबाशी', 'Suidobashi'),
-  hakusan: st('하쿠산', 'Hakusan', '白山', '白山', '白山', 'Хакусан', 'Hakusan', 'हाकुसान', 'Hakusan'),
-  sengoku: st('센고쿠', 'Sengoku', '千石', '千石', '千石', 'Сэнгоку', 'Sengoku', 'सेनगोकु', 'Sengoku'),
-  akebonobashi: st('아케보노바시', 'Akebonobashi', '曙橋', '曙桥', '曙橋', 'Акэбонобаси', 'Akebonobashi', 'आकेबोनोबाशी', 'Akebonobashi'),
-  ogawamachi: st('오가와마치', 'Ogawamachi', '小川町', '小川町', '小川町', 'Огавамати', 'Ogawamachi', 'ओगावामाची', 'Ogawamachi'),
-  sendagaya: st('센다가야', 'Sendagaya', '千駄ケ谷', '千驮谷', '千駄谷', 'Сэндагая', 'Sendagaya', 'सेंदागाया', 'Sendagaya'),
-  shinanomachi: st('시나노마치', 'Shinanomachi', '信濃町', '信浓町', '信濃町', 'Синаномати', 'Shinanomachi', 'शिनानोमाची', 'Shinanomachi'),
+  takanawagw: st('타카나와GW', 'Takanawa GW', '高輪ゲートウェイ', '高轮Gateway', '高輪Gateway', 'Таканава GW', 'Takanawa GW', 'ताकानावा गेटवे', 'Takanawa GW', 'ทากานาวะ GW'),
+  osaki: st('오사키', 'Osaki', '大崎', '大崎', '大崎', 'Осаки', 'Osaki', 'ओसाकी', 'Osaki', 'โอซากิ'),
+  shinokubo: st('신오쿠보', 'Shin-Okubo', '新大久保', '新大久保', '新大久保', 'Син-Окубо', 'Shin-Okubo', 'शिन-ओकुबो', 'Shin-Okubo', 'ชิน-โอกุโบะ'),
+  mejiro: st('메지로', 'Mejiro', '目白', '目白', '目白', 'Мэдзиро', 'Mejiro', 'मेजिरो', 'Mejiro', 'เมจิโระ'),
+  otsuka: st('오츠카', 'Otsuka', '大塚', '大冢', '大塚', 'Оцука', 'Otsuka', 'ओत्सुका', 'Otsuka', 'โอตสึกะ'),
+  tabata: st('타바타', 'Tabata', '田端', '田端', '田端', 'Табата', 'Tabata', 'ताबाता', 'Tabata', 'ทาบาตะ'),
+  nippori: st('닛포리', 'Nippori', '日暮里', '日暮里', '日暮里', 'Ниппори', 'Nippori', 'निप्पोरी', 'Nippori', 'นิปโปริ'),
+  uguisudani: st('우구이스다니', 'Uguisudani', '鶯谷', '莺谷', '鶯谷', 'Угуисудани', 'Uguisudani', 'उगुइसुदानी', 'Uguisudani', 'อูงูอิซูดานิ'),
+  okachimachi: st('오카치마치', 'Okachimachi', '御徒町', '御徒町', '御徒町', 'Окатимати', 'Okachimachi', 'ओकाचिमाची', 'Okachimachi', 'โอกาจิมาจิ'),
+  gaiemmae: st('가이엔마에', 'Gaiemmae', '外苑前', '外苑前', '外苑前', 'Гаиэммаэ', 'Gaiemmae', 'गाइएम्माए', 'Gaiemmae', 'ไกเอ็มมาเอะ'),
+  toranomon: st('토라노몬', 'Toranomon', '虎ノ門', '虎之门', '虎之門', 'Тораномон', 'Toranomon', 'तोरानोमोन', 'Toranomon', 'โทราโนมง'),
+  kyobashi: st('교바시', 'Kyobashi', '京橋', '京桥', '京橋', 'Кёбаси', 'Kyobashi', 'क्योबाशी', 'Kyobashi', 'เคียวบาชิ'),
+  mitsukoshimae: st('미츠코시마에', 'Mitsukoshimae', '三越前', '三越前', '三越前', 'Мицукосимаэ', 'Mitsukoshimae', 'मित्सुकोशिमाए', 'Mitsukoshimae', 'มิตสึโกชิมาเอะ'),
+  suehirocho: st('스에히로초', 'Suehirocho', '末広町', '末广町', '末廣町', 'Суэхиротё', 'Suehirocho', 'सुएहिरोचो', 'Suehirocho', 'ซูเอฮิโรโจ'),
+  uenohirokoji: st('우에노히로코지', 'Ueno-hirokoji', '上野広小路', '上野广小路', '上野廣小路', 'Уэно-хирокодзи', 'Ueno-hirokoji', 'उएनो-हिरोकोजी', 'Ueno-hirokoji', 'อูเอโนะ-ฮิโรโกจิ'),
+  shinjukugyoemmae: st('신주쿠교엔마에', 'Shinjuku-gyoen', '新宿御苑前', '新宿御苑前', '新宿御苑前', 'Синдзюку-гёэн', 'Shinjuku-gyoen', 'शिंजुकु-ग्योएन', 'Shinjuku-gyoen', 'ชินจูกุ-เกียวเอ็ง'),
+  yotsuya3: st('요츠야3초메', 'Yotsuya-3', '四谷三丁目', '四谷三丁目', '四谷三丁目', 'Ёцуя-3', 'Yotsuya-3', 'योत्सुया-3', 'Yotsuya-3', 'โยตสึยะ-3'),
+  awajicho: st('아와지초', 'Awajicho', '淡路町', '淡路町', '淡路町', 'Авадзитё', 'Awajicho', 'आवाजिचो', 'Awajicho', 'อาวาจิโจ'),
+  myogadani: st('묘가다니', 'Myogadani', '茗荷谷', '茗荷谷', '茗荷谷', 'Мёгадани', 'Myogadani', 'म्योगादानी', 'Myogadani', 'เมียวงาดานิ'),
+  shinotsuka: st('신오츠카', 'Shin-Otsuka', '新大塚', '新大冢', '新大塚', 'Син-Оцука', 'Shin-Otsuka', 'शिन-ओत्सुका', 'Shin-Otsuka', 'ชิน-โอตสึกะ'),
+  hiroo: st('히로오', 'Hiro-o', '広尾', '广尾', '廣尾', 'Хироо', 'Hiro-o', 'हिरो-ओ', 'Hiro-o', 'ฮิโระโอะ'),
+  kamiyacho: st('카미야초', 'Kamiyacho', '神谷町', '神谷町', '神谷町', 'Камиятё', 'Kamiyacho', 'कामियाचो', 'Kamiyacho', 'คามิยาโจ'),
+  toranomonhills: st('토라노몬힐스', 'Toranomon Hills', '虎ノ門ヒルズ', '虎之门之丘', '虎之門之丘', 'Тораномон Хиллз', 'Toranomon Hills', 'तोरानोमोन हिल्स', 'Toranomon Hills', 'โทราโนมงฮิลส์'),
+  higashiginza: st('히가시긴자', 'Higashi-Ginza', '東銀座', '东银座', '東銀座', 'Хигаси-Гиндза', 'Higashi-Ginza', 'हिगाशि-गिंज़ा', 'Higashi-Ginza', 'ฮิงาชิ-กินซะ'),
+  tsukiji: st('츠키지', 'Tsukiji', '築地', '筑地', '築地', 'Цукидзи', 'Tsukiji', 'त्सुकिजी', 'Tsukiji', 'สึกิจิ'),
+  hatchobori: st('핫초보리', 'Hatchobori', '八丁堀', '八丁堀', '八丁堀', 'Хаттёбори', 'Hatchobori', 'हात्चोबोरी', 'Hatchobori', 'ฮัตโจโบริ'),
+  ningyocho: st('닌교초', 'Ningyocho', '人形町', '人形町', '人形町', 'Нингётё', 'Ningyocho', 'निंग्योचो', 'Ningyocho', 'นิงเงียวโจ'),
+  kodemmacho: st('코덴마초', 'Kodemmacho', '小伝馬町', '小传马町', '小傳馬町', 'Кодэмматё', 'Kodemmacho', 'कोदेम्माचो', 'Kodemmacho', 'โคเด็มมาโจ'),
+  nakaokachimachi: st('나카오카치마치', 'Naka-Okachimachi', '仲御徒町', '仲御徒町', '仲御徒町', 'Нака-Окатимати', 'Naka-Okachimachi', 'नाका-ओकाचिमाची', 'Naka-Okachimachi', 'นากะ-โอกาจิมาจิ'),
+  nogizaka: st('노기자카', 'Nogizaka', '乃木坂', '乃木坂', '乃木坂', 'Ногидзака', 'Nogizaka', 'नोगिज़ाका', 'Nogizaka', 'โนงิซากะ'),
+  akasaka: st('아카사카', 'Akasaka', '赤坂', '赤坂', '赤坂', 'Акасака', 'Akasaka', 'आकासाका', 'Akasaka', 'อากาซากะ'),
+  nijubashimae: st('니주바시마에', 'Nijubashimae', '二重橋前', '二重桥前', '二重橋前', 'Нидзюбасимаэ', 'Nijubashimae', 'निजूबाशिमाए', 'Nijubashimae', 'นิจูบาชิมาเอะ'),
+  shinochanomizu: st('신오차노미즈', 'Shin-Ochanomizu', '新御茶ノ水', '新御茶之水', '新御茶之水', 'Син-Отяномидзу', 'Shin-Ochanomizu', 'शिन-ओचानोमिज़ु', 'Shin-Ochanomizu', 'ชิน-โอจาโนมิซุ'),
+  yushima: st('유시마', 'Yushima', '湯島', '汤岛', '湯島', 'Юсима', 'Yushima', 'युशिमा', 'Yushima', 'ยูชิมะ'),
+  nezu: st('네즈', 'Nezu', '根津', '根津', '根津', 'Нэдзу', 'Nezu', 'नेज़ु', 'Nezu', 'เนซุ'),
+  sendagi: st('센다기', 'Sendagi', '千駄木', '千驮木', '千駄木', 'Сэндаги', 'Sendagi', 'सेंदागी', 'Sendagi', 'เซ็นดางิ'),
+  hanzomon: st('한조몬', 'Hanzomon', '半蔵門', '半藏门', '半藏門', 'Хандзомон', 'Hanzomon', 'हांज़ोमोन', 'Hanzomon', 'ฮันโซมง'),
+  shirokanedai: st('시로카네다이', 'Shirokanedai', '白金台', '白金台', '白金台', 'Сироканэдай', 'Shirokanedai', 'शिरोकानेदाई', 'Shirokanedai', 'ชิโรกาเนได'),
+  shirokanetakanawa: st('시로카네타카나와', 'Shirokane-T.', '白金高輪', '白金高轮', '白金高輪', 'Сироканэ-Т.', 'Shirokane-T.', 'शिरोकाने-ताकानावा', 'Shirokane-T.', 'ชิโรกาเนะ-ทากานาวะ'),
+  roppongi1: st('롯폰기1초메', 'Roppongi-1', '六本木一丁目', '六本木一丁目', '六本木一丁目', 'Роппонги-1', 'Roppongi-1', 'रोप्पोंगी-1', 'Roppongi-1', 'รปปงงิ-1'),
+  todaimae: st('토다이마에', 'Todaimae', '東大前', '东大前', '東大前', 'Тодаймаэ', 'Todaimae', 'तोदाइमाए', 'Todaimae', 'โทไดมาเอะ'),
+  honkomagome: st('혼코마고메', 'Hon-Komagome', '本駒込', '本驹込', '本駒込', 'Хон-Комагомэ', 'Hon-Komagome', 'होन-कोमागोमे', 'Hon-Komagome', 'ฮนโคมาโงเมะ'),
+  higashiikebukuro: st('히가시이케부쿠로', 'Higashi-Ikebukuro', '東池袋', '东池袋', '東池袋', 'Хигаси-Икэбукуро', 'Higashi-Ikebukuro', 'हिगाशि-इकेबुकुरो', 'Higashi-Ikebukuro', 'ฮิงาชิ-อิเกบูกูโระ'),
+  gokokuji: st('고코쿠지', 'Gokokuji', '護国寺', '护国寺', '護國寺', 'Гококудзи', 'Gokokuji', 'गोकोकुजी', 'Gokokuji', 'โงโกกุจิ'),
+  edogawabashi: st('에도가와바시', 'Edogawabashi', '江戸川橋', '江户川桥', '江戶川橋', 'Эдогавабаси', 'Edogawabashi', 'एदोगावाबाशी', 'Edogawabashi', 'เอโดงาวาบาชิ'),
+  kojimachi: st('코지마치', 'Kojimachi', '麹町', '麹町', '麴町', 'Кодзимати', 'Kojimachi', 'कोजिमाची', 'Kojimachi', 'โคจิมาจิ'),
+  sakuradamon: st('사쿠라다몬', 'Sakuradamon', '桜田門', '樱田门', '櫻田門', 'Сакурадамон', 'Sakuradamon', 'साकुरादामोन', 'Sakuradamon', 'ซากูราดามง'),
+  akabanebashi: st('아카바네바시', 'Akabanebashi', '赤羽橋', '赤羽桥', '赤羽橋', 'Акабанэбаси', 'Akabanebashi', 'आकाबानेबाशी', 'Akabanebashi', 'อากาบาเนบาชิ'),
+  kokuritsukyogijo: st('국립경기장', 'Kokuritsu-K.', '国立競技場', '国立竞技场', '國立競技場', 'Кокурицу-К.', 'Kokuritsu-K.', 'कोकुरित्सु-क्योगिजो', 'Kokuritsu-K.', 'สนามกีฬาแห่งชาติ'),
+  higashishinjuku: st('히가시신주쿠', 'Higashi-Shinjuku', '東新宿', '东新宿', '東新宿', 'Хигаси-Синдзюку', 'Higashi-Shinjuku', 'हिगाशि-शिंजुकु', 'Higashi-Shinjuku', 'ฮิงาชิ-ชินจูกุ'),
+  wakamatsukawada: st('와카마츠카와다', 'Wakamatsu-K.', '若松河田', '若松河田', '若松河田', 'Вакамацу-К.', 'Wakamatsu-K.', 'वाकामात्सु-कावादा', 'Wakamatsu-K.', 'วากามัตสึ-คาวาดะ'),
+  ushigomeyanagicho: st('우시고메야나기초', 'Ushigome-Y.', '牛込柳町', '牛込柳町', '牛込柳町', 'Усигомэ-Я.', 'Ushigome-Y.', 'उशिगोमे-यानागिचो', 'Ushigome-Y.', 'อูชิโงเมะ-ยานางิโจ'),
+  ushigomekagurazaka: st('우시고메카구라자카', 'Ushigome-K.', '牛込神楽坂', '牛込神乐坂', '牛込神樂坂', 'Усигомэ-К.', 'Ushigome-K.', 'उशिगोमे-कागुराज़ाका', 'Ushigome-K.', 'อูชิโงเมะ-คางูราซากะ'),
+  shibakoen: st('시바코엔', 'Shibakoen', '芝公園', '芝公园', '芝公園', 'Сибакоэн', 'Shibakoen', 'शिबाकोएन', 'Shibakoen', 'ชิบาโกเอ็ง'),
+  onarimon: st('오나리몬', 'Onarimon', '御成門', '御成门', '御成門', 'Онаримон', 'Onarimon', 'ओनारिमोन', 'Onarimon', 'โอนาริมง'),
+  uchisaiwaicho: st('우치사이와이초', 'Uchisaiwaicho', '内幸町', '内幸町', '內幸町', 'Утисайвайтё', 'Uchisaiwaicho', 'उचिसाइवाइचो', 'Uchisaiwaicho', 'อูจิไซวาอิโจ'),
+  suidobashi: st('스이도바시', 'Suidobashi', '水道橋', '水道桥', '水道橋', 'Суйдобаси', 'Suidobashi', 'सुइदोबाशी', 'Suidobashi', 'ซุยโดบาชิ'),
+  hakusan: st('하쿠산', 'Hakusan', '白山', '白山', '白山', 'Хакусан', 'Hakusan', 'हाकुसान', 'Hakusan', 'ฮากูซัง'),
+  sengoku: st('센고쿠', 'Sengoku', '千石', '千石', '千石', 'Сэнгоку', 'Sengoku', 'सेनगोकु', 'Sengoku', 'เซ็งโงกุ'),
+  akebonobashi: st('아케보노바시', 'Akebonobashi', '曙橋', '曙桥', '曙橋', 'Акэбонобаси', 'Akebonobashi', 'आकेबोनोबाशी', 'Akebonobashi', 'อาเกโบโนบาชิ'),
+  ogawamachi: st('오가와마치', 'Ogawamachi', '小川町', '小川町', '小川町', 'Огавамати', 'Ogawamachi', 'ओगावामाची', 'Ogawamachi', 'โองาวามาจิ'),
+  sendagaya: st('센다가야', 'Sendagaya', '千駄ケ谷', '千驮谷', '千駄谷', 'Сэндагая', 'Sendagaya', 'सेंदागाया', 'Sendagaya', 'เซ็นดางายะ'),
+  shinanomachi: st('시나노마치', 'Shinanomachi', '信濃町', '信浓町', '信濃町', 'Синаномати', 'Shinanomachi', 'शिनानोमाची', 'Shinanomachi', 'ชินาโนมาจิ'),
   // East Tokyo intermediate stops
-  inaricho: st('이나리초', 'Inaricho', '稲荷町', '稻荷町', '稻荷町', 'Инаритё', 'Inaricho', 'इनारिचो', 'Inaricho'),
-  tawaramachi: st('타와라마치', 'Tawaramachi', '田原町', '田原町', '田原町', 'Таварамати', 'Tawaramachi', 'तावारामाची', 'Tawaramachi'),
-  takanawadai: st('타카나와다이', 'Takanawadai', '高輪台', '高轮台', '高輪台', 'Таканавадай', 'Takanawadai', 'ताकानावादाई', 'Takanawadai'),
-  sengakuji: st('센가쿠지', 'Sengakuji', '泉岳寺', '泉岳寺', '泉岳寺', 'Сэнгакудзи', 'Sengakuji', 'सेनगाकुजी', 'Sengakuji'),
-  takaracho: st('타카라초', 'Takaracho', '宝町', '宝町', '寶町', 'Такаратё', 'Takaracho', 'ताकाराचो', 'Takaracho'),
-  higashinihombashi: st('히가시니혼바시', 'Higashi-Nihombashi', '東日本橋', '东日本桥', '東日本橋', 'Хигаси-Нихомбаси', 'Higashi-Nihombashi', 'हिगाशि-निहोनबाशी', 'Higashi-Nihombashi'),
-  asakusabashi: st('아사쿠사바시', 'Asakusabashi', '浅草橋', '浅草桥', '淺草橋', 'Асакусабаси', 'Asakusabashi', 'आसाकुसाबाशी', 'Asakusabashi'),
-  kuramae: st('쿠라마에', 'Kuramae', '蔵前', '藏前', '藏前', 'Курамаэ', 'Kuramae', 'कुरामाए', 'Kuramae'),
-  honjoazumabashi: st('혼조아즈마바시', 'Honjo-Azumabashi', '本所吾妻橋', '本所吾妻桥', '本所吾妻橋', 'Хондзё-Адзумабаси', 'Honjo-Azumabashi', 'होनजो-अज़ुमाबाशी', 'Honjo-Azumabashi'),
-  waseda: st('와세다', 'Waseda', '早稲田', '早稻田', '早稻田', 'Васэда', 'Waseda', 'वासेदा', 'Waseda'),
-  kagurazaka: st('카구라자카', 'Kagurazaka', '神楽坂', '神乐坂', '神樂坂', 'Кагурадзака', 'Kagurazaka', 'कागुराज़ाका', 'Kagurazaka'),
-  takebashi: st('타케바시', 'Takebashi', '竹橋', '竹桥', '竹橋', 'Такэбаси', 'Takebashi', 'ताकेबाशी', 'Takebashi'),
-  suitengumae: st('스이텐구마에', 'Suitengumae', '水天宮前', '水天宫前', '水天宮前', 'Суйтэнгумаэ', 'Suitengumae', 'सुइतेंगुमाए', 'Suitengumae'),
-  sumiyoshi: st('스미요시', 'Sumiyoshi', '住吉', '住吉', '住吉', 'Сумиёси', 'Sumiyoshi', 'सुमियोशी', 'Sumiyoshi'),
-  ryogoku: st('료고쿠', 'Ryogoku', '両国', '两国', '兩國', 'Рёгоку', 'Ryogoku', 'र्योगोकु', 'Ryogoku'),
-  bakuroyokoyama: st('바쿠로요코야마', 'Bakuro-Yokoyama', '馬喰横山', '马喰横山', '馬喰橫山', 'Бакуро-Ёкояма', 'Bakuro-Yokoyama', 'बाकुरो-योकोयामा', 'Bakuro-Yokoyama'),
-  hamacho: st('하마초', 'Hamacho', '浜町', '滨町', '濱町', 'Хаматё', 'Hamacho', 'हामाचो', 'Hamacho'),
-  shiodome: st('시오도메', 'Shiodome', '汐留', '汐留', '汐留', 'Сиодомэ', 'Shiodome', 'शिओदोमे', 'Shiodome'),
-  tsukijishijo: st('츠키지시조', 'Tsukijishijo', '築地市場', '筑地市场', '築地市場', 'Цукидзисидзё', 'Tsukijishijo', 'त्सुकिजिशिजो', 'Tsukijishijo'),
-  kachidoki: st('카치도키', 'Kachidoki', '勝どき', '胜哄', '勝鬨', 'Катидоки', 'Kachidoki', 'काचिदोकी', 'Kachidoki'),
-  shinokachimachi: st('신오카치마치', 'Shin-Okachimachi', '新御徒町', '新御徒町', '新御徒町', 'Син-Окатимати', 'Shin-Okachimachi', 'शिन-ओकाचिमाची', 'Shin-Okachimachi'),
-  ginza1: st('긴자1초메', 'Ginza-1', '銀座一丁目', '银座一丁目', '銀座一丁目', 'Гиндза-1', 'Ginza-1', 'गिंज़ा-1', 'Ginza-1'),
-  shintomicho: st('신토미초', 'Shintomicho', '新富町', '新富町', '新富町', 'Синтомитё', 'Shintomicho', 'शिंतोमिचो', 'Shintomicho'),
+  inaricho: st('이나리초', 'Inaricho', '稲荷町', '稻荷町', '稻荷町', 'Инаритё', 'Inaricho', 'इनारिचो', 'Inaricho', 'อินาริโจ'),
+  tawaramachi: st('타와라마치', 'Tawaramachi', '田原町', '田原町', '田原町', 'Таварамати', 'Tawaramachi', 'तावारामाची', 'Tawaramachi', 'ทาวารามาจิ'),
+  takanawadai: st('타카나와다이', 'Takanawadai', '高輪台', '高轮台', '高輪台', 'Таканавадай', 'Takanawadai', 'ताकानावादाई', 'Takanawadai', 'ทากานาวาได'),
+  sengakuji: st('센가쿠지', 'Sengakuji', '泉岳寺', '泉岳寺', '泉岳寺', 'Сэнгакудзи', 'Sengakuji', 'सेनगाकुजी', 'Sengakuji', 'เซ็งงากุจิ'),
+  takaracho: st('타카라초', 'Takaracho', '宝町', '宝町', '寶町', 'Такаратё', 'Takaracho', 'ताकाराचो', 'Takaracho', 'ทาการาโจ'),
+  higashinihombashi: st('히가시니혼바시', 'Higashi-Nihombashi', '東日本橋', '东日本桥', '東日本橋', 'Хигаси-Нихомбаси', 'Higashi-Nihombashi', 'हिगाशि-निहोनबाशी', 'Higashi-Nihombashi', 'ฮิงาชิ-นิฮมบาชิ'),
+  asakusabashi: st('아사쿠사바시', 'Asakusabashi', '浅草橋', '浅草桥', '淺草橋', 'Асакусабаси', 'Asakusabashi', 'आसाकुसाबाशी', 'Asakusabashi', 'อาซากูซาบาชิ'),
+  kuramae: st('쿠라마에', 'Kuramae', '蔵前', '藏前', '藏前', 'Курамаэ', 'Kuramae', 'कुरामाए', 'Kuramae', 'คูรามาเอะ'),
+  honjoazumabashi: st('혼조아즈마바시', 'Honjo-Azumabashi', '本所吾妻橋', '本所吾妻桥', '本所吾妻橋', 'Хондзё-Адзумабаси', 'Honjo-Azumabashi', 'होनजो-अज़ुमाबाशी', 'Honjo-Azumabashi', 'ฮนโจ-อาซูมาบาชิ'),
+  waseda: st('와세다', 'Waseda', '早稲田', '早稻田', '早稻田', 'Васэда', 'Waseda', 'वासेदा', 'Waseda', 'วาเซดะ'),
+  kagurazaka: st('카구라자카', 'Kagurazaka', '神楽坂', '神乐坂', '神樂坂', 'Кагурадзака', 'Kagurazaka', 'कागुराज़ाका', 'Kagurazaka', 'คางูราซากะ'),
+  takebashi: st('타케바시', 'Takebashi', '竹橋', '竹桥', '竹橋', 'Такэбаси', 'Takebashi', 'ताकेबाशी', 'Takebashi', 'ทาเกบาชิ'),
+  suitengumae: st('스이텐구마에', 'Suitengumae', '水天宮前', '水天宫前', '水天宮前', 'Суйтэнгумаэ', 'Suitengumae', 'सुइतेंगुमाए', 'Suitengumae', 'ซุยเท็งงูมาเอะ'),
+  sumiyoshi: st('스미요시', 'Sumiyoshi', '住吉', '住吉', '住吉', 'Сумиёси', 'Sumiyoshi', 'सुमियोशी', 'Sumiyoshi', 'ซูมิโยชิ'),
+  ryogoku: st('료고쿠', 'Ryogoku', '両国', '两国', '兩國', 'Рёгоку', 'Ryogoku', 'र्योगोकु', 'Ryogoku', 'เรียวโงกุ'),
+  bakuroyokoyama: st('바쿠로요코야마', 'Bakuro-Yokoyama', '馬喰横山', '马喰横山', '馬喰橫山', 'Бакуро-Ёкояма', 'Bakuro-Yokoyama', 'बाकुरो-योकोयामा', 'Bakuro-Yokoyama', 'บากูโระ-โยโกยามะ'),
+  hamacho: st('하마초', 'Hamacho', '浜町', '滨町', '濱町', 'Хаматё', 'Hamacho', 'हामाचो', 'Hamacho', 'ฮามาโจ'),
+  shiodome: st('시오도메', 'Shiodome', '汐留', '汐留', '汐留', 'Сиодомэ', 'Shiodome', 'शिओदोमे', 'Shiodome', 'ชิโอโดเมะ'),
+  tsukijishijo: st('츠키지시조', 'Tsukijishijo', '築地市場', '筑地市场', '築地市場', 'Цукидзисидзё', 'Tsukijishijo', 'त्सुकिजिशिजो', 'Tsukijishijo', 'สึกิจิชิโจ'),
+  kachidoki: st('카치도키', 'Kachidoki', '勝どき', '胜哄', '勝鬨', 'Катидоки', 'Kachidoki', 'काचिदोकी', 'Kachidoki', 'คาจิโดกิ'),
+  shinokachimachi: st('신오카치마치', 'Shin-Okachimachi', '新御徒町', '新御徒町', '新御徒町', 'Син-Окатимати', 'Shin-Okachimachi', 'शिन-ओकाचिमाची', 'Shin-Okachimachi', 'ชิน-โอกาจิมาจิ'),
+  ginza1: st('긴자1초메', 'Ginza-1', '銀座一丁目', '银座一丁目', '銀座一丁目', 'Гиндза-1', 'Ginza-1', 'गिंज़ा-1', 'Ginza-1', 'กินซะ-1'),
+  shintomicho: st('신토미초', 'Shintomicho', '新富町', '新富町', '新富町', 'Синтомитё', 'Shintomicho', 'शिंतोमिचो', 'Shintomicho', 'ชินโตมิโจ'),
   // Tokyo Bay coastal loop (playable + intermediate stops)
-  toyosu: st('토요스', 'Toyosu', '豊洲', '丰洲', '豐洲', 'Тоёсу', 'Toyosu', 'तोयोसु', 'Toyosu'),
-  odaiba: st('오다이바', 'Odaiba', 'お台場', '台场', '台場', 'Одайба', 'Odaiba', 'ओदाइबा', 'Odaiba', 'Odaiba / Tokyo Teleport', 'Одайба / Токио Телепорт', 'Odaiba / Tokyo Teleport', 'ओदाइबा / टोक्यो टेलीपोर्ट', 'Odaiba / Tokyo Teleport'),
-  ariake: st('아리아케', 'Ariake', '有明', '有明', '有明', 'Ариакэ', 'Ariake', 'आरिआके', 'Ariake', 'Ariake / Int’l Exhibition', 'Ариакэ / Международная выставка', 'Ariake / Internationales Messezentrum', 'आरिआके / अंतरराष्ट्रीय प्रदर्शनी केंद्र', 'Ariake / Centro Internacional de Exposiciones'),
-  takeshiba: st('타케시바', 'Takeshiba', '竹芝', '竹芝', '竹芝', 'Такэсиба', 'Takeshiba', 'ताकेशिबा', 'Takeshiba'),
-  hinode: st('히노데', 'Hinode', '日の出', '日之出', '日之出', 'Хинодэ', 'Hinode', 'हिनोदे', 'Hinode'),
-  shibaurafuto: st('시바우라부두', 'Shibaura-futo', '芝浦ふ頭', '芝浦埠头', '芝浦埠頭', 'Сибаура-футо', 'Shibaura-futo', 'शिबाउरा-फ़ुतो', 'Shibaura-futo'),
-  daiba: st('다이바', 'Daiba', '台場', '台场', '台場', 'Дайба', 'Daiba', 'दाइबा', 'Daiba'),
-  telecomcenter: st('텔레콤센터', 'Telecom Center', 'テレコムセンター', '电信中心', '電信中心', 'Телеком-центр', 'Telecom Center', 'टेलीकॉम सेंटर', 'Telecom Center'),
-  aomi: st('아오미', 'Aomi', '青海', '青海', '青海', 'Аоми', 'Aomi', 'आओमी', 'Aomi'),
-  tokyobigsight: st('도쿄빅사이트', 'Tokyo Big Sight', '東京ビッグサイト', '东京国际展示场', '東京國際展示場', 'Токио Биг Сайт', 'Tokyo Big Sight', 'टोक्यो बिग साइट', 'Tokyo Big Sight'),
-  shijomae: st('시조마에', 'Shijomae', '市場前', '市场前', '市場前', 'Сидзёмаэ', 'Shijomae', 'शिजोमाए', 'Shijomae'),
-  shintoyosu: st('신토요스', 'Shin-Toyosu', '新豊洲', '新丰洲', '新豐洲', 'Син-Тоёсу', 'Shin-Toyosu', 'शिन-तोयोसु', 'Shin-Toyosu'),
-  oimachi: st('오이마치', 'Oimachi', '大井町', '大井町', '大井町', 'Оимати', 'Oimachi', 'ओइमाची', 'Oimachi'),
-  shinagawaseaside: st('시나가와시사이드', 'Shinagawa Seaside', '品川シーサイド', '品川海滨', '品川海濱', 'Синагава-Сисайд', 'Shinagawa Seaside', 'शिनागावा सीसाइड', 'Shinagawa Seaside'),
-  tennozu: st('텐노즈아일', 'Tennozu Isle', '天王洲アイル', '天王洲岛', '天王洲島', 'Тэннодзу Айл', 'Tennozu Isle', 'तेन्नोज़ु आइल', 'Tennozu Isle'),
+  toyosu: st('토요스', 'Toyosu', '豊洲', '丰洲', '豐洲', 'Тоёсу', 'Toyosu', 'तोयोसु', 'Toyosu', 'โทโยซุ'),
+  odaiba: st('오다이바', 'Odaiba', 'お台場', '台场', '台場', 'Одайба', 'Odaiba', 'ओदाइबा', 'Odaiba', 'โอไดบะ', 'Odaiba / Tokyo Teleport', 'Одайба / Токио Телепорт', 'Odaiba / Tokyo Teleport', 'ओदाइबा / टोक्यो टेलीपोर्ट', 'Odaiba / Tokyo Teleport', 'โอไดบะ / โตเกียวเทเลพอร์ต'),
+  ariake: st('아리아케', 'Ariake', '有明', '有明', '有明', 'Ариакэ', 'Ariake', 'आरिआके', 'Ariake', 'อาริอาเกะ', 'Ariake / Int’l Exhibition', 'Ариакэ / Международная выставка', 'Ariake / Internationales Messezentrum', 'आरिआके / अंतरराष्ट्रीय प्रदर्शनी केंद्र', 'Ariake / Centro Internacional de Exposiciones', 'อาริอาเกะ / ศูนย์นิทรรศการนานาชาติ'),
+  takeshiba: st('타케시바', 'Takeshiba', '竹芝', '竹芝', '竹芝', 'Такэсиба', 'Takeshiba', 'ताकेशिबा', 'Takeshiba', 'ทาเกชิบะ'),
+  hinode: st('히노데', 'Hinode', '日の出', '日之出', '日之出', 'Хинодэ', 'Hinode', 'हिनोदे', 'Hinode', 'ฮิโนเดะ'),
+  shibaurafuto: st('시바우라부두', 'Shibaura-futo', '芝浦ふ頭', '芝浦埠头', '芝浦埠頭', 'Сибаура-футо', 'Shibaura-futo', 'शिबाउरा-फ़ुतो', 'Shibaura-futo', 'ชิบาอูระ-ฟูโต'),
+  daiba: st('다이바', 'Daiba', '台場', '台场', '台場', 'Дайба', 'Daiba', 'दाइबा', 'Daiba', 'ไดบะ'),
+  telecomcenter: st('텔레콤센터', 'Telecom Center', 'テレコムセンター', '电信中心', '電信中心', 'Телеком-центр', 'Telecom Center', 'टेलीकॉम सेंटर', 'Telecom Center', 'เทเลคอมเซ็นเตอร์'),
+  aomi: st('아오미', 'Aomi', '青海', '青海', '青海', 'Аоми', 'Aomi', 'आओमी', 'Aomi', 'อาโอมิ'),
+  tokyobigsight: st('도쿄빅사이트', 'Tokyo Big Sight', '東京ビッグサイト', '东京国际展示场', '東京國際展示場', 'Токио Биг Сайт', 'Tokyo Big Sight', 'टोक्यो बिग साइट', 'Tokyo Big Sight', 'โตเกียวบิ๊กไซต์'),
+  shijomae: st('시조마에', 'Shijomae', '市場前', '市场前', '市場前', 'Сидзёмаэ', 'Shijomae', 'शिजोमाए', 'Shijomae', 'ชิโจมาเอะ'),
+  shintoyosu: st('신토요스', 'Shin-Toyosu', '新豊洲', '新丰洲', '新豐洲', 'Син-Тоёсу', 'Shin-Toyosu', 'शिन-तोयोसु', 'Shin-Toyosu', 'ชิน-โทโยซุ'),
+  oimachi: st('오이마치', 'Oimachi', '大井町', '大井町', '大井町', 'Оимати', 'Oimachi', 'ओइमाची', 'Oimachi', 'โออิมาจิ'),
+  shinagawaseaside: st('시나가와시사이드', 'Shinagawa Seaside', '品川シーサイド', '品川海滨', '品川海濱', 'Синагава-Сисайд', 'Shinagawa Seaside', 'शिनागावा सीसाइड', 'Shinagawa Seaside', 'ชินางาวะซีไซด์'),
+  tennozu: st('텐노즈아일', 'Tennozu Isle', '天王洲アイル', '天王洲岛', '天王洲島', 'Тэннодзу Айл', 'Tennozu Isle', 'तेन्नोज़ु आइल', 'Tennozu Isle', 'เท็นโนซุไอล์'),
 };
 
 type CardEntry = LocalizedText<{ title: string; text: string }>;
@@ -472,7 +499,8 @@ const card = (
   ru: [string, string],
   de: [string, string],
   hi: [string, string],
-  es: [string, string]
+  es: [string, string],
+  th: [string, string]
 ): CardEntry => ({
   ko: { title: ko[0], text: ko[1] },
   en: { title: en[0], text: en[1] },
@@ -483,6 +511,7 @@ const card = (
   de: { title: de[0], text: de[1] },
   hi: { title: hi[0], text: hi[1] },
   es: { title: es[0], text: es[1] },
+  th: { title: th[0], text: th[1] },
 });
 
 export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
@@ -495,7 +524,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Экспресс Золотой недели', 'Получите ещё один расчёт выручки.'],
     ['Golden-Week-Sonderverkehr', 'Erhalte eine zusätzliche Fahrgeldabrechnung.'],
     ['गोल्डन वीक विशेष सेवा', 'भाड़ा निपटान एक बार और पाएँ।'],
-    ['Expreso de la Golden Week', 'Cobra de inmediato una liquidación de tarifas adicional.']
+    ['Expreso de la Golden Week', 'Cobra de inmediato una liquidación de tarifas adicional.'],
+    ['ขบวนพิเศษช่วงโกลเดนวีก', 'รับรายได้ค่าโดยสารเพิ่มอีก 1 รอบทันที']
   ),
   't-news-2': card(
     ['오다이바 불꽃축제', '오다이바로 간다. 운영사가 있으면 사용료를 낸다'],
@@ -506,7 +536,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Фейерверк на Одайбе', 'Отправляйтесь на Одайбу. Если у станции есть владелец, заплатите аренду.'],
     ['Feuerwerksfest in Odaiba', 'Fahre nach Odaiba. Gehört die Station einem anderen Betreiber, zahle die Nutzungsgebühr.'],
     ['ओदाइबा आतिशबाज़ी उत्सव', 'ओदाइबा जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो किराया दें।'],
-    ['Festival de fuegos artificiales de Odaiba', 'Avanza hasta Odaiba. Si tiene operador, paga la tarifa.']
+    ['Festival de fuegos artificiales de Odaiba', 'Avanza hasta Odaiba. Si tiene operador, paga la tarifa.'],
+    ['เทศกาลดอกไม้ไฟโอไดบะ', 'ไปที่สถานีโอไดบะ หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี']
   ),
   't-news-3': card(
     ['아사쿠사 산자마츠리', '아사쿠사로 간다. 운영사가 있으면 사용료를 낸다'],
@@ -517,7 +548,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Сандзя-мацури в Асакусе', 'Отправляйтесь в Асакусу. Если у станции есть владелец, заплатите аренду.'],
     ['Sanja Matsuri in Asakusa', 'Fahre nach Asakusa. Gehört die Station einem anderen Betreiber, zahle die Nutzungsgebühr.'],
     ['आसाकुसा का सांजा मात्सुरी', 'आसाकुसा जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो किराया दें।'],
-    ['Festival Sanja Matsuri en Asakusa', 'Avanza hasta Asakusa. Si tiene operador, paga la tarifa.']
+    ['Festival Sanja Matsuri en Asakusa', 'Avanza hasta Asakusa. Si tiene operador, paga la tarifa.'],
+    ['เทศกาลซันจะมัตสึริที่อาซากูซะ', 'ไปที่สถานีอาซากูซะ หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี']
   ),
   't-news-4': card(
     ['야마노테 출근 대란', '가장 가까운 환승 허브로 간다. 운영사가 있으면 사용료 2배'],
@@ -528,7 +560,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Час пик на Яманотэ', 'Перейдите к ближайшему пересадочному узлу. Если у него есть владелец, заплатите двойную аренду (2×).'],
     ['Rushhour auf der Yamanote-Linie', 'Fahre zum nächsten Umsteigeknoten. Hat er einen Betreiber, zahle 2× die Nutzungsgebühr.'],
     ['यामानोते पर रश आवर', 'सबसे नज़दीकी इंटरचेंज हब जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो दोगुना किराया दें।'],
-    ['Hora punta en la Yamanote', 'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.']
+    ['Hora punta en la Yamanote', 'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.'],
+    ['ชั่วโมงเร่งด่วนสายยามาโนเตะ', 'ไปยังสถานีชุมทางที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายค่าใช้สถานี 2 เท่า']
   ),
   't-news-5': card(
     ['야마노테 출근 대란', '가장 가까운 환승 허브로 간다. 운영사가 있으면 사용료 2배'],
@@ -539,7 +572,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Час пик на Яманотэ', 'Перейдите к ближайшему пересадочному узлу. Если у него есть владелец, заплатите двойную аренду (2×).'],
     ['Rushhour auf der Yamanote-Linie', 'Fahre zum nächsten Umsteigeknoten. Hat er einen Betreiber, zahle 2× die Nutzungsgebühr.'],
     ['यामानोते पर रश आवर', 'सबसे नज़दीकी इंटरचेंज हब जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो दोगुना किराया दें।'],
-    ['Hora punta en la Yamanote', 'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.']
+    ['Hora punta en la Yamanote', 'Avanza hasta el nodo de transbordo más cercano. Si tiene operador, paga el doble de la tarifa.'],
+    ['ชั่วโมงเร่งด่วนสายยามาโนเตะ', 'ไปยังสถานีชุมทางที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายค่าใช้สถานี 2 เท่า']
   ),
   't-news-6': card(
     ['우에노 벚꽃 만개', '가장 가까운 명소로 간다. 운영사가 있으면 주사위 합 × 10억'],
@@ -550,7 +584,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Цветение сакуры в Уэно', 'Перейдите к ближайшей достопримечательности. Если у неё есть владелец, заплатите сумму на кубиках × 10 млрд.'],
     ['Kirschblüte in Ueno', 'Fahre zur nächsten Sehenswürdigkeit. Hat sie einen Betreiber, zahle die Augensumme × 10.'],
     ['उएनो में साकुरा की बहार', 'सबसे नज़दीकी लैंडमार्क जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो पासों का योग × 10 अरब दें।'],
-    ['Floración de cerezos en Ueno', 'Avanza hasta el lugar emblemático más cercano. Si tiene operador, paga la suma de los dados × 10.']
+    ['Floración de cerezos en Ueno', 'Avanza hasta el lugar emblemático más cercano. Si tiene operador, paga la suma de los dados × 10.'],
+    ['ซากุระบานที่อูเอโนะ', 'ไปยังแลนด์มาร์กที่ใกล้ที่สุด หากมีผู้เดินรถ จ่ายผลรวมลูกเต๋า × 10']
   ),
   't-news-7': card(
     ['역사 디지털 사이니지 계약', '50억을 받는다'],
@@ -561,7 +596,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Контракт на цифровую рекламу', 'Получите 50 млрд.'],
     ['Vertrag für digitale Werbeflächen', 'Erhalte 50 Mrd.'],
     ['डिजिटल साइनेज अनुबंध', '50 अरब पाएँ।'],
-    ['Contrato de señalización digital', 'Cobra 50 M.']
+    ['Contrato de señalización digital', 'Cobra 50 M.'],
+    ['สัญญาป้ายโฆษณาดิจิทัล', 'รับ 50 ล้าน']
   ),
   't-news-8': card(
     ['정시 운행 최우수상', '운행 재개권. 가지고 있다가 운행 정지 때 쓴다'],
@@ -572,7 +608,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Премия за пунктуальность', 'Талон возобновления движения. Сохраните его, чтобы выйти из приостановки.'],
     ['Auszeichnung für Pünktlichkeit', 'Freigabeschein. Behalte ihn, bis du ihn brauchst, um eine Betriebseinstellung zu beenden.'],
     ['समय-पालन में उत्कृष्टता', 'सेवा बहाली पास। इसे रखें और सेवा निलंबन से निकलने के लिए इस्तेमाल करें।'],
-    ['Excelencia en puntualidad', 'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.']
+    ['Excelencia en puntualidad', 'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.'],
+    ['รางวัลตรงต่อเวลายอดเยี่ยม', 'บัตรกลับมาเดินรถ เก็บไว้ใช้เมื่อถูกระงับการเดินรถ']
   ),
   't-news-9': card(
     ['신호 점검 지연', '지나온 길로 3걸음 되돌아간다'],
@@ -583,7 +620,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Задержка: проверка сигналов', 'Вернитесь на 3 станции назад по своему маршруту.'],
     ['Verspätung durch Signalprüfung', 'Fahre 3 Stationen auf deinem zurückgelegten Weg zurück.'],
     ['सिग्नल जाँच से देरी', 'पिछले रास्ते पर 3 स्टेशन पीछे जाएँ।'],
-    ['Retraso por revisión de señales', 'Retrocede 3 estaciones por tu recorrido reciente.']
+    ['Retraso por revisión de señales', 'Retrocede 3 estaciones por tu recorrido reciente.'],
+    ['ล่าช้าจากการตรวจสัญญาณ', 'ถอยกลับไปตามทางเดิม 3 ช่อง']
   ),
   't-news-10': card(
     ['긴급 선로 점검', '운행 정지'],
@@ -594,7 +632,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Экстренная проверка путей', 'Движение немедленно приостановлено.'],
     ['Notfall-Gleisprüfung', 'Betrieb eingestellt.'],
     ['आपात पटरी जाँच', 'सेवा निलंबित।'],
-    ['Inspección de emergencia de vías', 'Servicio suspendido.']
+    ['Inspección de emergencia de vías', 'Servicio suspendido.'],
+    ['ตรวจรางฉุกเฉิน', 'ระงับการเดินรถ']
   ),
   't-news-11': card(
     ['내진 보강 공사', '시설 1단계마다 25억, 복합역사마다 100억을 낸다'],
@@ -605,7 +644,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Сейсмоусиление', 'Заплатите 25 млрд за каждый уровень постройки и 100 млрд за каждый комплекс.'],
     ['Erdbebensichere Nachrüstung', 'Zahle 25 Mrd. pro Anlagenstufe und 100 Mrd. pro Großbahnhof.'],
     ['भूकंपरोधी सुदृढ़ीकरण', 'हर सुविधा स्तर के लिए 25 अरब और हर कॉम्प्लेक्स के लिए 100 अरब दें।'],
-    ['Refuerzo antisísmico', 'Paga 25 M por cada nivel de instalación y 100 M por cada complejo.']
+    ['Refuerzo antisísmico', 'Paga 25 M por cada nivel de instalación y 100 M por cada complejo.'],
+    ['เสริมโครงสร้างรับแผ่นดินไหว', 'จ่ายระดับการพัฒนาละ 25 ล้าน และคอมเพล็กซ์ละ 100 ล้าน']
   ),
   't-news-12': card(
     ['신칸센 연계 특급', '도쿄역으로 간다. 운영사가 있으면 사용료를 낸다'],
@@ -616,7 +656,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Пересадка на синкансэн', 'Отправляйтесь на станцию Токио. Если у неё есть владелец, заплатите аренду.'],
     ['Shinkansen-Anschluss', 'Fahre zum Bahnhof Tokio. Gehört die Station einem anderen Betreiber, zahle die Nutzungsgebühr.'],
     ['शिंकानसेन कनेक्शन', 'टोक्यो स्टेशन जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो किराया दें।'],
-    ['Enlace con el Shinkansen', 'Avanza hasta Estación de Tokio. Si tiene operador, paga la tarifa.']
+    ['Enlace con el Shinkansen', 'Avanza hasta Estación de Tokio. Si tiene operador, paga la tarifa.'],
+    ['เชื่อมต่อรถไฟชินกันเซ็ง', 'ไปที่สถานีโตเกียว หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี']
   ),
   't-news-13': card(
     ['긴자 쇼핑 특구 호황', '긴자로 간다. 운영사가 있으면 사용료를 낸다'],
@@ -627,7 +668,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Торговый бум в Гиндзе', 'Отправляйтесь в Гиндзу. Если у станции есть владелец, заплатите аренду.'],
     ['Shoppingboom in Ginza', 'Fahre nach Ginza. Gehört die Station einem anderen Betreiber, zahle die Nutzungsgebühr.'],
     ['गिंज़ा में शॉपिंग की धूम', 'गिंज़ा जाएँ। उस पर किसी दूसरे ऑपरेटर का स्वामित्व हो तो किराया दें।'],
-    ['Auge comercial en Ginza', 'Avanza hasta Ginza. Si tiene operador, paga la tarifa.']
+    ['Auge comercial en Ginza', 'Avanza hasta Ginza. Si tiene operador, paga la tarifa.'],
+    ['ย่านช็อปปิงกินซะคึกคัก', 'ไปที่สถานีกินซะ หากมีผู้เดินรถ ให้จ่ายค่าใช้สถานี']
   ),
   't-news-14': card(
     ['도심 재개발 보조금', '150억을 받는다'],
@@ -638,7 +680,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Грант на обновление города', 'Получите 150 млрд.'],
     ['Zuschuss zur Stadterneuerung', 'Erhalte 150 Mrd.'],
     ['शहरी नवीकरण अनुदान', '150 अरब पाएँ।'],
-    ['Subvención de renovación urbana', 'Cobra 150 M.']
+    ['Subvención de renovación urbana', 'Cobra 150 M.'],
+    ['เงินอุดหนุนฟื้นฟูเมือง', 'รับ 150 ล้าน']
   ),
   't-news-15': card(
     ['도쿄 철도협의회 의장 선출', '다른 운영사에 50억씩 낸다'],
@@ -649,7 +692,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Глава железнодорожного совета Токио', 'Заплатите по 50 млрд каждому другому оператору.'],
     ['Vorsitz im Tokioter Bahnrat', 'Zahle jedem anderen Betreiber 50 Mrd.'],
     ['टोक्यो रेल परिषद के अध्यक्ष चुने गए', 'हर दूसरे ऑपरेटर को 50 अरब दें।'],
-    ['Presidencia del consejo ferroviario de Tokio', 'Paga 50 M a cada otro operador.']
+    ['Presidencia del consejo ferroviario de Tokio', 'Paga 50 M a cada otro operador.'],
+    ['ได้รับเลือกเป็นประธานสภาการรถไฟโตเกียว', 'จ่ายให้ผู้เดินรถรายอื่นรายละ 50 ล้าน']
   ),
   't-news-16': card(
     ['과속 운행 과태료', '15억을 낸다'],
@@ -660,7 +704,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Штраф за превышение скорости', 'Заплатите 15 млрд.'],
     ['Bußgeld wegen Tempoverstoß', 'Zahle 15 Mrd.'],
     ['तेज़ रफ़्तार पर जुर्माना', '15 अरब दें।'],
-    ['Multa por exceso de velocidad', 'Paga 15 M.']
+    ['Multa por exceso de velocidad', 'Paga 15 M.'],
+    ['ค่าปรับขับเร็วเกินกำหนด', 'จ่าย 15 ล้าน']
   ),
   't-notice-1': card(
     ['운임 개편 승인', '운임 정산을 한 번 더 받는다'],
@@ -671,7 +716,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Новые тарифы утверждены', 'Получите ещё один расчёт выручки.'],
     ['Tarifreform genehmigt', 'Erhalte eine zusätzliche Fahrgeldabrechnung.'],
     ['भाड़ा संशोधन मंज़ूर', 'भाड़ा निपटान एक बार और पाएँ।'],
-    ['Revisión tarifaria aprobada', 'Cobra de inmediato una liquidación de tarifas adicional.']
+    ['Revisión tarifaria aprobada', 'Cobra de inmediato una liquidación de tarifas adicional.'],
+    ['อนุมัติปรับค่าโดยสาร', 'รับรายได้ค่าโดยสารเพิ่มอีก 1 รอบทันที']
   ),
   't-notice-2': card(
     ['IC카드 정산 환급', '200억을 받는다'],
@@ -682,7 +728,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Возврат по расчётам IC-карт', 'Получите 200 млрд.'],
     ['Rückerstattung aus der IC-Karten-Abrechnung', 'Erhalte 200 Mrd.'],
     ['आईसी कार्ड निपटान रिफ़ंड', '200 अरब पाएँ।'],
-    ['Reembolso de liquidación de tarjeta IC', 'Cobra 200 M.']
+    ['Reembolso de liquidación de tarjeta IC', 'Cobra 200 M.'],
+    ['เงินคืนจากการสรุปยอดบัตร IC', 'รับ 200 ล้าน']
   ),
   't-notice-3': card(
     ['정밀 안전 점검', '50억을 낸다'],
@@ -693,7 +740,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Тщательная проверка безопасности', 'Заплатите 50 млрд.'],
     ['Gründliche Sicherheitsprüfung', 'Zahle 50 Mrd.'],
     ['गहन सुरक्षा जाँच', '50 अरब दें।'],
-    ['Inspección técnica de seguridad', 'Paga 50 M.']
+    ['Inspección técnica de seguridad', 'Paga 50 M.'],
+    ['ตรวจความปลอดภัยอย่างละเอียด', 'จ่าย 50 ล้าน']
   ),
   't-notice-4': card(
     ['역세권 지분 매각', '50억을 받는다'],
@@ -704,7 +752,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Продажа доли в привокзальном квартале', 'Получите 50 млрд.'],
     ['Verkauf einer Beteiligung am Bahnhofsviertel', 'Erhalte 50 Mrd.'],
     ['स्टेशन क्षेत्र में हिस्सेदारी की बिक्री', '50 अरब पाएँ।'],
-    ['Venta de participación en zona de estación', 'Cobra 50 M.']
+    ['Venta de participación en zona de estación', 'Cobra 50 M.'],
+    ['ขายหุ้นย่านสถานี', 'รับ 50 ล้าน']
   ),
   't-notice-5': card(
     ['무사고 안전 표창', '운행 재개권. 가지고 있다가 운행 정지 때 쓴다'],
@@ -715,7 +764,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Награда за безаварийность', 'Талон возобновления движения. Сохраните его, чтобы выйти из приостановки.'],
     ['Auszeichnung für Unfallfreiheit', 'Freigabeschein. Behalte ihn, bis du ihn brauchst, um eine Betriebseinstellung zu beenden.'],
     ['शून्य दुर्घटना पुरस्कार', 'सेवा बहाली पास। इसे रखें और सेवा निलंबन से निकलने के लिए इस्तेमाल करें।'],
-    ['Premio a cero accidentes', 'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.']
+    ['Premio a cero accidentes', 'Pase de reanudación. Consérvalo hasta necesitarlo para salir de una suspensión.'],
+    ['รางวัลความปลอดภัยไร้อุบัติเหตุ', 'บัตรกลับมาเดินรถ เก็บไว้ใช้เมื่อถูกระงับการเดินรถ']
   ),
   't-notice-6': card(
     ['특별 안전 감사', '운행 정지'],
@@ -726,7 +776,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Внеплановый аудит безопасности', 'Движение немедленно приостановлено.'],
     ['Außerordentliches Sicherheitsaudit', 'Betrieb eingestellt.'],
     ['विशेष सुरक्षा ऑडिट', 'सेवा निलंबित।'],
-    ['Auditoría especial de seguridad', 'Servicio suspendido.']
+    ['Auditoría especial de seguridad', 'Servicio suspendido.'],
+    ['ตรวจสอบความปลอดภัยพิเศษ', 'ระงับการเดินรถ']
   ),
   't-notice-7': card(
     ['관광 패스 수익 배분', '100억을 받는다'],
@@ -737,7 +788,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Доход от туристических проездных', 'Получите 100 млрд.'],
     ['Einnahmen aus Touristenpässen', 'Erhalte 100 Mrd.'],
     ['पर्यटक पास से आय', '100 अरब पाएँ।'],
-    ['Ingresos por pases turísticos', 'Cobra 100 M.']
+    ['Ingresos por pases turísticos', 'Cobra 100 M.'],
+    ['ส่วนแบ่งรายได้บัตรท่องเที่ยว', 'รับ 100 ล้าน']
   ),
   't-notice-8': card(
     ['지방세 환급', '20억을 받는다'],
@@ -748,7 +800,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Возврат местного налога', 'Получите 20 млрд.'],
     ['Rückerstattung der Kommunalsteuer', 'Erhalte 20 Mrd.'],
     ['स्थानीय कर वापसी', '20 अरब पाएँ।'],
-    ['Devolución de impuestos locales', 'Cobra 20 M.']
+    ['Devolución de impuestos locales', 'Cobra 20 M.'],
+    ['คืนภาษีท้องถิ่น', 'รับ 20 ล้าน']
   ),
   't-notice-9': card(
     ['개통 기념일', '다른 운영사들에게서 10억씩 받는다'],
@@ -759,7 +812,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Годовщина открытия линии', 'Получите по 10 млрд от каждого другого оператора.'],
     ['Jubiläum der Linieneröffnung', 'Erhalte von jedem anderen Betreiber 10 Mrd.'],
     ['लाइन उद्घाटन की वर्षगाँठ', 'हर दूसरे ऑपरेटर से 10 अरब पाएँ।'],
-    ['Aniversario de apertura de línea', 'Cobra 10 M de cada otro operador.']
+    ['Aniversario de apertura de línea', 'Cobra 10 M de cada otro operador.'],
+    ['วันครบรอบเปิดเดินรถ', 'รับจากผู้เดินรถรายอื่นรายละ 10 ล้าน']
   ),
   't-notice-10': card(
     ['재해 보험 만기', '100억을 받는다'],
@@ -770,7 +824,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Выплата по страховке от бедствий', 'Получите 100 млрд.'],
     ['Katastrophenversicherung ausgezahlt', 'Erhalte 100 Mrd.'],
     ['आपदा बीमा की परिपक्वता', '100 अरब पाएँ।'],
-    ['Vencimiento del seguro contra desastres', 'Cobra 100 M.']
+    ['Vencimiento del seguro contra desastres', 'Cobra 100 M.'],
+    ['ประกันภัยพิบัติครบกำหนด', 'รับ 100 ล้าน']
   ),
   't-notice-11': card(
     ['홈도어 설치 의무', '100억을 낸다'],
@@ -781,7 +836,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Обязательные платформенные двери', 'Заплатите 100 млрд.'],
     ['Pflicht zu Bahnsteigtüren', 'Zahle 100 Mrd.'],
     ['प्लेटफ़ॉर्म डोर अनिवार्य', '100 अरब दें।'],
-    ['Puertas de andén obligatorias', 'Paga 100 M.']
+    ['Puertas de andén obligatorias', 'Paga 100 M.'],
+    ['บังคับติดตั้งประตูกั้นชานชาลา', 'จ่าย 100 ล้าน']
   ),
   't-notice-12': card(
     ['기관사 양성 교육', '50억을 낸다'],
@@ -792,7 +848,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Обучение машинистов', 'Заплатите 50 млрд.'],
     ['Ausbildungsprogramm für Zugführer', 'Zahle 50 Mrd.'],
     ['चालक प्रशिक्षण कार्यक्रम', '50 अरब दें।'],
-    ['Programa de formación de maquinistas', 'Paga 50 M.']
+    ['Programa de formación de maquinistas', 'Paga 50 M.'],
+    ['หลักสูตรอบรมพนักงานขับรถไฟ', 'จ่าย 50 ล้าน']
   ),
   't-notice-13': card(
     ['해외 철도 자문료', '25억을 받는다'],
@@ -803,7 +860,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Консультации зарубежным железным дорогам', 'Получите 25 млрд.'],
     ['Bahnberatung im Ausland', 'Erhalte 25 Mrd.'],
     ['विदेशी रेल परामर्श', '25 अरब पाएँ।'],
-    ['Asesoría ferroviaria internacional', 'Cobra 25 M.']
+    ['Asesoría ferroviaria internacional', 'Cobra 25 M.'],
+    ['ค่าที่ปรึกษารถไฟต่างประเทศ', 'รับ 25 ล้าน']
   ),
   't-notice-14': card(
     ['배리어프리 개보수 명령', '시설 1단계마다 40억, 복합역사마다 115억을 낸다'],
@@ -814,7 +872,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Модернизация для доступной среды', 'Заплатите 40 млрд за каждый уровень постройки и 115 млрд за каждый комплекс.'],
     ['Barrierefreier Umbau', 'Zahle 40 Mrd. pro Anlagenstufe und 115 Mrd. pro Großbahnhof.'],
     ['सुगम्यता के लिए नवीनीकरण', 'हर सुविधा स्तर के लिए 40 अरब और हर कॉम्प्लेक्स के लिए 115 अरब दें।'],
-    ['Reforma de accesibilidad', 'Paga 40 M por cada nivel de instalación y 115 M por cada complejo.']
+    ['Reforma de accesibilidad', 'Paga 40 M por cada nivel de instalación y 115 M por cada complejo.'],
+    ['คำสั่งปรับปรุงเพื่อการเข้าถึง', 'จ่ายระดับการพัฒนาละ 40 ล้าน และคอมเพล็กซ์ละ 115 ล้าน']
   ),
   't-notice-15': card(
     ['친절 역 평가 2위', '10억을 받는다'],
@@ -825,7 +884,8 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Премия за сервис: 2-е место', 'Получите 10 млрд.'],
     ['Servicepreis: 2. Platz', 'Erhalte 10 Mrd.'],
     ['सेवा पुरस्कार में दूसरा स्थान', '10 अरब पाएँ।'],
-    ['2.º puesto en premio de servicio', 'Cobra 10 M.']
+    ['2.º puesto en premio de servicio', 'Cobra 10 M.'],
+    ['รางวัลบริการดีเด่นอันดับ 2', 'รับ 10 ล้าน']
   ),
   't-notice-16': card(
     ['공공기금 출자금 반환', '100억을 받는다'],
@@ -836,6 +896,7 @@ export const TOKYO_CARD_I18N: Record<string, CardEntry> = {
     ['Возврат взноса из общественного фонда', 'Получите 100 млрд.'],
     ['Rückzahlung aus öffentlichem Fonds', 'Erhalte 100 Mrd.'],
     ['सार्वजनिक कोष से वापसी', '100 अरब पाएँ।'],
-    ['Reintegro de fondo público', 'Cobra 100 M.']
+    ['Reintegro de fondo público', 'Cobra 100 M.'],
+    ['คืนเงินลงทุนกองทุนสาธารณะ', 'รับ 100 ล้าน']
   ),
 };

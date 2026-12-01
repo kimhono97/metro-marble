@@ -50,6 +50,11 @@ describe('2D map label placement (ISS-032)', () => {
     expect(estimateTextEm('Киевская')).toBeLessThan(estimateTextEm('東京東京東京'));
     // Devanagari vowel signs barely add width
     expect(estimateTextEm('दिल्ली')).toBeLessThan(estimateTextEm('abcdef'));
+    // Thai vowel and tone marks stack above or below the consonant
+    expect(estimateTextEm('นิฮมบาชิ')).toBe(estimateTextEm('นฮมบาช'));
+    // Measured 3.14 em in Noto Sans Thai bold; the table stays within the safety margin above it
+    expect(estimateTextEm('อิจิงายะ')).toBeGreaterThan(3.14);
+    expect(estimateTextEm('อิจิงายะ')).toBeLessThan(3.14 * 1.25);
   });
 
   it('is deterministic', () => {

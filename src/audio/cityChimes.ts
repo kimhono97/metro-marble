@@ -115,6 +115,13 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 1318.51, offset: 0.26, duration: 0.32, gain: 0.16 },
     { wave: 'triangle', freq: 523.25, offset: 0.26, duration: 0.3, gain: 0.05 },
   ],
+  // Bangkok: gong-circle (khong wong) pentatonic fall D6-B5-G5, the last stroke over a soft G4 gong
+  bangkok: [
+    { wave: 'sine', freq: 1174.66, offset: 0.0, duration: 0.13, gain: 0.13 },
+    { wave: 'sine', freq: 987.77, offset: 0.12, duration: 0.14, gain: 0.14 },
+    { wave: 'sine', freq: 783.99, offset: 0.25, duration: 0.36, gain: 0.16 },
+    { wave: 'triangle', freq: 392.0, endFreq: 388.0, offset: 0.25, duration: 0.4, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

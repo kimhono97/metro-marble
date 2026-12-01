@@ -51,6 +51,14 @@ const WIDE = /[ᄀ-ᇿ⺀-〿぀-ヿ㄀-鿿가-힯豈-﫿＀-｠]/;
 /** Devanagari vowel signs and other combining marks that add little or no width */
 const COMBINING = /[̀-ͯऀ-ःऺ-ॏ॑-ॗॢॣ]/;
 const DEVANAGARI = /[ऀ-ॿ]/;
+/**
+ * Thai, measured in Noto Sans Thai bold (Chrome, 2026-12-01): vowel and tone marks stacked above or
+ * below the consonant take no width, the vowels written before or after it (เ แ โ ใ ไ, ะ า ำ)
+ * 0.34–0.45 em, consonants about 0.6 em.
+ */
+const THAI_MARK = /[ัิ-ฺ็-๎]/;
+const THAI_VOWEL = /[ะาำเ-ๅ]/;
+const THAI = /[ก-๛]/;
 const NARROW = /[\s.,·:;'!|ijlrtI1()[\]₩¥€£$₽]/;
 
 /**
@@ -70,6 +78,9 @@ function rawTextEm(text: string): number {
     if (WIDE.test(ch)) em += 1.0;
     else if (COMBINING.test(ch)) em += 0.12;
     else if (DEVANAGARI.test(ch)) em += 0.66;
+    else if (THAI_MARK.test(ch)) continue;
+    else if (THAI_VOWEL.test(ch)) em += 0.42;
+    else if (THAI.test(ch)) em += 0.62;
     else if (NARROW.test(ch)) em += 0.3;
     else if (/[A-ZМШЩЖЮФ@mwMW]/.test(ch)) em += 0.78;
     else em += 0.58;

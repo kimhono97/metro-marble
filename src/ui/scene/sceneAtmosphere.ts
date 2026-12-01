@@ -47,6 +47,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   madrid: '#f43f5e',    // Warm Madrid crimson-coral
   newyork: '#4ade80',   // Statue of Liberty copper-patina green
   mexicocity: '#e4007c', // Rosa mexicano
+  bangkok: '#e879f9',   // Orchid fuchsia (pink taxis, night markets)
 };
 
 const DEFAULT_ACCENT = '#60a5fa';
