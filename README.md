@@ -90,6 +90,12 @@ npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
 
 ---
 
+## 💬 Feedback
+
+Found a bug, a wrong translation or a station that does not match the real network? Use **Report a problem** in the game (top bar or the manual's Controls & Online tab) to open a [GitHub issue form](https://github.com/kimhono97/metro-marble/issues/new/choose) with your version, city, language and device filled in. Questions and ideas are welcome too, in any language.
+
+---
+
 ## 📄 License
 
 The source code is released under the MIT License — see [LICENSE](./LICENSE). Third-party data keeps its own licence (see Data & Credits above).

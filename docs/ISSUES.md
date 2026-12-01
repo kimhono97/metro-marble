@@ -3,6 +3,7 @@
 발견된 UI/UX·기능·반응형 문제점과 해결 상태를 추적하는 이슈 게시판입니다.
 
 - 상태 표기: `🔴 Open` / `🟡 In Progress` / `🟢 Resolved`
+- GitHub 이슈와의 관계: 저장소의 [GitHub 이슈](https://github.com/kimhono97/metro-marble/issues)는 플레이어 보고를 받는 창구입니다(양식·라벨은 `.github/`, P-016). 새 이슈는 `needs-triage`로 들어오며, 재현된 결함은 이 표에 `ISS-###`으로 옮기고 GitHub 이슈 번호를 비고에 적은 뒤 GitHub 이슈에는 `tracked` 라벨과 ISS 번호를 남깁니다. 질문은 답하고 닫고, 아이디어는 [PROPOSALS.md](./PROPOSALS.md)의 `P-###` 후보로 검토합니다.
 
 ---
 

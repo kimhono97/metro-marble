@@ -345,3 +345,18 @@
 - **결정**: ✅ 채택 (2026-11-28) — 1단(자동/낮음/보통/높음 프리셋 + 기기 권장 vs 현재 요구 비교 + 소프트웨어/초과/저FPS 경고)과 2단(접힘/펼침 상세 그래픽 설정: DPR·그림자·3막 조명 고정·랜드마크·추가 라벨·FPS 카운터)으로 구현.
 - **구현 (2026-11-28)**: 완료.
   - `src/ui/scene/graphicsPrefs.ts`, `src/ui/hud/GraphicsControlButton.tsx`, `MetroScene.tsx`(DPR·그림자·랜드마크·추가 라벨·조명 고정·FPS 카운터·저FPS 워치독 배너), 로비/인게임 탑바 연동, 9개 로케일 카탈로그, `tests/graphics-prefs.test.ts`.
+
+### P-016 · 공개 저장소 이슈 접수 창구 (GitHub 이슈 양식·라벨·게임 내 문제 보고 링크) — ✅ 채택
+
+- **문제**: 저장소를 public으로 전환하면 질문·버그·번역 오류가 GitHub 이슈로 들어오지만, 지금은 양식·라벨이 없고 게임 안에서 보고할 길도 없습니다. 보고자가 버전·도시·언어·기기를 모르면 재현이 어렵고, 12개 언어 중 원어민 검수가 끝나지 않은 언어(ISS-068·072·076)의 오류는 플레이어 보고가 가장 빠른 통로입니다.
+- **근거**:
+  - `검증됨` main `d3ead92`(v0.12.1)에 `.github/` 디렉터리가 없음(이슈 양식·라벨 정의 없음), 앱에서 외부로 가는 링크는 지도 데이터 출처뿐.
+  - `가설` 버전·도시·언어·화면·브라우저가 미리 채워진 양식이면 보고 품질이 오르고, 아무 언어로 써도 된다는 안내가 번역 오류 보고의 문턱을 낮춤.
+- **결정**: ✅ 채택 (2026-12-01, 사용자 결정) — 양식 문구는 영어로 쓰고 맨 위에 "어느 언어로 써도 된다"를 12개 언어로 한 줄씩 안내. 게임 내 링크는 메인화면(로비 상단 도구 줄)과 매뉴얼 "조작 & 멀티" 탭 하단 두 곳. 게임 상태·방 코드·플레이어 이름은 링크에 넣지 않음.
+- **구현 (2026-12-01)**: 완료.
+  - 이슈 양식 `.github/ISSUE_TEMPLATE/`: 버그(`bug_report.yml`), 번역 오류(`translation.yml`), 지도 데이터(`map_data.yml`), 질문(`question.yml`), 아이디어(`idea.yml`), 빈 이슈 막기와 게임·에이전트 안내 링크(`config.yml`).
+  - 라벨 `.github/labels.json`(유형 bug·translation·map-data·question·idea, 분류 needs-triage·tracked·duplicate·wontfix, 기여 good first issue·help wanted) — GitHub에 반영은 `node scripts/sync-github-labels.mjs`(`gh` 필요, `--dry-run`으로 미리보기).
+  - 게임 내 링크: `src/ui/issueReport.ts`(양식별 URL과 환경 블록), `src/ui/hud/ReportIssueLinks.tsx`(로비 팝오버 버튼·매뉴얼 섹션), 아이콘 `report`·`bug`·`question`, 12개 로케일 `report.*` 5개 키.
+  - 미리 채우는 값: 버전, 도시 id, 언어, 누른 위치(lobby / manual), 화면 크기·배율, PWA 설치 여부, WebGL 상태, 브라우저 UA. 양식 필드 id로 넘기며, 실제 전송은 플레이어가 GitHub에서 제출할 때만.
+  - 검증: `tests/issue-report.test.ts`(URL·필드 id·라벨 일치), `npm test` 379개·`npm run build` 통과(빌드 경고 13개는 main과 같은 기존 순환 청크 경고, index 청크 +6.4 kB / gzip +3 kB), 390·768·1280 캡처와 아랍어 RTL 확인.
+- **운영**: GitHub 이슈는 접수 창구, `docs/ISSUES.md`·`docs/PROPOSALS.md`는 계속 작업 기준. 재현된 결함은 `ISS-###`, 채택 검토할 아이디어는 `P-###`으로 옮기고 이슈에 `tracked` 라벨과 번호를 남김(ISSUES.md 머리말).

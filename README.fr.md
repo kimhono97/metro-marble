@@ -90,6 +90,12 @@ npm run bridge    # Passerelle HTTP locale pour agents (:5174), pour tester des 
 
 ---
 
+## 💬 Retours
+
+Un bug, une traduction maladroite ou une station qui ne correspond pas au vrai réseau ? **Signaler un problème** dans le jeu (barre du haut ou onglet « Commandes et en ligne » du manuel) ouvre un [formulaire de ticket GitHub](https://github.com/kimhono97/metro-marble/issues/new/choose) avec la version, la ville, la langue et l’appareil déjà renseignés. Les questions et les idées sont aussi les bienvenues, dans n’importe quelle langue.
+
+---
+
 ## 📄 Licence
 
 Le code source est publié sous licence MIT — voir [LICENSE](./LICENSE). Les données tierces conservent leur propre licence (voir Données et crédits ci-dessus).

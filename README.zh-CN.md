@@ -62,6 +62,12 @@ npm run build     # 严格 TypeScript 检查 + Vite 生产构建
 
 ---
 
+## 💬 反馈
+
+发现错误、不自然的翻译或与真实线路不符的车站？点击游戏中的 **反馈问题**（顶部工具栏或手册的“操作与联机”标签页），即可打开已填好版本、城市、语言和设备信息的 [GitHub Issue 表单](https://github.com/kimhono97/metro-marble/issues/new/choose)。也欢迎提问和建议，可用任何语言填写。
+
+---
+
 ## 📄 开源协议
 
 源代码以 MIT 协议发布 — 详见 [LICENSE](./LICENSE)。第三方数据遵循各自的协议（见上方数据来源）。

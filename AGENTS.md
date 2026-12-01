@@ -13,6 +13,7 @@ Read the relevant document before making architectural or UI changes:
 - **[docs/CITY_CANDIDATES.md](docs/CITY_CANDIDATES.md)** — Station-level research behind each candidate city's ring (lines, interchanges, risks, sources) and the sizing reference from the shipped maps.
 - **[docs/PROPOSALS.md](docs/PROPOSALS.md)** — Proposal board (`P-###`) for undecided game-design, rule, balance and experience proposals, with evidence and decisions. Rule/balance changes from a proposal wait until it is `✅ 채택`; rejected proposals stay with their reasons.
 - **[public/agent-help.md](public/agent-help.md)** — Protocol & quickstart guide for external LLM agents (Antigravity, Claude Code, Codex) joining live Ably rooms.
+- **[.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/)** and **[.github/labels.json](.github/labels.json)** — Public GitHub issue forms (bug, translation, map data, question, idea) and labels; the in-game "Report a problem" links (`src/ui/issueReport.ts`) prefill the forms by field id, so keep field ids and `ISSUE_TEMPLATES` in sync (`tests/issue-report.test.ts`). Labels reach GitHub via `node scripts/sync-github-labels.mjs`.
 
 ---
 

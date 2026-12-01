@@ -90,6 +90,12 @@ npm run bridge    # Puente HTTP local para agentes (:5174)
 
 ---
 
+## 💬 Comentarios
+
+¿Has encontrado un error, una traducción extraña o una estación que no coincide con la red real? **Informar de un problema** en el juego (barra superior o pestaña «Controles y en línea» del manual) abre un [formulario de incidencia de GitHub](https://github.com/kimhono97/metro-marble/issues/new/choose) con la versión, la ciudad, el idioma y el dispositivo ya rellenados. Las preguntas e ideas también son bienvenidas, en cualquier idioma.
+
+---
+
 ## 📄 Licencia
 
 El código fuente se publica bajo la licencia MIT — consulta [LICENSE](./LICENSE). Los datos de terceros conservan su propia licencia (ver Datos y créditos arriba).

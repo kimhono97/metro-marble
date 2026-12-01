@@ -62,6 +62,12 @@ npm run build     # 嚴格 TypeScript 檢查 + Vite 正式建置
 
 ---
 
+## 💬 意見回饋
+
+發現錯誤、不自然的翻譯或與實際路線不符的車站？點選遊戲中的 **回報問題**（上方工具列或手冊的「操作與連線」分頁），即可開啟已填入版本、城市、語言與裝置資訊的 [GitHub Issue 表單](https://github.com/kimhono97/metro-marble/issues/new/choose)。也歡迎提問與建議，可用任何語言撰寫。
+
+---
+
 ## 📄 授權條款
 
 原始碼以 MIT 授權釋出 — 詳見 [LICENSE](./LICENSE)。第三方資料遵循各自的授權（見上方資料來源）。
