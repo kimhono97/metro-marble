@@ -543,6 +543,7 @@ export const MEXICOCITY_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
-  // dailySince: set by the release session to the first UTC day after the push
+  // First UTC day after the v0.11.0 release (pushed 2026-12-01)
+  dailySince: '2026-12-02',
   cards: CARDS.map((c) => ({ ...c, i18n: MEXICOCITY_CARD_I18N[c.id] })),
 };

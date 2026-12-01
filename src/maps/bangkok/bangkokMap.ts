@@ -528,8 +528,7 @@ export const BANGKOK_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
-  // Placeholder: the release session sets the first UTC day after the push. Until then Bangkok
-  // stays out of the daily rotation so no earlier challenge changes.
-  dailySince: '2099-01-01',
+  // First UTC day after the v0.11.0 release (pushed 2026-12-01)
+  dailySince: '2026-12-02',
   cards: CARDS.map((c) => ({ ...c, i18n: BANGKOK_CARD_I18N[c.id] })),
 };
