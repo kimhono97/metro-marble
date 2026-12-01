@@ -281,63 +281,67 @@ const ZONES: ZoneSpec[] = [
   },
 ];
 
-// Mexico City's thirteen-zone ladder (Madrid's plus one step, developed rents at 80%) as the start;
-// the top zone has four stations, so its first three keep Mexico City's top prices and the fourth
-// sits just above them.
+// Mexico City's thirteen-zone ladder (Madrid's plus one step) with the top zone of four stations
+// (its first three keep Mexico City's top prices, the fourth sits just above them). Levels 2–3
+// stay at 80% of Madrid's, as on Mexico City; levels 4–5 are back at 100%. Only the monopoly-rule
+// presets build past level 3 (free building stops at 2 for medium AI and 3 for strong), and at
+// 80% there the weak → medium step in Takeover averaged 3.4 pp over four seeds (5.6 pp at 100%),
+// while raising levels 2–3 as well pushed Hyper bankruptcy to 8% and flattened its beginner →
+// weak step (docs/qa).
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  quai_de_la_gare: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 116, 164], houseCost: 50 },
-  place_d_italie: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 26, 76, 128, 180], houseCost: 50 },
-  corvisart: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 30, 88, 148, 208], houseCost: 50 },
+  quai_de_la_gare: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 145, 205], houseCost: 50 },
+  place_d_italie: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 26, 76, 160, 225], houseCost: 50 },
+  corvisart: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 30, 88, 185, 260], houseCost: 50 },
   // Zone B
-  menilmontant: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 34, 104, 160, 224], houseCost: 50 },
-  pere_lachaise: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 37, 112, 172, 236], houseCost: 50 },
-  alexandre_dumas: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 42, 124, 184, 252], houseCost: 50 },
+  menilmontant: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 34, 104, 200, 280], houseCost: 50 },
+  pere_lachaise: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 37, 112, 215, 295], houseCost: 50 },
+  alexandre_dumas: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 42, 124, 230, 315], houseCost: 50 },
   // Zone C
-  stalingrad: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 54, 164, 244, 332], houseCost: 50 },
-  colonel_fabien: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 61, 180, 268, 352], houseCost: 50 },
-  belleville: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 77, 228, 324, 404], houseCost: 50 },
+  stalingrad: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 54, 164, 305, 415], houseCost: 50 },
+  colonel_fabien: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 61, 180, 335, 440], houseCost: 50 },
+  belleville: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 77, 228, 405, 505], houseCost: 50 },
   // Zone D
-  nation: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 115, 344, 484, 588], houseCost: 100 },
-  daumesnil: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
-  bercy: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 516, 624], houseCost: 100 },
+  nation: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 115, 344, 605, 735], houseCost: 100 },
+  daumesnil: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 645, 780], houseCost: 100 },
+  bercy: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 125, 372, 645, 780], houseCost: 100 },
   // Zone E
-  pigalle: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 124, 364, 504, 620], houseCost: 100 },
-  anvers: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 138, 384, 536, 688], houseCost: 100 },
-  barbes: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 147, 404, 560, 712], houseCost: 100 },
+  pigalle: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 124, 364, 630, 775], houseCost: 100 },
+  anvers: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 138, 384, 670, 860], houseCost: 100 },
+  barbes: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 147, 404, 700, 890], houseCost: 100 },
   // Zone F
-  gare_du_nord: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
-  republique: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 624, 788], houseCost: 100 },
-  oberkampf: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 172, 472, 636, 804], houseCost: 100 },
+  gare_du_nord: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 780, 985], houseCost: 100 },
+  republique: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 166, 456, 780, 985], houseCost: 100 },
+  oberkampf: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 172, 472, 795, 1005], houseCost: 100 },
   // Zone G
-  denfert_rochereau: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 212, 576, 768, 960], houseCost: 150 },
-  montparnasse: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 228, 616, 820, 1024], houseCost: 150 },
-  pasteur: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 244, 664, 864, 1056], houseCost: 150 },
+  denfert_rochereau: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 212, 576, 960, 1200], houseCost: 150 },
+  montparnasse: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 228, 616, 1025, 1280], houseCost: 150 },
+  pasteur: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 244, 664, 1080, 1320], houseCost: 150 },
   // Zone H
-  courcelles: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 232, 628, 832, 1032], houseCost: 150 },
-  villiers: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 248, 676, 876, 1064], houseCost: 150 },
-  place_de_clichy: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 268, 724, 908, 1088], houseCost: 150 },
+  courcelles: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 232, 628, 1040, 1290], houseCost: 150 },
+  villiers: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 248, 676, 1095, 1330], houseCost: 150 },
+  place_de_clichy: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 268, 724, 1135, 1360], houseCost: 150 },
   // Zone I
-  hotel_de_ville: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 316, 788, 968, 1144], houseCost: 150 },
-  bastille: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 336, 820, 1000, 1176], houseCost: 150 },
-  gare_de_lyon: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 340, 828, 1008, 1188], houseCost: 150 },
+  hotel_de_ville: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 316, 788, 1210, 1430], houseCost: 150 },
+  bastille: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 336, 820, 1250, 1470], houseCost: 150 },
+  gare_de_lyon: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 340, 828, 1260, 1485], houseCost: 150 },
   // Zone J
-  champs_elysees_clemenceau: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1056, 1248], houseCost: 200 },
-  concorde: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 378, 896, 1088, 1280], houseCost: 200 },
-  madeleine: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 400, 920, 1124, 1304], houseCost: 200 },
+  champs_elysees_clemenceau: { kind: 'street', groupId: 'J', price: 280, rent: [32, 152, 358, 864, 1320, 1560], houseCost: 200 },
+  concorde: { kind: 'street', groupId: 'J', price: 290, rent: [34, 160, 378, 896, 1360, 1600], houseCost: 200 },
+  madeleine: { kind: 'street', groupId: 'J', price: 300, rent: [36, 168, 400, 920, 1405, 1630], houseCost: 200 },
   // Zone K
-  la_motte_picquet: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 436, 980, 1180, 1380], houseCost: 200 },
-  bir_hakeim: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 452, 1012, 1216, 1420], houseCost: 200 },
-  trocadero: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 472, 1048, 1256, 1460], houseCost: 200 },
+  la_motte_picquet: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 436, 980, 1475, 1725], houseCost: 200 },
+  bir_hakeim: { kind: 'street', groupId: 'K', price: 320, rent: [40, 190, 452, 1012, 1520, 1775], houseCost: 200 },
+  trocadero: { kind: 'street', groupId: 'K', price: 330, rent: [42, 200, 472, 1048, 1570, 1825], houseCost: 200 },
   // Zone L
-  saint_lazare: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 488, 1080, 1288, 1496], houseCost: 200 },
-  opera: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 504, 1108, 1320, 1532], houseCost: 200 },
-  reaumur_sebastopol: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 520, 1136, 1352, 1568], houseCost: 200 },
+  saint_lazare: { kind: 'street', groupId: 'L', price: 340, rent: [44, 210, 488, 1080, 1610, 1870], houseCost: 200 },
+  opera: { kind: 'street', groupId: 'L', price: 350, rent: [46, 216, 504, 1108, 1650, 1915], houseCost: 200 },
+  reaumur_sebastopol: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 520, 1136, 1690, 1960], houseCost: 200 },
   // Zone M (four stations)
-  saint_michel: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 552, 1252, 1500, 1752], houseCost: 200 },
-  odeon: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1592, 1864], houseCost: 200 },
-  sevres_babylone: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1592, 1864], houseCost: 200 },
-  saint_germain_des_pres: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 612, 1432, 1740, 2048], houseCost: 200 },
+  saint_michel: { kind: 'street', groupId: 'M', price: 370, rent: [52, 236, 552, 1252, 1875, 2190], houseCost: 200 },
+  odeon: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1990, 2330], houseCost: 200 },
+  sevres_babylone: { kind: 'street', groupId: 'M', price: 380, rent: [56, 244, 576, 1320, 1990, 2330], houseCost: 200 },
+  saint_germain_des_pres: { kind: 'street', groupId: 'M', price: 400, rent: [64, 256, 612, 1432, 2175, 2560], houseCost: 200 },
 
   // 4 Major Transfer Hubs
   chatelet: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] }, // Châtelet–Les Halles, the RER hub
