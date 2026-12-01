@@ -11,6 +11,7 @@ import { MADRID_MAP } from './madrid/madridMap';
 import { NEWYORK_MAP } from './newyork/newyorkMap';
 import { MEXICOCITY_MAP } from './mexicocity/mexicocityMap';
 import { BANGKOK_MAP } from './bangkok/bangkokMap';
+import { RIYADH_MAP } from './riyadh/riyadhMap';
 
 export const CITY_MAPS: CityMapSpec[] = [
   SEOUL_MAP,
@@ -25,6 +26,7 @@ export const CITY_MAPS: CityMapSpec[] = [
   NEWYORK_MAP,
   MEXICOCITY_MAP,
   BANGKOK_MAP,
+  RIYADH_MAP,
 ];
 
 export function getCityMapById(id: string): CityMapSpec {

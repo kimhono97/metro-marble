@@ -34,7 +34,9 @@ export type LandmarkKind =
   | 'angel_independencia'
   | 'torre_latinoamericana'
   | 'wat_arun'
-  | 'democracy_monument';
+  | 'democracy_monument'
+  | 'kingdom_centre'
+  | 'masmak';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -97,6 +99,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'wat_arun', x: -11.6, z: 6.2 },
     // Ratchadamnoen Avenue, in the railless old town between the river piers and the BTS
     { id: 'democracy_monument', x: -5.1, z: 2.1, rotationY: 0.3 },
+  ],
+  riyadh: [
+    // King Fahd Road at Al Urubah Road, beside the Al Urubah cell on the Blue Line
+    { id: 'kingdom_centre', x: -13.3, z: 0.8 },
+    // Ad Dirah, the old town between Qasr Al Hokm and the Orange Line
+    { id: 'masmak', x: -5.8, z: 17.6, rotationY: 0.2 },
   ],
 };
 
@@ -791,6 +799,75 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+    case 'kingdom_centre':
+      return (
+        <group>
+          {/* Podium */}
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <boxGeometry args={[0.9, 0.2, 0.6]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.4} roughness={0.4} />
+          </mesh>
+          {/* Two glass shoulders leaning together, leaving the parabolic opening at the top */}
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 0.16, 1.05, 0]} rotation={[0, 0, side * -0.09]} castShadow>
+              <boxGeometry args={[0.16, 1.9, 0.34]} />
+              <meshStandardMaterial
+                color="#a5b4c3"
+                metalness={0.6}
+                roughness={0.25}
+                emissive="#7dd3fc"
+                emissiveIntensity={lamp * 0.25}
+              />
+            </mesh>
+          ))}
+          {/* The lower tower body filling the gap below the opening */}
+          <mesh position={[0, 0.7, 0]} castShadow>
+            <boxGeometry args={[0.36, 1.2, 0.3]} />
+            <meshStandardMaterial color="#94a3b8" metalness={0.6} roughness={0.25} />
+          </mesh>
+          {/* The skybridge across the opening, lit at night */}
+          <mesh position={[0, 1.78, 0]}>
+            <boxGeometry args={[0.3, 0.05, 0.12]} />
+            <meshStandardMaterial color="#e0f2fe" emissive="#10b981" emissiveIntensity={beacon * 0.8} />
+          </mesh>
+        </group>
+      );
+
+    case 'masmak':
+      return (
+        <group>
+          {/* Mud-brick walls round the courtyard */}
+          {[
+            [0, 0.26, -0.42, 0.9, 0.52, 0.1],
+            [0, 0.26, 0.42, 0.9, 0.52, 0.1],
+            [-0.42, 0.26, 0, 0.1, 0.52, 0.9],
+            [0.42, 0.26, 0, 0.1, 0.52, 0.9],
+          ].map(([x, y, z, w, h, d], i) => (
+            <mesh key={i} position={[x, y, z]} castShadow>
+              <boxGeometry args={[w, h, d]} />
+              <meshStandardMaterial color="#c08a55" roughness={0.95} emissive="#f59e0b" emissiveIntensity={lamp * 0.12} />
+            </mesh>
+          ))}
+          {/* Four tapering corner towers with stepped crenellations */}
+          {[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].map(([ox, oz], i) => (
+            <group key={i} position={[ox, 0, oz]}>
+              <mesh position={[0, 0.4, 0]} castShadow>
+                <cylinderGeometry args={[0.12, 0.16, 0.8, 10]} />
+                <meshStandardMaterial color="#b97f4b" roughness={0.95} />
+              </mesh>
+              <mesh position={[0, 0.84, 0]}>
+                <cylinderGeometry args={[0.13, 0.12, 0.08, 10]} />
+                <meshStandardMaterial color="#d6a46c" roughness={0.9} />
+              </mesh>
+            </group>
+          ))}
+          {/* The palm-wood gate, lit by a lamp at night */}
+          <mesh position={[0, 0.2, 0.48]}>
+            <boxGeometry args={[0.2, 0.32, 0.02]} />
+            <meshStandardMaterial color="#5b3a1e" emissive="#fbbf24" emissiveIntensity={beacon * 0.4} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -1132,6 +1209,32 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     es: 'Torre Latinoamericana',
     th: 'ตอร์เรลาตีโนอาเมริกานา',
     ar: 'برج أمريكا اللاتينية',
+  },
+  kingdom_centre: {
+    ko: '킹덤 센터',
+    en: 'Kingdom Centre',
+    ja: 'キングダム・センター',
+    'zh-CN': '王国中心',
+    'zh-TW': '王國中心',
+    ru: 'Кингдом-центр',
+    de: 'Kingdom Centre',
+    hi: 'किंगडम सेंटर',
+    es: 'Kingdom Centre',
+    th: 'คิงดอมเซ็นเตอร์',
+    ar: 'برج المملكة',
+  },
+  masmak: {
+    ko: '마스막 요새',
+    en: 'Masmak Fortress',
+    ja: 'マスマク城',
+    'zh-CN': '马斯马克堡',
+    'zh-TW': '馬斯馬克堡',
+    ru: 'Крепость Масмак',
+    de: 'Masmak-Festung',
+    hi: 'मसमक क़िला',
+    es: 'Fortaleza de Masmak',
+    th: 'ป้อมมัสมัก',
+    ar: 'قصر المصمك',
   },
 };
 

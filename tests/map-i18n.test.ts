@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'riyadh']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -214,6 +214,9 @@ const REAL_OPERATOR_BRANDS = [
   'STC', 'Sistema de Transporte Colectivo', 'Metro CDMX', 'Metrobús', 'Metrobus', 'Tren Ligero', 'Cablebús',
   'Suburbano', 'Trolebús', 'Mexibús', 'RTP', 'ADO', 'AICM', 'Interurbano', '멕시코시티 메트로', 'メキシコシティ地下鉄',
   '墨西哥城地铁', '墨西哥城地鐵', 'Метро Мехико',
+  // Riyadh / Saudi Arabia
+  'Riyadh Metro', 'Riyadh Bus', 'قطار الرياض', 'مترو الرياض', 'حافلات الرياض', 'RCRC', 'CAMCO', 'SAPTCO', 'سابتكو', 'RATP',
+  'Alstom', 'Darb', 'درب', 'Saudi Railway', 'メトロ・リヤド', '리야드 메트로', '利雅得地铁', '利雅得地鐵',
   // Bangkok / Thailand
   'BTS', 'BTSC', 'BEM', 'MRTA', 'SRT', 'Airport Rail Link', 'Asia Era One', 'Chao Phraya Express', 'Skytrain', 'Rabbit',
   'รถไฟฟ้ามหานคร', 'บีทีเอส', 'การรถไฟแห่งประเทศไทย', 'เรือด่วนเจ้าพระยา', 'แอร์พอร์ต เรล ลิงก์', '방콕 메트로', 'バンコク・メトロ',

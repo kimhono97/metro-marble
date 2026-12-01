@@ -122,6 +122,15 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 783.99, offset: 0.25, duration: 0.36, gain: 0.16 },
     { wave: 'triangle', freq: 392.0, endFreq: 388.0, offset: 0.25, duration: 0.4, gain: 0.05 },
   ],
+  // Riyadh: an oud phrase in maqam Hijaz — D5, E flat and the augmented step up to F sharp, then G5
+  // over a soft D4
+  riyadh: [
+    { wave: 'triangle', freq: 587.33, offset: 0.0, duration: 0.09, gain: 0.12 },
+    { wave: 'triangle', freq: 622.25, offset: 0.09, duration: 0.09, gain: 0.12 },
+    { wave: 'sine', freq: 739.99, offset: 0.18, duration: 0.14, gain: 0.15 },
+    { wave: 'sine', freq: 783.99, offset: 0.32, duration: 0.34, gain: 0.16 },
+    { wave: 'triangle', freq: 293.66, offset: 0.32, duration: 0.34, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
