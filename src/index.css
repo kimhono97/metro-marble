@@ -1690,6 +1690,19 @@ body,
   display: flex;
   align-items: center;
   gap: 10px;
+  /* The brand gives way (ellipsis) before the buttons do; they never wrap under it (ISS-070) */
+  min-width: 0;
+}
+
+.brand > div {
+  min-width: 0;
+}
+
+.top-bar .brand-title,
+.top-bar .brand-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-badge {
@@ -1718,7 +1731,8 @@ body,
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 /* Status Banner */

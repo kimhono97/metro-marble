@@ -40,6 +40,7 @@ import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GraphicsControlButton } from './ui/hud/GraphicsControlButton';
 import { MobileToolsMenu } from './ui/hud/MobileToolsMenu';
+import { useTopBarFit } from './ui/hud/useTopBarFit';
 import { FirstTimeHintCard, useFirstTimeHints } from './ui/hud/FirstTimeHints';
 import { describeBuyCandidate } from './ui/hud/buyInfo';
 import { BgmStyle, soundEngine } from './audio/soundEngine';
@@ -1360,6 +1361,17 @@ export function App() {
     lastLocalHumanIndex,
   ]);
 
+  // Desktop top bar: 0 full labels · 1 icon + short label · 2 icons only, picked so it stays on one row (ISS-070)
+  const topBarRef = useRef<HTMLElement>(null);
+  const topBarLevel = useTopBarFit(
+    topBarRef,
+    screen === 'game' && !isMobile,
+    2,
+    [locale, map?.id, sessionMode, activeRoomCode, isSpectatingSingle, hideDesktopSidebars, !!launchConfig].join('|')
+  );
+  const compactTopBar = topBarLevel >= 1;
+  const iconTopBar = topBarLevel >= 2;
+
   /** Online seat state next to a player's name: dropped, or played by the stand-in AI (P-006) */
   const renderSeatNetBadge = (seatIndex: number, compact = false) => {
     if (sessionMode === 'single' || !onlineSnapshot || onlineSnapshot.status !== 'playing') return null;
@@ -1926,7 +1938,7 @@ export function App() {
       <CenterFeedbackOverlay item={centerFeedback} />
 
       <div className={isMobile ? 'mobile-top-shell' : ''}>
-      <header className="top-bar">
+      <header className="top-bar" ref={topBarRef}>
         <div className="brand">
           <img src="/favicon.svg" alt="Metro Marble" className="brand-badge-img" />
           <div>
@@ -1960,8 +1972,15 @@ export function App() {
               setFocusTrigger((n) => n + 1);
             }}
             aria-label={
-              isMobile ? (cameraMode === 'focus' ? t('hud.focusShort') : t('hud.overviewShort')) : undefined
+              isMobile
+                ? cameraMode === 'focus'
+                  ? t('hud.focusShort')
+                  : t('hud.overviewShort')
+                : compactTopBar
+                ? t('topbar.turnFocus')
+                : undefined
             }
+            title={!isMobile && compactTopBar ? t('topbar.turnFocus') : undefined}
           >
             {isSmallMobile ? (
               <UiIcon name={cameraMode === 'focus' ? 'focus' : 'overview'} pos="solo" />
@@ -1977,6 +1996,13 @@ export function App() {
                   {t('hud.overviewShort')}
                 </>
               )
+            ) : iconTopBar ? (
+              <UiIcon name="focus" pos="solo" />
+            ) : compactTopBar ? (
+              <>
+                <UiIcon name="focus" />
+                {t('hud.focusShort')}
+              </>
             ) : (
               t('topbar.turnFocus')
             )}
@@ -1988,8 +2014,19 @@ export function App() {
                 setCameraMode('overview');
                 setFocusTrigger((n) => n + 1);
               }}
+              aria-label={compactTopBar ? t('topbar.overview3d') : undefined}
+              title={compactTopBar ? t('topbar.overview3d') : undefined}
             >
-              {t('topbar.overview3d')}
+              {iconTopBar ? (
+                <UiIcon name="overview" pos="solo" />
+              ) : compactTopBar ? (
+                <>
+                  <UiIcon name="overview" />
+                  {t('hud.overviewShort')}
+                </>
+              ) : (
+                t('topbar.overview3d')
+              )}
             </button>
           )}
           <button
@@ -1997,10 +2034,11 @@ export function App() {
             data-qa="open-full-map"
             onClick={() => setShowFullMap(true)}
             aria-label={t('topbar.fullMap')}
+            title={!isMobile && compactTopBar ? t('topbar.fullMap') : undefined}
           >
-            {isSmallMobile ? (
+            {isSmallMobile || iconTopBar ? (
               <UiIcon name="fullMap" pos="solo" />
-            ) : isMobile ? (
+            ) : isMobile || compactTopBar ? (
               <>
                 <UiIcon name="fullMap" />
                 {t('topbar.fullMap')}
@@ -2012,10 +2050,15 @@ export function App() {
               </>
             )}
           </button>
-          <button className="btn" onClick={() => setShowChart(true)} aria-label={t('topbar.valueChart')}>
-            {isSmallMobile ? (
+          <button
+            className="btn"
+            onClick={() => setShowChart(true)}
+            aria-label={t('topbar.valueChart')}
+            title={!isMobile && compactTopBar ? t('topbar.valueChart') : undefined}
+          >
+            {isSmallMobile || iconTopBar ? (
               <UiIcon name="chart" pos="solo" />
-            ) : isMobile ? (
+            ) : isMobile || compactTopBar ? (
               <>
                 <UiIcon name="chart" />
                 {t('hud.chartShort')}
@@ -2046,13 +2089,26 @@ export function App() {
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
               data-qa="toggle-sidebars"
               onClick={() => setHideDesktopSidebars((v) => !v)}
+              aria-label={compactTopBar ? (hideDesktopSidebars ? t('topbar.showPanels') : t('topbar.hidePanels')) : undefined}
+              title={compactTopBar ? (hideDesktopSidebars ? t('topbar.showPanels') : t('topbar.hidePanels')) : undefined}
             >
-              {hideDesktopSidebars ? t('topbar.showPanels') : t('topbar.hidePanels')}
+              {compactTopBar ? (
+                <UiIcon name={hideDesktopSidebars ? 'showPanels' : 'hidePanels'} pos="solo" />
+              ) : hideDesktopSidebars ? (
+                t('topbar.showPanels')
+              ) : (
+                t('topbar.hidePanels')
+              )}
             </button>
           )}
           {!isMobile && sessionMode === 'single' && launchConfig && (
-            <button className="btn" onClick={() => startSingleSession(launchConfig)}>
-              {t('common.restart')}
+            <button
+              className="btn"
+              onClick={() => startSingleSession(launchConfig)}
+              aria-label={compactTopBar ? t('common.restart') : undefined}
+              title={compactTopBar ? t('common.restart') : undefined}
+            >
+              {compactTopBar ? <UiIcon name="restart" pos="solo" /> : t('common.restart')}
             </button>
           )}
           <button

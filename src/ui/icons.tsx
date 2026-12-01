@@ -45,6 +45,9 @@ import {
   Map as MapIcon,
   Megaphone,
   Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RotateCcw,
   Pause,
   Play,
   Save,
@@ -148,6 +151,9 @@ export const UI_ICONS = {
   standIn: Cpu,
   streak: CalendarCheck,
   graphics: Monitor,
+  hidePanels: PanelLeftClose,
+  showPanels: PanelLeftOpen,
+  restart: RotateCcw,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;
