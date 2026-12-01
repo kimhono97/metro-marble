@@ -9,7 +9,7 @@ before the design gate, and treat items marked **unconfirmed** as open questions
 
 ---
 
-## Sizing reference (shipped maps, 2026-12-01)
+## Sizing reference (shipped maps, 2026-12-01, v0.12.0)
 
 | Map | Cells | Dots | Zones | Loop (cells / dots) |
 |---|---|---|---|---|
@@ -25,6 +25,8 @@ before the design gate, and treat items marked **unconfirmed** as open questions
 | New York | 44 | 15 | 12 | 25 / 3 |
 | Mexico City | 45 | 36 | 13 | 26 / 11 |
 | Bangkok | 45 | 17 | 13 | 24 / 8 |
+| Paris | 46 | 60 | 13 | 25 / 24 |
+| Riyadh | 42 | 9 | 12 | 27 / 8 |
 
 What a board needs, read from this table:
 
@@ -33,7 +35,7 @@ What a board needs, read from this table:
   so cells and dots trade freely — but only within the stops that exist. A network with fewer than
   about 45 usable stops cannot reach 42 cells and still keep dots for movement (Copenhagen, ~35).
 - **Loop length in steps (cells + dots): 27 or more** on every primary loop so far (London 27,
-  Madrid 28, New York 28, Tokyo 30, Bangkok 32, Mexico City 37). Short inner loops (Moscow, Beijing: 12–18) only work as a second loop.
+  Madrid 28, New York 28, Tokyo 30, Bangkok 32, Riyadh 35, Mexico City 37, Paris 49). Short inner loops (Moscow, Beijing: 12–18) only work as a second loop.
   A ring shorter than that crowds the six HQs and makes laps very short.
 - **Promotion cannot add stops on a chord.** A crossing line with no stop between two ring
   stations stays a single step whatever we promote.
@@ -42,7 +44,7 @@ What a board needs, read from this table:
 
 ---
 
-## Riyadh — possible now (checked 2026-11-30)
+## Riyadh — shipped in v0.12.0 (research checked 2026-11-30)
 
 Riyadh Metro, six lines, fully operating since 2025-01-05. National Museum opened 2025-01-14,
 Ministry of Finance 2024-12-29, Qasr Al Hokm 2025-02-26, Railway and Jarir District 2025-04,

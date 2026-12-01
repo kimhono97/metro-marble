@@ -24,6 +24,8 @@ Read `mapId` from the `room:snapshot` message (see §3). Current maps:
 | `newyork` | New York | Outer ring stitched from the 7, G and A/C lines + 6 trunks and the East River ferry · 44 playable stations |
 | `mexicocity` | Mexico City | Ring stitched from Metro Lines 7, 6, 5 and 9 + Lines 1, 2, 3, 4, 8 and B · 45 playable stations |
 | `bangkok` | Bangkok | MRT Blue Line loop (+ its Tha Phra–Bang Wa tail) + BTS Sukhumvit and Silom, Airport Rail Link and the Chao Phraya Express Boat · 45 playable stations |
+| `paris` | Paris | Ring stitched from Métro Lines 2 and 6 + Lines 1, 3, 4, 5, 10 and 14 · 46 playable stations |
+| `riyadh` | Riyadh | Ring stitched from the Blue, Orange and Purple lines + the Red and Green lines · 42 playable stations |
 
 Station, line and zone ids in `view` / `state` are map-specific; HQ candidates are the 6 stations offered in your `CHOOSE_HQ` legal actions.
 
@@ -39,7 +41,7 @@ The host may change rules — always trust `snapshot.rules` / `state.rules` and 
 - **Optional modes**: Trade (`enableTrade`) and hostile Takeover (`enableTakeover`) appear as legal actions when enabled.
 - **Victory**: Highest total **Company Value** (cash + station market values + facility costs) at `maxRounds`, or last solvent company.
 
-**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI), but that conversion is display-only — reason with the raw numbers.
+**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI, Paris `€…M`, or `… M €` in the French UI, Riyadh `SAR …M`, or `… مليون ر.س` in the Arabic UI), but that conversion is display-only — reason with the raw numbers.
 
 ---
 
@@ -62,7 +64,7 @@ Given:
 | Host → Agent | `game:decision_req` | `{ reqId, seatIndex, targetClientId, view, legalActions }` |
 | Agent → Host | `game:player_action` | `{ reqId, seatIndex, clientId, action, comment? }` |
 
-**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London, German for Berlin, Hindi for Delhi, Spanish for Madrid, English for New York, Spanish for Mexico City, Thai for Bangkok). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL, BVG, DMRC, Metro de Madrid, Renfe, MTA, NYC Ferry, Metro CDMX, BTS, BEM, MRTA). An empty name gets a generic fallback from the host.
+**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London, German for Berlin, Hindi for Delhi, Spanish for Madrid, English for New York, Spanish for Mexico City, Thai for Bangkok, French for Paris, Arabic for Riyadh). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL, BVG, DMRC, Metro de Madrid, Renfe, MTA, NYC Ferry, Metro CDMX, BTS, BEM, MRTA, RATP, Riyadh Metro, RCRC). An empty name gets a generic fallback from the host.
 
 Always reply to a `game:decision_req` with exactly one action copied from its `legalActions`. Slow replies may hit the room's turn timer, in which case the host plays a default action for you.
 

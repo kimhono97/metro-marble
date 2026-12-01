@@ -5,7 +5,8 @@ invariants; this guide holds the workflow, the design rules behind them, and wha
 before. Read AGENTS.md and docs/ARCHITECTURE.md first. Use the most recent map as the worked
 example (Berlin: `src/maps/berlin/`, commits `b1614e7` → `4f2b4dd`, including a new locale; New
 York: `src/maps/newyork/` and Mexico City: `src/maps/mexicocity/`, stitched rings with no new
-locale; Bangkok: `src/maps/bangkok/`, a self-crossing loop with a new locale).
+locale; Bangkok: `src/maps/bangkok/`, a self-crossing loop with a new locale; Paris: `src/maps/paris/` and
+Riyadh: `src/maps/riyadh/`, stitched rings with new locales, Riyadh's right-to-left).
 
 ---
 
@@ -36,9 +37,9 @@ Long experiments and side sessions report intermediate results at each milestone
 
 Reference figures (dots per cell / board half-width x):
 
-| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York | Mexico City | Bangkok |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 | 0.80 / 21.5 | 0.38 / 23 |
+| Seoul | Tokyo | Beijing | Moscow | Singapore | London | Berlin | Delhi | Madrid | New York | Mexico City | Bangkok | Paris | Riyadh |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1.61 / 19 | 1.71 / 17 | 1.66 / 18 | 0.73 / 19 | 1.38 / 29 | 1.20 / 29 | 1.62 / 22 | 1.09 / 20 | 0.74 / 15 | 0.34 / 13 | 0.80 / 21.5 | 0.38 / 23 | 1.30 / 21.5 | 0.21 / 18 |
 
 Cities whose central stations are nearly all interchanges come out low; wedges outside the loop
 add dots but widen the board.
@@ -81,6 +82,8 @@ add dots but widen the board.
 - **Self-crossing loop** (Bangkok's ρ-shaped Blue Line): only the closed loop is `isLoop`; the tail
   beyond the crossing station is a separate non-loop line ending there, so no engine change is
   needed. A river boat service can be a crossing line like any other (Bangkok's Chao Phraya boat).
+- **River with inhabited islands** (Paris's Seine): water bodies + `islands` rather than a ribbon,
+  so a station can stand on its island (Cité); the keep-on-land pass skips island stations.
 - **City craft outside the map module** (tests enforce these): two decorative 3D landmarks in
   `CITY_LANDMARKS` with `LANDMARK_NAMES` in every locale (`src/ui/scene/CityLandmarks.tsx`, each
   ≥ 1.0 from a cell), a night accent in `CITY_NIGHT_ACCENT` (`sceneAtmosphere.ts`) distinct from
@@ -117,6 +120,14 @@ locale (`tests/map-i18n.test.ts`). A city whose official language is not yet sup
 - the new language in every existing map's i18n (stations, lines, zones, cards, operators,
   waterways, BGM act styles);
 - `README.<code>.md` and the language links in every README.
+- for a locale added after maps exist, the other maps can take it through id-keyed tables
+  (`src/maps/localeOverlay.ts`) instead of another positional slot — two locales added in parallel
+  then merge without touching each other's lines (`ar` did this; `fr` took positional slots).
+- **Right-to-left** (`ar`): `<html dir>` follows `isRtlLocale()`; mirror UI chrome with CSS
+  logical properties, never the geographic views (3D, 2D full map, globe, charts) — their labels use
+  per-label `unicode-bidi: plaintext` / SVG `direction="rtl"` with swapped `text-anchor`. No
+  letter-spacing for Arabic; `Intl` tag `ar-u-nu-latn` (plain `ar-SA` gives Arabic-Indic digits and
+  the Hijri calendar). Capture every screen before/after in an LTR locale too.
 
 Before translating, fix a **glossary** and one **canonical text per card effect** and give both to
 every translator; the Berlin round produced three German variants of the same card text that had
@@ -144,6 +155,14 @@ Peking; local transliteration rules such as Duden for Russian).
   bankruptcy against the other maps on the same seed.
 - A single outlier (a ladder step, a bankruptcy rate) is re-run on seeds 1–3 and judged on the
   mean. Berlin dropped below 5 pp on a different step in each seed while every step averaged ≥ 9 pp.
+- **Landing magnets** on low-dot boards: the cell right after a dot collects the stops of
+  trains that would have stopped on the dot (Riyadh's King Fahad Library got 3.4–3.8× the mean
+  stops in clockwise presets). Measure stops per cell before pricing; make the strongest magnets
+  hubs or landmarks and keep them out of the top zones and the HQ candidates (Riyadh v1, top zone on
+  the busy Blue north, had 28–31% Speed bankruptcy and one HQ at 48–77%).
+- **Rent by level**: in free-build presets (Speed, Hyper) medium builds to level 2 and strong to
+  level 3; under monopoly rules they build higher. Tuning level 4–5 rents moves Classic / Trade /
+  Takeover without touching Speed / Hyper (Paris: levels 2–3 at 80%, 4–5 at 100%).
 - Record anything left open (e.g. ISS-050, Berlin's east–west HQ tilt) in docs/ISSUES.md.
 
 ## 8. Tests, build and QA
@@ -184,7 +203,8 @@ Peking; local transliteration rules such as Duden for Russian).
   ways, simplify with Douglas–Peucker (~0.0006°); locks can split a river into two chains. Credit
   in code comments and the map's `attributions`. For a relation's geometry (Chapultepec's lakes),
   query the relation itself with `out geom`; `out tags geom` on a bbox query returns relations
-  without member geometry.
+  without member geometry. When Overpass is overloaded, the OSM API (`nodes.json?nodes=` for a line
+  relation's stop positions) and Wikidata SPARQL are reliable fallbacks (Riyadh).
 - **Background runs**: use the tool's background mode; a shell `&` dies with the shell.
 - **Missing `tsx`**: if `node_modules/.bin` vanished (another session's worktree cleanup once wiped
   it), run `npm rebuild`. Never junction `node_modules` into a temporary worktree.
@@ -201,6 +221,16 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **Paris** (v0.12.0 with `fr`): Lines 2 + 6 ring stitched at Charles de Gaulle–Étoile and Nation
+  (49 ring stops: 25 cells + 24 dots; Porte Dauphine stub cut) + Lines 1, 3, 4, 5, 10 and 14; 46
+  cells / 60 dots, 13 zones, the Seine as two water bodies with three islands. Built from the Métro
+  network, not the original game's French board: its four railway stations are ordinary streets
+  here, hubs are Châtelet, Gare de l'Est, Gare d'Austerlitz and Étoile, and the Champs-Élysées is
+  not the top zone. Open: Bir-Hakeim HQ (ISS-071), seed-2 ladder lows (ISS-073).
+- **Riyadh** (v0.12.0 with `ar`, right-to-left): Blue · Orange · Purple ring stitched at KAFD, Qasr
+  Al Hokm and An Naseem (35 ring stops: 27 cells + 8 dots) + the Red and Green lines; 42 cells / 9
+  dots, 12 zones, no water. Open: station names and sponsor renames (ISS-074), ladder (ISS-075),
+  native review of Arabic and RTL (ISS-076).
 - **Bangkok** (v0.11.0 with `th`): MRT Blue Line loop (24 cells + 8 dots, crossing itself at Tha
   Phra) with the Tha Phra–Bang Wa tail as its own line + BTS Sukhumvit, BTS Silom, Airport Rail
   Link and the Chao Phraya Express Boat; 45 cells / 17 dots, Chao Phraya River. Dates in the Thai
@@ -220,9 +250,6 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   inner Phase 4 section are still to open (ISS-052).
 
 **Globe pins: possible now**
-- **Paris**: Lines 2 and 6 meet only at Charles de Gaulle–Étoile and Nation — the cleanest stitch
-  (Porte Dauphine stub cut). 200+ nodes inside need heavy trimming; Seine islands; needs `fr`; the
-  French edition of the original board game uses Paris streets.
 - **Sydney**: Metro (Chatswood → Victoria Cross → Barangaroo → Martin Place → Central) + T1 North
   Shore (Central → Wynyard → Harbour Bridge → North Sydney → Chatswood) — a ring that crosses the
   harbour twice. Inside: George St light rail, Circular Quay ferries. The City Circle alone has
@@ -246,7 +273,7 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   Ghubaiba → Union) + Red (→ Sobha Realty) + Tram (→ Dubai Marina Mall) + RTA ferries FR2/FR1
   (→ Bluewaters → Dubai Canal → Al Ghubaiba), about 24 stops. Two joints are street walks without
   an official transfer, FR1 is a tourist ferry sailing about twice a day, and only the short Green
-  chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. Needs Arabic (RTL).
+  chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. `ar` (RTL) exists since v0.12.0.
 
 **Globe pins: possible now, newly found (2026-11-30)**
 - **Cairo**: Line 2 (Cairo University → Dokki → Sadat → Attaba → Al Shohadaa) + Line 1 (→ Gamal
@@ -257,21 +284,14 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   Nile Monorail (→ Cairo Stadium; phase 1 opened 2026-05-06, phase 2 to Cairo Stadium reported for
   2026-06-27 — confirm). About 61 stops with dead ends cut; a double-loop board like Beijing and
   Moscow. The main ring is small (17) and its chords are single hops. Line 4 phase 1 (2028) would
-  add a crossing line. Needs Arabic (RTL).
-- **Riyadh** (pin added 2026-11-30): Blue (KAFD → STC → National Museum →
-  Qasr Al Hokm) + Orange (→ An Naseem) + Purple (→ Al Hamra → SABIC → Ar Rabi → KAFD), a 35-stop
-  ring at three official interchanges; geometry checked with OSM coordinates. Inside: Red (STC →
-  Ministry of Education → Al Hamra, 6 stops) and Green (Ministry of Education → National Museum,
-  10 stops). About 51 stops. The smaller Red + Green + Blue ring has nothing inside (rejected).
-  Risks: Yellow shares the KAFD–SABIC track with Purple; sponsor station names (STC, SABB,
-  Alinma…) may change; no water, only dry wadis. Needs Arabic (RTL).
+  add a crossing line. `ar` (RTL) exists since v0.12.0.
 - **Casablanca** (pin added 2026-11-30): trams only. T1 (Moulay Rachid/Okba →
   Casa-Voyageurs → Place Mohammed V → Abdelmoumen) + T2 (Anoual → Derb Milan) + T4 (Hay Tissir →
   Moulay Rachid), a 36-stop ring; T3 (Smiha → Victoire → Habous → Derb Tolba), T4 (Ligue Arabe →
   Hay Tissir) and T2 cross inside. About 56 stops. Every interchange is a pair of differently
   named stops joined by a short walk (merge them into one cell). Open: line colours (sources
   disagree), Cimetière Achouhada's status, OSM check that the chords fall inside; the Hassan II
-  Mosque and the Corniche are off the ring. Arabic / French (shared with Paris).
+  Mosque and the Corniche are off the ring. `ar` and `fr` both exist since v0.12.0.
 
 **Kept off the globe**
 - **Copenhagen**: M3 Cityringen, a real 17-station loop; too few crossings inside (M1/M2, S-tog
