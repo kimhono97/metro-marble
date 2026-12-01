@@ -968,6 +968,100 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
       ],
     },
   },
+  fr: {
+    modalTitle: 'Manuel de Metro Marble',
+    modalSubtitle: 'Jeu de plateau stratégique de métro en 3D sur une géographie réelle',
+    closeLabel: 'Fermer',
+    tabs: {
+      basics: 'Bases',
+      economy: 'Économie',
+      options: 'Options de règles',
+      controls: 'Commandes et en ligne',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. Fondation du siège et départ',
+          items: [
+            'En début de partie, chaque exploitant choisit, dans l’ordre inverse du tour, 1 des {hqCount} stations candidates comme siège, à prix unique ({hqPrice}).',
+            'Les trains partent de leur siège et avancent sur la ligne circulaire ({loops}) et les branches intérieures selon la somme de 2 dés.',
+          ],
+        },
+        {
+          title: '2. Correspondances et arrêts',
+          items: [
+            'Les {cells} stations de correspondance jouables comme les points intermédiaires comptent chacun pour 1 pas. Un train qui s’arrête sur un point continue jusqu’à la station jouable suivante.',
+            'Avec la règle par défaut (correspondance forcée), les trains changent de ligne en sens horaire (virage à droite) aux correspondances.',
+          ],
+        },
+        {
+          title: '3. Jour de règlement et victoire',
+          items: [
+            'Tous les 5 tours (ou selon l’intervalle choisi), encaissez un règlement des recettes de {settlement} et tirez une carte Actualité/Avis. S’il reste des stations libres, vous pouvez en acheter 1 via l’Offre publique.',
+            'La partie s’arrête à la dernière manche ou quand il ne reste qu’un exploitant. Le meilleur patrimoine net (liquidités + valeur des stations + équipements) l’emporte.',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Types de stations et redevances',
+          items: [
+            'Zones de couleur : posséder toutes les stations d’une zone double la redevance de base et débloque les équipements niv. 1–4 jusqu’au complexe (niv. 5 ★).',
+            'Pôles d’échanges ({hubCount}) : la redevance grimpe fortement avec le nombre de pôles détenus : {hubRents}.',
+            'Sites emblématiques ({landmarkCount}) : la redevance vaut la somme des dés × {landmarkOne} (1 détenu) ou × {landmarkTwo} (les deux détenus).',
+          ],
+        },
+        {
+          title: 'Marché dynamique et enchères',
+          items: [
+            'Les stations très fréquentées voient leur multiplicateur de marché monter, les stations calmes le voient baisser (Standard ±20 %, Dynamique ±40 %, Fixe 0 %).',
+            'Renoncer à acheter une station libre déclenche aussitôt des enchères ouvertes à tous les exploitants en lice.',
+          ],
+        },
+        {
+          title: 'Hypothèque, liquidation et faillite',
+          items: [
+            'À court de liquidités, vendez des équipements remboursés à 50 % ou hypothéquez des stations non équipées pour 50 % de leur prix de base.',
+            'Une station hypothéquée ne perçoit aucune redevance ; l’hypothèque se lève pour 110 % de sa valeur. Faute de pouvoir couvrir la dette, c’est la faillite.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Options de circulation et de correspondance',
+          items: [
+            'Sens de circulation : sens horaire (virage à droite) ou sens antihoraire (virage à gauche).',
+            'Mode de correspondance : forcée (par défaut), au choix (ligne de départ choisie avant le lancer) ou aléatoire (branche tirée de façon déterministe).',
+          ],
+        },
+        {
+          title: 'Options de construction et de négociation',
+          items: [
+            'Règle et limite de construction : monopole requis ou construction libre, plus un plafond par tour (illimité ou 1 à 3 par tour).',
+            'OPA hostile : après avoir payé la redevance sur une station ordinaire d’un adversaire (hors complexe niv. 5, non hypothéquée), rachetez-la pour 2 × (prix du marché + coût des équipements).',
+            'Échange de stations : pendant votre tour, proposez des échanges 1:1 combinant stations non équipées et liquidités (une fois par adversaire et par tour).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: 'Caméra 3D et raccourcis',
+          items: [
+            'Souris : glisser clic gauche (pivoter) · molette (zoom) · glisser clic droit (déplacer) · clic sur une station (détails et centrage).',
+            'Tactile : glisser à 1 doigt (pivoter) · pincer (zoom) · toucher une station (fiche détaillée).',
+            'Clavier : Espace (lancer / fin du tour) · M (carte stratégique) · Échap (fermer la fenêtre).',
+          ],
+        },
+        {
+          title: 'Spectateur IA et multijoueur en ligne',
+          items: [
+            'Passez P1 en [IA locale] dans la configuration solo pour regarder une partie à 4 IA.',
+            'Créez une salle en ligne pour partager un code à 6 caractères ou un lien d’invitation avec vos amis, ou invitez des agents LLM externes grâce au prompt d’invitation agent.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 /**

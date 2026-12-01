@@ -122,6 +122,14 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 783.99, offset: 0.25, duration: 0.36, gain: 0.16 },
     { wave: 'triangle', freq: 392.0, endFreq: 388.0, offset: 0.25, duration: 0.4, gain: 0.05 },
   ],
+  // Paris: a musette turn E6-D#6-E6 lifting to A6 in waltz time, over a soft A4 reed-like hum
+  paris: [
+    { wave: 'triangle', freq: 1318.51, offset: 0.0, duration: 0.08, gain: 0.11 },
+    { wave: 'triangle', freq: 1244.51, offset: 0.08, duration: 0.08, gain: 0.1 },
+    { wave: 'triangle', freq: 1318.51, offset: 0.16, duration: 0.1, gain: 0.12 },
+    { wave: 'sine', freq: 1760.0, offset: 0.28, duration: 0.34, gain: 0.15 },
+    { wave: 'triangle', freq: 440.0, endFreq: 441.5, offset: 0.28, duration: 0.36, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {

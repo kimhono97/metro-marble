@@ -19,10 +19,11 @@ import { DE_MESSAGES } from './messages/de';
 import { HI_MESSAGES } from './messages/hi';
 import { ES_MESSAGES } from './messages/es';
 import { TH_MESSAGES } from './messages/th';
+import { FR_MESSAGES } from './messages/fr';
 
 export type { LocaleCode, MessageKey };
 
-/** All 10 supported locales enabled in the UI selector */
+/** All 11 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -34,6 +35,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'hi', label: 'हिन्दी' },
   { code: 'es', label: 'Español' },
   { code: 'th', label: 'ไทย' },
+  { code: 'fr', label: 'Français' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -47,6 +49,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   hi: HI_MESSAGES,
   es: ES_MESSAGES,
   th: TH_MESSAGES,
+  fr: FR_MESSAGES,
 };
 
 export function translate(
@@ -98,7 +101,7 @@ export function formatCurrency(
 
   const { symbol, unitValue } = map.currency;
   const absVal = absCore * unitValue;
-  if (absVal === 0) return locale === 'ru' || locale === 'de' || locale === 'es' ? `0 ${symbol}` : `${sign}${symbol}0`;
+  if (absVal === 0) return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' ? `0 ${symbol}` : `${sign}${symbol}0`;
 
   if (locale === 'en') {
     if (absVal >= 1_000_000_000) {
@@ -190,6 +193,22 @@ export function formatCurrency(
       return `${sign}${symbol}${fmt(m)} ล้าน`;
     }
     return `${sign}${symbol}${fmt(Math.round(absVal))}`;
+  }
+
+  if (locale === 'fr') {
+    // French convention: decimal comma, M (millions) and Md (milliards), symbol last ("1,5 M €",
+    // "1,2 Md €"); below a million the full amount grouped with a narrow space ("60 000 €")
+    const nbsp = ' ';
+    const fmt = (n: number) => n.toLocaleString('fr-FR');
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${sign}${fmt(b)}${nbsp}Md${nbsp}${symbol}`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${fmt(m)}${nbsp}M${nbsp}${symbol}`;
+    }
+    return `${sign}${fmt(Math.round(absVal))}${nbsp}${symbol}`;
   }
 
   const eokUnit =
@@ -317,6 +336,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('hi')) return 'hi';
   if (lower.startsWith('es')) return 'es';
   if (lower.startsWith('th')) return 'th';
+  if (lower.startsWith('fr')) return 'fr';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||

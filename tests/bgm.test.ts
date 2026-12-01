@@ -183,7 +183,7 @@ describe('City station arrival chimes (P-011)', () => {
 
   it('falls back to the default warm 2-note chime for unlisted cities', () => {
     expect(getCityArriveChime(undefined)).toBe(DEFAULT_ARRIVE_CHIME);
-    expect(getCityArriveChime('paris')).toBe(DEFAULT_ARRIVE_CHIME);
+    expect(getCityArriveChime('casablanca')).toBe(DEFAULT_ARRIVE_CHIME);
     expect(getCityArriveChime('seoul')).toBe(CITY_ARRIVE_CHIMES.seoul);
   });
 });

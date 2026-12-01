@@ -10,6 +10,7 @@ import { PercHit, PluckTimbre, ThemePattern, stepsToNextChord, stepsToNextNote }
 import type { BgmThemeId } from '../core/types';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
 import { BANGKOK_THEME } from './tracks/bangkokActs';
+import { PARIS_THEME } from './tracks/parisActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -368,13 +369,13 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Berlin: Weimar-cabaret foxtrot in D minor (64 steps = 4 bars of 16), original material.
   // Charleston-rhythm melody (onsets on 1, the "a" of 1, 2 and the "and" of 2) over a minor line
   // cliché (Dm - DmM7 - Dm7 - Dm6 | Gm6 - E7 | A7 - Dm) with chromatic passing tones (G#, Eb).
-  // Bandoneon-like reed lead (detuned saws + vibrato), banjo-like after-beat chord plucks, two-beat
+  // Accordion reed lead (three beating reeds), banjo-like after-beat chord plucks, two-beat
   // bass with chromatic approach notes, and brushes accenting the Charleston "and" of beat 2.
   berlin: {
     tempoMs: 150,
     timbre: 'koto',
-    lead: 'synthLead',
-    leadGain: 0.13,
+    lead: 'accordion',
+    leadGain: 0.12,
     melody: [
       // Bar 1 (Dm | DmM7)
       65, null, null, 64, 65, null, 69, null, 74, null, null, null, 73, null, null, null,
@@ -496,6 +497,8 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Bangkok: a piphat-style ranat ek phrase in G pentatonic over the khong wong yai, a G drone,
   // taphon and ching (the opening of the three-act score's Act A)
   bangkok: BANGKOK_THEME,
+  // Paris: the bal-musette waltz theme on the accordion with the oom-pah-pah (Act A's opening)
+  paris: PARIS_THEME,
 
   default: {
     tempoMs: 185,
@@ -1073,6 +1076,8 @@ class SoundEngine {
         const len = stepsToNextNote(pattern.melody, idx, 8) * stepSec;
         if (lead === 'epiano') {
           this.playEPiano(ctx, dest, freq, startTime, pattern.leadGain ?? 0.16, Math.max(0.5, len + 0.35));
+        } else if (lead === 'accordion') {
+          this.playAccordion(ctx, dest, freq, startTime, pattern.leadGain ?? 0.12, Math.max(0.1, len * 0.94), 'treble');
         } else {
           this.playSynthLead(ctx, dest, freq, startTime, pattern.leadGain ?? 0.15, Math.max(0.12, len * 0.92));
         }
@@ -1095,6 +1100,12 @@ class SoundEngine {
         const len = stepsToNextChord(pattern.chords!, cIdx, 64) * stepSec;
         for (const n of chord) {
           this.playSynthPad(ctx, dest, midiToHz(n + tr), startTime, pattern.chordGain ?? 0.05, len);
+        }
+      } else if (pattern.chordVoice === 'accordion') {
+        // Left-hand chord buttons: short, detached stabs (the "pah-pah" of a musette waltz)
+        const len = Math.min(0.32, stepSec * 1.6);
+        for (const n of chord) {
+          this.playAccordion(ctx, dest, midiToHz(n + tr), startTime, pattern.chordGain ?? 0.045, len, 'bass');
         }
       } else {
         for (const n of chord) {
@@ -1384,6 +1395,78 @@ class SoundEngine {
 
     const stopAt = startTime + dur + release + 0.05;
     for (const o of [o1, o2, lfo]) {
+      o.start(startTime);
+      o.stop(stopAt);
+    }
+  }
+
+  /**
+   * Accordion reed voice. A musette register sounds three reeds per key: one in tune, one tuned
+   * sharp and one flat, so they beat against each other (the "wet" tremolo of a bal-musette
+   * accordion) instead of using a vibrato LFO. Reeds are buzzy (pulse + saws) with a nasal
+   * resonance from the reed chamber, a short bellows attack and a slight bellows swell while held.
+   * `treble` is the right-hand melody (full musette, ±14 cents); `bass` the left-hand chord buttons
+   * (drier, two reeds, ±5 cents, darker).
+   */
+  private playAccordion(
+    ctx: BaseAudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    gainPeak: number,
+    dur: number,
+    side: 'treble' | 'bass'
+  ): void {
+    const treble = side === 'treble';
+    const reeds: { type: OscillatorType; detune: number; gain: number }[] = treble
+      ? [
+          { type: 'square', detune: 0, gain: 0.42 },
+          { type: 'sawtooth', detune: 14, gain: 0.33 },
+          { type: 'sawtooth', detune: -14, gain: 0.33 },
+        ]
+      : [
+          { type: 'square', detune: -5, gain: 0.5 },
+          { type: 'sawtooth', detune: 5, gain: 0.4 },
+        ];
+    const lp = ctx.createBiquadFilter();
+    const nasal = ctx.createBiquadFilter();
+    const amp = ctx.createGain();
+
+    lp.type = 'lowpass';
+    lp.Q.setValueAtTime(0.6, startTime);
+    lp.frequency.setValueAtTime(Math.min(treble ? 5200 : 2400, freq * (treble ? 7 : 5)), startTime);
+    nasal.type = 'peaking';
+    nasal.frequency.setValueAtTime(treble ? 1450 : 900, startTime);
+    nasal.Q.setValueAtTime(1.4, startTime);
+    nasal.gain.setValueAtTime(treble ? 5 : 3, startTime);
+
+    const attack = treble ? 0.035 : 0.02;
+    const release = treble ? 0.09 : 0.06;
+    amp.gain.setValueAtTime(0.0001, startTime);
+    amp.gain.linearRampToValueAtTime(gainPeak * 0.88, startTime + attack);
+    // Bellows swell on held notes
+    amp.gain.linearRampToValueAtTime(gainPeak, startTime + Math.max(attack + 0.01, dur * 0.6));
+    amp.gain.setValueAtTime(gainPeak, startTime + Math.max(attack + 0.02, dur - 0.01));
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + dur + release);
+
+    const oscs: OscillatorNode[] = [];
+    for (const r of reeds) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = r.type;
+      o.frequency.setValueAtTime(freq, startTime);
+      o.detune.setValueAtTime(r.detune, startTime);
+      g.gain.setValueAtTime(r.gain, startTime);
+      o.connect(g);
+      g.connect(lp);
+      oscs.push(o);
+    }
+    lp.connect(nasal);
+    nasal.connect(amp);
+    amp.connect(dest);
+
+    const stopAt = startTime + dur + release + 0.05;
+    for (const o of oscs) {
       o.start(startTime);
       o.stop(stopAt);
     }

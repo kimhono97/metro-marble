@@ -24,7 +24,7 @@ const record: ReplayRecord = {
 };
 
 describe('Shareable replay summary follows the UI locale', () => {
-  for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th'] as const) {
+  for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr'] as const) {
     it(`${locale} summary contains no hardcoded Korean`, () => {
       const text = formatShareableSummary(record, 'Seoul', '$', locale);
       expect(text).not.toMatch(HANGUL);

@@ -151,6 +151,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'ซิตี้เรล',
     aiPool: ['เซ็นทรัลเมโทร', 'เมโทรเอ็กซ์เพรส', 'เออร์เบินทรานซิต', 'ซิตี้เรล', 'สายวงแหวน', 'สกายเมโทร'],
   },
+  fr: {
+    defaultHuman: 'Métro Transit',
+    defaultGuest: 'Rail Urbain',
+    aiPool: ['Métro Central', 'Métro Express', 'Transit Urbain', 'Rail Urbain', 'Ligne Circulaire', 'Métro Céleste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
@@ -436,14 +441,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.taipeiSub'),
         lat: 25.033,
         lng: 121.5654,
-        available: false,
-      },
-      {
-        id: 'paris',
-        name: t('city.paris'),
-        subtitle: t('city.parisSub'),
-        lat: 48.8566,
-        lng: 2.3522,
         available: false,
       },
       {

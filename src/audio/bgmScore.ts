@@ -48,14 +48,20 @@ export interface ThemePattern {
   barSteps?: number;
   /** Semitones added to every pitched lane (key change) */
   transpose?: number;
-  /** Voice for the melody lane: the regional pluck (default), electric piano or a soft synth lead */
-  lead?: 'pluck' | 'epiano' | 'synthLead';
+  /**
+   * Voice for the melody lane: the regional pluck (default), electric piano, a soft synth lead or a
+   * musette-tuned accordion (three beating reeds)
+   */
+  lead?: 'pluck' | 'epiano' | 'synthLead' | 'accordion';
   /** Peak gain of the melody voice (default 0.34 for the pluck) */
   leadGain?: number;
   /** Chord lane: one chord (MIDI notes) per step, cycled */
   chords?: (number[] | null)[];
-  /** Voice for the chord lane: electric-piano stabs (default) or a sustained pad held until the next chord */
-  chordVoice?: 'epiano' | 'pad';
+  /**
+   * Voice for the chord lane: electric-piano stabs (default), a sustained pad held until the next
+   * chord, or short accordion bass-side chord stabs
+   */
+  chordVoice?: 'epiano' | 'pad' | 'accordion';
   /** Peak gain per chord note (default 0.055 electric piano / 0.05 pad) */
   chordGain?: number;
   /** Bass voice: the soft drone pad (default) or a plucky synth bass */

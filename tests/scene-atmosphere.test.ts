@@ -43,6 +43,6 @@ describe('Three-act 3D scene atmosphere (P-012)', () => {
     for (const map of CITY_MAPS) {
       expect(CITY_NIGHT_ACCENT[map.id], `missing accent for ${map.id}`).toBeDefined();
     }
-    expect(getSceneAtmosphere('C', 'paris').accentColor).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(getSceneAtmosphere('C', 'casablanca').accentColor).toMatch(/^#[0-9a-f]{6}$/i);
   });
 });

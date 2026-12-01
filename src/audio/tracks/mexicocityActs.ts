@@ -5,7 +5,7 @@
  *   bass, 12-step bars that swing between 6/8 and 3/4 (sesquialtera) with zapateado heel taps,
  *   16 bars × 12 steps at 150 ms = 28.8 s.
  * - Act B (modern): cumbia sonidera in A minor at ~94 BPM (160 ms per step), 16 bars × 16 steps =
- *   41.0 s — an accordion-like synth lead, off-beat keyboard chucks, a two-step bass and a güiro
+ *   41.0 s — an accordion lead, off-beat keyboard chucks, a two-step bass and a güiro
  *   scrape on the hats.
  * - Act C (finale): Act A's melody a whole tone up (E major) on mariachi trumpets over a synth bass,
  *   jarana stabs and a cumbia-huapango kit, 16 bars × 12 steps at 135 ms = 25.9 s.
@@ -128,7 +128,7 @@ const B_KEYS: Record<string, number[]> = {
   Dm: [57, 62, 65],
 };
 
-/** Accordion-like riff answering itself across each bar */
+/** Accordion riff answering itself across each bar */
 const B_RIFF: Record<string, string> = {
   Am: '. . A5 . C6 . B5 A5 . . E5 . A5 . . .',
   G: '. . G5 . B5 . A5 G5 . . D5 . G5 . . .',
@@ -151,8 +151,8 @@ export const MEXICOCITY_ACT_B: ThemePattern = {
   tempoMs: 160,
   timbre: 'harp',
   barSteps: 16,
-  lead: 'synthLead',
-  leadGain: 0.2,
+  lead: 'accordion',
+  leadGain: 0.17,
   melody: B_CHORDS.flatMap((ch) => seq(B_RIFF[ch])),
   bass: bars(B_CHORDS, (ch) => cumbiaBassBar(B_ROOT[ch])),
   bassVoice: 'synth',
