@@ -322,8 +322,6 @@ export const JA_MESSAGES: MessageDict = {
   'city.delhiSub': 'ピンク線環状線 + デリーメトロ',
   'city.sydney': 'シドニー',
   'city.sydneySub': 'シティ・サークル + ハーバー鉄道',
-  'city.mexicocity': 'メキシコシティ',
-  'city.mexicocitySub': '12路線高密度メトロ網',
   'city.saopaulo': 'サンパウロ',
   'city.saopauloSub': 'サンパウロ地下鉄 + CPTM',
   'city.bangkok': 'バンコク',

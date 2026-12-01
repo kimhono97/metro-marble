@@ -30,7 +30,9 @@ export type LandmarkKind =
   | 'palacio_real'
   | 'puerta_de_alcala'
   | 'empire_state'
-  | 'brooklyn_bridge';
+  | 'brooklyn_bridge'
+  | 'angel_independencia'
+  | 'torre_latinoamericana';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -81,6 +83,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   newyork: [
     { id: 'empire_state', x: -3.5, z: -14.3 },
     { id: 'brooklyn_bridge', x: -8.3, z: 7.95, rotationY: -0.55 },
+  ],
+  mexicocity: [
+    // Glorieta del Ángel on Paseo de la Reforma, between Sevilla and Insurgentes
+    { id: 'angel_independencia', x: -10.4, z: 6.48 },
+    // Eje Central and Madero, between Bellas Artes, San Juan de Letrán and Allende
+    { id: 'torre_latinoamericana', x: -0.2, z: 5.0 },
   ],
 };
 
@@ -638,6 +646,73 @@ const LandmarkMesh: React.FC<{
           ))}
         </group>
       );
+
+    case 'angel_independencia':
+      return (
+        <group>
+          {/* Stepped plinth of the roundabout */}
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.5, 0.58, 0.2, 10]} />
+            <meshStandardMaterial color="#d6d3d1" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 0.3, 0]} castShadow>
+            <boxGeometry args={[0.46, 0.2, 0.46]} />
+            <meshStandardMaterial color="#e7e5e4" emissive="#fde68a" emissiveIntensity={lamp * 0.2} />
+          </mesh>
+          {/* Fluted column with a ring band */}
+          <mesh position={[0, 1.3, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.13, 1.8, 12]} />
+            <meshStandardMaterial color="#f5f5f4" emissive="#fde68a" emissiveIntensity={lamp * 0.35} roughness={0.5} />
+          </mesh>
+          <mesh position={[0, 1.6, 0]}>
+            <cylinderGeometry args={[0.135, 0.135, 0.06, 12]} />
+            <meshStandardMaterial color="#d4a017" metalness={0.6} roughness={0.35} />
+          </mesh>
+          {/* Capital and the golden Victory with her wings */}
+          <mesh position={[0, 2.24, 0]}>
+            <cylinderGeometry args={[0.16, 0.1, 0.1, 10]} />
+            <meshStandardMaterial color="#e7e5e4" />
+          </mesh>
+          <mesh position={[0, 2.44, 0]} castShadow>
+            <coneGeometry args={[0.09, 0.32, 8]} />
+            <meshStandardMaterial color="#facc15" emissive="#fbbf24" emissiveIntensity={beacon * 0.8} metalness={0.7} roughness={0.25} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <mesh key={side} position={[side * 0.13, 2.52, 0]} rotation={[0, 0, side * -0.6]}>
+              <boxGeometry args={[0.2, 0.05, 0.03]} />
+              <meshStandardMaterial color="#facc15" emissive="#fbbf24" emissiveIntensity={beacon * 0.8} metalness={0.7} roughness={0.25} />
+            </mesh>
+          ))}
+        </group>
+      );
+
+    case 'torre_latinoamericana':
+      return (
+        <group>
+          {/* Glass-and-steel shaft with slight setbacks near the top */}
+          <mesh position={[0, 1.0, 0]} castShadow>
+            <boxGeometry args={[0.44, 2.0, 0.36]} />
+            <meshStandardMaterial color="#7dd3fc" emissive="#38bdf8" emissiveIntensity={lamp * 0.35} metalness={0.5} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 2.12, 0]} castShadow>
+            <boxGeometry args={[0.34, 0.24, 0.28]} />
+            <meshStandardMaterial color="#bae6fd" emissive="#38bdf8" emissiveIntensity={lamp * 0.45} metalness={0.5} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 2.32, 0]}>
+            <boxGeometry args={[0.24, 0.16, 0.2]} />
+            <meshStandardMaterial color="#e0f2fe" emissive="#fde68a" emissiveIntensity={lamp * 0.6} />
+          </mesh>
+          {/* Antenna with an aviation beacon */}
+          <mesh position={[0, 2.68, 0]}>
+            <cylinderGeometry args={[0.015, 0.03, 0.56, 6]} />
+            <meshStandardMaterial color="#e2e8f0" />
+          </mesh>
+          <mesh position={[0, 2.98, 0]}>
+            <sphereGeometry args={[0.04, 8, 8]} />
+            <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -883,6 +958,28 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     de: 'Brooklyn Bridge',
     hi: 'ब्रुकलिन ब्रिज',
     es: 'Puente de Brooklyn',
+  },
+  angel_independencia: {
+    ko: '독립기념탑(엘 앙헬)',
+    en: 'Angel of Independence',
+    ja: '独立記念塔(エル・アンヘル)',
+    'zh-CN': '独立天使纪念碑',
+    'zh-TW': '獨立天使紀念碑',
+    ru: 'Ангел Независимости',
+    de: 'Unabhängigkeitsengel',
+    hi: 'स्वतंत्रता का देवदूत',
+    es: 'Ángel de la Independencia',
+  },
+  torre_latinoamericana: {
+    ko: '라틴아메리카 타워',
+    en: 'Torre Latinoamericana',
+    ja: 'ラテンアメリカタワー',
+    'zh-CN': '拉丁美洲塔',
+    'zh-TW': '拉丁美洲塔',
+    ru: 'Латиноамериканская башня',
+    de: 'Torre Latinoamericana',
+    hi: 'तोरे लातिनोअमेरिकाना',
+    es: 'Torre Latinoamericana',
   },
 };
 

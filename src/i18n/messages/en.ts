@@ -322,8 +322,6 @@ export const EN_MESSAGES: MessageDict = {
   'city.delhiSub': 'Pink Line Ring + Delhi Metro',
   'city.sydney': 'Sydney',
   'city.sydneySub': 'City Circle + Sydney Trains',
-  'city.mexicocity': 'Mexico City',
-  'city.mexicocitySub': '12-Line Dense Metro Grid',
   'city.saopaulo': 'São Paulo',
   'city.saopauloSub': 'São Paulo Metro + CPTM',
   'city.bangkok': 'Bangkok',

@@ -328,8 +328,6 @@ export const HI_MESSAGES: MessageDict = {
   'city.delhiSub': 'पिंक लाइन रिंग + दिल्ली मेट्रो',
   'city.sydney': 'सिडनी',
   'city.sydneySub': 'सिटी सर्कल + सिडनी ट्रेन्स',
-  'city.mexicocity': 'मेक्सिको सिटी',
-  'city.mexicocitySub': '12 लाइनों का घना मेट्रो जाल',
   'city.saopaulo': 'साओ पाउलो',
   'city.saopauloSub': 'साओ पाउलो मेट्रो + CPTM',
   'city.bangkok': 'बैंकॉक',

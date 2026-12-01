@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -112,6 +112,20 @@ describe('Hindi currency formatting', () => {
   });
 });
 
+describe('Mexican peso formatting', () => {
+  const mexico = CITY_MAPS.find((m) => m.id === 'mexicocity')!;
+  const nb = ' ';
+
+  it('writes MX$ amounts the way the card texts do', () => {
+    expect(formatCurrency(50, mexico, 'en')).toBe('MX$50M');
+    expect(formatCurrency(15, mexico, 'es')).toBe(`15${nb}M${nb}MX$`);
+    expect(formatCurrency(150, mexico, 'ja')).toBe('MX$1.5億');
+    expect(formatCurrency(25, mexico, 'hi')).toBe('MX$2.5 करोड़');
+    expect(mexico.cards.find((c) => c.id === 'mx-news-7')!.i18n!.en!.text).toBe('Collect MX$50M.');
+    expect(mexico.cards.find((c) => c.id === 'mx-news-16')!.i18n!.es!.text).toBe('Paga 15 M MX$.');
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
@@ -161,6 +175,10 @@ const REAL_OPERATOR_BRANDS = [
   'MTA', 'NYC Transit', 'New York City Transit', 'NYC Ferry', 'PATH', 'LIRR', 'Long Island Rail Road', 'Metro-North',
   'Amtrak', 'NJ Transit', 'Staten Island Railway', '뉴욕 지하철', '뉴욕 메트로', 'ニューヨーク市地下鉄', '纽约地铁', '紐約地鐵',
   'Нью-Йоркский метрополитен',
+  // Mexico City / Mexico
+  'STC', 'Sistema de Transporte Colectivo', 'Metro CDMX', 'Metrobús', 'Metrobus', 'Tren Ligero', 'Cablebús',
+  'Suburbano', 'Trolebús', 'Mexibús', 'RTP', 'ADO', 'AICM', 'Interurbano', '멕시코시티 메트로', 'メキシコシティ地下鉄',
+  '墨西哥城地铁', '墨西哥城地鐵', 'Метро Мехико',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {
