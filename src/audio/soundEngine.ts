@@ -9,6 +9,7 @@
 import { PercHit, PluckTimbre, ThemePattern, stepsToNextChord, stepsToNextNote } from './bgmScore';
 import type { BgmThemeId } from '../core/types';
 import { CITY_ACT_PATTERNS, LAB_ONLY_PATTERNS } from './tracks';
+import { BANGKOK_THEME } from './tracks/bangkokActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -472,6 +473,10 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
     perc: ['H', null, null, 'H', 'T', null, 'H', null, 'H', null, null, 'H', 'T', null, 'H', null],
     targetRms: 0.1,
   },
+
+  // Bangkok: a piphat-style ranat ek phrase in G pentatonic over the khong wong yai, a G drone,
+  // taphon and ching (the opening of the three-act score's Act A)
+  bangkok: BANGKOK_THEME,
 
   default: {
     tempoMs: 185,
