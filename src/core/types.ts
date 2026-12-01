@@ -42,7 +42,12 @@ export interface SubwayLineSpec {
    * (the last one wraps to the first). Game logic never reads this field.
    */
   segments?: SubwayLineSegmentSpec[];
+  /** Render-only: the kind of transit the line is (`metro` when absent). Game logic never reads it. */
+  mode?: TransitMode;
 }
+
+/** Render-only transit kind of a line or segment, for drawing each mode its own way */
+export type TransitMode = 'metro' | 'tram' | 'lrt' | 'monorail' | 'brt' | 'ferry';
 
 export interface SubwayLineSegmentSpec {
   id: string;
@@ -51,6 +56,8 @@ export interface SubwayLineSegmentSpec {
   name: string;
   i18n?: LocalizedText<string>;
   color: string;
+  /** Render-only: the segment's transit kind, overriding the line's `mode`. Game logic never reads it. */
+  mode?: TransitMode;
 }
 
 export interface ZoneSpec {
