@@ -303,6 +303,13 @@ export const RU_MESSAGES: MessageDict = {
   'soundRoom.playing': 'Играет',
   'soundRoom.bgmOff': 'Фоновая музыка выключена',
   'soundRoom.enableBgm': 'Включить музыку',
+  'soundRoom.shuffle': 'Перемешать',
+  'soundRoom.shuffleTitle': 'Музыка каждого города по одному разу в случайном порядке',
+  'soundRoom.nextTrack': 'Следующий трек',
+  'soundRoom.nowPlaying': 'Сейчас играет',
+  'soundRoom.nothingPlaying': 'Пока ничего не играет',
+  'soundRoom.upNext': 'Далее: {city}, {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ Приблизить',
   'map.zoomOut': '- Отдалить',
 

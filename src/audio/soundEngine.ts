@@ -983,6 +983,12 @@ class SoundEngine {
     return encodeWav(buf.getChannelData(0), buf.sampleRate, loops);
   }
 
+  /** Length of one loop of a procedural theme in seconds (sound room shuffle timing). */
+  bgmLoopSeconds(theme: BgmTheme): number {
+    const pattern = THEME_PHRASES[theme] ?? THEME_PHRASES.default;
+    return (pattern.melody.length * pattern.tempoMs) / 1000;
+  }
+
   /** Theme of the BGM that is playing or about to play (BGM lab display). */
   getActiveBgmTheme(): BgmTheme | null {
     return this.activeBgmConfig?.theme ?? null;

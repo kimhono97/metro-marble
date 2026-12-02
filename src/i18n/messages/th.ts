@@ -310,6 +310,13 @@ export const TH_MESSAGES: MessageDict = {
   'soundRoom.playing': 'กำลังเล่น',
   'soundRoom.bgmOff': 'เพลงพื้นหลังปิดอยู่',
   'soundRoom.enableBgm': 'เปิดเพลง',
+  'soundRoom.shuffle': 'สุ่มเพลง',
+  'soundRoom.shuffleTitle': 'เล่นเพลงของทุกเมือง เมืองละหนึ่งรอบ ตามลำดับแบบสุ่ม',
+  'soundRoom.nextTrack': 'เพลงถัดไป',
+  'soundRoom.nowPlaying': 'กำลังเล่น',
+  'soundRoom.nothingPlaying': 'ยังไม่มีเพลงที่กำลังเล่น',
+  'soundRoom.upNext': 'ถัดไป: {city} {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ ขยาย',
   'map.zoomOut': '- ย่อ',
 

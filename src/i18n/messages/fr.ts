@@ -303,6 +303,13 @@ export const FR_MESSAGES: MessageDict = {
   'soundRoom.playing': 'Lecture',
   'soundRoom.bgmOff': 'La musique de fond est coupée',
   'soundRoom.enableBgm': 'Activer la musique',
+  'soundRoom.shuffle': 'Aléatoire',
+  'soundRoom.shuffleTitle': 'Joue la musique de chaque ville une fois, dans un ordre aléatoire',
+  'soundRoom.nextTrack': 'Piste suivante',
+  'soundRoom.nowPlaying': 'En cours de lecture',
+  'soundRoom.nothingPlaying': 'Rien en cours de lecture',
+  'soundRoom.upNext': 'À suivre : {city}, {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ Zoom avant',
   'map.zoomOut': '- Zoom arrière',
 

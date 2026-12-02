@@ -303,6 +303,13 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'soundRoom.playing': '播放中',
   'soundRoom.bgmOff': '背景音樂已關閉',
   'soundRoom.enableBgm': '開啟背景音樂',
+  'soundRoom.shuffle': '隨機播放',
+  'soundRoom.shuffleTitle': '以隨機順序將每座城市的音樂各播放一次',
+  'soundRoom.nextTrack': '下一首',
+  'soundRoom.nowPlaying': '正在播放',
+  'soundRoom.nothingPlaying': '尚未播放任何曲目',
+  'soundRoom.upNext': '下一首：{city} {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ 放大',
   'map.zoomOut': '- 縮小',
 
