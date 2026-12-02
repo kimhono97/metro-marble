@@ -1190,7 +1190,7 @@ const LandmarkMesh: React.FC<{
               const tilt = Math.atan2(d, topY - deckY);
               return (
                 <group key={`${s}-${d}`} rotation={[0, s * 0.35, 0]}>
-                  <mesh position={[0, (topY + deckY) / 2, (s * d) / 2]} rotation={[s * tilt, 0, 0]}>
+                  <mesh position={[0, (topY + deckY) / 2, (s * d) / 2]} rotation={[-s * tilt, 0, 0]}>
                     <cylinderGeometry args={[0.008, 0.008, len, 4]} />
                     <meshStandardMaterial color="#e2e8f0" emissive="#facc15" emissiveIntensity={lamp * 0.9} />
                   </mesh>
