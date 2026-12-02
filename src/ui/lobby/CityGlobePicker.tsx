@@ -18,8 +18,8 @@ export interface GlobeCityPin {
 
 const GLOBE_RADIUS = 1.75;
 // Pins whose label sits below the pin, so it does not cover a close neighbour's label
-// (Tokyo vs Seoul/Beijing, Dubai vs Riyadh, Casablanca vs Madrid).
-const LABEL_BELOW_PIN = new Set(['tokyo', 'dubai', 'casablanca']);
+// (Tokyo vs Seoul/Beijing, Casablanca vs Madrid, Singapore vs Kuala Lumpur).
+const LABEL_BELOW_PIN = new Set(['tokyo', 'casablanca', 'singapore']);
 
 /** Convert geographic (lat, lng) in degrees to 3D point on sphere of radius R */
 function latLngToVec3(lat: number, lng: number, radius = GLOBE_RADIUS): THREE.Vector3 {

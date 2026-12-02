@@ -584,7 +584,7 @@ Sources: [Chongqing Loop line](https://en.wikipedia.org/wiki/Loop_line_(Chongqin
 
 ---
 
-## Dubai — after the Blue Line (2029-09-09) (checked 2026-11-30)
+## Dubai — pin removed 2026-12-02 (checked 2026-11-30, re-checked with all modes 2026-12-02)
 
 **Running today:** Metro Red and Green (meeting at Union and BurJuman), Dubai Tram (Red at Sobha
 Realty and DMCC, Palm Monorail at Palm Jumeirah), RTA marine routes: FR1 Al Ghubaiba ↔ Dubai Canal
@@ -607,7 +607,31 @@ Marasi ↔ Business Bay ↔ Godolphin ↔ Sheikh Zayed Road.
   Warqa → International City (4) close a Blue + Red + Green ring around the Creek.
 - Needs Arabic (RTL).
 
+**Re-check with every RTA mode (2026-12-02)** — from RTA's marine flyer dated November 2026, whose
+"Integration" table lists the metro or tram station within 500 m of each marine station.
+- The two weak joints above are now RTA-listed: Al Ghubaiba marine ↔ Al Ghubaiba metro, and Dubai
+  Marina Mall South marine ↔ Dubai Marina Mall / JLT tram and DMCC metro.
+- Still tourist ferries: FR1 leaves Al Ghubaiba at 13:00 and 18:00 and Dubai Canal at 14:25 and
+  19:25; FR2 runs twice a day each way; AED 25–35 with separate tickets.
+- Best ring stays 24 stops (Green Al Ghubaiba → Union, Red → BurJuman … Business Bay … Sobha Realty
+  → DMCC, tram → Dubai Marina Mall, FR2 → Bluewaters → Dubai Canal, FR1 → Al Ghubaiba). Inside: the
+  Green chord via Sharaf DG and the Creek abras (CR1 Bur Dubai ↔ Deira Old Souq 06:00–24:00, CR2 24
+  hours, CR4/CR5 from Al Fahidi), plus tourist canal abras. Board ≈ 32–35 stops.
+- An abra hop (Union → Baniyas marine → Al Seef → Al Fahidi marine → Sharaf DG → BurJuman) would make
+  26–28, but the only listed Al Seef – Al Fahidi route, CR7, is on hold.
+- Not usable: DC2 does not reach Al Jaddaf and DC3 is on hold; water buses no longer serve the
+  Creek; FR4 turns off Atlantis without a stop, so tram → Palm Monorail → FR4 does not close; no
+  BRT; Etihad Rail's Al Yalayis (opened 2026-09-30) is one intercity stop.
+- Blue Line: still 2029-09-09, no earlier phase; tunnelling phase 1 finished 2026-07. Counted
+  directly, Red Centrepoint → BurJuman + Green → Creek + Blue Route 1 → International City → Route 2
+  → Centrepoint is only ~19 stops (~24 through Green's Deira loop) — re-count before reinstating
+  the pin.
+- Red Line names differ between sources (Wikipedia: Garmin, Al Fardan Exchange; the flyer:
+  ONPASSIVE, Al Khail).
+
 Sources: [RTA timetables](https://rta.ae/links/timetables/en/timetables.html),
+[RTA marine flyer (Nov 2026)](https://www.rta.ae/links/marine/rta-marine-flyer-en.pdf),
+[The National — Blue Line tunnelling](https://www.thenationalnews.com/news/uae/2026/07/09/first-phase-of-tunnelling-complete-on-dubai-metro-blue-line/),
 [RTA marine](https://rta.ae/wps/portal/rta/ae/public-transport/marine/about-marine),
 [Transit — FR1](https://transitapp.com/en/region/dubai/rta/ferry-fr1),
 [Dubai Media Office 2024-10](https://mediaoffice.ae/en/news/2024/october/24-10/rta-resumes-marine-transport-service-at-water),

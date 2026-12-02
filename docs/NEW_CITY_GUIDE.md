@@ -320,30 +320,32 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   inside, T1 North Shore and the F4 ferry; ≈ 92 stops, the harbour and the Parramatta River. `en`.
   Check that T6 keeps running after the M1 opening. The earlier Metro + T1 ring has only ~16 stops.
 
-**Globe pins: possible now**
+**Globe pins: possible now** (since 2026-12-02 the `upcoming` pins are São Paulo, Sydney, Taipei,
+Istanbul, Santiago, Kuala Lumpur and Milan)
 - **Istanbul**: M2 · M7 · M3 · Marmaray ring on the European side (32 stops) with M1, T1, T4 and
   T5 crossing inside (≈ 97 stops). Blocked on details, not size: Haliç station stands on the Golden
   Horn bridge (waterway test), repeated station names, no official colours, and the Bosphorus lies
   outside the ring. Needs `tr`. The earlier M2 + F1 + ferry + Marmaray ring has only ~8 stops.
-- **San Francisco** (borderline): Powell–Hyde cable car + F line ring (44 stops) with Powell–Mason
-  and California inside, but both waterfront joints are 2–3 block walks with no fare transfer and
-  the board is about 2.5 × 2 km. `en`.
+- **Santiago**: L1 · L4 · L4A · L2 ring (~39) with L3, L5 and L6 crossing inside (70+ stops). `es`.
+- **Kuala Lumpur**: MRT Putrajaya + Kajang ring joined at Kwasa Damansara and TRX (~35) with Kelana
+  Jaya, Ampang, the Monorail and KTM inside (~60 stops). Needs `ms`. The real MRT3 Circle Line
+  (~2030) could replace it.
+- **Milan**: trams 9 + 10 around the Bastioni, joined at Centrale and Porta Genova (~51), with M1–M4
+  inside (~70 stops). Needs `it`; closely spaced tram stops make cell choice the work.
+- **Taipei**: a stitched Circular + Orange + Green ring (~28) works now with Blue, Red and Green
+  inside; `zh-TW` exists. The Circular Line's north and east sections (2031–2032) would replace it
+  with the real loop.
 
-**Globe pins: possible after an opening**
-- **Taipei**: `zh-TW` exists; the Circular Line's north and south sections are due 2029–2031.
-  A stitched Circular + Orange + Green ring exists now, but the real loop would replace it.
-- **Dubai**: the Blue Line (opening 2029-09-09) joins Creek (Green) and Centrepoint (Red) through
-  International City; with Red and Green meeting at Union and BurJuman this closes a three-line
-  ring around the Creek. Today only a borderline ring exists (checked 2026-11-30): Green (Al
-  Ghubaiba → Union) + Red (→ Sobha Realty) + Tram (→ Dubai Marina Mall) + RTA ferries FR2/FR1
-  (→ Bluewaters → Dubai Canal → Al Ghubaiba), about 24 stops. Two joints are street walks without
-  an official transfer, FR1 is a tourist ferry sailing about twice a day, and only the short Green
-  chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. `ar` (RTL) exists since v0.12.0.
+**Removed from the globe (2026-12-02)**
+- **San Francisco**: Powell–Hyde cable car + F line ring (44 stops) with Powell–Mason and California
+  inside, but both waterfront joints are 2–3 block walks with no fare transfer and the board is
+  about 2.5 × 2 km.
+- **Dubai**: no ring today even with every RTA mode (re-checked against RTA's November 2026 marine
+  flyer): Green + Red + Tram + ferries FR2/FR1 make 24 stops on two twice-daily tourist ferries, and
+  the board tops out near 35 stops. The Blue Line (2029-09-09) ring may itself count only 19–24
+  stops — re-count it before bringing the pin back.
 
-**Not on the globe yet: screened 2026-12-02** (table and notes in CITY_CANDIDATES.md)
-- Viable now: **Santiago** (L1 · L4 · L4A · L2, ~39, L3/L5/L6 inside, `es`), **Kuala Lumpur** (MRT
-  Putrajaya + Kajang, ~35, four lines inside, needs `ms`), **Milan** (trams 9 + 10 around the
-  Bastioni, ~51, M1–M4 inside, needs `it`).
+**Not on the globe: screened 2026-12-02** (table and notes in CITY_CANDIDATES.md)
 - Viable with a weakness: Toronto (one crossing line), Vienna (ring at 27, S45 segment), Helsinki
   (suburban inside, needs `fi`).
 - After an opening: Manila (Q1 2028), Kuala Lumpur's real Circle Line (~2030).
