@@ -18,6 +18,7 @@ export const NEWYORK_MAP_I18N: LocalizedText<{
   th: { name: 'นิวยอร์ก', subtitle: 'วงแหวนรอบนอก 7 · G · A/C + 6 สายและเรือข้ามฟาก · 44 สถานี', currencyUnit: 'ล้าน' },
   fr: { name: 'New York', subtitle: 'Anneau extérieur 7 · G · A/C + 6 lignes et ferry · 44 stations', currencyUnit: 'M' },
   ar: { name: 'نيويورك', subtitle: 'الحلقة الخارجية 7 · G · A/C + 6 خطوط وعبّارة · 44 محطة', currencyUnit: 'مليون' },
+  pt: { name: 'Nova York', subtitle: 'Anel externo 7 · G · A/C + 6 linhas e balsa · 44 estações', currencyUnit: 'mi' },
 };
 
 // Strictly fictional operators (never MTA, NYC Transit, NYC Ferry, PATH, LIRR, Metro-North, Amtrak, NJ Transit)
@@ -130,6 +131,15 @@ export const NEWYORK_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'ترام هيل غيت', 'برودواي إكسبريس', 'خط باليسيدز', 'سكك كاتسكيل',
     ],
   },
+  pt: {
+    defaultHuman: 'Ferrovia Hudson',
+    defaultGuest: 'Empire Transportes',
+    aiPool: [
+      'Empire Transportes', 'Linha Bowery', 'Ferrovia Knickerbocker', 'Liberty Expresso',
+      'Gotham Transportes', 'Battery Elétrica', 'Flatbush Mobilidade', 'Gramercy Rail',
+      'Bonde Hell Gate', 'Broadway Expresso', 'Linha Palisades', 'Ferrovia Catskill',
+    ],
+  },
 };
 
 export const NEWYORK_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -145,6 +155,7 @@ export const NEWYORK_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   th: { A: 'แร็กไทม์และสไตรด์เปียโน', B: 'ฮิปฮอปบูมแบป', C: 'ฟินาเลบีบ็อปบิ๊กแบนด์' },
   fr: { A: 'Ragtime et piano stride', B: 'Hip-hop boom bap', C: 'Final bebop en big band' },
   ar: { A: 'راغتايم وبيانو سترايد', B: 'هيب هوب بوم باب', C: 'ختام بيبوب لفرقة كبيرة' },
+  pt: { A: 'Ragtime e piano stride', B: 'Hip-hop boom bap', C: 'Final bebop de big band' },
 };
 
 export const NEWYORK_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -161,6 +172,7 @@ export const NEWYORK_WATER_I18N: Record<string, LocalizedText<string>> = {
     th: 'แม่น้ำอีสต์',
     fr: 'East River',
     ar: 'النهر الشرقي',
+    pt: 'East River',
   },
   newtown_creek: {
     ko: '뉴타운 크릭',
@@ -175,40 +187,41 @@ export const NEWYORK_WATER_I18N: Record<string, LocalizedText<string>> = {
     th: 'ลำน้ำนิวทาวน์',
     fr: 'Newtown Creek',
     ar: 'جدول نيوتاون',
+    pt: 'Newtown Creek',
   },
 };
 
 export const NEWYORK_LINE_I18N: Record<string, LocalizedText<string>> = {
-  RING: { ko: '아우터 링(7·G·A/C)', en: 'Outer Ring (7 · G · A/C)', ja: 'アウターリング(7・G・A/C)', 'zh-CN': '外环(7·G·A/C)', 'zh-TW': '外環(7·G·A/C)', ru: 'Внешнее кольцо (7 · G · A/C)', de: 'Außenring (7 · G · A/C)', hi: 'आउटर रिंग (7 · G · A/C)', es: 'Anillo exterior (7 · G · A/C)', th: 'วงแหวนรอบนอก (7 · G · A/C)', fr: 'Anneau extérieur (7 · G · A/C)', ar: 'الحلقة الخارجية (7 · G · A/C)' },
-  LEX: { ko: '4·5·6 렉싱턴 애비뉴선', en: '4 · 5 · 6 Lexington Av', ja: '4・5・6 レキシントン・アベニュー線', 'zh-CN': '4·5·6 莱克星顿大道线', 'zh-TW': '4·5·6 萊辛頓大道線', ru: '4 · 5 · 6 Лексингтон-авеню', de: '4 · 5 · 6 Lexington Av', hi: '4 · 5 · 6 लेक्सिंगटन एवेन्यू', es: '4 · 5 · 6 Lexington Av', th: '4 · 5 · 6 สายเลกซิงตันอเวนิว', fr: '4 · 5 · 6 Lexington Av', ar: 'جادة ليكسينغتون 4 · 5 · 6' },
-  BWY: { ko: 'N·Q·R·W 브로드웨이선', en: 'N · Q · R · W Broadway', ja: 'N・Q・R・W ブロードウェイ線', 'zh-CN': 'N·Q·R·W 百老汇线', 'zh-TW': 'N·Q·R·W 百老匯線', ru: 'N · Q · R · W Бродвей', de: 'N · Q · R · W Broadway', hi: 'N · Q · R · W ब्रॉडवे', es: 'N · Q · R · W Broadway', th: 'N · Q · R · W สายบรอดเวย์', fr: 'N · Q · R · W Broadway', ar: 'برودواي N · Q · R · W' },
-  SIXTH: { ko: 'B·D·F·M 6번 애비뉴선', en: 'B · D · F · M 6th Av', ja: 'B・D・F・M 6番街線', 'zh-CN': 'B·D·F·M 第六大道线', 'zh-TW': 'B·D·F·M 第六大道線', ru: 'B · D · F · M Шестая авеню', de: 'B · D · F · M 6th Av', hi: 'B · D · F · M सिक्स्थ एवेन्यू', es: 'B · D · F · M 6th Av', th: 'B · D · F · M สายซิกซ์อเวนิว', fr: 'B · D · F · M 6th Av', ar: 'الجادة السادسة B · D · F · M' },
-  SEVENTH: { ko: '1·2·3 7번 애비뉴선', en: '1 · 2 · 3 7th Av', ja: '1・2・3 7番街線', 'zh-CN': '1·2·3 第七大道线', 'zh-TW': '1·2·3 第七大道線', ru: '1 · 2 · 3 Седьмая авеню', de: '1 · 2 · 3 7th Av', hi: '1 · 2 · 3 सेवंथ एवेन्यू', es: '1 · 2 · 3 7th Av', th: '1 · 2 · 3 สายเซเวนท์อเวนิว', fr: '1 · 2 · 3 7th Av', ar: 'الجادة السابعة 1 · 2 · 3' },
-  L: { ko: 'L 14번가–카나시선', en: 'L 14th St–Canarsie', ja: 'L 14丁目–カナーシー線', 'zh-CN': 'L 14街–卡纳西线', 'zh-TW': 'L 14街–卡納西線', ru: 'L 14-я улица — Канарси', de: 'L 14th St–Canarsie', hi: 'L 14 स्ट्रीट–कनार्सी', es: 'L 14th St–Canarsie', th: 'L สายถนนที่ 14–แคนาร์ซี', fr: 'L 14th St–Canarsie', ar: 'الشارع 14–كانارسي L' },
-  JZ: { ko: 'J·Z 나소 스트리트선', en: 'J · Z Nassau St', ja: 'J・Z ナッソー・ストリート線', 'zh-CN': 'J·Z 拿骚街线', 'zh-TW': 'J·Z 拿騷街線', ru: 'J · Z Нассо-стрит', de: 'J · Z Nassau St', hi: 'J · Z नासाउ स्ट्रीट', es: 'J · Z Nassau St', th: 'J · Z สายแนสซอสตรีต', fr: 'J · Z Nassau St', ar: 'شارع ناسو J · Z' },
-  FERRY: { ko: '이스트강 페리', en: 'East River Ferry', ja: 'イースト川フェリー', 'zh-CN': '东河渡轮', 'zh-TW': '東河渡輪', ru: 'Паром по Ист-Ривер', de: 'East-River-Fähre', hi: 'ईस्ट रिवर फ़ेरी', es: 'Ferry del East River', th: 'เรือข้ามฟากแม่น้ำอีสต์', fr: "Ferry de l'East River", ar: 'عبّارة النهر الشرقي' },
+  RING: { ko: '아우터 링(7·G·A/C)', en: 'Outer Ring (7 · G · A/C)', ja: 'アウターリング(7・G・A/C)', 'zh-CN': '外环(7·G·A/C)', 'zh-TW': '外環(7·G·A/C)', ru: 'Внешнее кольцо (7 · G · A/C)', de: 'Außenring (7 · G · A/C)', hi: 'आउटर रिंग (7 · G · A/C)', es: 'Anillo exterior (7 · G · A/C)', th: 'วงแหวนรอบนอก (7 · G · A/C)', fr: 'Anneau extérieur (7 · G · A/C)', ar: 'الحلقة الخارجية (7 · G · A/C)', pt: 'Anel externo (7 · G · A/C)' },
+  LEX: { ko: '4·5·6 렉싱턴 애비뉴선', en: '4 · 5 · 6 Lexington Av', ja: '4・5・6 レキシントン・アベニュー線', 'zh-CN': '4·5·6 莱克星顿大道线', 'zh-TW': '4·5·6 萊辛頓大道線', ru: '4 · 5 · 6 Лексингтон-авеню', de: '4 · 5 · 6 Lexington Av', hi: '4 · 5 · 6 लेक्सिंगटन एवेन्यू', es: '4 · 5 · 6 Lexington Av', th: '4 · 5 · 6 สายเลกซิงตันอเวนิว', fr: '4 · 5 · 6 Lexington Av', ar: 'جادة ليكسينغتون 4 · 5 · 6', pt: '4 · 5 · 6 Lexington Av' },
+  BWY: { ko: 'N·Q·R·W 브로드웨이선', en: 'N · Q · R · W Broadway', ja: 'N・Q・R・W ブロードウェイ線', 'zh-CN': 'N·Q·R·W 百老汇线', 'zh-TW': 'N·Q·R·W 百老匯線', ru: 'N · Q · R · W Бродвей', de: 'N · Q · R · W Broadway', hi: 'N · Q · R · W ब्रॉडवे', es: 'N · Q · R · W Broadway', th: 'N · Q · R · W สายบรอดเวย์', fr: 'N · Q · R · W Broadway', ar: 'برودواي N · Q · R · W', pt: 'N · Q · R · W Broadway' },
+  SIXTH: { ko: 'B·D·F·M 6번 애비뉴선', en: 'B · D · F · M 6th Av', ja: 'B・D・F・M 6番街線', 'zh-CN': 'B·D·F·M 第六大道线', 'zh-TW': 'B·D·F·M 第六大道線', ru: 'B · D · F · M Шестая авеню', de: 'B · D · F · M 6th Av', hi: 'B · D · F · M सिक्स्थ एवेन्यू', es: 'B · D · F · M 6th Av', th: 'B · D · F · M สายซิกซ์อเวนิว', fr: 'B · D · F · M 6th Av', ar: 'الجادة السادسة B · D · F · M', pt: 'B · D · F · M 6th Av' },
+  SEVENTH: { ko: '1·2·3 7번 애비뉴선', en: '1 · 2 · 3 7th Av', ja: '1・2・3 7番街線', 'zh-CN': '1·2·3 第七大道线', 'zh-TW': '1·2·3 第七大道線', ru: '1 · 2 · 3 Седьмая авеню', de: '1 · 2 · 3 7th Av', hi: '1 · 2 · 3 सेवंथ एवेन्यू', es: '1 · 2 · 3 7th Av', th: '1 · 2 · 3 สายเซเวนท์อเวนิว', fr: '1 · 2 · 3 7th Av', ar: 'الجادة السابعة 1 · 2 · 3', pt: '1 · 2 · 3 7th Av' },
+  L: { ko: 'L 14번가–카나시선', en: 'L 14th St–Canarsie', ja: 'L 14丁目–カナーシー線', 'zh-CN': 'L 14街–卡纳西线', 'zh-TW': 'L 14街–卡納西線', ru: 'L 14-я улица — Канарси', de: 'L 14th St–Canarsie', hi: 'L 14 स्ट्रीट–कनार्सी', es: 'L 14th St–Canarsie', th: 'L สายถนนที่ 14–แคนาร์ซี', fr: 'L 14th St–Canarsie', ar: 'الشارع 14–كانارسي L', pt: 'L 14th St–Canarsie' },
+  JZ: { ko: 'J·Z 나소 스트리트선', en: 'J · Z Nassau St', ja: 'J・Z ナッソー・ストリート線', 'zh-CN': 'J·Z 拿骚街线', 'zh-TW': 'J·Z 拿騷街線', ru: 'J · Z Нассо-стрит', de: 'J · Z Nassau St', hi: 'J · Z नासाउ स्ट्रीट', es: 'J · Z Nassau St', th: 'J · Z สายแนสซอสตรีต', fr: 'J · Z Nassau St', ar: 'شارع ناسو J · Z', pt: 'J · Z Nassau St' },
+  FERRY: { ko: '이스트강 페리', en: 'East River Ferry', ja: 'イースト川フェリー', 'zh-CN': '东河渡轮', 'zh-TW': '東河渡輪', ru: 'Паром по Ист-Ривер', de: 'East-River-Fähre', hi: 'ईस्ट रिवर फ़ेरी', es: 'Ferry del East River', th: 'เรือข้ามฟากแม่น้ำอีสต์', fr: "Ferry de l'East River", ar: 'عبّارة النهر الشرقي', pt: 'Balsa do East River' },
 };
 
 // The three named segments of the outer ring (7 Flushing, G Crosstown, A · C 8th Av)
 export const NEWYORK_SEGMENT_I18N: Record<string, LocalizedText<string>> = {
-  seg7: { ko: '7 플러싱선', en: '7 Flushing', ja: '7 フラッシング線', 'zh-CN': '7 法拉盛线', 'zh-TW': '7 法拉盛線', ru: '7 Флашинг', de: '7 Flushing', hi: '7 फ़्लशिंग', es: '7 Flushing', th: '7 สายฟลัชชิง', fr: '7 Flushing', ar: 'فلاشينغ 7' },
-  segG: { ko: 'G 크로스타운선', en: 'G Crosstown', ja: 'G クロスタウン線', 'zh-CN': 'G 跨区线', 'zh-TW': 'G 跨區線', ru: 'G Кросстаун', de: 'G Crosstown', hi: 'G क्रॉसटाउन', es: 'G Crosstown', th: 'G สายครอสทาวน์', fr: 'G Crosstown', ar: 'كروس تاون G' },
-  segAC: { ko: 'A·C 8번 애비뉴선', en: 'A · C 8th Av', ja: 'A・C 8番街線', 'zh-CN': 'A·C 第八大道线', 'zh-TW': 'A·C 第八大道線', ru: 'A · C Восьмая авеню', de: 'A · C 8th Av', hi: 'A · C एट्थ एवेन्यू', es: 'A · C 8th Av', th: 'A · C สายเอทท์อเวนิว', fr: 'A · C 8th Av', ar: 'الجادة الثامنة A · C' },
+  seg7: { ko: '7 플러싱선', en: '7 Flushing', ja: '7 フラッシング線', 'zh-CN': '7 法拉盛线', 'zh-TW': '7 法拉盛線', ru: '7 Флашинг', de: '7 Flushing', hi: '7 फ़्लशिंग', es: '7 Flushing', th: '7 สายฟลัชชิง', fr: '7 Flushing', ar: 'فلاشينغ 7', pt: '7 Flushing' },
+  segG: { ko: 'G 크로스타운선', en: 'G Crosstown', ja: 'G クロスタウン線', 'zh-CN': 'G 跨区线', 'zh-TW': 'G 跨區線', ru: 'G Кросстаун', de: 'G Crosstown', hi: 'G क्रॉसटाउन', es: 'G Crosstown', th: 'G สายครอสทาวน์', fr: 'G Crosstown', ar: 'كروس تاون G', pt: 'G Crosstown' },
+  segAC: { ko: 'A·C 8번 애비뉴선', en: 'A · C 8th Av', ja: 'A・C 8番街線', 'zh-CN': 'A·C 第八大道线', 'zh-TW': 'A·C 第八大道線', ru: 'A · C Восьмая авеню', de: 'A · C 8th Av', hi: 'A · C एट्थ एवेन्यू', es: 'A · C 8th Av', th: 'A · C สายเอทท์อเวนิว', fr: 'A · C 8th Av', ar: 'الجادة الثامنة A · C', pt: 'A · C 8th Av' },
 };
 
 export const NEWYORK_ZONE_I18N: Record<string, LocalizedText<string>> = {
-  A: { ko: '베드퍼드–스타이베선트', en: 'Bedford–Stuyvesant', ja: 'ベッドフォード=スタイベサント', 'zh-CN': '贝德福德-史岱文森', 'zh-TW': '貝德福德-史岱文森', ru: 'Бедфорд-Стайвесант', de: 'Bedford–Stuyvesant', hi: 'बेडफ़र्ड–स्टायवेसेंट', es: 'Bedford–Stuyvesant', th: 'เบดฟอร์ด–สตายเวอแซนต์', fr: 'Bedford–Stuyvesant', ar: 'بيدفورد–ستايفسنت' },
-  B: { ko: '클린턴 힐·포트 그린', en: 'Clinton Hill · Fort Greene', ja: 'クリントンヒル・フォートグリーン', 'zh-CN': '克林顿山·格林堡', 'zh-TW': '柯林頓山·格林堡', ru: 'Клинтон-Хилл · Форт-Грин', de: 'Clinton Hill · Fort Greene', hi: 'क्लिंटन हिल · फ़ोर्ट ग्रीन', es: 'Clinton Hill · Fort Greene', th: 'คลินตันฮิลล์ · ฟอร์ตกรีน', fr: 'Clinton Hill · Fort Greene', ar: 'كلينتون هيل · فورت غرين' },
-  C: { ko: '그린포인트', en: 'Greenpoint', ja: 'グリーンポイント', 'zh-CN': '绿点', 'zh-TW': '綠點', ru: 'Гринпойнт', de: 'Greenpoint', hi: 'ग्रीनपॉइंट', es: 'Greenpoint', th: 'กรีนพอยต์', fr: 'Greenpoint', ar: 'غرينبوينت' },
-  D: { ko: '롱아일랜드 시티', en: 'Long Island City', ja: 'ロングアイランドシティ', 'zh-CN': '长岛市', 'zh-TW': '長島市', ru: 'Лонг-Айленд-Сити', de: 'Long Island City', hi: 'लॉन्ग आइलैंड सिटी', es: 'Long Island City', th: 'ลองไอแลนด์ซิตี', fr: 'Long Island City', ar: 'لونغ آيلاند سيتي' },
-  E: { ko: '다운타운 브루클린·덤보', en: 'Downtown Brooklyn · DUMBO', ja: 'ダウンタウン・ブルックリン・ダンボ', 'zh-CN': '布鲁克林市中心·丹波', 'zh-TW': '布魯克林市中心·丹波', ru: 'Даунтаун-Бруклин · Дамбо', de: 'Downtown Brooklyn · DUMBO', hi: 'डाउनटाउन ब्रुकलिन · डम्बो', es: 'Downtown Brooklyn · DUMBO', th: 'ดาวน์ทาวน์บรุกลิน · ดัมโบ', fr: 'Downtown Brooklyn · DUMBO', ar: 'وسط بروكلين · دامبو' },
-  F: { ko: '윌리엄스버그', en: 'Williamsburg', ja: 'ウィリアムズバーグ', 'zh-CN': '威廉斯堡', 'zh-TW': '威廉斯堡', ru: 'Уильямсберг', de: 'Williamsburg', hi: 'विलियम्सबर्ग', es: 'Williamsburg', th: 'วิลเลียมส์เบิร์ก', fr: 'Williamsburg', ar: 'ويليامزبرغ' },
-  G: { ko: '로어 이스트 사이드', en: 'Lower East Side', ja: 'ロウアー・イースト・サイド', 'zh-CN': '下东区', 'zh-TW': '下東城', ru: 'Нижний Ист-Сайд', de: 'Lower East Side', hi: 'लोअर ईस्ट साइड', es: 'Lower East Side', th: 'โลเวอร์อีสต์ไซด์', fr: 'Lower East Side', ar: 'الجانب الشرقي الأدنى' },
-  H: { ko: '이스트 빌리지', en: 'East Village', ja: 'イースト・ヴィレッジ', 'zh-CN': '东村', 'zh-TW': '東村', ru: 'Ист-Виллидж', de: 'East Village', hi: 'ईस्ट विलेज', es: 'East Village', th: 'อีสต์วิลเลจ', fr: 'East Village', ar: 'إيست فيليج' },
-  I: { ko: '차이나타운·트라이베카', en: 'Chinatown · Tribeca', ja: 'チャイナタウン・トライベッカ', 'zh-CN': '唐人街·翠贝卡', 'zh-TW': '唐人街·翠貝卡', ru: 'Чайнатаун · Трайбека', de: 'Chinatown · Tribeca', hi: 'चाइनाटाउन · ट्राइबेका', es: 'Chinatown · Tribeca', th: 'ไชนาทาวน์ · ไทรเบกา', fr: 'Chinatown · Tribeca', ar: 'الحي الصيني · تريبيكا' },
-  J: { ko: '첼시·플랫아이언', en: 'Chelsea · Flatiron', ja: 'チェルシー・フラットアイアン', 'zh-CN': '切尔西·熨斗区', 'zh-TW': '雀兒喜·熨斗區', ru: 'Челси · Флэтайрон', de: 'Chelsea · Flatiron', hi: 'चेल्सी · फ़्लैटआयरन', es: 'Chelsea · Flatiron', th: 'เชลซี · แฟลตไอรอน', fr: 'Chelsea · Flatiron', ar: 'تشيلسي · فلاتآيرون' },
-  K: { ko: '그리니치빌리지·유니언스퀘어', en: 'Greenwich Village · Union Square', ja: 'グリニッジ・ヴィレッジ・ユニオンスクエア', 'zh-CN': '格林威治村·联合广场', 'zh-TW': '格林威治村·聯合廣場', ru: 'Гринвич-Виллидж · Юнион-сквер', de: 'Greenwich Village · Union Square', hi: 'ग्रीनविच विलेज · यूनियन स्क्वायर', es: 'Greenwich Village · Union Square', th: 'กรีนิชวิลเลจ · ยูเนียนสแควร์', fr: 'Greenwich Village · Union Square', ar: 'غرينتش فيليج · يونيون سكوير' },
-  L: { ko: '미드타운·머리 힐', en: 'Midtown · Murray Hill', ja: 'ミッドタウン・マレーヒル', 'zh-CN': '中城·默里山', 'zh-TW': '中城·默里山', ru: 'Мидтаун · Мюррей-Хилл', de: 'Midtown · Murray Hill', hi: 'मिडटाउन · मरे हिल', es: 'Midtown · Murray Hill', th: 'มิดทาวน์ · เมอร์รีฮิลล์', fr: 'Midtown · Murray Hill', ar: 'ميدتاون · موراي هيل' },
+  A: { ko: '베드퍼드–스타이베선트', en: 'Bedford–Stuyvesant', ja: 'ベッドフォード=スタイベサント', 'zh-CN': '贝德福德-史岱文森', 'zh-TW': '貝德福德-史岱文森', ru: 'Бедфорд-Стайвесант', de: 'Bedford–Stuyvesant', hi: 'बेडफ़र्ड–स्टायवेसेंट', es: 'Bedford–Stuyvesant', th: 'เบดฟอร์ด–สตายเวอแซนต์', fr: 'Bedford–Stuyvesant', ar: 'بيدفورد–ستايفسنت', pt: 'Bedford–Stuyvesant' },
+  B: { ko: '클린턴 힐·포트 그린', en: 'Clinton Hill · Fort Greene', ja: 'クリントンヒル・フォートグリーン', 'zh-CN': '克林顿山·格林堡', 'zh-TW': '柯林頓山·格林堡', ru: 'Клинтон-Хилл · Форт-Грин', de: 'Clinton Hill · Fort Greene', hi: 'क्लिंटन हिल · फ़ोर्ट ग्रीन', es: 'Clinton Hill · Fort Greene', th: 'คลินตันฮิลล์ · ฟอร์ตกรีน', fr: 'Clinton Hill · Fort Greene', ar: 'كلينتون هيل · فورت غرين', pt: 'Clinton Hill · Fort Greene' },
+  C: { ko: '그린포인트', en: 'Greenpoint', ja: 'グリーンポイント', 'zh-CN': '绿点', 'zh-TW': '綠點', ru: 'Гринпойнт', de: 'Greenpoint', hi: 'ग्रीनपॉइंट', es: 'Greenpoint', th: 'กรีนพอยต์', fr: 'Greenpoint', ar: 'غرينبوينت', pt: 'Greenpoint' },
+  D: { ko: '롱아일랜드 시티', en: 'Long Island City', ja: 'ロングアイランドシティ', 'zh-CN': '长岛市', 'zh-TW': '長島市', ru: 'Лонг-Айленд-Сити', de: 'Long Island City', hi: 'लॉन्ग आइलैंड सिटी', es: 'Long Island City', th: 'ลองไอแลนด์ซิตี', fr: 'Long Island City', ar: 'لونغ آيلاند سيتي', pt: 'Long Island City' },
+  E: { ko: '다운타운 브루클린·덤보', en: 'Downtown Brooklyn · DUMBO', ja: 'ダウンタウン・ブルックリン・ダンボ', 'zh-CN': '布鲁克林市中心·丹波', 'zh-TW': '布魯克林市中心·丹波', ru: 'Даунтаун-Бруклин · Дамбо', de: 'Downtown Brooklyn · DUMBO', hi: 'डाउनटाउन ब्रुकलिन · डम्बो', es: 'Downtown Brooklyn · DUMBO', th: 'ดาวน์ทาวน์บรุกลิน · ดัมโบ', fr: 'Downtown Brooklyn · DUMBO', ar: 'وسط بروكلين · دامبو', pt: 'Downtown Brooklyn · DUMBO' },
+  F: { ko: '윌리엄스버그', en: 'Williamsburg', ja: 'ウィリアムズバーグ', 'zh-CN': '威廉斯堡', 'zh-TW': '威廉斯堡', ru: 'Уильямсберг', de: 'Williamsburg', hi: 'विलियम्सबर्ग', es: 'Williamsburg', th: 'วิลเลียมส์เบิร์ก', fr: 'Williamsburg', ar: 'ويليامزبرغ', pt: 'Williamsburg' },
+  G: { ko: '로어 이스트 사이드', en: 'Lower East Side', ja: 'ロウアー・イースト・サイド', 'zh-CN': '下东区', 'zh-TW': '下東城', ru: 'Нижний Ист-Сайд', de: 'Lower East Side', hi: 'लोअर ईस्ट साइड', es: 'Lower East Side', th: 'โลเวอร์อีสต์ไซด์', fr: 'Lower East Side', ar: 'الجانب الشرقي الأدنى', pt: 'Lower East Side' },
+  H: { ko: '이스트 빌리지', en: 'East Village', ja: 'イースト・ヴィレッジ', 'zh-CN': '东村', 'zh-TW': '東村', ru: 'Ист-Виллидж', de: 'East Village', hi: 'ईस्ट विलेज', es: 'East Village', th: 'อีสต์วิลเลจ', fr: 'East Village', ar: 'إيست فيليج', pt: 'East Village' },
+  I: { ko: '차이나타운·트라이베카', en: 'Chinatown · Tribeca', ja: 'チャイナタウン・トライベッカ', 'zh-CN': '唐人街·翠贝卡', 'zh-TW': '唐人街·翠貝卡', ru: 'Чайнатаун · Трайбека', de: 'Chinatown · Tribeca', hi: 'चाइनाटाउन · ट्राइबेका', es: 'Chinatown · Tribeca', th: 'ไชนาทาวน์ · ไทรเบกา', fr: 'Chinatown · Tribeca', ar: 'الحي الصيني · تريبيكا', pt: 'Chinatown · Tribeca' },
+  J: { ko: '첼시·플랫아이언', en: 'Chelsea · Flatiron', ja: 'チェルシー・フラットアイアン', 'zh-CN': '切尔西·熨斗区', 'zh-TW': '雀兒喜·熨斗區', ru: 'Челси · Флэтайрон', de: 'Chelsea · Flatiron', hi: 'चेल्सी · फ़्लैटआयरन', es: 'Chelsea · Flatiron', th: 'เชลซี · แฟลตไอรอน', fr: 'Chelsea · Flatiron', ar: 'تشيلسي · فلاتآيرون', pt: 'Chelsea · Flatiron' },
+  K: { ko: '그리니치빌리지·유니언스퀘어', en: 'Greenwich Village · Union Square', ja: 'グリニッジ・ヴィレッジ・ユニオンスクエア', 'zh-CN': '格林威治村·联合广场', 'zh-TW': '格林威治村·聯合廣場', ru: 'Гринвич-Виллидж · Юнион-сквер', de: 'Greenwich Village · Union Square', hi: 'ग्रीनविच विलेज · यूनियन स्क्वायर', es: 'Greenwich Village · Union Square', th: 'กรีนิชวิลเลจ · ยูเนียนสแควร์', fr: 'Greenwich Village · Union Square', ar: 'غرينتش فيليج · يونيون سكوير', pt: 'Greenwich Village · Union Square' },
+  L: { ko: '미드타운·머리 힐', en: 'Midtown · Murray Hill', ja: 'ミッドタウン・マレーヒル', 'zh-CN': '中城·默里山', 'zh-TW': '中城·默里山', ru: 'Мидтаун · Мюррей-Хилл', de: 'Midtown · Murray Hill', hi: 'मिडटाउन · मरे हिल', es: 'Midtown · Murray Hill', th: 'มิดทาวน์ · เมอร์รีฮิลล์', fr: 'Midtown · Murray Hill', ar: 'ميدتاون · موراي هيل', pt: 'Midtown · Murray Hill' },
 };
 
 type StationText = LocalizedText<{ name: string; fullName?: string }>;
@@ -908,3 +921,102 @@ const AR_CARDS: Record<string, readonly [string, string]> = {
 };
 addLocaleStationNames(NEWYORK_STATION_I18N, 'ar', AR_STATIONS, 'newyork');
 addLocaleCards(NEWYORK_CARD_I18N, 'ar', AR_CARDS, 'newyork');
+
+// ---- Portuguese (pt) ------------------------------------------------------------------------
+const PT_STATIONS: Record<string, string | readonly [string, string]> = {
+  times_sq: ['Times Sq–42 St', 'Times Sq–42 St · Port Authority'],
+  fifth_av: ['5 Av', '5 Av · 42 St–Bryant Park'],
+  grand_central: ['Grand Central', 'Grand Central–42 St'],
+  vernon_jackson: ['Vernon–Jackson', 'Vernon Blvd–Jackson Av'],
+  hunters_point: 'Hunters Point Av',
+  court_sq: 'Court Sq',
+  greenpoint_av: 'Greenpoint Av',
+  nassau_av: 'Nassau Av',
+  metropolitan_av: ['Metropolitan Av', 'Metropolitan Av · Lorimer St'],
+  g_broadway: 'Broadway (G)',
+  g_flushing_av: 'Flushing Av',
+  myrtle_willoughby: ['Myrtle–Willoughby', 'Myrtle–Willoughby Avs'],
+  bedford_nostrand: ['Bedford–Nostrand', 'Bedford–Nostrand Avs'],
+  clinton_washington: ['Clinton–Washington', 'Clinton–Washington Avs'],
+  g_fulton_st: 'Fulton St (G)',
+  hoyt_schermerhorn: ['Hoyt–Schermerhorn', 'Hoyt–Schermerhorn Sts'],
+  jay_st: ['Jay St', 'Jay St–MetroTech'],
+  high_st: 'High St',
+  fulton_center: ['Fulton Center', 'Fulton Center · World Trade Center'],
+  chambers_st: ['Chambers St', 'Chambers St · Park Pl · Cortlandt St'],
+  ac_canal_st: 'Canal St (A·C·E)',
+  w4_st: ['W 4 St', 'W 4 St–Washington Sq'],
+  ac_14_st: '14 St–8 Av',
+  ac_23_st: '23 St (C·E)',
+  penn_station: ['Penn Station', '34 St–Penn Station'],
+  lex_33_st: '33 St',
+  lex_23_st: '23 St–Baruch College',
+  union_sq: ['Union Sq', '14 St–Union Sq'],
+  astor_pl: 'Astor Pl',
+  bleecker_st: ['Bleecker St', 'Bleecker St · Broadway–Lafayette St'],
+  canal_st: 'Canal St',
+  brooklyn_bridge: ['Ponte do Brooklyn', 'Ponte do Brooklyn–Prefeitura'],
+  herald_sq: ['Herald Sq', '34 St–Herald Sq'],
+  bwy_23_st: '23 St–Flatiron',
+  sixth_14_st: ['14 St–6 Av', '14 St · 6 Av'],
+  second_av: '2 Av',
+  delancey_essex: ['Delancey–Essex', 'Delancey St–Essex St'],
+  east_broadway: 'East Broadway',
+  york_st: 'York St',
+  seventh_23_st: '23 St (1)',
+  first_av: '1 Av',
+  bedford_av: 'Bedford Av',
+  ferry_greenpoint: 'Píer de Greenpoint',
+  ferry_s_williamsburg: 'Píer de South Williamsburg',
+  g_21_st: '21 St',
+  classon_av: 'Classon Av',
+  ac_spring_st: 'Spring St (C·E)',
+  lex_28_st: '28 St (6)',
+  lex_spring_st: 'Spring St (6)',
+  bwy_28_st: '28 St (R·W)',
+  eighth_st_nyu: '8 St–NYU',
+  prince_st: 'Prince St',
+  city_hall: 'Prefeitura (R·W)',
+  sixth_23_st: '23 St (F·M)',
+  seventh_28_st: '28 St (1)',
+  seventh_18_st: '18 St',
+  third_av: '3 Av',
+  bowery: 'Bowery',
+  ferry_n_williamsburg: 'Píer de North Williamsburg',
+};
+const PT_CARDS: Record<string, readonly [string, string]> = {
+  'ny-news-1': ['Serviço a noite toda no Réveillon', 'Receba imediatamente um repasse tarifário extra.'],
+  'ny-news-2': ['Festival de caminhada na Ponte do Brooklyn', 'Avance até a Ponte do Brooklyn. Se houver operadora, pague a taxa de uso.'],
+  'ny-news-3': ['Iluminação em homenagem no Empire State Building', 'Avance até Herald Sq. Se houver operadora, pague a taxa de uso.'],
+  'ny-news-4': ["Nor'easter inunda os trilhos", 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'ny-news-5': ['Redução de velocidade por onda de calor', 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'ny-news-6': ['Desfile de Ação de Graças', 'Avance até o ponto turístico mais próximo. Se houver operadora, pague a soma dos dados × 10.'],
+  'ny-news-7': ['Contrato publicitário com a Broadway', 'Receba $ 3 mi.'],
+  'ny-news-8': ['Prêmio da campanha de segurança nas plataformas', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'ny-news-9': ['Ônibus substitutos no fim de semana', 'Volte 3 estações pelo trajeto percorrido.'],
+  'ny-news-10': ['Falha de sinalização interrompe o serviço', 'Serviço suspenso.'],
+  'ny-news-11': ['Obras de barreiras contra inundações de furacões', 'Pague $ 1,5 mi por nível de instalação e $ 6 mi por complexo.'],
+  'ny-news-12': ['Novo saguão ferroviário na Penn Station', 'Avance até Penn Station. Se houver operadora, pague a taxa de uso.'],
+  'ny-news-13': ['Desfile de Halloween da Sexta Avenida', 'Avance até W 4 St. Se houver operadora, pague a taxa de uso.'],
+  'ny-news-14': ['Subsídio de resiliência da orla', 'Receba $ 9 mi.'],
+  'ny-news-15': ['Eleito presidente do conselho regional de transportes', 'Pague $ 3 mi a cada outra operadora.'],
+  'ny-news-16': ['Multa por evasão de tarifa', 'Pague $ 900.000.'],
+  'ny-notice-1': ['Reestruturação tarifária aprovada', 'Receba imediatamente um repasse tarifário extra.'],
+  'ny-notice-2': ['Reembolso do pagamento por aproximação', 'Receba $ 12 mi.'],
+  'ny-notice-3': ['Inspeção de segurança em toda a rede', 'Pague $ 3 mi.'],
+  'ny-notice-4': ['Venda de concessões comerciais nas estações', 'Receba $ 3 mi.'],
+  'ny-notice-5': ['Menção honrosa por zero incidentes', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'ny-notice-6': ['Auditoria especial de segurança', 'Serviço suspenso.'],
+  'ny-notice-7': ['Participação na receita do passe turístico', 'Receba $ 6 mi.'],
+  'ny-notice-8': ['Reembolso por economia de energia', 'Receba $ 1,2 mi.'],
+  'ny-notice-9': ['Aniversário do primeiro metrô (1904)', 'Receba $ 600.000 de cada outra operadora.'],
+  'ny-notice-10': ['Vencimento do seguro de transporte', 'Receba $ 6 mi.'],
+  'ny-notice-11': ['Preservação da antiga estação City Hall', 'Pague $ 6 mi.'],
+  'ny-notice-12': ['Treinamento de condutores', 'Pague $ 3 mi.'],
+  'ny-notice-13': ['Honorários de consultoria do serviço noturno', 'Receba $ 1,5 mi.'],
+  'ny-notice-14': ['Ordem de reforma para acessibilidade (ADA)', 'Pague $ 2,4 mi por nível de instalação e $ 6,9 mi por complexo.'],
+  'ny-notice-15': ['Segundo lugar de estação mais bonita', 'Receba $ 600.000.'],
+  'ny-notice-16': ['Reembolso do fundo de transporte', 'Receba $ 6 mi.'],
+};
+addLocaleStationNames(NEWYORK_STATION_I18N, 'pt', PT_STATIONS, 'newyork');
+addLocaleCards(NEWYORK_CARD_I18N, 'pt', PT_CARDS, 'newyork');
