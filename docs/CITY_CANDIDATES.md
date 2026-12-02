@@ -318,7 +318,11 @@ Official Metrô, CPTM and Motiva pages could not be opened; re-check them before
 
 ---
 
-## Sydney — selected 2026-12-02 (research checked 2026-12-02)
+## Sydney — built 2026-12-02 (research checked 2026-12-02)
+
+Built as `src/maps/sydney/`: the ring below, stitched at Lidcombe rather than Regents Park (T6
+from Lidcombe keeps Berala on the ring), with T2, L1, T1 to Barangaroo · Wynyard and the F3 ferry
+instead of F4. See NEW_CITY_GUIDE.md §11.
 
 The ring in the earlier note (Metro Chatswood → Central + T1 North Shore) has only about 15–17
 stops. Since Metro M1 reached Bankstown (opened 2026-10-30; the 2026 TfNSW timetable summary says

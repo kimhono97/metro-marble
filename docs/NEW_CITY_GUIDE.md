@@ -297,6 +297,14 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   Link and the Chao Phraya Express Boat; 45 cells / 17 dots, Chao Phraya River. Dates in the Thai
   UI use the Buddhist era. Open: boat pier data (ISS-067), native review of Thai names (ISS-068),
   Hyper ladder (ISS-069).
+- **Sydney** (no new locale; release tag set at merge): M1 · T9 · T3 · T6 ring stitched at
+  Bankstown, Epping, Strathfield and Lidcombe (38 ring stops: 29 cells + 9 dots) + T2 Inner West,
+  the L1 light rail round Pyrmont, T1 North Shore (Chatswood → Barangaroo · Wynyard) and the F3
+  Parramatta River ferry (Barangaroo → Meadowbank, chosen over F4 because it joins two ring cells);
+  48 cells / 34 dots. Port Jackson and Middle Harbour are the OSM `natural=water` multipolygon
+  (relation 15522136, the coastline does not include the harbour), clipped and simplified with
+  shapely; Cockatoo Island is a pinned cell on its inner ring. Pyrmont's L1 U-turn needed dot
+  nudges on both legs. Speed favours the North Shore HQ slot (ISS-089).
 - **Mexico City** (v0.11.0, no new locale): L7 · L6 · L5 · L9 ring stitched at Tacubaya, El
   Rosario, Instituto del Petróleo and Pantitlán (37 ring stops: 26 cells + 11 dots) + Lines 1, 2,
   3, 4, 8 and B (B ends at Guerrero; the Buenavista dead end is cut); 45 cells / 36 dots,
@@ -315,10 +323,6 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   stops) + L2, L3 and the L17 monorail crossing inside; the L3 · L10 · L2 east side forms a second
   loop; ≈ 52 stops, the Rio Pinheiros along L9. Needs `pt` (shared with a future Lisbon). The
   earlier L2 + L4 + L10 ring has only 16 stops.
-- **Sydney**: M1 · T9 · T3 · T6 ring stitched at Bankstown, Epping, Strathfield and Regents Park (38
-  stops), closed by M1's Bankstown opening (2026-10-30) + T2 Inner West and L1 light rail crossing
-  inside, T1 North Shore and the F4 ferry; ≈ 92 stops, the harbour and the Parramatta River. `en`.
-  Check that T6 keeps running after the M1 opening. The earlier Metro + T1 ring has only ~16 stops.
 
 **Globe pins: possible now** (since 2026-12-02 the `upcoming` pins are São Paulo, Sydney, Taipei,
 Istanbul, Santiago, Kuala Lumpur and Milan)
