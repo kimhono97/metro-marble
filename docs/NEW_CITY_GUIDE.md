@@ -253,7 +253,7 @@ Peking; local transliteration rules such as Duden for Russian).
   and check `git diff --cached --stat` for whole-file diffs. Write non-ASCII edit scripts to a file
   and run them with `python -X utf8`; heredocs mangle non-ASCII text.
 
-## 11. Candidate notes (as of 2026-11-30)
+## 11. Candidate notes (as of 2026-12-02)
 
 Every pin on the globe must have at least one ring that works under §2. The ring named for each
 pin below is the evidence; re-check it before the design gate, and remove a pin whose ring stops
@@ -310,20 +310,24 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 - **Delhi** (v0.8.0 with `hi`): Pink Line ring; Soorghat, the Golden Line and the Magenta Line's
   inner Phase 4 section are still to open (ISS-052).
 
+**Selected for the next build (2026-12-02)**
+- **São Paulo**: L4 · L9 · L5 · L1 ring stitched at Luz, Pinheiros, Santo Amaro and Santa Cruz (35
+  stops) + L2, L3 and the L17 monorail crossing inside; the L3 · L10 · L2 east side forms a second
+  loop; ≈ 52 stops, the Rio Pinheiros along L9. Needs `pt` (shared with a future Lisbon). The
+  earlier L2 + L4 + L10 ring has only 16 stops.
+- **Sydney**: M1 · T9 · T3 · T6 ring stitched at Bankstown, Epping, Strathfield and Regents Park (38
+  stops), closed by M1's Bankstown opening (2026-10-30) + T2 Inner West and L1 light rail crossing
+  inside, T1 North Shore and the F4 ferry; ≈ 92 stops, the harbour and the Parramatta River. `en`.
+  Check that T6 keeps running after the M1 opening. The earlier Metro + T1 ring has only ~16 stops.
+
 **Globe pins: possible now**
-- **Sydney**: Metro (Chatswood → Victoria Cross → Barangaroo → Martin Place → Central) + T1 North
-  Shore (Central → Wynyard → Harbour Bridge → North Sydney → Chatswood) — a ring that crosses the
-  harbour twice. Inside: George St light rail, Circular Quay ferries. The City Circle alone has
-  only six stations. `en`.
-- **São Paulo**: L2 Green (Tamanduateí → Paulista/Consolação) + L4 Yellow (→ Luz) + CPTM (Luz →
-  Brás) + L10 Turquoise (Brás → Tamanduateí). Crossing inside: L1 (Luz–Sé–Paraíso), L3 (República–
-  Sé–Brás). L6 Orange opened Brasilândia–Perdizes in July 2026; the São Joaquim end is due 2027.
-  Needs `pt` (shared with a future Lisbon).
-- **San Francisco**: F Market & Wharves streetcar (Market St → Embarcadero → Fisherman's Wharf) +
-  Powell cable cars (Bay St → Powell & Market). The California St cable car crosses inside. Small
-  board. `en`.
-- **Istanbul**: M2 (Yenikapı → Taksim) + F1 funicular (→ Kabataş) + Bosphorus ferry (→ Üsküdar) +
-  Marmaray (→ Sirkeci → Yenikapı). The T1 tram crosses inside. Small board; needs `tr`.
+- **Istanbul**: M2 · M7 · M3 · Marmaray ring on the European side (32 stops) with M1, T1, T4 and
+  T5 crossing inside (≈ 97 stops). Blocked on details, not size: Haliç station stands on the Golden
+  Horn bridge (waterway test), repeated station names, no official colours, and the Bosphorus lies
+  outside the ring. Needs `tr`. The earlier M2 + F1 + ferry + Marmaray ring has only ~8 stops.
+- **San Francisco** (borderline): Powell–Hyde cable car + F line ring (44 stops) with Powell–Mason
+  and California inside, but both waterfront joints are 2–3 block walks with no fare transfer and
+  the board is about 2.5 × 2 km. `en`.
 
 **Globe pins: possible after an opening**
 - **Taipei**: `zh-TW` exists; the Circular Line's north and south sections are due 2029–2031.
@@ -335,6 +339,14 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   (→ Bluewaters → Dubai Canal → Al Ghubaiba), about 24 stops. Two joints are street walks without
   an official transfer, FR1 is a tourist ferry sailing about twice a day, and only the short Green
   chord Al Ghubaiba–Al Fahidi–BurJuman crosses inside. `ar` (RTL) exists since v0.12.0.
+
+**Not on the globe yet: screened 2026-12-02** (table and notes in CITY_CANDIDATES.md)
+- Viable now: **Santiago** (L1 · L4 · L4A · L2, ~39, L3/L5/L6 inside, `es`), **Kuala Lumpur** (MRT
+  Putrajaya + Kajang, ~35, four lines inside, needs `ms`), **Milan** (trams 9 + 10 around the
+  Bastioni, ~51, M1–M4 inside, needs `it`).
+- Viable with a weakness: Toronto (one crossing line), Vienna (ring at 27, S45 segment), Helsinki
+  (suburban inside, needs `fi`).
+- After an opening: Manila (Q1 2028), Kuala Lumpur's real Circle Line (~2030).
 
 **Kept off the globe**
 - **Copenhagen**: M3 Cityringen, a real 17-station loop; too few crossings inside (M1/M2, S-tog

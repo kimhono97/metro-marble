@@ -252,6 +252,258 @@ Sources: [Tramway de Casablanca](https://fr.wikipedia.org/wiki/Tramway_de_Casabl
 
 ---
 
+## São Paulo — selected 2026-12-02 (research checked 2026-12-02)
+
+The ring in the earlier note (L2 Tamanduateí → Paulista, L4 → Luz, L10 Luz → Brás → Tamanduateí) has
+only 16 stops — a possible second loop, not a primary one. Line 10 already runs Palmeiras-Barra
+Funda – Luz – Brás – Juventus-Mooca – Ipiranga – Tamanduateí (Bom Retiro is planned, not open).
+
+**Best ring — 35 stops (L4 + L9 + L5 + L1), every joint an official interchange (\*)**
+- L4 Amarela: Luz\* → República → Higienópolis-Mackenzie → Paulista\* (free passage to L2
+  Consolação) → Oscar Freire → Fradique Coutinho → Faria Lima → Pinheiros\* (8)
+- L9 Esmeralda: Hebraica-Rebouças → Cidade Jardim → Vila Olímpia → Berrini → Morumbi-Claro →
+  Granja Julieta → João Dias (open since 2021-11) → Santo Amaro\* (8)
+- L5 Lilás: Largo Treze → Adolfo Pinheiro → Alto da Boa Vista → Borba Gato → Brooklin → Campo
+  Belo → Eucaliptos → Moema → AACD-Servidor → Hospital São Paulo → Santa Cruz\* (11)
+- L1 Azul: Vila Mariana → Ana Rosa → Paraíso → Vergueiro → São Joaquim → Japão-Liberdade → Sé →
+  São Bento → Luz (8)
+
+**Inside and around**
+- Crossing inside: L2 Paulista/Consolação → Trianon-Masp → Brigadeiro → Paraíso; L3 República →
+  Anhangabaú → Sé (whether Anhangabaú falls inside is **unconfirmed**); L17 Ouro monorail Morumbi →
+  Chucri Zaidan → Vila Cordeiro → Campo Belo (opened 2026-03-31; Washington Luís 2026-06-30).
+- East (an east second loop): L3 Sé → Pedro II → Brás; L10 Brás → Juventus-Mooca → Ipiranga →
+  Tamanduateí; L2 Tamanduateí → Sacomã → Alto do Ipiranga → Santos-Imigrantes → Chácara Klabin →
+  Ana Rosa; L5 Santa Cruz → Chácara Klabin. L10 Luz – Brás is a direct chord.
+- North-west: L3 República → Santa Cecília → Marechal Deodoro → Palmeiras-Barra Funda, L10 Barra
+  Funda → Luz.
+- Board ≈ 52 usable stops; few dots (about 0.2 per cell, like Riyadh).
+- Cut as dead ends: L1 north of Luz and south of Santa Cruz, L2 Clínicas – Vila Madalena and Vila
+  Prudente with all of L15, L3 east of Brás, L4 west of Pinheiros, L5 west of Santo Amaro, L9
+  beyond Pinheiros and Santo Amaro, L10 into the ABC, L17 beyond Campo Belo (Congonhas airport is a
+  dead end), and L6, L7, L8, L11, L12, L13.
+- A five-line ring (L4 + L9 + L5 + L2 + L10, ~39 stops, L1, L2 and L3 all inside) breaks the 2–4
+  line rule.
+
+**Notes and risks**
+- The centre's north tip (Luz, República, São Bento, Sé, Anhangabaú, Liberdade within ~1.5 km) is
+  a narrow wedge that needs readability nudges. L1 and L2 share Paraíso and Ana Rosa.
+- Water: L9 runs along the Rio Pinheiros for its whole ring section (bank and waterway clearance
+  **unconfirmed**); the Tamanduateí along L10; the Tietê just north of Luz and Barra Funda;
+  Ibirapuera Park and lake inside the ring with no station.
+- Colours: Azul, Verde, Vermelha, Amarela, Lilás, Esmeralda, Turquesa, Ouro; hex values
+  **unconfirmed** — take them from the official network map.
+- Names: sponsor names (Morumbi-Claro, Saúde-Ultrafarma) and operator rebrands (ViaQuatro is now
+  Motiva Linha 4; L5 and L17 are Motiva Linhas 5 e 17). L17 ran limited hours at first.
+- Opening soon: L6 Laranja João Paulo I – Perdizes opened 2026-07-02, Brasilândia and Itaberaba due
+  by the end of 2026, Perdizes – São Joaquim during 2027 (an inside chord from Higienópolis-Mackenzie
+  to São Joaquim); L2 to Penha late 2028 or early 2029; L17's west arm paused.
+- Landmarks: Avenida Paulista and MASP, Sé cathedral, Luz (Pinacoteca, Museu da Língua Portuguesa),
+  Liberdade, Theatro Municipal and Vale do Anhangabaú, Faria Lima and Berrini, the Ponte Estaiada,
+  Ibirapuera, the Museu do Ipiranga.
+- Needs a new `pt` (pt-BR) locale, shared with a future Lisbon.
+
+Sources: [Line 9 (CPTM)](https://en.wikipedia.org/wiki/Line_9_(CPTM)),
+[Line 5](https://en.wikipedia.org/wiki/Line_5_(São_Paulo_Metro)),
+[Line 10 (CPTM)](https://en.wikipedia.org/wiki/Line_10_(CPTM)),
+[Paulista station](https://en.wikipedia.org/wiki/Paulista_(São_Paulo_Metro)),
+[Linha 17](https://pt.wikipedia.org/wiki/Linha_17_do_Metrô_de_São_Paulo),
+[L17 opening](https://diariodotransporte.com.br/2026/03/30/linha-17-ouro-de-monotrilho-sera-entregue-a-populacao-da-capital-paulista-nesta-terca-feira-31/),
+[L17 Washington Luís](https://diariodotransporte.com.br/2026/06/30/linha-17-ouro-tem-horario-de-operacao-ampliado-em-duas-horas-estacao-washington-luis-e-inaugurada-nesta-terca-30-com-12-anos-de-atraso/amp/),
+[L6 opening](https://diariodotransporte.com.br/2026/06/29/linha-6-laranja-estreia-em-sao-paulo-com-estacao-mais-profunda-da-america-latina/),
+[L6 delays](https://diariodotransporte.com.br/2026/11/02/estacoes-brasilandia-e-itaberaba-hospital-vila-penteado-da-linha-6-laranja-tem-entregas-adiadas-para-fim-de-2026/),
+[L2 to Penha](https://diariodotransporte.com.br/2026/10/16/extensao-da-linha-2-verde-ate-penha-deve-comecar-a-receber-passageiros-entre-final-de-2028-e-inicio-de-2029-informa-tarcisio-de-freitas/),
+[L10 to Barra Funda](https://www.dgabc.com.br/Noticia/4253790/linha-10-turquesa-da-cptm-passa-a-ter-a-barra-funda-como-terminal-nesta-quinta-28).
+Official Metrô, CPTM and Motiva pages could not be opened; re-check them before the design gate.
+
+---
+
+## Sydney — selected 2026-12-02 (research checked 2026-12-02)
+
+The ring in the earlier note (Metro Chatswood → Central + T1 North Shore) has only about 15–17
+stops. Since Metro M1 reached Bankstown (opened 2026-10-30; the 2026 TfNSW timetable summary says
+"second half of 2026") a much larger ring closes. M1 now runs Tallawong – Epping – Chatswood – CBD –
+Sydenham – Bankstown.
+
+**Best ring — 38 stops (M1 + T9 + T3 + T6), every joint an official interchange (\*)**
+- M1: Bankstown\* → Punchbowl → Wiley Park → Lakemba → Belmore → Campsie → Canterbury → Hurlstone
+  Park → Dulwich Hill → Marrickville → Sydenham → Waterloo → Central → Gadigal → Martin Place →
+  Barangaroo → Victoria Cross → Crows Nest → Chatswood → North Ryde → Macquarie Park → Macquarie
+  University → Epping\*
+- T9: Eastwood → Denistone → West Ryde → Meadowbank → Rhodes → Concord West → North Strathfield →
+  Strathfield\*
+- T3: Homebush → Flemington → Lidcombe → Berala → Regents Park\*
+- T6: Birrong → Yagoona → Bankstown
+
+**Inside and around**
+- Crossing inside: T2 Inner West Strathfield → Burwood … Newtown → Macdonaldtown (dot) → Redfern →
+  Central (10); L1 light rail Central → Capitol Square … Pyrmont Bay, The Star, Glebe, Rozelle Bay,
+  Lilyfield, Leichhardt North … Dulwich Grove → Dulwich Hill (21); T1 North Shore Chatswood →
+  Artarmon … North Sydney → Milsons Point → Wynyard → Town Hall → Central (8, a parallel chord that
+  weaves either side of M1); F4 ferry Circular Quay → Milsons Point → McMahons Point → Balmain East
+  → Barangaroo → Pyrmont Bay.
+- Optional east side: City Circle (Circular Quay, St James, Museum), L2/L3 on George St, the T8
+  airport arc Central → Green Square → Mascot → Domestic → International → Wolli Creek → Tempe →
+  Sydenham, a Hornsby second loop (T1 north + T9 north, ~15 stops).
+- Board ≈ 92 usable stops — trimming, not filling, is the work.
+- Cut as dead ends: T4 beyond Martin Place, the L2 Randwick and L3 Kingsford arms, T7 Olympic Park,
+  F3 Parramatta River ferry, outer tails of T1, T3, T4, T8, T9; L4 Westmead – Carlingford (opened
+  2024-12-20) is off the board.
+- Fallback 29-stop ring: M1 Chatswood → Epping, T9 → Strathfield, T2 → Central, M1 → Chatswood.
+
+**Notes and risks**
+- **T6 after the M1 opening is unconfirmed.** Bankstown's new interchange (opened 2026-03-22) has a
+  Sydney Trains entrance for T6, which suggests it stays; without T6 the ring breaks.
+- CBD crowding: Gadigal – Town Hall (~250 m), Wynyard – Barangaroo – Martin Place, M1 and T1
+  weaving on the North Shore.
+- Ferry joints at Barangaroo and Milsons Point are **unconfirmed** as official transfers (only F4
+  uses them, not the ring).
+- Erskineville and St Peters may move fully to T4 from 2026-11-15 (**unconfirmed**).
+- Water: the harbour (M1 under it west of the bridge, T1 over the Harbour Bridge), the Parramatta
+  River inside the ring (T9 crosses at Meadowbank – Rhodes), the Lane Cove River, Darling Harbour,
+  Rozelle and Blackwattle Bays, the Cooks River, Cockatoo Island. The ring spans about 16 × 13 km.
+- Colours (Wikipedia modules, not yet checked against TfNSW): M1 #168388, T1 #F99D1C, T2 #0098CD,
+  T3 #F37021, T4 #005AA3, T6 #7D3F21, T8 #00954C, T9 #D11F2F, L1 #BE1622, L2 #DD1E25, L3 #781140.
+- Landmarks: Harbour Bridge, Opera House and Circular Quay, Barangaroo, Darling Harbour, The Star,
+  the Fish Market, QVB, Chinatown, Newtown, Martin Place, Lakemba, the airport. Hubs: Central,
+  Strathfield, Chatswood, Epping or Bankstown.
+- No new locale (`en`).
+
+Sources: [M1](https://en.wikipedia.org/wiki/Metro_North_West_%26_Bankstown_Line),
+[City & Southwest](https://en.wikipedia.org/wiki/Sydney_Metro_City_%26_Southwest),
+[T2](https://en.wikipedia.org/wiki/Leppington_%26_Inner_West_Line),
+[T6](https://en.wikipedia.org/wiki/Lidcombe_%26_Bankstown_Line),
+[TfNSW — T6 reopens](https://www.transport.nsw.gov.au/news-and-events/media-releases/t6-lidcombe-bankstown-line-reopens-for-train-services-from-30-june),
+[Bankstown interchange](https://www.sydneymetro.info/article/bankstowns-new-transport-hub-now-open),
+[2026 timetable changes](https://transportnsw.info/document/9002/2026-train-timetable-changes-summary.pdf),
+[L1](https://en.wikipedia.org/wiki/Inner_West_Light_Rail),
+[F4](https://en.wikipedia.org/wiki/Pyrmont_Bay_ferry_services),
+[Parramatta Light Rail](https://en.wikipedia.org/wiki/Parramatta_Light_Rail),
+colours: [Sydney Trains](https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sydney_Trains),
+[Sydney Metro](https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sydney_Metro),
+[Sydney Light Rail](https://en.wikipedia.org/wiki/Module:Adjacent_stations/Sydney_Light_Rail).
+
+---
+
+## Istanbul — viable, not selected (research checked 2026-12-02)
+
+The ring in the earlier note (M2 Yenikapı → Taksim, F1, ferry to Üsküdar, Marmaray back) has about
+8 stops and shares M2's track with any larger ring, so it is not even a second loop. Marmaray has no
+stop in service between Yenikapı and Sirkeci.
+
+**Best ring — 32 stops, European side (M2 + M7 + M3 + Marmaray)**
+- M2: Yenikapı\* → Vezneciler → Haliç → Şişhane → Taksim → Osmanbey → Şişli-Mecidiyeköy\*
+- M7: Çağlayan … Kâzım Karabekir → Yenimahalle → Karadeniz Mahallesi → … → Mahmutbey\* (14)
+- M3: Yenimahalle → Kirazlı … İncirli → Özgürlük Meydanı\* (= Marmaray Bakırköy, one merged cell)
+- Marmaray: Yenimahalle → Zeytinburnu → Kazlıçeşme → Yenikapı
+- Crossing inside (~54 stops): M1A Yenikapı → İncirli (11), M1B Otogar → Kirazlı (4), T5 along the
+  Golden Horn Haliç/Küçükpazar → Alibeyköy (10), T4 Topkapı → Karadeniz Mahallesi/KİPTAŞ (13), T1
+  Aksaray → Zeytinburnu → Bağcılar (16). Outer pocket: T1 Aksaray → Sultanahmet → Sirkeci →
+  Eminönü → Karaköy → Kabataş + F1 to Taksim (11). Board ≈ 97 stops.
+- The Asian ring (Marmaray + M8 + M5, ~30 stops) is not viable: only M4 and the Metrobüs cross it.
+
+**Why not now**
+- Haliç station stands on the Golden Horn bridge — it breaks the station-outside-waterways test.
+- Repeated names (Yenimahalle on M3, M7 and Marmaray; Kâzım Karabekir; two Göztepes).
+- No official hex colours found; the T4 – M7 joint (KİPTAŞ Venezia or Karadeniz) is unclear; two
+  walking transfers (Bağcılar, Laleli – Vezneciler) may not be official.
+- The Bosphorus stays outside the ring. Needs a new `tr` locale.
+- Opening soon: M12 2026-12-19, M7 Kabataş – Yıldız (Dec 2026 or 2028, sources disagree), M14 Apr
+  2027.
+
+Sources: [Istanbul Metro](https://en.wikipedia.org/wiki/Istanbul_Metro),
+[M2](https://en.wikipedia.org/wiki/M2_(Istanbul_Metro)), [M3](https://en.wikipedia.org/wiki/M3_(Istanbul_Metro)),
+[M7](https://en.wikipedia.org/wiki/M7_(Istanbul_Metro)), [T4](https://en.wikipedia.org/wiki/T4_(Istanbul_Tram)),
+[T5](https://en.wikipedia.org/wiki/T5_(Istanbul_Tram)), [Marmaray](https://en.wikipedia.org/wiki/Marmaray),
+[M12 date](https://www.cnbce.com/haberler/istanbulun-yeni-metro-hattinda-sona-dogru-acilis-icin-tarih-verildi-h40658).
+
+---
+
+## San Francisco — borderline (research checked 2026-12-02)
+
+Running: F Market & Wharves, the Powell–Hyde, Powell–Mason and California cable cars, the Central
+Subway (T). E Embarcadero has been suspended since 2020-03-17. The 2026 budget threatened historic
+service; Prop H and the regional measure (2026-11-03) avert the cuts for now.
+
+- Best ring — 44 stops: Powell–Hyde Powell & Market → Powell & California (C) → Jackson & Mason
+  (PM) → … → Hyde & Beach, a ~250 m walk to F Jones & Beach, then F along the waterfront (Pier 39,
+  Ferry Building) and Market Street back to 5th. Inside: Powell–Mason (11, needs a ~3-block walk at
+  Taylor & Bay) and California (8). Muni Metro T + N form a small second loop south of Market.
+  Board ≈ 58–69 stops.
+- Why borderline: every ring that reaches the waterfront closes on a 2–3 block street walk with no
+  fare transfer (cable car tickets carry no transfers), and the board is about 2.5 × 2 km with stops
+  one block apart. Cable car colours are not published. `en`.
+
+Sources: SFMTA [F](https://www.sfmta.com/routes/f-market-wharves),
+[Powell–Hyde](https://www.sfmta.com/routes/powell-hyde-cable-car),
+[Powell–Mason](https://www.sfmta.com/routes/powell-mason-cable-car),
+[California](https://www.sfmta.com/routes/california-cable-car),
+[budget](https://www.sfmta.com/projects/sfmta-budget-planning-fy-2026-27-and-fy-2027-28),
+[E Embarcadero](https://en.wikipedia.org/wiki/E_Embarcadero).
+
+---
+
+## Off-globe screening (checked 2026-12-02)
+
+A quick screen of cities not yet on the globe, to see which could follow São Paulo and Sydney.
+Stop counts are approximate steps along the ring from line pages — re-count before a design gate.
+"Covered country" cities (Melbourne, Hong Kong, Monterrey, Hamburg, …) are left off by the
+new-countries-first policy.
+
+| City | Best ring (≈ stops) | Crossing inside | ≈ Usable | Locale | Verdict |
+|---|---|---|---|---|---|
+| **Santiago** | L1 Los Héroes → Tobalaba, L4 → Vicuña Mackenna, L4A → La Cisterna, L2 → Los Héroes (39) | L3, L5, L6 | 70+ | `es` | Viable now |
+| **Kuala Lumpur** | MRT Putrajaya Kwasa Damansara → Titiwangsa → TRX, MRT Kajang TRX → Pasar Seni → Kwasa Damansara (35) | Kelana Jaya, Ampang, Monorail, KTM | ~60 | + `ms` | Viable now |
+| **Milan** | Tram 9 + 10 around the Bastioni, joined at Centrale and Porta Genova (51) | M1, M2, M3, M4 | ~70 | + `it` | Viable now |
+| Toronto | L5 Eglinton Cedarvale → Kennedy, L2 → St George, L1 → Cedarvale (39); L5 opened 2026-02-08 | L1 Yonge only (4 stops); downtown U as a second loop | ~57 | `en` | Viable, weak inside |
+| Vienna | U4 Hütteldorf → Karlsplatz → Heiligenstadt + S45 → Hütteldorf (27) | U6, U3, U2, U1, Ring trams | ~50 | `de` | Viable, at the 27 floor |
+| Helsinki | Metro Keilaniemi → Itäkeskus + Jokeri light rail 15 (46) | commuter rail via Pasila, trams | ~55 | + `fi` | Viable, suburban inside |
+| Manila | LRT-1 + MRT-3 + LRT-2 (26) | Pasig River ferry | ~32 | `en` | After North Avenue Common Station (Q1 2028) |
+| Montréal | Orange U + Blue (25) | Green | ~35–40 | `fr` | Too few stops |
+| Budapest | trams 4/6 + 61 (24) | M1–M4 | ~55 | + `hu` | Short loop |
+| Tehran | L1 + L2 + L6 + L7 (32) | unclear | large | + `fa` (RTL) | L6 south still being built |
+| Jakarta | KRL Cikarang loop (15) | Bogor line | ~35 | + `id` | Loop too short |
+| Stockholm | Green + Tvärbanan (25) | Red, Blue | ~35–40 | + `sv` | Short, water inside |
+
+Not viable now: Buenos Aires (best ring ~17; Line F 2031), Vancouver (~22, nothing inside), Lima
+(Line 2 ~2028, no ring), Bogotá (one line, 2028), Panama City, Rio de Janeiro, Medellín, Caracas;
+Brussels (loop 18), Amsterdam, Oslo (13), Bucharest, Prague, Warsaw, Athens, Kyiv; Lisbon (21 after
+Q1 2027), Porto (Ruby 2028), Naples (loop ~2030+); Tashkent (Circle line unfinished), Tel Aviv
+(Purple 2028, Green ~2029), Ho Chi Minh City, Hanoi, Baku, Almaty, Doha, Lagos, Gautrain, Algiers,
+Auckland (CRL opened 2026-09-13; ring ~15).
+
+Later: Kuala Lumpur's real MRT3 Circle Line (~31 stations, ~2030) could replace the stitched ring;
+Manila's LRT-1 + MRT-3 ring (~32) after 2028.
+
+Notes per viable city:
+- **Santiago**: joints all official; inner interchanges at Irarrázaval, Ñuñoa, Ñuble; L1 west + L5
+  west can form a second loop; the Mapocho, Santa Lucía and San Cristóbal hills; La Moneda,
+  Costanera Center, Estadio Nacional. Risk: dense central interchanges. L7 is due late 2028.
+- **Kuala Lumpur**: the west lobe is suburban; the Klang–Gombak confluence; Petronas Towers,
+  Merdeka 118, Batu Caves. LRT3 Shah Alam opened 2026-06-29 (outside the ring).
+- **Milan**: a two-line tram ring, many closely spaced stops with street-pair names — cell choice
+  and spacing are the work; Duomo, Castello, Scala, Navigli, Porta Nuova. M4 complete since 2024-10.
+- **Toronto**: only one line crosses the main ring (Cairo's ISS-079 weakness); streetcars cross the
+  downtown U; Lake Ontario and the Don Valley. Check that every L5 stop is in regular service.
+- **Vienna**: leans on an S-Bahn segment (S45); the Danube Canal and Wien River on the edge;
+  Stephansdom, Hofburg, Schönbrunn.
+
+Sources: [Metro de Santiago](https://es.wikipedia.org/wiki/Metro_de_Santiago),
+[L7 late 2028](https://www.cnnchile.com/pais/linea-7-de-metro-alcanza-40-de-avance-y-se-estima-que-abrira-a-fines-de-2028/),
+[TTC Line 5 start](https://www.ttc.ca/news/2026/February/TTC-to-begin-phased-start-to-service-on-Line-5-Eglinton),
+[KL Circle Line](https://en.wikipedia.org/wiki/Circle_Line_(Kuala_Lumpur)),
+[LRT3 opening](https://paultan.org/2026/06/28/lrt3-shah-alam-line-officially-launched-by-pm-opens-to-public-6am-tomorrow-free-rides-till-july-31/),
+[Trams in Milan](https://en.wikipedia.org/wiki/Trams_in_Milan),
+[Milan tram 9](https://transitapp.com/en/region/milano/atm-milano/tram-9),
+[Milan tram 10](https://transitapp.com/en/region/milano/atm-milano/tram-10),
+[Vienna S45](https://de.wikipedia.org/wiki/S-Bahn-Linie_S45_(Wien)),
+[Helsinki line 15](https://en.wikipedia.org/wiki/Helsinki_light_rail_line_15),
+[Manila Common Station](https://mb.com.ph/2026/07/30/after-years-of-delays-common-station-gets-new-partial-2028-opening-target),
+[Lisbon Linha Circular](https://www.sabado.pt/portugal/detalhe/abertura-da-linha-circular-do-metro-de-lisboa-no-primeiro-trimestre-de-2027),
+[Auckland CRL](https://at.govt.nz/about-us/news-events/media-centre/2026-media-releases/all-aboard-what-you-need-to-know-about-city-rail-link-opening-13-september).
+
+---
+
 ## Dubai — after the Blue Line (2029-09-09) (checked 2026-11-30)
 
 **Running today:** Metro Red and Green (meeting at Union and BurJuman), Dubai Tram (Red at Sobha
