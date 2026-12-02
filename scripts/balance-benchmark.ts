@@ -4,6 +4,7 @@
  *   npx tsx scripts/balance-benchmark.ts                         # moscow vs seoul, all scenarios
  *   npx tsx scripts/balance-benchmark.ts --maps seoul,moscow --games 120 --seed 1
  *   npx tsx scripts/balance-benchmark.ts --scenarios classic,hyper --json out.json
+ *   npx tsx scripts/balance-benchmark.ts --maps london --series mirror,draft,price --price-deltas 100,200
  *
  * Full runs take minutes (≈0.07 s per game; 5 scenarios × 3 maps × 200 games × 2 series
  * ≈ 10 min), so run them in the background. Progress is written to a small text file
@@ -23,10 +24,22 @@
  *     Games that end before a checkpoint (bankruptcies) are left out of that checkpoint.
  *   - ladder: beginner / weak / medium / strong, seats rotated every game so seat order
  *     cancels out. Measures win-rate separation between difficulty tiers.
+ * Optional HQ-fairness series (P-002), chosen with --series (default: mirror,ladder):
+ *   - draft: 4 × medium pick their HQs themselves, in the engine's reverse pick order (the last
+ *     picker moves first). Measures the win rate of the 1st…4th picker (25% would be fair) in two
+ *     policies: `ai` (LocalAiAdapter's own HQ heuristic, what the game does today) and `informed`
+ *     (each picker takes the free candidate with the best mirror-series win rate, i.e. players
+ *     who know the map). Needs the mirror series in the same run.
+ *   - price: the mirror series again (same seeds, so the comparison is paired) with the best
+ *     mirror HQ costing +Δ and the worst −Δ for each Δ in --price-deltas (default 100,200).
+ *     A price change is a cash change at game start (the HQ deed counts at its own value in net
+ *     worth), so it is applied as cash on HQ_CHOSEN without touching the rules. Measures how far
+ *     a price moves an HQ's win rate. Needs the mirror series in the same run.
  * The first map listed is the reference (Seoul by default); others are reported against it.
  */
 import {
   GameSession,
+  DomainEvent,
   getPlayerNetWorth,
   HYPER_RULE_OVERRIDES,
   MapGraph,
@@ -72,9 +85,14 @@ const DEFAULT_SCENARIOS: ScenarioId[] = ['classic', 'speed', 'hyper', 'trade', '
 const LADDER: AiDifficulty[] = ['beginner', 'weak', 'medium', 'strong'];
 const PLAYERS = [0, 1, 2, 3].map((i) => ({ id: `p${i}`, name: `P${i}`, color: '#888888' }));
 
+type SeriesId = 'mirror' | 'ladder' | 'draft' | 'price';
+const SERIES: SeriesId[] = ['mirror', 'ladder', 'draft', 'price'];
+
 interface Args {
   maps: string[];
   scenarios: ScenarioId[];
+  series: SeriesId[];
+  priceDeltas: number[];
   games: number;
   seed: number;
   json?: string;
@@ -90,9 +108,18 @@ function parseArgs(argv: string[]): Args {
   for (const id of maps) getCityMapById(id); // throws on typos
   const scenarios = (get('--scenarios') ?? DEFAULT_SCENARIOS.join(',')).split(',') as ScenarioId[];
   for (const s of scenarios) if (!SCENARIOS[s]) throw new Error(`Unknown scenario: ${s}`);
+  const series = (get('--series') ?? 'mirror,ladder').split(',').map((s) => s.trim()) as SeriesId[];
+  for (const s of series) if (!SERIES.includes(s)) throw new Error(`Unknown series: ${s}`);
+  if ((series.includes('draft') || series.includes('price')) && !series.includes('mirror')) {
+    throw new Error('--series draft / price need mirror in the same run (they use its HQ win rates)');
+  }
+  const priceDeltas = (get('--price-deltas') ?? '100,200').split(',').map(Number);
+  if (priceDeltas.some((d) => !Number.isFinite(d) || d <= 0)) throw new Error('--price-deltas: positive numbers');
   return {
     maps,
     scenarios,
+    series,
+    priceDeltas,
     games: Number(get('--games') ?? 80),
     seed: Number(get('--seed') ?? 20261126),
     json: get('--json'),
@@ -180,6 +207,30 @@ class ForcedHqPort implements PlayerPort {
   }
 }
 
+/** Delegates to the AI except for the HQ pick: the free candidate ranked best by `rank` */
+class InformedHqPort implements PlayerPort {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: PlayerPort['kind'];
+  constructor(
+    private readonly inner: LocalAiAdapter,
+    private readonly rank: Record<string, number>
+  ) {
+    this.id = inner.id;
+    this.name = inner.name;
+    this.kind = inner.kind;
+  }
+  async requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction> {
+    const hqs = legalActions.filter(
+      (a): a is Extract<PlayerAction, { type: 'CHOOSE_HQ' }> => a.type === 'CHOOSE_HQ'
+    );
+    if (hqs.length > 0) {
+      return hqs.reduce((best, a) => ((this.rank[a.stationId] ?? 0) > (this.rank[best.stationId] ?? 0) ? a : best));
+    }
+    return this.inner.requestAction(view, legalActions);
+  }
+}
+
 const graphCache = new Map<string, MapGraph>();
 function routeGraph(map: CityMapSpec, dir: RuleOptions['loopDirection']): MapGraph {
   const key = `${map.id}/${dir}`;
@@ -214,22 +265,41 @@ function netWorthLeader(state: GameState, map: CityMapSpec): number {
   return best;
 }
 
+interface PlayOptions {
+  /** HQ of each seat (mirror / price series) */
+  forcedHqs?: string[];
+  routes?: RouteCounts;
+  /** Every seat picks the free HQ ranked best here (informed draft) */
+  hqRank?: Record<string, number>;
+  /** Extra HQ price per station (price series): taken from the picker's cash on HQ_CHOSEN */
+  hqPriceDelta?: Record<string, number>;
+}
+
 async function playGame(
   map: CityMapSpec,
   rules: Partial<RuleOptions>,
   seats: AiDifficulty[],
   seed: number,
-  forcedHqs?: string[],
-  routes?: RouteCounts
+  opts: PlayOptions = {}
 ): Promise<PlayedGame> {
+  const { forcedHqs, routes, hqRank, hqPriceDelta } = opts;
   const ports: PlayerPort[] = seats.map((difficulty, i) => {
     const ai = new LocalAiAdapter({ id: `p${i}`, name: `P${i}`, difficulty, map });
-    return forcedHqs ? new ForcedHqPort(ai, forcedHqs[i], map, routes) : ai;
+    if (forcedHqs) return new ForcedHqPort(ai, forcedHqs[i], map, routes);
+    if (hqRank) return new InformedHqPort(ai, hqRank);
+    return ai;
   });
   const leaders: (number | null)[] = LEAD_CHECKPOINTS.map(() => null);
   // state.round becomes k + 1 once round k is complete; snapshot the leader at that moment
   const presentation = {
-    onEvents: (_events: unknown, s: GameState) => {
+    onEvents: (events: DomainEvent[], s: GameState) => {
+      // The session keeps this state object and clones it for the next action, so a cash change
+      // here carries into the game (benchmark-only HQ pricing, no rule change)
+      if (hqPriceDelta) {
+        for (const e of events) {
+          if (e.type === 'HQ_CHOSEN') s.players[e.playerIndex].cash -= hqPriceDelta[e.stationId] ?? 0;
+        }
+      }
       LEAD_CHECKPOINTS.forEach((f, i) => {
         if (leaders[i] === null && s.phase !== 'GAME_OVER' && s.round > Math.round(f * s.rules.maxRounds)) {
           leaders[i] = netWorthLeader(s, map);
@@ -347,13 +417,40 @@ interface ScenarioResult {
   leadHolds: { at: number; games: number; rate: number }[];
   /** Mirror series: route-choice exposure per turn start (see RouteCounts) */
   routes: RouteCounts;
+  /**
+   * Mirror series: win rate of the 1st…4th HQ picker. HQs are forced there, so this is the pure
+   * turn-order effect of the pick order (the 4th picker moves first)
+   */
+  mirrorByPick: number[];
+  /** Draft series (P-002): who wins when the players pick their own HQs */
+  draft?: { ai: DraftResult; informed: DraftResult };
+  /** Price series (P-002): best mirror HQ +Δ, worst −Δ; Δ = 0 is the mirror series itself */
+  price?: { top: string; bottom: string; rows: PriceRow[] };
+}
+
+interface DraftResult {
+  games: number;
+  /** Win rate of the 1st, 2nd, 3rd and 4th HQ picker (the 4th moves first) */
+  byPick: number[];
+  /** How often each candidate was taken, and its win rate when taken */
+  hq: { station: string; picks: number; winRate: number }[];
+  /** Share of games where the first picker took the best mirror HQ */
+  firstTookBest: number;
+}
+
+interface PriceRow {
+  delta: number;
+  topWinRate: number;
+  bottomWinRate: number;
+  hqWinSpread: number;
+  bankruptRate: number;
 }
 
 async function runScenario(
   map: CityMapSpec,
   scenario: ScenarioId,
   args: Args,
-  onGame: (series: 'mirror' | 'ladder', gamesDone: number) => void
+  onGame: (series: string, gamesDone: number) => void
 ): Promise<ScenarioResult> {
   const rules = SCENARIOS[scenario];
   const cellIds = Object.values(map.stations)
@@ -367,18 +464,16 @@ async function runScenario(
   const leadReached = LEAD_CHECKPOINTS.map(() => 0);
   const leadHeld = LEAD_CHECKPOINTS.map(() => 0);
   const routes = emptyRouteCounts();
+  const MIRROR: AiDifficulty[] = ['medium', 'medium', 'medium', 'medium'];
+  const mirrorByPick = [0, 0, 0, 0];
+  const mirrorHqs = (g: number) => [0, 1, 2, 3].map((i) => map.hqCandidates[(g + i) % map.hqCandidates.length]);
 
-  for (let g = 0; g < args.games; g++) {
-    const hqs = map.hqCandidates;
-    const forced = [0, 1, 2, 3].map((i) => hqs[(g + i) % hqs.length]);
-    const { state, leaders } = await playGame(
-      map,
-      rules,
-      ['medium', 'medium', 'medium', 'medium'],
-      args.seed + g,
-      forced,
-      routes
-    );
+  for (let g = 0; g < (args.series.includes('mirror') ? args.games : 0); g++) {
+    const { state, leaders } = await playGame(map, rules, MIRROR, args.seed + g, {
+      forcedHqs: mirrorHqs(g),
+      routes,
+    });
+    mirrorByPick[state.hqPickOrder.indexOf(state.winnerOrder[0])] += 1;
     leaders.forEach((leader, i) => {
       if (leader === null) return;
       leadReached[i] += 1;
@@ -396,14 +491,14 @@ async function runScenario(
   }
 
   const ladderWins: Record<AiDifficulty, number> = { beginner: 0, weak: 0, medium: 0, strong: 0 };
-  for (let g = 0; g < args.games; g++) {
+  for (let g = 0; g < (args.series.includes('ladder') ? args.games : 0); g++) {
     const seats = LADDER.map((_, i) => LADDER[(i + g) % LADDER.length]);
     const { state } = await playGame(map, rules, seats, args.seed + 100_000 + g);
     ladderWins[seats[state.winnerOrder[0]]] += 1;
     onGame('ladder', g + 1);
   }
   const ladder = Object.fromEntries(
-    LADDER.map((d) => [d, ladderWins[d] / args.games])
+    LADDER.map((d) => [d, ladderWins[d] / (args.games || 1)])
   ) as Record<AiDifficulty, number>;
   const ladderRates = LADDER.map((d) => ladder[d]);
   const gaps = ladderRates.slice(1).map((r, i) => r - ladderRates[i]);
@@ -417,6 +512,86 @@ async function runScenario(
   }));
   const picked = hq.filter((h) => h.picks > 0);
   const hqRates = picked.map((h) => h.winRate);
+  const mirrorRank = Object.fromEntries(hq.map((h) => [h.station, h.winRate]));
+  const ranked = [...hq].sort((a, b) => b.winRate - a.winRate);
+
+  let draft: ScenarioResult['draft'];
+  if (args.series.includes('draft')) {
+    const play = async (policy: 'ai' | 'informed', seedBase: number): Promise<DraftResult> => {
+      const byPick = [0, 0, 0, 0];
+      const picks: Record<string, number> = {};
+      const wins: Record<string, number> = {};
+      let firstTookBest = 0;
+      for (let g = 0; g < args.games; g++) {
+        const { state } = await playGame(map, rules, MIRROR, args.seed + seedBase + g, {
+          hqRank: policy === 'informed' ? mirrorRank : undefined,
+        });
+        const winner = state.winnerOrder[0];
+        byPick[state.hqPickOrder.indexOf(winner)] += 1;
+        if (state.players[state.hqPickOrder[0]].hqStationId === ranked[0].station) firstTookBest += 1;
+        for (const p of state.players) {
+          if (!p.hqStationId) continue;
+          picks[p.hqStationId] = (picks[p.hqStationId] ?? 0) + 1;
+          if (p.index === winner) wins[p.hqStationId] = (wins[p.hqStationId] ?? 0) + 1;
+        }
+        onGame(`draft-${policy}`, g + 1);
+      }
+      return {
+        games: args.games,
+        byPick: byPick.map((w) => w / args.games),
+        hq: map.hqCandidates.map((station) => ({
+          station,
+          picks: picks[station] ?? 0,
+          winRate: picks[station] ? (wins[station] ?? 0) / picks[station] : 0,
+        })),
+        firstTookBest: firstTookBest / args.games,
+      };
+    };
+    draft = { ai: await play('ai', 200_000), informed: await play('informed', 300_000) };
+  }
+
+  let price: ScenarioResult['price'];
+  if (args.series.includes('price')) {
+    const top = ranked[0].station;
+    const bottom = ranked[ranked.length - 1].station;
+    const rows: PriceRow[] = [
+      {
+        delta: 0,
+        topWinRate: mirrorRank[top],
+        bottomWinRate: mirrorRank[bottom],
+        hqWinSpread: hqRates.length ? Math.max(...hqRates) - Math.min(...hqRates) : 0,
+        bankruptRate: bankrupt / (args.games * 4),
+      },
+    ];
+    for (const delta of args.priceDeltas) {
+      const picksP: Record<string, number> = {};
+      const winsP: Record<string, number> = {};
+      let bankruptP = 0;
+      for (let g = 0; g < args.games; g++) {
+        const { state } = await playGame(map, rules, MIRROR, args.seed + g, {
+          forcedHqs: mirrorHqs(g),
+          hqPriceDelta: { [top]: delta, [bottom]: -delta },
+        });
+        for (const p of state.players) {
+          if (!p.hqStationId) continue;
+          picksP[p.hqStationId] = (picksP[p.hqStationId] ?? 0) + 1;
+          if (state.winnerOrder[0] === p.index) winsP[p.hqStationId] = (winsP[p.hqStationId] ?? 0) + 1;
+          if (p.bankrupt) bankruptP += 1;
+        }
+        onGame(`price+${delta}`, g + 1);
+      }
+      const rate = (st: string) => (picksP[st] ? (winsP[st] ?? 0) / picksP[st] : 0);
+      const rates = map.hqCandidates.filter((st) => picksP[st]).map(rate);
+      rows.push({
+        delta,
+        topWinRate: rate(top),
+        bottomWinRate: rate(bottom),
+        hqWinSpread: Math.max(...rates) - Math.min(...rates),
+        bankruptRate: bankruptP / (args.games * 4),
+      });
+    }
+    price = { top, bottom, rows };
+  }
 
   return {
     map: map.id,
@@ -432,7 +607,7 @@ async function runScenario(
     ladder,
     ladderMonotonic: gaps.every((g) => g >= 0),
     ladderMinGap: Math.min(...gaps),
-    avgRounds: rounds / args.games,
+    avgRounds: rounds / (args.games || 1),
     bankruptRate: bankrupt / (args.games * 4),
     leadHolds: LEAD_CHECKPOINTS.map((at, i) => ({
       at,
@@ -440,6 +615,9 @@ async function runScenario(
       rate: leadReached[i] ? leadHeld[i] / leadReached[i] : 0,
     })),
     routes,
+    mirrorByPick: mirrorByPick.map((w) => w / (args.games || 1)),
+    ...(draft ? { draft } : {}),
+    ...(price ? { price } : {}),
   };
 }
 
@@ -498,6 +676,37 @@ function printTable(results: ScenarioResult[], reference: string): void {
         `  offered ${pct(r.routes.offered / t)}  switched ${switched}`
     );
   }
+  if (results.some((r) => r.draft)) {
+    console.log('\nHQ draft (win rate of the 1st / 2nd / 3rd / 4th picker; the 4th moves first; 25% = fair)');
+    for (const r of results) {
+      if (!r.draft) continue;
+      console.log(
+        `  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} forced   ${r.mirrorByPick.map(pct).join(' / ')}  (mirror: turn order only)`
+      );
+      for (const policy of ['ai', 'informed'] as const) {
+        const d = r.draft[policy];
+        const taken = d.hq
+          .filter((h) => h.picks > 0)
+          .sort((a, b) => b.picks - a.picks)
+          .map((h) => `${h.station} ${h.picks}/${pct(h.winRate)}`)
+          .join(', ');
+        console.log(
+          `  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} ${policy.padEnd(8)} ${d.byPick.map(pct).join(' / ')}` +
+            `  first took best ${pct(d.firstTookBest)}  taken: ${taken}`
+        );
+      }
+    }
+  }
+  if (results.some((r) => r.price)) {
+    console.log('\nHQ price (best mirror HQ +Δ, worst −Δ; paired with the mirror seeds)');
+    for (const r of results) {
+      if (!r.price) continue;
+      const rows = r.price.rows
+        .map((row) => `Δ${row.delta}: ${pct(row.topWinRate)} / ${pct(row.bottomWinRate)} spread ${pct(row.hqWinSpread)}`)
+        .join('  ');
+      console.log(`  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} ${r.price.top} / ${r.price.bottom}  ${rows}`);
+    }
+  }
   console.log('\nDecision load (mirror series, per turn start: prompts with a choice / actions beyond roll / build offered)');
   for (const r of results) {
     const t = r.routes.turns || 1;
@@ -513,10 +722,20 @@ async function main(): Promise<void> {
   const started = Date.now();
   const header =
     `Balance benchmark: maps=${args.maps.join(',')} scenarios=${args.scenarios.join(',')} ` +
-    `games=${args.games} (×2 series) seed=${args.seed}`;
+    `games=${args.games} series=${args.series.join(',')}` +
+    (args.series.includes('price') ? ` price-deltas=${args.priceDeltas.join(',')}` : '') +
+    ` seed=${args.seed}`;
   console.log(`${header} (available maps: ${CITY_MAPS.map((m) => m.id).join(', ')})`);
   console.log(`Progress file: ${args.progress}\n`);
-  const progress = new ProgressFile(args.progress, args.scenarios.length * args.maps.length * args.games * 2, header);
+  const runsPerScenario = args.series.reduce(
+    (n, s) => n + (s === 'draft' ? 2 : s === 'price' ? args.priceDeltas.length : 1),
+    0
+  );
+  const progress = new ProgressFile(
+    args.progress,
+    args.scenarios.length * args.maps.length * args.games * runsPerScenario,
+    header
+  );
   const results: ScenarioResult[] = [];
   try {
     for (const scenario of args.scenarios) {
