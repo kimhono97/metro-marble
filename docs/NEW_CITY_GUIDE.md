@@ -348,6 +348,13 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   (suburban inside, needs `fi`).
 - After an opening: Manila (Q1 2028), Kuala Lumpur's real Circle Line (~2030).
 
+**Covered countries: screened 2026-12-02** (kept off by the new-countries-first policy; table in
+CITY_CANDIDATES.md)
+- Strongest: **Chongqing** (real 33-stop Loop line, two rivers, monorails), **Nagoya** (real 28-stop
+  Meijō loop), **Lyon** (T1 + T6 tram ring, 44), then Wuhan (L12 loop, closed 2026-10-29), Hong Kong
+  (28, harbour inside), Chengdu, Guangzhou, Barcelona (needs `ca`).
+- At the 27 floor: Osaka, Hamburg. Shanghai's Line 4 loop has 26.
+
 **Kept off the globe**
 - **Copenhagen**: M3 Cityringen, a real 17-station loop; too few crossings inside (M1/M2, S-tog
   Boulevard line) for 12–15 zones. Needs `da`.

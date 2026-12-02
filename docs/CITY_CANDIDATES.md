@@ -504,6 +504,86 @@ Sources: [Metro de Santiago](https://es.wikipedia.org/wiki/Metro_de_Santiago),
 
 ---
 
+## Covered-country screening (checked 2026-12-02)
+
+The same quick screen for cities in countries that already have a map, ignoring the
+new-countries-first policy for comparison. Stop counts are approximate (re-count before a design
+gate); "same as …" notes how the board would differ from the shipped map of that country.
+
+| City | Best ring (≈ stops) | Crossing inside | ≈ Usable | Locale | Verdict |
+|---|---|---|---|---|---|
+| **Chongqing** | Loop line, real (33) | L1, monorails L2/L3, L6, L9, L10 | 70+ | `zh-CN` | Viable now |
+| **Nagoya** | Meijō Line, real (28) | Higashiyama, Tsurumai, Sakura-dōri, JR Chūō, Meitetsu Seto | ~65 | `ja` | Viable now |
+| **Lyon** | Tram T1 + T6, joined at Debourg and La Doua–Gaston Berger (44); T6 Nord opened 2026-02-14 | Metro A, B, D; T2, T3, T4 | 90+ | `fr` | Viable now |
+| Wuhan | L12, real (37); closed 2026-10-29 | L1–L8 and more | 80+ | `zh-CN` | Viable; map data may lag |
+| Hong Kong | Island → TKO → Kwun Tong → Tsuen Wan → Tung Chung (28) | Tsuen Wan, East Rail, Tuen Ma, Star Ferry | ~45–50 | `zh-TW` | Viable, tight; dense Kowloon |
+| Chengdu | L7, real (31) | L1–L6, L8, L9 | 70+ | `zh-CN` | Viable now |
+| Guangzhou | L11, real (31–32); opened 2024-12-28 | L1–L8, APM | 70+ | `zh-CN` | Viable now |
+| Barcelona | L1 Pl. de Sants → La Sagrera, L5 → Vall d'Hebron, L3 → Diagonal, L5 → Pl. de Sants (30) | L5, L2, L4, central L3, FGC | 100+ | + `ca` | Viable now |
+| Osaka | JR ring Osaka → Tennōji → Kyūhōji → Shin-Osaka → Osaka (27) | Loop east half, six Metro lines, Keihan, Kintetsu | 100+ | `ja` | Viable, at the 27 floor; densest inside |
+| Mumbai | Line 1 + Central + Aqua + Western (37) | Aqua | 80+ | + `mr` | Viable; ring passes Dadar twice |
+| Busan | Line 2 + Line 3 (38) | Line 1 (3 stops) | ~52 | `ko` | Weak now; better after Sasang–Hadan (2027) |
+| Hamburg | U1 + S1 + U3 south (27); U3 alone 23 | U1, U2, U3 north, S-Bahn | ~70 | `de` | Viable, at the 27 floor |
+| Portland | Streetcar A/B Loop, real (~30) | MAX Blue/Red, Yellow/Orange | ~55–60 | `en` | Viable; tiny board (3 × 2.5 km) |
+| Taipei | Circular → Orange → Green (28) | Blue, Red, Green | ~55 | `zh-TW` | Stitched now; real loop 2031+ |
+| Kaohsiung | Circular light rail, real (38) | Red, Orange | ~55 | `zh-TW` | Viable (tram loop) |
+| Xi'an | L8, real (37) | L1–L6, L9 | 70+ | `zh-CN` | Viable; too much like Beijing |
+| Zhengzhou | L5, real (32) | L1–L4 | ~60 | `zh-CN` | Viable; plain theme |
+| Shenzhen | L5 + L2 (60) | L1, L3, L4, L7, L9–L14 | 100+ | `zh-CN` | Viable; heavy trimming |
+| Shanghai | L4, real (26) | L1, L2, L7–L10, L12–L14 | 100+ | `zh-CN` | One stop under the 27 floor |
+| Cologne | Stadtbahn 13 + 4 + 18 (26–28) | 1/7, 3/4/5, 9, 12/15, 16 | ~70 | `de` | Borderline; re-count |
+| Melbourne | City Circle tram 35, real (~27) | CBD trams, City Loop, Metro Tunnel | ~70 | `en` | Tiny board, one-way loop |
+| Guadalajara | Mi Macro Periférico BRT + L1 (45) | L3 | 60–80 | `es` | Only with a BRT ring segment |
+| Washington DC | Purple + Orange + Red (41) | Red, Green | ~65 | `en` | After the Purple Line (late 2027–2028) |
+| Incheon | Incheon L2 + AREX + Incheon L1 + Suin + Seoul L1 (43) | L1, L7, Incheon L2 | ~60 | `ko` | Viable; overlaps Seoul |
+| Kolkata | Blue + Green + Orange (30) | Sealdah South line | ~45 | + `bn` | After the Orange gap (Dec 2026 / Jan 2027) |
+| Bengaluru | Purple + Green + Yellow + Blue (35) | Pink | ~55 | + `kn` | After Blue and Pink (2027) |
+| Los Angeles, Philadelphia | E + K + C + A (29); MFL + NHSL + rail (43) | thin | ~42–50 | `en` | Borderline |
+
+Not viable: Glasgow (real loop of 15), Newcastle (loop with an empty inside), Saint Petersburg,
+Manchester, Birmingham, Liverpool, Munich, Frankfurt, Stuttgart, Marseille, Lille, Toulouse,
+Bordeaux, Strasbourg, Montpellier (loop 18), Valencia, Bilbao, Seville, Kazan, Novosibirsk; Chennai
+(24), Hyderabad, Kyoto, Sapporo, Fukuoka, Yokohama, Daegu, Daejeon (tram loop ~2030), Gwangju,
+Jeddah, Alexandria, Rabat–Salé; Taichung, Hangzhou, Nanjing, Tianjin; Chicago, Boston, Seattle,
+Dallas, San Diego, Denver, Monterrey, Rio de Janeiro, Brasília, Porto Alegre, Recife, Fortaleza,
+Perth, Brisbane, Adelaide.
+
+Notes on the strongest:
+- **Chongqing**: the Loop line crosses the Jialing and Yangtze on its own bridges; the confluence at
+  Chaotianmen is inside; steep hills; the L2/L3 monorails fit the monorail track style; Hongyadong,
+  Jiefangbei, Liziba. The most unlike Beijing.
+- **Nagoya**: every crossing line meets the loop twice (Higashiyama at Sakae and Motoyama, Tsurumai
+  at Kamimaezu and Yagoto, Sakura-dōri at Hisaya-ōdōri and Aratama-bashi); Nagoya Castle, Atsuta
+  Jingū, Ōsu Kannon, the Hori River. A compact real subway loop, unlike Tokyo's JR loop.
+- **Lyon**: a real tram ring; the Rhône–Saône confluence, Fourvière, Bellecour, Part-Dieu,
+  Confluence. A two-river, tram-heavy board unlike Paris. Part-Dieu and close tram stops need
+  readability work.
+- **Wuhan**: L12 (37 stations, 59.9 km) encloses Wuchang, Hankou and Hanyang, the Yangtze, the Han
+  and lakes; the Yellow Crane Tower.
+- **Hong Kong**: Victoria Harbour inside the ring, crossed by three lines; official names are English
+  and traditional Chinese, so `zh-TW` script with Hong Kong characters fits without a Cantonese
+  locale.
+- **Barcelona**: official names are Catalan, so the city-native rule calls for `ca`. The L9/L10
+  central section opens from late 2027 to about 2030.
+
+Sources: [Chongqing Loop line](https://en.wikipedia.org/wiki/Loop_line_(Chongqing_Rail_Transit)),
+[Wuhan L12](https://www.news.cn/20261029/8d146a00d86f4b519ac745c6194c7d5c/c.html),
+[Guangzhou L11](https://www.stdaily.com/web/gdxw/2024-12/28/content_280116.html),
+[Shanghai L4](https://en.wikipedia.org/wiki/Line_4_(Shanghai_Metro)),
+[Taipei Circular](https://www.bnext.com.tw/article/65327/mrt-taipei-circle-line-south-north),
+[Meijō Line](https://en.wikipedia.org/wiki/Meij%C5%8D_Line),
+[Osaka Higashi Line](https://en.wikipedia.org/wiki/Osaka_Higashi_Line),
+[Mumbai 2B/9](https://theprint.in/india/mumbai-metro-lines-9-and-2b-open-for-commuters/2899298),
+[Sasang–Hadan Line](https://en.wikipedia.org/wiki/Sasang%E2%80%93Hadan_Line),
+[Lyon T6](https://fr.wikipedia.org/wiki/Ligne_6_du_tramway_de_Lyon),
+[Hamburg U3](https://de.wikipedia.org/wiki/U-Bahn-Linie_3_(Hamburg)),
+[Barcelona L9](https://en.wikipedia.org/wiki/Barcelona_Metro_line_9),
+[Portland A/B Loop](https://en.wikipedia.org/wiki/A_and_B_Loop),
+[Purple Line](https://marylandmatters.org/2026/10/05/purple-line-opening-date-is-dynamic-mta-official-tells-montgomery-county-panel/),
+[Melbourne City Circle](https://en.wikipedia.org/wiki/City_Circle_tram).
+
+---
+
 ## Dubai — after the Blue Line (2029-09-09) (checked 2026-11-30)
 
 **Running today:** Metro Red and Green (meeting at Union and BurJuman), Dubai Tram (Red at Sobha
