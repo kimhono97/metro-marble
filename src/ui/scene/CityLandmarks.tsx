@@ -1921,6 +1921,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     th: 'สะพานซิดนีย์ฮาร์เบอร์',
     fr: 'Sydney Harbour Bridge',
     ar: 'جسر ميناء سيدني',
+    pt: 'Ponte da Baía de Sydney',
   },
   opera_house: {
     ko: '시드니 오페라 하우스',
@@ -1935,6 +1936,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     th: 'โรงอุปรากรซิดนีย์',
     fr: 'Opéra de Sydney',
     ar: 'دار أوبرا سيدني',
+    pt: 'Ópera de Sydney',
   },
 };
 

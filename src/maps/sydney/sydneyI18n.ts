@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocaleCode, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames, addLocaleText } from '../localeOverlay';
 
 /** Every locale of the Sydney map, in the order the positional helpers below take them */
 const LOCALES = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr', 'ar'] as const satisfies readonly LocaleCode[];
@@ -23,6 +24,7 @@ export const SYDNEY_MAP_I18N: LocalizedText<{
   th: { name: 'ซิดนีย์', subtitle: 'วงแหวน M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3 · 48 สถานี', currencyUnit: 'ล้าน' },
   fr: { name: 'Sydney', subtitle: 'Anneau M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3 · 48 stations', currencyUnit: 'M' },
   ar: { name: 'سيدني', subtitle: 'حلقة M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3 · 48 محطة', currencyUnit: 'مليون' },
+  pt: { name: 'Sydney', subtitle: 'Anel M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3 · 48 estações', currencyUnit: 'mi' },
 };
 
 // Strictly fictional operators (never Sydney Trains, Sydney Metro, NSW TrainLink, Transport for
@@ -136,6 +138,15 @@ export const SYDNEY_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'سكة اللوري', 'بلوغم للتنقل', 'خط الواجهة البحرية', 'قطار الأمواج السريع',
     ],
   },
+  pt: {
+    defaultHuman: 'Ferrovia da Baía',
+    defaultGuest: 'Acácia Transportes',
+    aiPool: [
+      'Acácia Transportes', 'Linha Jacarandá', 'Expresso Southerly', 'Ferrovia Arenito',
+      'Cucaburra Transportes', 'Ferrovia Eucalipto', 'Linha Banksia', 'Expresso Cabide',
+      'Ferrovia Lóris', 'Mobilidade Eucalipto-Azul', 'Linha Beira-Baía', 'Expresso Surfe',
+    ],
+  },
 };
 
 export const SYDNEY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -151,6 +162,7 @@ export const SYDNEY_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   th: { A: 'บุชแบนด์ · ซอฟิดเดิลและแบนโจ', B: 'พับร็อก · กีตาร์และกลอง', C: 'บุชแบนด์ × พับร็อก' },
   fr: { A: 'Bush band · violon et banjo', B: 'Pub rock · guitare et batterie', C: 'Bush band × pub rock' },
   ar: { A: 'فرقة البوش · الكمان والبانجو', B: 'روك الحانات · الغيتار والطبول', C: 'فرقة البوش × روك الحانات' },
+  pt: { A: 'Bush band · rabeca e banjo', B: 'Pub rock · guitarra e bateria', C: 'Bush band × pub rock' },
 };
 
 /** `values` in `LOCALES` order (ko … ar) */
@@ -756,3 +768,168 @@ export const SYDNEY_CARD_I18N: Record<string, LocalizedText<{ title: string; tex
     T.collect(100)
   ),
 };
+
+// ---- Portuguese (pt) ------------------------------------------------------------------------
+const PT_LINES: Record<string, string> = {
+  RING: 'Anel de Sydney (M1 · T9 · T3 · T6)',
+  T2: 'T2 Inner West',
+  L1: 'VLT L1',
+  T1: 'T1 North Shore',
+  F3: 'Barca F3 do Rio Parramatta',
+};
+
+const PT_SEGMENTS: Record<string, string> = {
+  m1: 'Metrô M1',
+  t9: 'T9 Northern',
+  t3: 'T3 Liverpool',
+  t6: 'T6 Bankstown',
+};
+
+const PT_ZONES: Record<string, string> = {
+  A: 'Lidcombe',
+  B: 'Canterbury-Bankstown',
+  C: 'Rio Cooks',
+  D: 'Concord',
+  E: 'Ryde',
+  F: 'Macquarie Park',
+  G: 'Inner West',
+  H: 'South Sydney',
+  I: 'Leichhardt',
+  J: 'Rio Parramatta',
+  K: 'North Sydney',
+  L: 'Centro',
+  M: 'Pyrmont e Glebe',
+};
+
+const PT_WATER: Record<string, string> = {
+  port_jackson: 'Port Jackson (Baía de Sydney)',
+  middle_harbour: 'Middle Harbour',
+};
+
+/** As signed (English), with Portuguese for the descriptive names */
+const PT_STATIONS: Record<string, string | readonly [string, string]> = {
+  bankstown: 'Bankstown',
+  punchbowl: 'Punchbowl',
+  lakemba: 'Lakemba',
+  campsie: 'Campsie',
+  canterbury: 'Canterbury',
+  dulwich_hill: 'Dulwich Hill',
+  marrickville: 'Marrickville',
+  sydenham: 'Sydenham',
+  waterloo: 'Waterloo',
+  gadigal: 'Gadigal',
+  martin_place: 'Martin Place',
+  victoria_cross: 'Victoria Cross',
+  crows_nest: 'Crows Nest',
+  chatswood: 'Chatswood',
+  north_ryde: 'North Ryde',
+  macquarie_uni: 'Universidade Macquarie',
+  epping: 'Epping',
+  eastwood: 'Eastwood',
+  west_ryde: 'West Ryde',
+  meadowbank: 'Meadowbank',
+  rhodes: 'Rhodes',
+  north_strathfield: 'North Strathfield',
+  strathfield: 'Strathfield',
+  flemington: 'Flemington',
+  lidcombe: 'Lidcombe',
+  regents_park: 'Regents Park',
+  yagoona: 'Yagoona',
+  burwood: 'Burwood',
+  ashfield: 'Ashfield',
+  lewisham: 'Lewisham',
+  newtown: 'Newtown',
+  redfern: 'Redfern',
+  paddys_markets: "Paddy's Markets",
+  the_star: 'The Star',
+  glebe: 'Glebe',
+  rozelle_bay: 'Rozelle Bay',
+  leichhardt_north: 'Leichhardt North',
+  marion: 'Marion',
+  arlington: 'Arlington',
+  st_leonards: 'St Leonards',
+  north_sydney: 'North Sydney',
+  milsons_point: 'Milsons Point',
+  cockatoo_island: 'Ilha Cockatoo',
+  huntleys_point: 'Huntleys Point',
+  abbotsford: 'Abbotsford',
+  kissing_point: 'Kissing Point',
+  wiley_park: 'Wiley Park',
+  belmore: 'Belmore',
+  hurlstone_park: 'Hurlstone Park',
+  macquarie_park: 'Macquarie Park',
+  denistone: 'Denistone',
+  concord_west: 'Concord West',
+  homebush: 'Homebush',
+  berala: 'Berala',
+  birrong: 'Birrong',
+  croydon: 'Croydon',
+  summer_hill: 'Summer Hill',
+  petersham: 'Petersham',
+  stanmore: 'Stanmore',
+  macdonaldtown: 'Macdonaldtown',
+  capitol_square: 'Capitol Square',
+  exhibition_centre: 'Centro de Exposições',
+  convention: 'Convention',
+  pyrmont_bay: 'Pyrmont Bay',
+  john_street: 'John Street Square',
+  bank_street: 'Bank Street',
+  wentworth_park: 'Wentworth Park',
+  jubilee_park: 'Jubilee Park',
+  lilyfield: 'Lilyfield',
+  hawthorne: 'Hawthorne',
+  taverners_hill: 'Taverners Hill',
+  lewisham_west: 'Lewisham West',
+  waratah_mills: 'Waratah Mills',
+  dulwich_grove: 'Dulwich Grove',
+  artarmon: 'Artarmon',
+  wollstonecraft: 'Wollstonecraft',
+  waverton: 'Waverton',
+  drummoyne: 'Drummoyne',
+  chiswick: 'Chiswick',
+  cabarita: 'Cabarita',
+  central: ['Central', 'Estação Central'],
+  barangaroo: ['Barangaroo', 'Barangaroo · Wynyard'],
+};
+
+const PT_CARDS: Record<string, readonly [string, string]> = {
+  'syd-news-1': ['Serviço a noite toda nos fogos do Réveillon', 'Receba imediatamente um repasse tarifário extra.'],
+  'syd-news-2': ['Abre o festival de luzes da baía', 'Avance até Milsons Point. Se houver operadora, pague a taxa de uso.'],
+  'syd-news-3': ['Festival de rua de Newtown', 'Avance até Newtown. Se houver operadora, pague a taxa de uso.'],
+  'syd-news-4': ['Ventania Southerly Buster paralisa os ônibus', 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'syd-news-5': ['Temporal de verão faz o Rio Cooks transbordar', 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'syd-news-6': ['Começa a temporada de cruzeiros na baía', 'Avance até o ponto turístico mais próximo. Se houver operadora, pague a soma dos dados × 10.'],
+  'syd-news-7': ['Contrato publicitário do festival de verão', 'Receba A$ 4,5 mi.'],
+  'syd-news-8': ['Prêmio da campanha de segurança no vão da plataforma', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'syd-news-9': ['Bloqueios da corrida de rua da cidade forçam um desvio', 'Volte 3 estações pelo trajeto percorrido.'],
+  'syd-news-10': ['Fumaça de incêndio florestal derruba a sinalização', 'Serviço suspenso.'],
+  'syd-news-11': ['Reparo dos trilhos deformados pela onda de calor', 'Pague A$ 2,25 mi por nível de instalação e A$ 9 mi por complexo.'],
+  'syd-news-12': ['Mais trens noturnos para Melbourne', 'Avance até a Central. Se houver operadora, pague a taxa de uso.'],
+  'syd-news-13': ['Bienal abre na Ilha Cockatoo', 'Avance até a Ilha Cockatoo. Se houver operadora, pague a taxa de uso.'],
+  'syd-news-14': ['Fundo de transporte para o acesso ao novo aeroporto do oeste', 'Receba A$ 13,5 mi.'],
+  'syd-news-15': ['Eleito presidente do Conselho de Transporte Urbano da Ásia-Pacífico', 'Pague A$ 4,5 mi a cada outra operadora.'],
+  'syd-news-16': ['Multa por evasão de tarifa', 'Pague A$ 1,35 mi.'],
+  'syd-notice-1': ['Repasse do cartão de transporte integrado', 'Receba imediatamente um repasse tarifário extra.'],
+  'syd-notice-2': ['Reembolso de tarifas no cartão de transporte', 'Receba A$ 18 mi.'],
+  'syd-notice-3': ['Inspeção de segurança em toda a rede', 'Pague A$ 4,5 mi.'],
+  'syd-notice-4': ['Venda de concessões comerciais nas estações', 'Receba A$ 4,5 mi.'],
+  'syd-notice-5': ['Prêmio de segurança sem acidentes', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'syd-notice-6': ['Auditoria especial de segurança', 'Serviço suspenso.'],
+  'syd-notice-7': ['Participação na receita do turismo de cruzeiros', 'Receba A$ 9 mi.'],
+  'syd-notice-8': ['Economia com energia solar no pátio de manutenção', 'Receba A$ 1,8 mi.'],
+  'syd-notice-9': ['Aniversário da primeira ferrovia, 26 de setembro de 1855', 'Receba A$ 900.000 de cada outra operadora.'],
+  'syd-notice-10': ['Vencimento do seguro ferroviário', 'Receba A$ 9 mi.'],
+  'syd-notice-11': ['Contribuição para a restauração das estações de arenito', 'Pague A$ 9 mi.'],
+  'syd-notice-12': ['Treinamento do sistema de condução automática', 'Pague A$ 4,5 mi.'],
+  'syd-notice-13': ['Honorários de consultoria do serviço noturno', 'Receba A$ 2,25 mi.'],
+  'syd-notice-14': ['Obras de repintura da Ponte da Baía', 'Pague A$ 3,6 mi por nível de instalação e A$ 10,35 mi por complexo.'],
+  'syd-notice-15': ['Segundo lugar no prêmio de design de estações', 'Receba A$ 900.000.'],
+  'syd-notice-16': ['Reembolso do fundo de transporte', 'Receba A$ 9 mi.'],
+};
+
+addLocaleText(SYDNEY_LINE_I18N, 'pt', PT_LINES, 'sydney');
+addLocaleText(SYDNEY_SEGMENT_I18N, 'pt', PT_SEGMENTS, 'sydney');
+addLocaleText(SYDNEY_ZONE_I18N, 'pt', PT_ZONES, 'sydney');
+addLocaleText(SYDNEY_WATER_I18N, 'pt', PT_WATER, 'sydney');
+addLocaleStationNames(SYDNEY_STATION_I18N, 'pt', PT_STATIONS, 'sydney');
+addLocaleCards(SYDNEY_CARD_I18N, 'pt', PT_CARDS, 'sydney');
