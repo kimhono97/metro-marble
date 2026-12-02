@@ -294,7 +294,13 @@ Funda – Luz – Brás – Juventus-Mooca – Ipiranga – Tamanduateí (Bom Re
 - Colours: Azul, Verde, Vermelha, Amarela, Lilás, Esmeralda, Turquesa, Ouro; hex values
   **unconfirmed** — take them from the official network map.
 - Names: sponsor names (Morumbi-Claro, Saúde-Ultrafarma) and operator rebrands (ViaQuatro is now
-  Motiva Linha 4; L5 and L17 are Motiva Linhas 5 e 17). L17 ran limited hours at first.
+  Motiva Linha 4; L5 is Motiva Linha 5). L17 ran limited hours at first.
+- **As built (2026-12-02)**: Anhangabaú falls inside the ring; the L9 ring stretch
+  crosses the Rio Pinheiros twice and every station clears it. Brigadeiro and Chucri Zaidan are
+  dots (see NEW_CITY_GUIDE §5, short branches), leaving 41 cells, 11 dots and 11 zones. Linha 17
+  is run by the Metrô itself, not Motiva. Colours were read from the official network map's
+  legend: Azul #0053A0, Verde #008061, Vermelha #EF4035, Amarela #FFD400, Lilás #784E9F,
+  Esmeralda #00A88E, Turquesa #007C8E, Ouro #927F57.
 - Opening soon: L6 Laranja João Paulo I – Perdizes opened 2026-07-02, Brasilândia and Itaberaba due
   by the end of 2026, Perdizes – São Joaquim during 2027 (an inside chord from Higienópolis-Mackenzie
   to São Joaquim); L2 to Penha late 2028 or early 2029; L17's west arm paused.
