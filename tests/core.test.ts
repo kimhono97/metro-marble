@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CLASSIC_RULES,
+  CLASSIC_START_ORDER_BONUS,
   GameSession,
+  HYPER_RULE_OVERRIDES,
   MapGraph,
+  SPEED_RULE_OVERRIDES,
   applyAction,
   buildReplayRecord,
   createGame,
@@ -201,6 +205,81 @@ describe('Hexagonal Core Engine & Self-Play Simulation', () => {
     expect(s1.players[firstPicker].hqStationId).toBe('강남');
     expect(s1.players[firstPicker].cash).toBe(1500 - 230);
     expect(s1.cells['강남'].ownerIndex).toBe(firstPicker);
+  });
+
+  describe('start-order bonus (P-002)', () => {
+    it('is off by default and in the Speed / Hyper presets; the Classic preset value is 50', () => {
+      expect(CLASSIC_RULES.startOrderBonus).toBe(0);
+      expect(CLASSIC_START_ORDER_BONUS).toBe(50);
+      expect({ ...CLASSIC_RULES, ...SPEED_RULE_OVERRIDES }.startOrderBonus).toBe(0);
+      expect({ ...CLASSIC_RULES, ...HYPER_RULE_OVERRIDES }.startOrderBonus).toBe(0);
+
+      const { state, events } = createGame(SEOUL_MAP, TEST_PLAYERS, 42);
+      expect(state.rules.startOrderBonus).toBe(0);
+      expect(state.players.map((p) => p.cash)).toEqual([1500, 1500, 1500, 1500]);
+      expect(events.map((e) => e.type)).toEqual(['GAME_STARTED']);
+    });
+
+    it('gives the k-th mover (k − 1) × bonus, in turn order from the first player, for 1–4 players', () => {
+      for (let n = 1; n <= 4; n++) {
+        for (const seed of [1, 42, 777, 20261126]) {
+          const { state, events } = createGame(SEOUL_MAP, TEST_PLAYERS.slice(0, n), seed, {
+            startOrderBonus: CLASSIC_START_ORDER_BONUS,
+          });
+          const first = state.activePlayerIndex;
+          for (let k = 1; k <= n; k++) {
+            const idx = (first + k - 1) % n;
+            expect(state.players[idx].cash).toBe(1500 + (k - 1) * 50);
+          }
+          // The last HQ picker moves first and gets nothing; the first picker moves last
+          expect(state.players[state.hqPickOrder[n - 1]].cash).toBe(1500);
+          expect(state.players[state.hqPickOrder[0]].cash).toBe(1500 + (n - 1) * 50);
+          expect(events[0].type).toBe('GAME_STARTED');
+          expect(events.slice(1)).toEqual(
+            Array.from({ length: n - 1 }, (_, i) => ({
+              type: 'START_ORDER_BONUS',
+              playerIndex: (first + i + 1) % n,
+              order: i + 2,
+              amount: (i + 1) * 50,
+            }))
+          );
+          // The opening net-worth candle already includes the bonus
+          for (const p of state.players) expect(state.valueHistory[p.index][0].close).toBe(p.cash);
+        }
+      }
+    });
+
+    it('replays records made before the rule (no startOrderBonus field) unchanged, and bonus games deterministically', async () => {
+      const play = async (rules?: { startOrderBonus: number }) => {
+        const ports = TEST_PLAYERS.map(
+          (p) => new LocalAiAdapter({ id: p.id, name: p.name, difficulty: 'medium', map: SEOUL_MAP })
+        );
+        const session = new GameSession({ map: SEOUL_MAP, players: TEST_PLAYERS, ports, seed: 5150, rules });
+        const finalState = await session.runToEnd(4000);
+        const record = buildReplayRecord({ map: SEOUL_MAP, state: finalState, actions: session.getActionLog() });
+        return { record, finalState };
+      };
+
+      const { record: plain, finalState: plainFinal } = await play();
+      // A record saved before P-002 has no startOrderBonus in its rules
+      const { startOrderBonus, ...oldRules } = plain.rules;
+      expect(startOrderBonus).toBe(0);
+      const oldRecord = { ...plain, rules: oldRules as typeof plain.rules };
+      const rebuiltOld = reconstructReplayState(oldRecord, SEOUL_MAP);
+      expect(rebuiltOld.rules.startOrderBonus).toBe(0);
+      expect(rebuiltOld.phase).toBe('GAME_OVER');
+      expect(rebuiltOld.winnerOrder).toEqual(plainFinal.winnerOrder);
+      expect(rebuiltOld.players.map((p) => p.cash)).toEqual(plainFinal.players.map((p) => p.cash));
+
+      const { record: withBonus, finalState: bonusFinal } = await play({
+        startOrderBonus: CLASSIC_START_ORDER_BONUS,
+      });
+      expect(withBonus.rules.startOrderBonus).toBe(50);
+      const rebuilt = reconstructReplayState(withBonus, SEOUL_MAP);
+      expect(rebuilt.phase).toBe('GAME_OVER');
+      expect(rebuilt.winnerOrder).toEqual(bonusFinal.winnerOrder);
+      expect(rebuilt.players.map((p) => p.cash)).toEqual(bonusFinal.players.map((p) => p.cash));
+    });
   });
 
   it('replays a full recorded game deterministically from ReplayRecord', async () => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CLASSIC_RULES, CityMapSpec, RuleOptions } from '../../core';
+import { CLASSIC_RULES, CLASSIC_START_ORDER_BONUS, CityMapSpec, RuleOptions } from '../../core';
 import { LocaleCode, useI18n } from '../../i18n';
 import { UiIcon, UiIconName } from '../icons';
 import { resetFirstTimeHints } from './FirstTimeHints';
@@ -45,6 +45,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. 본사 설립 & 출발',
           items: [
             '게임 시작 시 마지막 순서부터 역순으로 {hqCount}개 본사 후보 역 중 1곳을 균일가({hqPrice})로 매입해 본사로 삼습니다.',
+            '출발 순서 보정이 켜져 있으면(클래식 기본) 늦게 출발할수록 시작 현금을 더 받습니다: 2번째 +{startBonus2}, 3번째 +{startBonus3}, 4번째 +{startBonus4}.',
             '모든 열차는 각자의 본사 역에서 출발하며, 순환선({loops})과 내부 지선 노선망을 따라 주사위 2개의 합만큼 이동합니다.',
           ],
         },
@@ -139,6 +140,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. HQ Founding & Departure',
           items: [
             'At game start, operators pick 1 of {hqCount} HQ candidate stations in reverse turn order at a flat price ({hqPrice}).',
+            'With the start-order bonus on (the Classic default), later movers start with extra cash: 2nd +{startBonus2}, 3rd +{startBonus3}, 4th +{startBonus4}.',
             'Trains depart from their HQ and travel along the loop line ({loops}) and interior branches by the sum of 2 dice.',
           ],
         },
@@ -233,6 +235,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. 本社設立と出発',
           items: [
             '開始時に逆順で{hqCount}つの本社候補駅から1駅を一律価格({hqPrice})で買収し本社にします。',
+            '出発順の補正がオンなら(クラシックの初期設定)、後に出発するほど初期資金が増えます:2番目 +{startBonus2}、3番目 +{startBonus3}、4番目 +{startBonus4}。',
             '各列車は本社駅から出発し、環状線({loops})と内部路線網をサイコロ2個の合計分進みます。',
           ],
         },
@@ -327,6 +330,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. 设立总部与出发',
           items: [
             '开局按逆序从 {hqCount} 座总部候选站中各以统一价（{hqPrice}）购入 1 座作为总部。',
+            '开启出发顺序补偿时（经典默认开启），越晚出发初始资金越多：第 2 位 +{startBonus2}，第 3 位 +{startBonus3}，第 4 位 +{startBonus4}。',
             '所有列车从总部出发，按两颗骰子点数之和沿环线（{loops}）与内部线路网行驶。',
           ],
         },
@@ -421,6 +425,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. 設立總部與出發',
           items: [
             '開局按逆序從 {hqCount} 座總部候選站中各以統一價（{hqPrice}）購入 1 座作為總部。',
+            '開啟出發順序補償時（經典預設開啟），越晚出發初始資金越多：第 2 位 +{startBonus2}，第 3 位 +{startBonus3}，第 4 位 +{startBonus4}。',
             '所有列車從總部出發，按兩顆骰子點數總和沿環線（{loops}）與內部路線網行駛。',
           ],
         },
@@ -515,6 +520,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. Штаб-квартира и старт',
           items: [
             'В начале игры операторы в обратном порядке ходов выбирают 1 из {hqCount} станций-кандидатов для штаб-квартиры по единой цене ({hqPrice}).',
+            'С бонусом за очерёдность (по умолчанию в «Классике») те, кто ходит позже, получают больше стартовых средств: 2-й +{startBonus2}, 3-й +{startBonus3}, 4-й +{startBonus4}.',
             'Поезда отправляются от своих штаб-квартир и движутся по кольцевой линии ({loops}) и внутренним веткам на сумму двух кубиков.',
           ],
         },
@@ -609,6 +615,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. Zentrale gründen & Abfahrt',
           items: [
             'Zu Spielbeginn wählen die Betreiber in umgekehrter Zugreihenfolge 1 von {hqCount} Kandidatenstationen als Zentrale zum Einheitspreis ({hqPrice}).',
+            'Mit dem Ausgleich der Startreihenfolge (Standard in Klassisch) starten spätere Betreiber mit mehr Geld: 2. +{startBonus2}, 3. +{startBonus3}, 4. +{startBonus4}.',
             'Die Bahnen starten an ihrer Zentrale und fahren auf der Ringlinie ({loops}) und den inneren Linien so viele Felder, wie die Summe von 2 Würfeln zeigt.',
           ],
         },
@@ -703,6 +710,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. मुख्यालय की स्थापना और प्रस्थान',
           items: [
             'गेम की शुरुआत में ऑपरेटर उलटे क्रम में {hqCount} संभावित स्टेशनों में से 1 को एक समान कीमत ({hqPrice}) पर अपना मुख्यालय चुनते हैं।',
+            'चाल क्रम बोनस चालू हो (क्लासिक में डिफ़ॉल्ट) तो बाद में चलने वालों को ज़्यादा शुरुआती नकद मिलता है: दूसरे को +{startBonus2}, तीसरे को +{startBonus3}, चौथे को +{startBonus4}।',
             'ट्रेनें अपने मुख्यालय से चलती हैं और 2 पासों के योग जितने कदम लूप लाइन ({loops}) और अंदर की लाइनों पर आगे बढ़ती हैं।',
           ],
         },
@@ -797,6 +805,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. Sede inicial y salida',
           items: [
             'Al comenzar, en orden inverso de turno cada operador compra 1 de las {hqCount} estaciones candidatas a precio fijo ({hqPrice}) como sede.',
+            'Con la compensación por orden de salida (activa en Clásico), quien sale más tarde empieza con más efectivo: 2.º +{startBonus2}, 3.º +{startBonus3}, 4.º +{startBonus4}.',
             'Todos los trenes parten de su sede y avanzan la suma de 2 dados por la línea circular ({loops}) y las líneas interiores.',
           ],
         },
@@ -891,6 +900,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. ตั้งสำนักงานใหญ่และออกเดินทาง',
           items: [
             'เมื่อเริ่มเกม ผู้เดินรถแต่ละรายเลือกสถานีสำนักงานใหญ่ 1 แห่งจาก {hqCount} สถานีที่เลือกได้ โดยเลือกย้อนลำดับตา ในราคาเดียวกัน ({hqPrice})',
+            'เมื่อเปิดโบนัสลำดับออกตัว (ค่าเริ่มต้นของโหมดคลาสสิก) ผู้ที่ออกตัวทีหลังจะได้เงินสดเริ่มต้นเพิ่ม: ลำดับที่ 2 +{startBonus2} ลำดับที่ 3 +{startBonus3} ลำดับที่ 4 +{startBonus4}',
             'รถไฟออกเดินทางจากสำนักงานใหญ่ของตน และเคลื่อนที่ไปตามสายวงแหวน ({loops}) และสายย่อยด้านในตามผลรวมของลูกเต๋า 2 ลูก',
           ],
         },
@@ -985,6 +995,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. Fondation du siège et départ',
           items: [
             'En début de partie, chaque exploitant choisit, dans l’ordre inverse du tour, 1 des {hqCount} stations candidates comme siège, à prix unique ({hqPrice}).',
+            'Avec le bonus d’ordre de départ (actif par défaut en Classique), les exploitants qui jouent plus tard commencent avec plus de liquidités : 2e +{startBonus2}, 3e +{startBonus3}, 4e +{startBonus4}.',
             'Les trains partent de leur siège et avancent sur la ligne circulaire ({loops}) et les branches intérieures selon la somme de 2 dés.',
           ],
         },
@@ -1079,6 +1090,7 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
           title: '1. تأسيس المقر الرئيسي والانطلاق',
           items: [
             'في بداية اللعبة يختار كل مشغّل محطة واحدة من {hqCount} محطات مرشّحة لتكون مقره الرئيسي، بترتيب عكسي للأدوار وبسعر موحّد ({hqPrice}).',
+            'عند تفعيل تعويض ترتيب الانطلاق (مفعّل افتراضيًا في الكلاسيكي) يحصل من ينطلق لاحقًا على نقد ابتدائي إضافي: الثاني +{startBonus2} والثالث +{startBonus3} والرابع +{startBonus4}.',
             'تنطلق القطارات من مقارّها الرئيسية وتسير على الخط الدائري ({loops}) والفروع الداخلية بعدد خطوات يساوي مجموع حجرَي النرد.',
           ],
         },
@@ -1183,6 +1195,10 @@ export const GameManualModal: React.FC<{
     const values: Record<string, string> = {
       hqCount: String(map.hqCandidates.length),
       hqPrice: money(rules.hqPrice, map),
+      // The manual describes the lobby setting, so it quotes the Classic preset's amounts
+      startBonus2: money(CLASSIC_START_ORDER_BONUS, map),
+      startBonus3: money(2 * CLASSIC_START_ORDER_BONUS, map),
+      startBonus4: money(3 * CLASSIC_START_ORDER_BONUS, map),
       cells: String(Object.values(map.stations).filter((s) => s.isCell).length),
       loops: map.lines
         .filter((l) => l.isLoop)

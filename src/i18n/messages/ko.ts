@@ -109,6 +109,7 @@ export const KO_MESSAGES = {
   'lobby.setting.settlementInterval.3': '3턴 (빠름)',
   'lobby.setting.takeover': '적대적 인수',
   'lobby.setting.trade': '역 거래 협상',
+  'lobby.setting.startOrderBonus': '출발 순서 보정',
   'lobby.settingHelpAria': '{setting} 설명',
   'lobby.settingHelp.rounds': '이 라운드가 끝나면 게임이 끝나고, 기업가치(현금 + 역 시세 + 시설 투자금) 1위가 우승합니다. 길수록 개발과 역전의 여지가 커집니다.',
   'lobby.settingHelp.turnTimeout': '사람 플레이어가 한 번 결정하는 데 쓸 수 있는 시간입니다. 시간이 지나면 매입 포기·입찰 포기·차례 끝 같은 기본 행동이 자동으로 실행됩니다.',
@@ -121,6 +122,7 @@ export const KO_MESSAGES = {
   'lobby.settingHelp.settlementInterval': '이 턴 수마다 정산일이 옵니다. 정산일에는 운임 정산금을 받고 뉴스/공문 카드를 뽑으며, 빈 역이 있으면 공모로 1곳을 살 수 있습니다.',
   'lobby.settingHelp.takeover': '켜면 상대의 일반역에 도착해 사용료를 낸 뒤 (현재 시세 + 시설비) × 2를 내고 그 역을 강제로 인수할 수 있습니다. 복합역사(Lv5)와 담보 잡힌 역은 제외됩니다.',
   'lobby.settingHelp.trade': '켜면 내 차례에 시설이 없는 역과 현금을 묶어 상대에게 1:1 거래를 제안할 수 있습니다. 차례마다 상대별로 한 번씩 제안할 수 있습니다.',
+  'lobby.settingHelp.startOrderBonus': '켜면 늦게 출발하는 운영사일수록 시작 현금을 더 받습니다(2번째 +{startBonus2}, 3번째 +{startBonus3}, 4번째 +{startBonus4}). 먼저 출발하는 쪽의 이점을 줄여 줍니다. 클래식 프리셋에서는 켜져 있습니다.',
   'lobby.setting.off': '끄기',
   'lobby.setting.on': '켜기',
   'lobby.spectateBadge': '4-AI 관전 모드',
@@ -205,6 +207,7 @@ export const KO_MESSAGES = {
 
   // Domain events (logs & center feedback)
   'event.hqChosen': '{player} 본사 설립 → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} 출발 순서 보정({order}번째 출발) +{amount}',
   'event.settlementPaid': '{player} 운임 정산 +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] 「{title}」{delta}',
   'event.deck.news': '뉴스',

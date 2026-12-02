@@ -107,6 +107,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3回合(快速)',
   'lobby.setting.takeover': '强制收购',
   'lobby.setting.trade': '车站交易协商',
+  'lobby.setting.startOrderBonus': '出发顺序补偿',
   'lobby.settingHelpAria': '{setting}说明',
   'lobby.settingHelp.rounds': '达到该回合数后游戏结束，企业价值（现金 + 车站市价 + 设施投资）最高者获胜。回合越多，开发和逆转的空间越大。',
   'lobby.settingHelp.turnTimeout': '真人玩家每次决策的可用时间。超时后会自动执行默认操作（放弃购买、放弃竞拍、结束回合等）。',
@@ -119,6 +120,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': '每隔该回合数迎来结算日：领取票价结算金、抽取新闻/公文卡，若有未认购车站还可通过公募购买 1 座。',
   'lobby.settingHelp.takeover': '开启后，在对手的普通站支付使用费后，可支付（当前市价 + 设施费）× 2 强制收购该站。复合站房（Lv5）和抵押中的车站除外。',
   'lobby.settingHelp.trade': '开启后，可在自己回合将无设施车站与现金组合，向对手提出 1 对 1 交易，每回合对每位对手限 1 次。',
+  'lobby.settingHelp.startOrderBonus': '开启后，越晚出发的运营商初始资金越多（第 2 位 +{startBonus2}，第 3 位 +{startBonus3}，第 4 位 +{startBonus4}），以抵消先出发的优势。经典预设默认开启。',
   'lobby.setting.off': '关',
   'lobby.setting.on': '开',
   'lobby.spectateBadge': '4-AI 观战模式',
@@ -203,6 +205,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} 设立总部 → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} 出发顺序补偿（第 {order} 位出发）+{amount}',
   'event.settlementPaid': '{player} 票价结算 +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] 「{title}」{delta}',
   'event.deck.news': '新闻',

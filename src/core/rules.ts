@@ -12,6 +12,9 @@ export const CLASSIC_RULES: RuleOptions = {
   settlementInterval: 5,
   settlementAmount: 200,
   startingCash: 1500,
+  // Off by default so replays recorded before P-002 replay unchanged; the lobby's Classic preset
+  // passes CLASSIC_START_ORDER_BONUS
+  startOrderBonus: 0,
   hqPrice: 230,
   bailAmount: 50,
   facilityStock: 32,
@@ -21,6 +24,13 @@ export const CLASSIC_RULES: RuleOptions = {
   marketMinFactor: 0.8,
   marketMaxFactor: 1.2,
 };
+
+/**
+ * Start-order bonus of the lobby's Classic preset (P-002, adopted 2026-12-02): the 2nd, 3rd and 4th
+ * players to move start with +50, +100 and +150. Speed and Hyper keep it off (measured to make Hyper
+ * less fair); custom rule sets (Trade / Takeover) let the players switch it.
+ */
+export const CLASSIC_START_ORDER_BONUS = 50;
 
 /** Market volatility levels offered in the lobby (standard = classic defaults, dynamic = hyper) */
 export const STANDARD_MARKET_RULES: Partial<RuleOptions> = {

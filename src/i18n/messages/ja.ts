@@ -107,6 +107,7 @@ export const JA_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3ターン(高速)',
   'lobby.setting.takeover': '敵対的買収',
   'lobby.setting.trade': '駅取引交渉',
+  'lobby.setting.startOrderBonus': '出発順の補正',
   'lobby.settingHelpAria': '{setting}の説明',
   'lobby.settingHelp.rounds': 'このラウンド数で終了し、企業価値(現金 + 駅の時価 + 施設投資)が最も高い運営会社が優勝します。長いほど開発と逆転の余地が広がります。',
   'lobby.settingHelp.turnTimeout': '人間プレイヤーが1回の判断に使える時間です。時間切れになると、購入見送り・入札放棄・ターン終了などの既定の行動が自動で実行されます。',
@@ -119,6 +120,7 @@ export const JA_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'このターン数ごとに精算日が来ます。運賃精算金を受け取り、ニュース/通達カードを引き、未所有駅があれば公募で1駅買えます。',
   'lobby.settingHelp.takeover': 'オンにすると、相手の一般駅で使用料を払った後に(現在の時価 + 施設費)× 2 を払ってその駅を強制買収できます。複合駅舎(Lv5)と担保中の駅は対象外です。',
   'lobby.settingHelp.trade': 'オンにすると、自分のターンに施設のない駅と現金を組み合わせて相手に1対1の取引を提案できます。相手ごとに1ターン1回までです。',
+  'lobby.settingHelp.startOrderBonus': 'オンにすると、後に出発する運営会社ほど初期資金が多くなります(2番目 +{startBonus2}、3番目 +{startBonus3}、4番目 +{startBonus4})。先に出発する側の有利を減らします。クラシックではオンです。',
   'lobby.setting.off': 'オフ',
   'lobby.setting.on': 'オン',
   'lobby.spectateBadge': '4-AI観戦モード',
@@ -203,6 +205,7 @@ export const JA_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} 本社設立 → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} 出発順の補正({order}番目に出発) +{amount}',
   'event.settlementPaid': '{player} 運賃精算 +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] 「{title}」{delta}',
   'event.deck.news': 'ニュース',

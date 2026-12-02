@@ -107,6 +107,7 @@ export const FR_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 tours (rapide)',
   'lobby.setting.takeover': 'OPA hostile',
   'lobby.setting.trade': 'Échange de stations',
+  'lobby.setting.startOrderBonus': 'Bonus d’ordre de départ',
   'lobby.settingHelpAria': 'À propos : {setting}',
   'lobby.settingHelp.rounds': 'La partie s’arrête après ce nombre de manches et le meilleur patrimoine net (liquidités + valeur des stations + investissements en équipements) l’emporte. Une partie plus longue laisse plus de place au développement et aux retournements.',
   'lobby.settingHelp.turnTimeout': 'Temps accordé à un joueur humain pour chaque décision. À l’expiration, une action par défaut sans risque est jouée automatiquement (pas d’achat, retrait de l’enchère, fin du tour).',
@@ -119,6 +120,7 @@ export const FR_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'Un Jour de règlement revient à cet intervalle de tours : encaissez le règlement des recettes, tirez une carte Actualité/Avis et achetez 1 station libre via l’Offre publique s’il en reste.',
   'lobby.settingHelp.takeover': 'Si l’option est active, après avoir payé la redevance sur une station ordinaire d’un rival, vous pouvez la racheter de force pour (prix du marché + coût des équipements) × 2. Les complexes (niv. 5) et les stations hypothéquées sont protégés.',
   'lobby.settingHelp.trade': 'Si l’option est active, vous pouvez proposer à un rival, pendant votre tour, un échange 1:1 de stations sans équipement et de liquidités, une fois par rival et par tour.',
+  'lobby.settingHelp.startOrderBonus': 'Si l’option est active, les exploitants qui jouent plus tard commencent avec plus de liquidités (2e +{startBonus2}, 3e +{startBonus3}, 4e +{startBonus4}). Cela compense l’avantage de jouer en premier. Active dans le préréglage Classique.',
   'lobby.setting.off': 'Non',
   'lobby.setting.on': 'Oui',
   'lobby.spectateBadge': 'Mode spectateur 4 IA',
@@ -203,6 +205,7 @@ export const FR_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} fonde son siège → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} bonus d’ordre de départ ({order}e à jouer) +{amount}',
   'event.settlementPaid': '{player} règlement des recettes +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] « {title} »{delta}',
   'event.deck.news': 'Actualité',

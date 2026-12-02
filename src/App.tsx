@@ -110,6 +110,12 @@ function formatEventLine(
   const fmt = (n: number, showSign = false) => formatCurrency(n, map, locale, { showSign });
 
   switch (ev.type) {
+    case 'START_ORDER_BONUS':
+      return translate(locale, 'event.startOrderBonus', {
+        player: pName(ev.playerIndex),
+        order: ev.order,
+        amount: fmt(ev.amount),
+      });
     case 'HQ_CHOSEN':
       return translate(locale, 'event.hqChosen', {
         player: pName(ev.playerIndex),

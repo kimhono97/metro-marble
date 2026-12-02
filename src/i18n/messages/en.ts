@@ -107,6 +107,7 @@ export const EN_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 Turns (Fast)',
   'lobby.setting.takeover': 'Hostile Takeover',
   'lobby.setting.trade': 'Station Trading',
+  'lobby.setting.startOrderBonus': 'Start-Order Bonus',
   'lobby.settingHelpAria': 'About {setting}',
   'lobby.settingHelp.rounds': 'The game ends after this many rounds, and the highest net worth (cash + station value + facility investment) wins. Longer games leave more room for development and comebacks.',
   'lobby.settingHelp.turnTimeout': 'How long a human player has for each decision. When time runs out, a safe default runs automatically (skip the purchase, fold the bid, end the turn).',
@@ -119,6 +120,7 @@ export const EN_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'A Settlement Day comes every this many turns: collect the fare settlement, draw a News/Notice card, and buy 1 unowned station through the Public Offering if any remain.',
   'lobby.settingHelp.takeover': "When on, after paying rent on a rival's regular station you may force-buy it for (market price + facility cost) × 2. Complexes (Lv5) and mortgaged stations are exempt.",
   'lobby.settingHelp.trade': 'When on, you can offer a rival a 1:1 trade of stations without facilities plus cash on your turn, once per rival per turn.',
+  'lobby.settingHelp.startOrderBonus': 'When on, operators who move later start with extra cash (2nd +{startBonus2}, 3rd +{startBonus3}, 4th +{startBonus4}). It offsets the edge of moving first. On in the Classic preset.',
   'lobby.setting.off': 'Off',
   'lobby.setting.on': 'On',
   'lobby.spectateBadge': '4-AI Spectate Mode',
@@ -203,6 +205,7 @@ export const EN_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} founded HQ → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} start-order bonus (moves #{order}) +{amount}',
   'event.settlementPaid': '{player} fare settlement +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] "{title}"{delta}',
   'event.deck.news': 'News',
