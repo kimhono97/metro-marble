@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -251,6 +251,10 @@ const REAL_OPERATOR_BRANDS = [
   'Casa Tramway', 'Casatramway', 'Casabusway', 'Casa Transports', 'RATP Dev', 'ONCF', 'Al Boraq', 'البراق',
   'Al Bidaoui', 'البيضاوي', 'Alsa', "M'dina Bus", 'CTM', 'Supratours', 'ترامواي الدار البيضاء', '카사 트램',
   'カサ・トラムウェイ', '卡萨有轨电车', '卡薩路面電車',
+  // Sydney / Australia
+  'Sydney Trains', 'Sydney Metro', 'NSW TrainLink', 'Transport for NSW', 'TfNSW', 'Sydney Ferries', 'Opal', 'Transdev',
+  'Keolis Downer', 'CityRail', 'Busways', 'Waratah', '시드니 트레인', '시드니 메트로', 'シドニー・トレインズ', 'シドニーメトロ',
+  '悉尼火车', '悉尼地铁', '雪梨鐵路', '雪梨捷運', 'Сиднейское метро',
   // Bangkok / Thailand
   'BTS', 'BTSC', 'BEM', 'MRTA', 'SRT', 'Airport Rail Link', 'Asia Era One', 'Chao Phraya Express', 'Skytrain', 'Rabbit',
   'รถไฟฟ้ามหานคร', 'บีทีเอส', 'การรถไฟแห่งประเทศไทย', 'เรือด่วนเจ้าพระยา', 'แอร์พอร์ต เรล ลิงก์', '방콕 메트로', 'バンコク・メトロ',
@@ -311,5 +315,11 @@ describe('French currency formatting', () => {
     const casablanca = CITY_MAPS.find((m) => m.id === 'casablanca')!;
     expect(formatCurrency(1500, casablanca, 'fr')).toBe(`750${nb}M${nb}MAD`);
     expect(formatCurrency(15, casablanca, 'fr')).toBe(`7,5${nb}M${nb}MAD`);
+    // A$ 90,000 per core unit
+    const sydney = CITY_MAPS.find((m) => m.id === 'sydney')!;
+    expect(formatCurrency(1500, sydney, 'fr')).toBe(`135${nb}M${nb}A$`);
+    expect(formatCurrency(15, sydney, 'fr')).toBe(`1,35${nb}M${nb}A$`);
+    expect(formatCurrency(1500, sydney, 'en')).toBe('A$135M');
+    expect(formatCurrency(5, sydney, 'en')).toBe('A$450K');
   });
 });

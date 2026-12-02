@@ -336,7 +336,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'city.delhi': '德里',
   'city.delhiSub': '粉紅環線 + 德里地鐵',
   'city.sydney': '雪梨',
-  'city.sydneySub': '城市環線 + 雪梨鐵路',
+  'city.sydneySub': 'M1·T9·T3·T6環線 + T2·L1·T1·F3',
   'city.saopaulo': '聖保羅',
   'city.saopauloSub': '聖保羅地鐵 + CPTM',
   'city.bangkok': '曼谷',

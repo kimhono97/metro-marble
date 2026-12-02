@@ -336,7 +336,7 @@ export const FR_MESSAGES: MessageDict = {
   'city.delhi': 'Delhi',
   'city.delhiSub': 'Boucle de la ligne rose + métro de Delhi',
   'city.sydney': 'Sydney',
-  'city.sydneySub': 'City Circle + Sydney Trains',
+  'city.sydneySub': 'Anneau M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3',
   'city.saopaulo': 'São Paulo',
   'city.saopauloSub': 'Métro de São Paulo + CPTM',
   'city.bangkok': 'Bangkok',

@@ -336,7 +336,7 @@ export const JA_MESSAGES: MessageDict = {
   'city.delhi': 'デリー',
   'city.delhiSub': 'ピンク線環状線 + デリーメトロ',
   'city.sydney': 'シドニー',
-  'city.sydneySub': 'シティ・サークル + ハーバー鉄道',
+  'city.sydneySub': 'M1・T9・T3・T6環状リング + T2・L1・T1・F3',
   'city.saopaulo': 'サンパウロ',
   'city.saopauloSub': 'サンパウロ地下鉄 + CPTM',
   'city.bangkok': 'バンコク',

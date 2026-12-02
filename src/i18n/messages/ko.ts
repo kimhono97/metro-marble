@@ -337,7 +337,7 @@ export const KO_MESSAGES = {
   'city.delhi': '델리',
   'city.delhiSub': '핑크라인 환상선 + 델리 메트로',
   'city.sydney': '시드니',
-  'city.sydneySub': '시티 서클 순환선 + 하버 철도',
+  'city.sydneySub': 'M1·T9·T3·T6 링 + T2·L1·T1·F3',
   'city.saopaulo': '상파울루',
   'city.saopauloSub': '상파울루 메트로 + CPTM',
   'city.bangkok': '방콕',

@@ -32,6 +32,7 @@ import { RIYADH_MAP, RIYADH_READABILITY_NUDGES } from '../src/maps/riyadh/riyadh
 import { CAIRO_MAP, CAIRO_READABILITY_NUDGES } from '../src/maps/cairo/cairoMap';
 import { CASABLANCA_MAP, CASABLANCA_READABILITY_NUDGES } from '../src/maps/casablanca/casablancaMap';
 import { SAOPAULO_MAP, SAOPAULO_READABILITY_NUDGES } from '../src/maps/saopaulo/saopauloMap';
+import { SYDNEY_MAP, SYDNEY_READABILITY_NUDGES } from '../src/maps/sydney/sydneyMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -3266,6 +3267,176 @@ describe('São Paulo Map (Lines 4 · 9 · 5 · 1 stitched ring + Lines 2, 3, 10 
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, SAOPAULO_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+describe('Sydney Map (Metro M1 · T9 · T3 · T6 stitched ring + T2, L1, T1 & F3) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  const inPolygon = (x: number, z: number, poly: [number, number][]) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, zi] = poly[i];
+      const [xj, zj] = poly[j];
+      if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+
+  it('has 48 playable cells, 34 dots, 13 zones, 32 cards and a 38-stop ring with HQs on it', () => {
+    const graph = new MapGraph(SYDNEY_MAP);
+    expect(graph.cellIds).toHaveLength(48);
+    expect(Object.keys(SYDNEY_MAP.stations)).toHaveLength(82);
+    expect(SYDNEY_MAP.zones).toHaveLength(13);
+    expect(SYDNEY_MAP.cards).toHaveLength(32);
+    expect(SYDNEY_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = SYDNEY_MAP.lines.find((l) => l.id === SYDNEY_MAP.loopLineId)!;
+    expect(loop.isLoop).toBe(true);
+    expect(loop.stations).toHaveLength(38);
+    for (const hq of SYDNEY_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(SYDNEY_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on the loop or at an interchange
+    for (const line of SYDNEY_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = SYDNEY_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `Sydney terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of SYDNEY_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = SYDNEY_MAP.stations[stId];
+        expect(st?.isCell, `Sydney zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+  });
+
+  it('keeps every station out of the harbour, except Cockatoo Island on its own island', () => {
+    expect(SYDNEY_MAP.waterways).toEqual([]);
+    expect(SYDNEY_MAP.waterBodies?.map((w) => w.id)).toEqual(['port_jackson', 'middle_harbour']);
+    const onIsland = (x: number, z: number) => (SYDNEY_MAP.islands ?? []).some((isl) => inPolygon(x, z, isl.polygon));
+    const cockatoo = SYDNEY_MAP.stations.cockatoo_island;
+    expect(onIsland(cockatoo.x, cockatoo.z)).toBe(true);
+    for (const body of SYDNEY_MAP.waterBodies ?? []) {
+      for (const st of Object.values(SYDNEY_MAP.stations)) {
+        if (!inPolygon(st.x, st.z, body.polygon)) continue;
+        expect(onIsland(st.x, st.z), `Sydney station ${st.id} sits in ${body.name}`).toBe(true);
+      }
+    }
+  });
+
+  it('draws the stitched ring as M1 · T9 · T3 · T6 and tags light rail and ferry', () => {
+    const ring = SYDNEY_MAP.lines.find((l) => l.id === SYDNEY_MAP.loopLineId)!;
+    expect(ring.segments?.map((s) => [s.id, s.from])).toEqual([
+      ['m1', 'bankstown'],
+      ['t9', 'epping'],
+      ['t3', 'strathfield'],
+      ['t6', 'lidcombe'],
+    ]);
+    const starts = ring.segments!.map((s) => ring.stations.indexOf(s.from));
+    expect(starts.every((i) => i >= 0)).toBe(true);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(SYDNEY_MAP.lines.find((l) => l.id === 'L1')?.mode).toBe('lrt');
+    expect(SYDNEY_MAP.lines.find((l) => l.id === 'F3')?.mode).toBe('ferry');
+    // Barangaroo and Wynyard are one cell, where T1 and the F3 ferry meet the ring
+    const barangaroo = SYDNEY_MAP.stations.barangaroo;
+    expect(SYDNEY_MAP.lines.filter((l) => l.stations.includes('barangaroo')).map((l) => l.id).sort()).toEqual(['F3', 'RING', 'T1']);
+    expect(barangaroo.i18n?.en?.fullName).toBe('Barangaroo · Wynyard');
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = SYDNEY_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(SYDNEY_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of SYDNEY_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of SYDNEY_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 48 Sydney cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(SYDNEY_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Sydney ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(SYDNEY_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(SYDNEY_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Sydney match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SYDNEY_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SYDNEY_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SYDNEY_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SYDNEY_MAP }),
+    ];
+    const session = new GameSession({
+      map: SYDNEY_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20241201,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: SYDNEY_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    const rebuilt = reconstructReplayState(replay, SYDNEY_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

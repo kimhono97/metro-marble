@@ -346,7 +346,7 @@ export const AR_MESSAGES: MessageDict = {
   'city.delhi': 'دلهي',
   'city.delhiSub': 'حلقة الخط الوردي + مترو دلهي',
   'city.sydney': 'سيدني',
-  'city.sydneySub': 'سيتي سيركل + قطارات سيدني',
+  'city.sydneySub': 'حلقة M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3',
   'city.saopaulo': 'ساو باولو',
   'city.saopauloSub': 'مترو ساو باولو + CPTM',
   'city.bangkok': 'بانكوك',

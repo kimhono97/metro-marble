@@ -214,7 +214,11 @@ export type BgmThemeId =
   | 'saopaulo'
   | 'saopauloA'
   | 'saopauloB'
-  | 'saopauloC';
+  | 'saopauloC'
+  | 'sydney'
+  | 'sydneyA'
+  | 'sydneyB'
+  | 'sydneyC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

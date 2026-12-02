@@ -336,7 +336,7 @@ export const ES_MESSAGES: MessageDict = {
   'city.delhi': 'Delhi',
   'city.delhiSub': 'Anillo Pink Line + Metro de Delhi',
   'city.sydney': 'Sídney',
-  'city.sydneySub': 'City Circle + Sydney Trains',
+  'city.sydneySub': 'Anillo M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3',
   'city.saopaulo': 'São Paulo',
   'city.saopauloSub': 'Metro de São Paulo + CPTM',
   'city.bangkok': 'Bangkok',

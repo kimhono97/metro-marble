@@ -15,6 +15,7 @@ import { RIYADH_THEME } from './tracks/riyadhActs';
 import { CAIRO_THEME } from './tracks/cairoActs';
 import { CASABLANCA_THEME } from './tracks/casablancaActs';
 import { SAOPAULO_THEME } from './tracks/saopauloActs';
+import { SYDNEY_THEME } from './tracks/sydneyActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -515,6 +516,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // São Paulo: a choro phrase in G major on a cavaquinho-like pluck over the 7-string baixaria,
   // partido-alto comping, pandeiro, surdo and tamborim (the opening of the three-act score's Act A)
   saopaulo: SAOPAULO_THEME,
+  // Sydney: the bush band jig in G major on the accordion over the banjo vamp, the double bass and
+  // the bodhran (the opening of the three-act score's Act A)
+  sydney: SYDNEY_THEME,
 
   default: {
     tempoMs: 185,

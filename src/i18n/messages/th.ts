@@ -343,7 +343,7 @@ export const TH_MESSAGES: MessageDict = {
   'city.delhi': 'เดลี',
   'city.delhiSub': 'วงแหวนสายสีชมพู + รถไฟฟ้าเดลี',
   'city.sydney': 'ซิดนีย์',
-  'city.sydneySub': 'ซิตีเซอร์เคิล + ซิดนีย์เทรนส์',
+  'city.sydneySub': 'วงแหวน M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3',
   'city.saopaulo': 'เซาเปาลู',
   'city.saopauloSub': 'รถไฟใต้ดินเซาเปาลู + CPTM',
   'city.bangkok': 'กรุงเทพฯ',

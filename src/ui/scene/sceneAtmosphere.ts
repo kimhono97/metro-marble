@@ -53,6 +53,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   cairo: '#e0b45c',     // Sandstone gold (floodlit limestone of the Giza plateau)
   casablanca: '#a3e635', // Mint-tea lime over the white city
   saopaulo: '#fde047',   // Ipê-amarelo lemon over the grey garoa
+  sydney: '#c084fc',     // Jacaranda lilac over the harbour lights
 };
 
 const DEFAULT_ACCENT = '#60a5fa';
