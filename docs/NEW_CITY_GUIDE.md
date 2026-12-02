@@ -127,6 +127,11 @@ add dots but widen the board.
   (`--pos id …` prints positions). It applies the per-city test thresholds to the whole map:
   dot–dot 0.95, cell–dot 1.15, foreign track 0.33 (dot) / 0.55 (cell), water, nudge limits. The
   Tokyo test only checks its nudged central nodes, so Tokyo reports older off-centre crowding.
+- **Short branches**: a train enters a branch only by starting a move at its interchange, and a
+  move is 2–12 steps, so a cell one stop into a branch is never a stop and a cell two stops in
+  only on a roll of 2. São Paulo's Brigadeiro (Linha 2, three stops) and Chucri Zaidan (Linha 17)
+  saw 0.01–0.05× the mean stops as cells and became dots. Keep branch cells three or more stops
+  from both ends, or draw the stations as dots.
 - Before the map exists, prototype the same pipeline in a scratch script to size the board and
   count violations for the design.
 - 2D labels are a separate check: long French labels in Casablanca's dense tram centre overlapped
@@ -304,7 +309,7 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   48 cells / 34 dots. Port Jackson and Middle Harbour are the OSM `natural=water` multipolygon
   (relation 15522136, the coastline does not include the harbour), clipped and simplified with
   shapely; Cockatoo Island is a pinned cell on its inner ring. Pyrmont's L1 U-turn needed dot
-  nudges on both legs. Speed favours the North Shore HQ slot (ISS-089).
+  nudges on both legs. Speed favours the North Shore HQ slot (ISS-091).
 - **Mexico City** (v0.11.0, no new locale): L7 · L6 · L5 · L9 ring stitched at Tacubaya, El
   Rosario, Instituto del Petróleo and Pantitlán (37 ring stops: 26 cells + 11 dots) + Lines 1, 2,
   3, 4, 8 and B (B ends at Guerrero; the Buenavista dead end is cut); 45 cells / 36 dots,

@@ -21,10 +21,11 @@ import { ES_MESSAGES } from './messages/es';
 import { TH_MESSAGES } from './messages/th';
 import { FR_MESSAGES } from './messages/fr';
 import { AR_MESSAGES } from './messages/ar';
+import { PT_MESSAGES } from './messages/pt';
 
 export type { LocaleCode, MessageKey };
 
-/** All 11 supported locales enabled in the UI selector */
+/** All 13 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -38,6 +39,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'th', label: 'ไทย' },
   { code: 'fr', label: 'Français' },
   { code: 'ar', label: 'العربية' },
+  { code: 'pt', label: 'Português' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -53,6 +55,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   th: TH_MESSAGES,
   fr: FR_MESSAGES,
   ar: AR_MESSAGES,
+  pt: PT_MESSAGES,
 };
 
 /** Locales written right to left: the UI mirrors (`<html dir="rtl">`); maps and the globe do not */
@@ -68,7 +71,10 @@ export function isRtlLocale(locale: LocaleCode): boolean {
  * digits used everywhere else in the game.
  */
 export function intlLocaleTag(locale: LocaleCode): string {
-  return locale === 'ar' ? 'ar-u-nu-latn' : locale;
+  if (locale === 'ar') return 'ar-u-nu-latn';
+  // One Portuguese locale written in Brazilian Portuguese (São Paulo first; pt-PT browsers share it)
+  if (locale === 'pt') return 'pt-BR';
+  return locale;
 }
 
 export function translate(
@@ -124,6 +130,7 @@ export function formatCurrency(
   const absVal = absCore * unitValue;
   if (absVal === 0) {
     if (locale === 'ar') return `0 ${arabicCurrencySymbol(map)}`;
+    if (locale === 'pt') return `${symbol}\u00a00`;
     return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' ? `0 ${symbol}` : `${sign}${prefix}0`;
   }
 
@@ -143,6 +150,22 @@ export function formatCurrency(
       return `${arSign}${fmt(m)} مليون ${arSymbol}`;
     }
     return `${arSign}${fmt(Math.round(absVal))} ${arSymbol}`;
+  }
+
+  if (locale === 'pt') {
+    // Brazilian convention: symbol first with a space, decimal comma, "mi" / "bi" for millions and
+    // billions ("R$ 1,5 mi", "€ 3 mi", "₩ 150 bi"); below a million the full grouped amount ("R$ 300.000")
+    const nbsp = '\u00a0';
+    const fmt = (n: number) => n.toLocaleString('pt-BR');
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${sign}${symbol}${nbsp}${fmt(b)}${nbsp}bi`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${symbol}${nbsp}${fmt(m)}${nbsp}mi`;
+    }
+    return `${sign}${symbol}${nbsp}${fmt(Math.round(absVal))}`;
   }
 
   if (locale === 'en') {
@@ -388,6 +411,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('th')) return 'th';
   if (lower.startsWith('fr')) return 'fr';
   if (lower.startsWith('ar')) return 'ar';
+  if (lower.startsWith('pt')) return 'pt';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||

@@ -164,6 +164,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'سكك المدينة',
     aiPool: ['المترو المركزي', 'المترو السريع', 'النقل الحضري', 'سكك المدينة', 'الخط الدائري', 'مترو السماء'],
   },
+  pt: {
+    defaultHuman: 'Transporte Metropolitano',
+    defaultGuest: 'Ferrovia Urbana',
+    aiPool: ['Metrô Central', 'Metrô Expresso', 'Trânsito Urbano', 'Ferrovia Urbana', 'Linha Circular', 'Metrô Celeste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
@@ -454,14 +459,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.taipeiSub'),
         lat: 25.033,
         lng: 121.5654,
-        available: false,
-      },
-      {
-        id: 'saopaulo',
-        name: t('city.saopaulo'),
-        subtitle: t('city.saopauloSub'),
-        lat: -23.5505,
-        lng: -46.6333,
         available: false,
       },
       {

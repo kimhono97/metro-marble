@@ -31,6 +31,7 @@ import { PARIS_MAP, PARIS_READABILITY_NUDGES } from '../src/maps/paris/parisMap'
 import { RIYADH_MAP, RIYADH_READABILITY_NUDGES } from '../src/maps/riyadh/riyadhMap';
 import { CAIRO_MAP, CAIRO_READABILITY_NUDGES } from '../src/maps/cairo/cairoMap';
 import { CASABLANCA_MAP, CASABLANCA_READABILITY_NUDGES } from '../src/maps/casablanca/casablancaMap';
+import { SAOPAULO_MAP, SAOPAULO_READABILITY_NUDGES } from '../src/maps/saopaulo/saopauloMap';
 import { SYDNEY_MAP, SYDNEY_READABILITY_NUDGES } from '../src/maps/sydney/sydneyMap';
 
 const TEST_PLAYERS = [
@@ -3074,6 +3075,198 @@ describe('Casablanca Map (Tram T1 · T2 · T4 stitched ring + T3, T4 & T2) Invar
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, CASABLANCA_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('São Paulo Map (Lines 4 · 9 · 5 · 1 stitched ring + Lines 2, 3, 10 & 17) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 41 playable cells, 11 dots, 11 zones, 32 cards, the stitched ring with HQs on it, and zero stations in water', () => {
+    const graph = new MapGraph(SAOPAULO_MAP);
+    expect(graph.cellIds).toHaveLength(41);
+    expect(Object.keys(SAOPAULO_MAP.stations)).toHaveLength(52);
+    expect(SAOPAULO_MAP.zones).toHaveLength(11);
+    expect(SAOPAULO_MAP.cards).toHaveLength(32);
+    expect(SAOPAULO_MAP.hqCandidates).toHaveLength(6);
+
+    const loop = SAOPAULO_MAP.lines.find((l) => l.id === SAOPAULO_MAP.loopLineId)!;
+    expect(loop.isLoop).toBe(true);
+    expect(loop.stations).toHaveLength(35);
+    for (const hq of SAOPAULO_MAP.hqCandidates) {
+      expect(loop.stations).toContain(hq);
+      expect(SAOPAULO_MAP.stations[hq]?.deed?.kind).toBe('street');
+    }
+
+    // Every non-loop line ends on the loop or at an interchange
+    for (const line of SAOPAULO_MAP.lines) {
+      if (line.isLoop) continue;
+      for (const endId of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const serving = SAOPAULO_MAP.lines.filter((l) => l.stations.includes(endId));
+        expect(serving.length, `São Paulo terminus ${endId} on ${line.id} must be an interchange`).toBeGreaterThanOrEqual(2);
+      }
+    }
+
+    for (const zone of SAOPAULO_MAP.zones) {
+      for (const stId of zone.stations) {
+        const st = SAOPAULO_MAP.stations[stId];
+        expect(st?.isCell, `São Paulo zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+
+    expect(SAOPAULO_MAP.waterways.map((w) => w.id)).toEqual(['pinheiros', 'tamanduatei']);
+    for (const river of SAOPAULO_MAP.waterways) {
+      const halfWidth = river.width * 0.5;
+      for (const st of Object.values(SAOPAULO_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `São Paulo station ${st.id} sits on ${river.name}`).toBeGreaterThan(halfWidth);
+      }
+    }
+  });
+
+  it('draws the stitched ring in its four real lines, joined at Luz, Pinheiros, Santo Amaro and Santa Cruz', () => {
+    const ring = SAOPAULO_MAP.lines.find((l) => l.id === SAOPAULO_MAP.loopLineId)!;
+    expect(ring.segments?.map((s) => [s.id, s.from])).toEqual([
+      ['l4', 'luz'],
+      ['l9', 'pinheiros'],
+      ['l5', 'santo_amaro'],
+      ['l1', 'santa_cruz'],
+    ]);
+    const starts = ring.segments!.map((s) => ring.stations.indexOf(s.from));
+    expect(starts.every((i) => i >= 0)).toBe(true);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    for (const id of ['luz', 'pinheiros', 'santo_amaro', 'santa_cruz']) {
+      expect(SAOPAULO_MAP.stations[id]?.isCell, `joint ${id}`).toBe(true);
+    }
+    // Anhangabaú, Trianon-Masp, Brigadeiro and Chucri Zaidan sit inside the ring
+    const poly = ring.stations.map((id) => [SAOPAULO_MAP.stations[id].x, SAOPAULO_MAP.stations[id].z] as const);
+    const inside = (x: number, z: number) => {
+      let ins = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [xi, zi] = poly[i];
+        const [xj, zj] = poly[j];
+        if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-12) + xi) ins = !ins;
+      }
+      return ins;
+    };
+    for (const id of ['anhangabau', 'trianon', 'brigadeiro', 'chucri_zaidan', 'vila_cordeiro']) {
+      const st = SAOPAULO_MAP.stations[id];
+      expect(inside(st.x, st.z), `${id} inside the ring`).toBe(true);
+    }
+    // Linha 2 is drawn in two parts so its Paraíso – Ana Rosa stretch beside Linha 1 is drawn once
+    const l2 = SAOPAULO_MAP.lines.filter((l) => l.id === 'L2' || l.id === 'L2E');
+    expect(l2.map((l) => [l.stations[0], l.stations[l.stations.length - 1]])).toEqual([
+      ['paulista', 'paraiso'],
+      ['ana_rosa', 'tamanduatei'],
+    ]);
+    expect(SAOPAULO_MAP.lines.find((l) => l.id === 'L17')?.mode).toBe('monorail');
+    // Naming-rights subtitles never become a name: base names only
+    for (const st of Object.values(SAOPAULO_MAP.stations)) {
+      for (const sponsor of ['Claro', 'Casas Bahia', 'Pagbank', 'Sebrae', 'Unisa']) {
+        expect(st.i18n?.pt?.name ?? '', st.id).not.toContain(sponsor);
+        expect(st.i18n?.en?.name ?? '', st.id).not.toContain(sponsor);
+      }
+    }
+  });
+
+  it('keeps whole-map readability spacing and nudge limits clean', () => {
+    const st = SAOPAULO_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(SAOPAULO_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz)).toBeLessThanOrEqual(limit + 1e-9);
+    }
+
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of SAOPAULO_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of SAOPAULO_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on ${line.id} (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 41 São Paulo cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(SAOPAULO_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `São Paulo ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(SAOPAULO_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(SAOPAULO_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI São Paulo match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SAOPAULO_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SAOPAULO_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SAOPAULO_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SAOPAULO_MAP }),
+    ];
+    const session = new GameSession({
+      map: SAOPAULO_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 20261202,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: SAOPAULO_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, SAOPAULO_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

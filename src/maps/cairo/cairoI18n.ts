@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocaleCode, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames, addLocaleText } from '../localeOverlay';
 
 /** Every locale of the Cairo map, in the order the positional helpers below take them */
 const LOCALES = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr', 'ar'] as const satisfies readonly LocaleCode[];
@@ -23,6 +24,7 @@ export const CAIRO_MAP_I18N: LocalizedText<{
   th: { name: 'ไคโร', subtitle: 'วงแหวนตะวันออก + วงแหวนไนล์ + สาย 3 และ BRT · 47 สถานี', currencyUnit: 'ล้าน' },
   fr: { name: 'Le Caire', subtitle: 'Anneau est + anneau du Nil + ligne 3 et BRT · 47 stations', currencyUnit: 'M' },
   ar: { name: 'القاهرة', subtitle: 'الحلقة الشرقية + حلقة النيل + الخط الثالث والأتوبيس الترددي · 47 محطة', currencyUnit: 'مليون' },
+  pt: { name: 'Cairo', subtitle: 'Anel Leste + Anel do Nilo + Linha 3 e BRT · 47 estações', currencyUnit: 'mi' },
 };
 
 // Strictly fictional operators (never Cairo Metro / مترو القاهرة, NAT, ECM, RATP Dev, Mwasalat Misr,
@@ -136,6 +138,15 @@ export const CAIRO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'قطار النخيل', 'خط الخرطوش', 'المقطم للنقل', 'خط سقارة',
     ],
   },
+  pt: {
+    defaultHuman: 'Ferrovia do Nilo',
+    defaultGuest: 'Esfinge Transportes',
+    aiPool: [
+      'Esfinge Transportes', 'Metrô Papiro', 'Faluca Expresso', 'Ferrovia Obelisco',
+      'Escaravelho Elétrico', 'Saara Mobilidade', 'Linha Íbis', 'Hórus Expresso',
+      'Ferrovia Palmeiral', 'Linha Cartucho', 'Mokattam Transportes', 'Linha Saqqara',
+    ],
+  },
 };
 
 export const CAIRO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -151,6 +162,7 @@ export const CAIRO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   th: { A: 'วงตัคต์ · มะกอมเคิร์ด', B: 'ชะอ์บีกรูฟ · มะกอมนะฮาวันด์', C: 'ตัคต์ × ชะอ์บี' },
   fr: { A: 'Ensemble takht · maqâm kurd', B: 'Groove chaabi · maqâm nahawand', C: 'Takht × chaabi' },
   ar: { A: 'التخت الشرقي · مقام كرد', B: 'الشعبي · مقام نهاوند', C: 'التخت × الشعبي' },
+  pt: { A: 'Conjunto takht · maqam kurd', B: 'Groove shaabi · maqam nahawand', C: 'Takht × shaabi' },
 };
 
 /** `values` in `LOCALES` order (ko … ar) */
@@ -758,3 +770,149 @@ export const CAIRO_CARD_I18N: Record<string, LocalizedText<{ title: string; text
     T.collect(100)
   ),
 };
+
+// ---- Portuguese (pt) ------------------------------------------------------------------------
+const PT_LINES: Record<string, string> = {
+  EAST: 'Anel Leste (Linha 3 · LRT · Monotrilho)',
+  NILE: 'Anel do Nilo (Linhas 1 · 2 · 3)',
+  L3: 'Linha 3',
+  BRT: 'BRT do Anel Rodoviário',
+};
+
+const PT_SEGMENTS: Record<string, string> = {
+  east_l3: 'Linha 3',
+  east_lrt: 'LRT',
+  east_monorail: 'Monotrilho do Leste do Nilo',
+  nile_l3: 'Linha 3',
+  nile_l1: 'Linha 1',
+  nile_l2: 'Linha 2',
+};
+
+const PT_ZONES: Record<string, string> = {
+  A: 'Nasr City',
+  B: 'Heliópolis',
+  C: 'Centro',
+  D: 'Nova Cairo',
+  E: 'Gizé · Dokki',
+  F: 'Zamalek · Imbaba',
+  G: 'Mohandessin',
+  H: 'El Nozha · El Obour',
+  I: 'Nova Capital Administrativa',
+  J: 'El Shorouk',
+  K: 'Badr',
+  L: 'Anel Rodoviário',
+  M: 'Abbassia · Bab El Shaaria',
+};
+
+const PT_WATER: Record<string, string> = {
+  nile: 'rio Nilo',
+};
+
+const PT_STATIONS: Record<string, string | readonly [string, string]> = {
+  cairo_university: 'Universidade do Cairo',
+  bulaq_el_dakrour: 'Bulaq El Dakrour',
+  gamaat_el_dowal: ['Gamaat El Dowal', 'Gamaat El Dowal (rua da Liga Árabe)'],
+  wadi_el_nil: 'Wadi El Nil',
+  tawfikia: 'Tawfikia',
+  kit_kat: 'Kit Kat',
+  safaa_hegazy: ['Safaa Hegazy', 'Safaa Hegazy (Zamalek)'],
+  maspero: 'Maspero',
+  nasser: ['Nasser', 'Gamal Abdel Nasser'],
+  orabi: 'Orabi',
+  al_shohadaa: ['Al Shohadaa', 'Al Shohadaa (estação Ramsés)'],
+  attaba: 'Attaba',
+  mohamed_naguib: 'Mohamed Naguib',
+  sadat: ['Sadat', 'Sadat (Praça Tahrir)'],
+  opera: ['Ópera', 'Ópera · Torre do Cairo'],
+  dokki: 'Dokki',
+  el_behoos: 'El Behoos',
+  bab_el_shaaria: 'Bab El Shaaria',
+  abbassia: 'Abbassia',
+  fair_zone: ['Parque de Exposições', 'Parque de Exposições Internacional do Cairo'],
+  stadium: 'Estádio do Cairo',
+  al_ahram: 'Al Ahram',
+  heliopolis_sq: ['Heliópolis', 'Praça de Heliópolis'],
+  nadi_el_shams: 'Nadi El Shams',
+  hesham_barakat: 'Hesham Barakat',
+  omar_ibn_el_khattab: 'Omar Ibn El Khattab',
+  adly_mansour: ['Adly Mansour', 'Terminal de Integração Adly Mansour'],
+  el_obour: 'El Obour',
+  future: 'Mostakbal City',
+  el_shorouk: 'El Shorouk',
+  new_heliopolis: 'Nova Heliópolis',
+  badr: 'Badr',
+  el_robaiky: 'El Robaiky',
+  hadayek_al_assema: 'Jardins da Capital',
+  capital_airport: ['Aeroporto da Capital', 'Aeroporto Internacional da Capital'],
+  arts_culture: 'Cidade das Artes e da Cultura',
+  cbd: ['Distrito Financeiro', 'Distrito Financeiro · Iconic Tower'],
+  r1: 'Distrito R1',
+  beit_al_watan: 'Beit El Watan',
+  lotus: 'Lotus',
+  nargues: 'El Narges',
+  one_ninety: ['One Ninety', 'One Ninety · BRT Marechal Tantawi'],
+  tantawi: 'Marechal Tantawi',
+  ahmed_ismail: 'Marechal Ahmed Ismail',
+  azhar_university: 'Universidade de al-Azhar',
+  suez_road: 'Estrada de Suez',
+  police_academy: 'Academia de Polícia',
+  koleyet_el_banat: 'Koleyet El Banat',
+  haroun: 'Haroun',
+  alf_maskan: 'Alf Maskan',
+  el_nozha: 'El Nozha',
+  qobaa: 'Qubaa',
+  el_haykestep: 'El Haykestep',
+  r2: 'Distrito R2',
+  fattah_alim: 'Mesquita Al-Fattah Al-Alim',
+  golden_square: 'Golden Square',
+  investors: 'Distrito dos Investidores',
+  air_force_hospital: 'Hospital da Força Aérea',
+  jehan_sadat: 'Jehan Sadat',
+  seventh_district: 'Sétimo Distrito',
+  hesham_barakat_m: 'Hesham Barakat',
+  el_geish: 'El Geish',
+  abdou_pasha: 'Abdou Paxá',
+  festival_city: 'Cairo Festival City',
+};
+
+const PT_CARDS: Record<string, readonly [string, string]> = {
+  'cai-news-1': ['Serviço noturno estendido nas noites do Ramadã', 'Receba imediatamente um repasse tarifário extra.'],
+  'cai-news-2': ['Noite de gala na Ópera do Cairo', 'Avance até a Ópera. Se houver operadora, pague a taxa de uso.'],
+  'cai-news-3': ['Feira noturna do Ramadã no Khan el-Khalili', 'Avance até Attaba. Se houver operadora, pague a taxa de uso.'],
+  'cai-news-4': ['Tempestade de areia do khamsin paralisa os ônibus', 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'cai-news-5': ['Festival de falucas congestiona as pontes do Nilo', 'Avance até o polo de integração mais próximo. Se houver operadora, pague o dobro da taxa de uso.'],
+  'cai-news-6': ['Espetáculo de som e luz nas Pirâmides de Gizé', 'Avance até o ponto turístico mais próximo. Se houver operadora, pague a soma dos dados × 10.'],
+  'cai-news-7': ['Contrato publicitário com o Grande Museu Egípcio', 'Receba E£ 150 mi.'],
+  'cai-news-8': ['Prêmio da campanha de segurança nas plataformas', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'cai-news-9': ['Caravana de camelos fecha a rua', 'Volte 3 estações pelo trajeto percorrido.'],
+  'cai-news-10': ['Pane em subestação paralisa o serviço', 'Serviço suspenso.'],
+  'cai-news-11': ['Remoção de areia de trilhos e plataformas', 'Pague E£ 75 mi por nível de instalação e E£ 300 mi por complexo.'],
+  'cai-news-12': ['Trens de alta velocidade chegam à estação Ramsés', 'Avance até Al Shohadaa. Se houver operadora, pague a taxa de uso.'],
+  'cai-news-13': ['Inauguração do mirante da Iconic Tower', 'Avance até o Distrito Financeiro. Se houver operadora, pague a taxa de uso.'],
+  'cai-news-14': ['Fundo de transporte da mudança para a Nova Capital', 'Receba E£ 450 mi.'],
+  'cai-news-15': ['Eleito presidente do Conselho Africano de Transportes', 'Pague E£ 150 mi a cada outra operadora.'],
+  'cai-news-16': ['Multa por fumar no trem', 'Pague E£ 45 mi.'],
+  'cai-notice-1': ['Repasse do cartão de mobilidade integrada', 'Receba imediatamente um repasse tarifário extra.'],
+  'cai-notice-2': ['Reembolso de tarifas no cartão de transporte', 'Receba E£ 600 mi.'],
+  'cai-notice-3': ['Inspeção de segurança em toda a rede', 'Pague E£ 150 mi.'],
+  'cai-notice-4': ['Venda de concessões comerciais nas estações', 'Receba E£ 150 mi.'],
+  'cai-notice-5': ['Prêmio de segurança sem acidentes', 'Passe de retomada. Guarde-o para sair de uma suspensão de serviço.'],
+  'cai-notice-6': ['Auditoria especial de segurança', 'Serviço suspenso.'],
+  'cai-notice-7': ['Participação na receita dos cruzeiros pelo Nilo', 'Receba E£ 300 mi.'],
+  'cai-notice-8': ['Economia com energia solar no pátio de manutenção', 'Receba E£ 60 mi.'],
+  'cai-notice-9': ['Aniversário da inauguração (27 de setembro de 1987)', 'Receba E£ 30 mi de cada outra operadora.'],
+  'cai-notice-10': ['Vencimento do seguro ferroviário', 'Receba E£ 300 mi.'],
+  'cai-notice-11': ['Contribuição para a restauração do Cairo histórico', 'Pague E£ 300 mi.'],
+  'cai-notice-12': ['Treinamento de controladores do monotrilho sem condutor', 'Pague E£ 150 mi.'],
+  'cai-notice-13': ['Honorários de consultoria do serviço noturno', 'Receba E£ 75 mi.'],
+  'cai-notice-14': ['Revisão do ar-condicionado para a onda de calor', 'Pague E£ 120 mi por nível de instalação e E£ 345 mi por complexo.'],
+  'cai-notice-15': ['Segundo lugar no prêmio de arquitetura de estações', 'Receba E£ 30 mi.'],
+  'cai-notice-16': ['Reembolso do fundo de transporte', 'Receba E£ 300 mi.'],
+};
+
+addLocaleText(CAIRO_LINE_I18N, 'pt', PT_LINES, 'cairo');
+addLocaleText(CAIRO_SEGMENT_I18N, 'pt', PT_SEGMENTS, 'cairo');
+addLocaleText(CAIRO_ZONE_I18N, 'pt', PT_ZONES, 'cairo');
+addLocaleText(CAIRO_WATER_I18N, 'pt', PT_WATER, 'cairo');
+addLocaleStationNames(CAIRO_STATION_I18N, 'pt', PT_STATIONS, 'cairo');
+addLocaleCards(CAIRO_CARD_I18N, 'pt', PT_CARDS, 'cairo');

@@ -157,6 +157,15 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 587.33, offset: 0.38, duration: 0.34, gain: 0.16 },
     { wave: 'triangle', freq: 220.0, endFreq: 219.0, offset: 0.14, duration: 0.56, gain: 0.05 },
   ],
+  // São Paulo: a tamborim tick, then a cavaquinho figure in G major — D5, G5 and a held B5 on the
+  // offbeat — over a low B3 from the seven-string guitar
+  saopaulo: [
+    { wave: 'square', freq: 1760.0, offset: 0.0, duration: 0.02, gain: 0.03 },
+    { wave: 'triangle', freq: 587.33, offset: 0.06, duration: 0.08, gain: 0.12 },
+    { wave: 'triangle', freq: 783.99, offset: 0.16, duration: 0.1, gain: 0.13 },
+    { wave: 'sine', freq: 987.77, offset: 0.3, duration: 0.34, gain: 0.15 },
+    { wave: 'triangle', freq: 246.94, endFreq: 246.0, offset: 0.06, duration: 0.58, gain: 0.05 },
+  ],
   // Sydney: a jig pickup in G major — D5, then B4 and G5 in the lilt of the bush band — after a
   // lagerphone jingle, over a low B3
   sydney: [

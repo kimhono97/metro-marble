@@ -850,7 +850,7 @@ export const SYDNEY_MAP: CityMapSpec = {
   zones: ZONES.map((z) => ({ ...z, i18n: SYDNEY_ZONE_I18N[z.id] })),
   // Six ordinary ring streets spread round the ring, chosen by the HQ scan (all 25 ring streets,
   // then four six-station sets on seeds 1–3); this set was the most even. The North Shore slot
-  // (Crows Nest, or Victoria Cross in its place) runs strong in Speed (ISS-089)
+  // (Crows Nest, or Victoria Cross in its place) runs strong in Speed (ISS-091)
   hqCandidates: ['yagoona', 'campsie', 'waterloo', 'crows_nest', 'west_ryde', 'north_strathfield'],
   waterways: [],
   waterBodies: [

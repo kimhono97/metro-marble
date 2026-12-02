@@ -126,7 +126,8 @@ const GlobeCityMarker: React.FC<{
   const pos = useMemo(() => latLngToVec3(city.lat, city.lng, GLOBE_RADIUS * 1.018), [city.lat, city.lng]);
   const pinColor = isSelected ? '#38bdf8' : city.available ? '#22c55e' : '#94a3b8';
 
-  const shortLabel = city.name.split(' ')[0];
+  // Short names stay whole ("São Paulo", "New York"); long ones keep their first word
+  const shortLabel = city.name.length <= 12 ? city.name : city.name.split(' ')[0];
   const labelOffsetY = LABEL_BELOW_PIN.has(city.id) ? -0.17 : 0.16;
 
   useFrame((state) => {

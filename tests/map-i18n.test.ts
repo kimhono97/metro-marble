@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'sydney']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -165,6 +165,28 @@ describe('Arabic currency formatting', () => {
   });
 });
 
+describe('Portuguese currency formatting', () => {
+  const saopaulo = CITY_MAPS.find((m) => m.id === 'saopaulo')!;
+  const newyork = CITY_MAPS.find((m) => m.id === 'newyork')!;
+  const seoul = CITY_MAPS.find((m) => m.id === 'seoul')!;
+  const nb = '\u00a0';
+
+  it('puts the symbol first, writes a decimal comma and counts in mi / bi (Brazilian convention)', () => {
+    // R$ 300,000 per core unit
+    expect(formatCurrency(1500, saopaulo, 'pt')).toBe(`R$${nb}450${nb}mi`);
+    expect(formatCurrency(15, saopaulo, 'pt')).toBe(`R$${nb}4,5${nb}mi`);
+    expect(formatCurrency(1, saopaulo, 'pt')).toBe(`R$${nb}300.000`);
+    expect(formatCurrency(-25, saopaulo, 'pt')).toBe(`-R$${nb}7,5${nb}mi`);
+    expect(formatCurrency(25, saopaulo, 'pt', { showSign: true })).toBe(`+R$${nb}7,5${nb}mi`);
+    expect(formatCurrency(0, saopaulo, 'pt')).toBe(`R$${nb}0`);
+    expect(formatCurrency(1500, newyork, 'pt')).toBe(`$${nb}90${nb}mi`);
+    expect(formatCurrency(1500, seoul, 'pt')).toBe(`₩${nb}150${nb}bi`);
+    // and the other locales show the real
+    expect(formatCurrency(1500, saopaulo, 'en')).toBe('R$450M');
+    expect(saopaulo.cards.find((c) => c.id === 'sp-news-7')!.i18n!.pt!.text).toBe(`Receba R$${nb}15${nb}mi.`);
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
@@ -221,6 +243,10 @@ const REAL_OPERATOR_BRANDS = [
   // Riyadh / Saudi Arabia
   'Riyadh Metro', 'Riyadh Bus', 'قطار الرياض', 'مترو الرياض', 'حافلات الرياض', 'RCRC', 'CAMCO', 'SAPTCO', 'سابتكو', 'RATP',
   'Alstom', 'Darb', 'درب', 'Saudi Railway', 'メトロ・リヤド', '리야드 메트로', '利雅得地铁', '利雅得地鐵',
+  // São Paulo / Brazil
+  'Metrô de São Paulo', 'Metrô SP','CPTM', 'Motiva', 'ViaQuatro', 'ViaMobilidade', 'Trivia', 'TIC Trens', 'Linha Uni',
+  'SPTrans', 'EMTU', 'Bilhete Único', 'CCR', 'Companhia do Metropolitano', '상파울루 메트로', 'サンパウロ地下鉄',
+  '圣保罗地铁', '聖保羅地鐵', 'Метрополитен Сан-Паулу',
   // Casablanca / Morocco
   'Casa Tramway', 'Casatramway', 'Casabusway', 'Casa Transports', 'RATP Dev', 'ONCF', 'Al Boraq', 'البراق',
   'Al Bidaoui', 'البيضاوي', 'Alsa', "M'dina Bus", 'CTM', 'Supratours', 'ترامواي الدار البيضاء', '카사 트램',
