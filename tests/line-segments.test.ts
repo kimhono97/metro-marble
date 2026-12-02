@@ -91,5 +91,7 @@ describe('transit modes (render only)', () => {
     expect(modeOf('bangkok', 'BOAT')).toBe('ferry');
     expect(modeOf('london', 'DLR')).toBe('lrt');
     expect(modeOf('cairo', 'BRT')).toBe('brt');
+    expect(modeOf('sydney', 'L1')).toBe('lrt');
+    expect(modeOf('sydney', 'F3')).toBe('ferry');
   });
 });

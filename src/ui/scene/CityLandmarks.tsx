@@ -44,7 +44,9 @@ export type LandmarkKind =
   | 'pyramids'
   | 'iconic_tower'
   | 'hassan_ii_mosque'
-  | 'twin_center';
+  | 'twin_center'
+  | 'harbour_bridge'
+  | 'opera_house';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -136,7 +138,20 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     // Boulevard Zerktouni in Maârif, just west of the T1 ring between Place Mohammed V and Abdelmoumen
     { id: 'twin_center', x: -15.5, z: -3.6 },
   ],
+  sydney: [
+    // The arch over the harbour from Dawes Point to Milsons Point, turned to its north–south line
+    { id: 'harbour_bridge', x: 19.46, z: 0.19, rotationY: 1.34 },
+    // On Bennelong Point across Circular Quay, its sails facing the harbour
+    { id: 'opera_house', x: 20.6, z: 1.35, rotationY: -0.4 },
+  ],
 };
+
+/** Points along the Harbour Bridge arch (local x along the span, y up), from pylon to pylon */
+const BRIDGE_ARCH: [number, number][] = Array.from({ length: 9 }, (_, i) => {
+  const t = i / 8;
+  const x = -0.82 + 1.64 * t;
+  return [x, 0.36 + 0.7 * (1 - ((x / 0.82) ** 2))];
+});
 
 const LandmarkMesh: React.FC<{
   kind: LandmarkKind;
@@ -1149,6 +1164,88 @@ const LandmarkMesh: React.FC<{
           ))}
         </group>
       );
+
+    case 'harbour_bridge':
+      return (
+        <group>
+          {/* The deck */}
+          <mesh position={[0, 0.36, 0]} castShadow>
+            <boxGeometry args={[2.0, 0.07, 0.34]} />
+            <meshStandardMaterial color="#64748b" roughness={0.7} />
+          </mesh>
+          {/* The four granite pylons, a pair at each end */}
+          {[-0.92, 0.92].map((ox) =>
+            [-0.13, 0.13].map((oz) => (
+              <mesh key={`${ox}${oz}`} position={[ox, 0.38, oz]} castShadow>
+                <boxGeometry args={[0.16, 0.76, 0.12]} />
+                <meshStandardMaterial color="#d6c7ae" roughness={0.85} emissive="#fde68a" emissiveIntensity={lamp * 0.2} />
+              </mesh>
+            ))
+          )}
+          {/* The two steel arch ribs, lit along their length at night, and the hangers to the deck */}
+          {[-0.13, 0.13].map((oz) => (
+            <group key={oz} position={[0, 0, oz]}>
+              {BRIDGE_ARCH.slice(1).map(([x2, y2], i) => {
+                const [x1, y1] = BRIDGE_ARCH[i];
+                const len = Math.hypot(x2 - x1, y2 - y1);
+                return (
+                  <mesh
+                    key={i}
+                    position={[(x1 + x2) / 2, (y1 + y2) / 2, 0]}
+                    rotation={[0, 0, Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2]}
+                    castShadow
+                  >
+                    <cylinderGeometry args={[0.035, 0.035, len + 0.02, 6]} />
+                    <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} emissive="#fef3c7" emissiveIntensity={lamp * 0.45} />
+                  </mesh>
+                );
+              })}
+              {BRIDGE_ARCH.slice(2, -2).map(([x, y], i) => (
+                <mesh key={`h${i}`} position={[x, (y + 0.36) / 2, 0]}>
+                  <cylinderGeometry args={[0.01, 0.01, y - 0.36, 4]} />
+                  <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {/* The flags on top of the arch */}
+          <mesh position={[0, 1.16, 0]}>
+            <boxGeometry args={[0.03, 0.18, 0.03]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={beacon * 0.6} />
+          </mesh>
+        </group>
+      );
+
+    case 'opera_house':
+      return (
+        <group>
+          {/* The sandstone podium on Bennelong Point */}
+          <mesh position={[0, 0.09, 0]} castShadow>
+            <boxGeometry args={[1.3, 0.18, 0.72]} />
+            <meshStandardMaterial color="#c9a97a" roughness={0.85} />
+          </mesh>
+          {/* Two rows of white tiled shells, tallest at the harbour end, washed in light at night */}
+          {[-0.17, 0.19].map((oz, row) =>
+            [
+              [0.38, 0.5],
+              [0.08, 0.42],
+              [-0.2, 0.32],
+              [-0.42, 0.22],
+            ].map(([ox, h], i) => (
+              <mesh
+                key={`${row}${i}`}
+                position={[ox, 0.18, oz]}
+                rotation={[0, 0, 0.32]}
+                scale={[0.2, h * (row === 0 ? 1 : 0.8), 0.14]}
+                castShadow
+              >
+                <sphereGeometry args={[1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
+                <meshStandardMaterial color="#f8fafc" roughness={0.35} emissive="#fef9c3" emissiveIntensity={lamp * 0.4} />
+              </mesh>
+            ))
+          )}
+        </group>
+      );
   }
 };
 
@@ -1656,6 +1753,34 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     th: 'ทวินเซ็นเตอร์',
     fr: 'Twin Center',
     ar: 'توين سنتر',
+  },
+  harbour_bridge: {
+    ko: '시드니 하버 브리지',
+    en: 'Sydney Harbour Bridge',
+    ja: 'シドニー・ハーバーブリッジ',
+    'zh-CN': '悉尼海港大桥',
+    'zh-TW': '雪梨港灣大橋',
+    ru: 'Харбор-Бридж',
+    de: 'Sydney Harbour Bridge',
+    hi: 'सिडनी हार्बर ब्रिज',
+    es: 'Puente de la bahía de Sídney',
+    th: 'สะพานซิดนีย์ฮาร์เบอร์',
+    fr: 'Sydney Harbour Bridge',
+    ar: 'جسر ميناء سيدني',
+  },
+  opera_house: {
+    ko: '시드니 오페라 하우스',
+    en: 'Sydney Opera House',
+    ja: 'シドニー・オペラハウス',
+    'zh-CN': '悉尼歌剧院',
+    'zh-TW': '雪梨歌劇院',
+    ru: 'Сиднейский оперный театр',
+    de: 'Sydney Opera House',
+    hi: 'सिडनी ओपेरा हाउस',
+    es: 'Ópera de Sídney',
+    th: 'โรงอุปรากรซิดนีย์',
+    fr: 'Opéra de Sydney',
+    ar: 'دار أوبرا سيدني',
   },
 };
 

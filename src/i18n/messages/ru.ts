@@ -336,7 +336,7 @@ export const RU_MESSAGES: MessageDict = {
   'city.delhi': 'Дели',
   'city.delhiSub': 'Кольцо Розовой линии + метро Дели',
   'city.sydney': 'Сидней',
-  'city.sydneySub': 'Кольцо City Circle + Sydney Trains',
+  'city.sydneySub': 'Кольцо M1 · T9 · T3 · T6 + T2 · L1 · T1 · F3',
   'city.saopaulo': 'Сан-Паулу',
   'city.saopauloSub': 'Метро Сан-Паулу + CPTM',
   'city.bangkok': 'Бангкок',
