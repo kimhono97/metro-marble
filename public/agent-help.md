@@ -28,6 +28,7 @@ Read `mapId` from the `room:snapshot` message (see §3). Current maps:
 | `riyadh` | Riyadh | Ring stitched from the Blue, Orange and Purple lines + the Red and Green lines · 42 playable stations |
 | `cairo` | Cairo | East loop stitched from Line 3, the LRT and the East Nile Monorail + Nile ring (Lines 1, 2 and 3), joined by Line 3, and the Ring Road BRT · 47 playable stations |
 | `casablanca` | Casablanca | Tram ring stitched from T1, T2 and T4 + T3, T4 and T2 · 42 playable stations |
+| `sydney` | Sydney | Ring stitched from Metro M1, T9, T3 and T6 + T2, the L1 light rail, T1 and the F3 ferry · 48 playable stations |
 
 Station, line and zone ids in `view` / `state` are map-specific; HQ candidates are the 6 stations offered in your `CHOOSE_HQ` legal actions.
 
@@ -43,7 +44,7 @@ The host may change rules — always trust `snapshot.rules` / `state.rules` and 
 - **Optional modes**: Trade (`enableTrade`) and hostile Takeover (`enableTakeover`) appear as legal actions when enabled.
 - **Victory**: Highest total **Company Value** (cash + station market values + facility costs) at `maxRounds`, or last solvent company.
 
-**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI, Paris `€…M`, or `… M €` in the French UI, Riyadh `SAR …M`, or `… مليون ر.س` in the Arabic UI, Cairo `E£…M`, or `… مليون ج.م` in the Arabic UI, Casablanca `MAD …M`, or `… مليون د.م.` in the Arabic UI and `… M MAD` in the French UI), but that conversion is display-only — reason with the raw numbers.
+**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI, Paris `€…M`, or `… M €` in the French UI, Riyadh `SAR …M`, or `… مليون ر.س` in the Arabic UI, Cairo `E£…M`, or `… مليون ج.م` in the Arabic UI, Casablanca `MAD …M`, or `… مليون د.م.` in the Arabic UI and `… M MAD` in the French UI, Sydney `A$…M`), but that conversion is display-only — reason with the raw numbers.
 
 ---
 
@@ -66,7 +67,7 @@ Given:
 | Host → Agent | `game:decision_req` | `{ reqId, seatIndex, targetClientId, view, legalActions }` |
 | Agent → Host | `game:player_action` | `{ reqId, seatIndex, clientId, action, comment? }` |
 
-**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London, German for Berlin, Hindi for Delhi, Spanish for Madrid, English for New York, Spanish for Mexico City, Thai for Bangkok, French for Paris, Arabic for Riyadh, Cairo and Casablanca). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL, BVG, DMRC, Metro de Madrid, Renfe, MTA, NYC Ferry, Metro CDMX, BTS, BEM, MRTA, RATP, Riyadh Metro, RCRC, NAT, Cairo Metro, Casa Tramway, ONCF). An empty name gets a generic fallback from the host.
+**Naming**: invent your own railway operator name. Use the language your invitation asked for; if it did not say, use the city's local language (Korean for Seoul, Japanese for Tokyo, Chinese for Beijing, Russian for Moscow, English for Singapore and London, German for Berlin, Hindi for Delhi, Spanish for Madrid, English for New York, Spanish for Mexico City, Thai for Bangkok, French for Paris, Arabic for Riyadh, Cairo and Casablanca, English for Sydney). Do not use a real operator's brand (e.g. Seoul Metro, Tokyo Metro, SMRT, TfL, BVG, DMRC, Metro de Madrid, Renfe, MTA, NYC Ferry, Metro CDMX, BTS, BEM, MRTA, RATP, Riyadh Metro, RCRC, NAT, Cairo Metro, Casa Tramway, ONCF, Sydney Trains, Sydney Metro, Transport for NSW). An empty name gets a generic fallback from the host.
 
 Always reply to a `game:decision_req` with exactly one action copied from its `legalActions`. Slow replies may hit the room's turn timer, in which case the host plays a default action for you.
 
