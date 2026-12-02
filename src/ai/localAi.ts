@@ -32,10 +32,13 @@ export interface LocalAiConfig {
  * Local AI Adapter implementing the hexagonal PlayerPort.
  * Difficulty ladder (validated per map with scripts/balance-benchmark.ts):
  * - beginner: skips public offering & building, bids up to 50% of price
- * - weak: public offering only to complete a zone, builds when able, bids up to 90% in big raises
- * - medium: uses public offering, builds with reserve (free build: up to level 2), bids in small
- *   raises counting half the won deed's mortgage value as liquidity, mortgages spare stations
- *   to develop a monopoly when cash runs low
+ * - weak: public offering only to complete a zone, builds when able (free build: level 1, level 2
+ *   in rich-start games with a large cushion), bids up to 90% in big raises (80% under the
+ *   monopoly build rule or tight cash)
+ * - medium: uses public offering, builds with reserve (free build: up to level 2, level 3 with a
+ *   large cushion), bids in small raises counting half the won deed's mortgage value as liquidity,
+ *   mortgages spare stations to develop a monopoly when cash runs low, takes over only to
+ *   complete a monopoly
  * - strong: as medium but with leaner reserves, full mortgage liquidity in auctions, free-build
  *   depth up to level 3, rent-aware takeovers and a final-turn net-worth tune-up. Under the
  *   monopoly build rule it treats development cash as the scarce resource: it mortgages its
@@ -196,11 +199,9 @@ export class LocalAiAdapter implements PlayerPort {
       }
       const completes = this.completesZone(view, me.index, stId);
       if (this.difficulty === 'medium') {
+        // Only to complete a monopoly: a blocking takeover hands the victim twice the station's
+        // value, and medium (unlike strong) does not time it to earn that back
         if (completes && me.cash - cost >= safeReserve + 100) {
-          return takeover;
-        }
-        // Only pay takeover premium to block an opponent when sitting on ample surplus cash
-        if (valScore >= 1.6 && me.cash - cost >= safeReserve + 320) {
           return takeover;
         }
         return { type: 'SKIP_TAKEOVER' };
@@ -311,10 +312,18 @@ export class LocalAiAdapter implements PlayerPort {
         if (!cell || !deed?.houseCost) return false;
         // Differentiate free-build depth cleanly by difficulty tier
         if (view.rules.buildRule === 'free') {
-          if (this.difficulty === 'weak' && cell.level >= 1) return false;
+          // Weak stops at level 1, except in rich-start games (Hyper) where it adds level 2 when it
+          // keeps a large cushion; otherwise strong's deeper builds leave weak no better than beginner
+          if (this.difficulty === 'weak' && cell.level >= 1) {
+            const richStart = view.rules.startingCash >= 2000;
+            if (!richStart || cell.level >= 2 || me.cash - deed.houseCost < 1000) return false;
+          }
           // Opponents steer around expensive cells under route choice, so stacking a single
-          // station to level 4-5 rarely pays back; spread the cash over more stations instead
-          if (this.difficulty === 'medium' && cell.level >= 2) return false;
+          // station to level 4-5 rarely pays back; spread the cash over more stations instead.
+          // Medium adds level 3 only with a large cushion left.
+          if (this.difficulty === 'medium' && cell.level >= 2) {
+            if (cell.level >= 3 || me.cash - deed.houseCost < 1600) return false;
+          }
           if (this.difficulty === 'strong' && cell.level >= 3) return false;
         }
         const minCashAfter =
@@ -330,7 +339,7 @@ export class LocalAiAdapter implements PlayerPort {
               : safeReserve
             : view.rules.buildRule === 'free'
             ? 300
-            : 220;
+            : 320;
         return me.cash - deed.houseCost >= minCashAfter;
       });
 
@@ -572,7 +581,7 @@ export class LocalAiAdapter implements PlayerPort {
         : this.difficulty === 'beginner'
         ? 0.5
         : this.difficulty === 'weak'
-        ? tightCash
+        ? tightCash || view.rules.buildRule === 'monopoly'
           ? 0.8
           : 0.9
         : completes
