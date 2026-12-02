@@ -306,6 +306,13 @@ export const JA_MESSAGES: MessageDict = {
   'soundRoom.playing': '再生中',
   'soundRoom.bgmOff': 'BGMがオフになっています',
   'soundRoom.enableBgm': 'BGMをオンにする',
+  'soundRoom.shuffle': 'シャッフル再生',
+  'soundRoom.shuffleTitle': 'すべての都市の曲を1回ずつランダムな順番で再生します',
+  'soundRoom.nextTrack': '次の曲',
+  'soundRoom.nowPlaying': '再生中',
+  'soundRoom.nothingPlaying': 'まだ何も再生していません',
+  'soundRoom.upNext': '次の曲：{city} {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ 拡大',
   'map.zoomOut': '- 縮小',
 

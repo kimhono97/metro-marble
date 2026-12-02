@@ -306,6 +306,13 @@ export const ES_MESSAGES: MessageDict = {
   'soundRoom.playing': 'Reproduciendo',
   'soundRoom.bgmOff': 'La música de fondo está desactivada',
   'soundRoom.enableBgm': 'Activar música',
+  'soundRoom.shuffle': 'Aleatorio',
+  'soundRoom.shuffleTitle': 'Reproduce la música de cada ciudad una vez, en orden aleatorio',
+  'soundRoom.nextTrack': 'Siguiente pista',
+  'soundRoom.nowPlaying': 'Sonando ahora',
+  'soundRoom.nothingPlaying': 'Aún no suena nada',
+  'soundRoom.upNext': 'A continuación: {city}, {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ Acercar',
   'map.zoomOut': '- Alejar',
 

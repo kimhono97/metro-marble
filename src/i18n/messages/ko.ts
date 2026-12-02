@@ -307,6 +307,13 @@ export const KO_MESSAGES = {
   'soundRoom.playing': '재생 중',
   'soundRoom.bgmOff': 'BGM이 꺼져 있어요',
   'soundRoom.enableBgm': 'BGM 켜기',
+  'soundRoom.shuffle': '셔플 재생',
+  'soundRoom.shuffleTitle': '모든 도시의 음악을 한 번씩 무작위 순서로 재생해요',
+  'soundRoom.nextTrack': '다음 곡',
+  'soundRoom.nowPlaying': '지금 재생',
+  'soundRoom.nothingPlaying': '아직 재생 중인 곡이 없어요',
+  'soundRoom.upNext': '다음 곡: {city} {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ 확대',
   'map.zoomOut': '- 축소',
 

@@ -312,6 +312,13 @@ export const HI_MESSAGES: MessageDict = {
   'soundRoom.playing': 'चल रहा है',
   'soundRoom.bgmOff': 'पृष्ठभूमि संगीत बंद है',
   'soundRoom.enableBgm': 'संगीत चालू करें',
+  'soundRoom.shuffle': 'शफ़ल',
+  'soundRoom.shuffleTitle': 'हर शहर का संगीत एक-एक बार, बेतरतीब क्रम में चलाएँ',
+  'soundRoom.nextTrack': 'अगला ट्रैक',
+  'soundRoom.nowPlaying': 'अभी चल रहा है',
+  'soundRoom.nothingPlaying': 'अभी कुछ नहीं चल रहा',
+  'soundRoom.upNext': 'आगे: {city}, {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ ज़ूम इन',
   'map.zoomOut': '- ज़ूम आउट',
 

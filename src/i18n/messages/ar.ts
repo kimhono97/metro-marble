@@ -316,6 +316,13 @@ export const AR_MESSAGES: MessageDict = {
   'soundRoom.playing': 'قيد التشغيل',
   'soundRoom.bgmOff': 'موسيقى الخلفية متوقفة',
   'soundRoom.enableBgm': 'تشغيل الموسيقى',
+  'soundRoom.shuffle': 'تشغيل عشوائي',
+  'soundRoom.shuffleTitle': 'تشغيل موسيقى كل مدينة مرة واحدة بترتيب عشوائي',
+  'soundRoom.nextTrack': 'المقطع التالي',
+  'soundRoom.nowPlaying': 'قيد التشغيل',
+  'soundRoom.nothingPlaying': 'لا شيء قيد التشغيل بعد',
+  'soundRoom.upNext': 'التالي: {city}، {track}',
+  'soundRoom.shufflePosition': '{n}/{total}',
   'map.zoomIn': '+ تكبير',
   'map.zoomOut': '- تصغير',
 
