@@ -5,6 +5,7 @@
  *   npx tsx scripts/balance-benchmark.ts --maps seoul,moscow --games 120 --seed 1
  *   npx tsx scripts/balance-benchmark.ts --scenarios classic,hyper --json out.json
  *   npx tsx scripts/balance-benchmark.ts --maps london --series mirror,draft,price --price-deltas 100,200
+ *   npx tsx scripts/balance-benchmark.ts --maps seoul --scenarios classic --series mirror,order --start-bonus 50,100
  *
  * Full runs take minutes (≈0.07 s per game; 5 scenarios × 3 maps × 200 games × 2 series
  * ≈ 10 min), so run them in the background. Progress is written to a small text file
@@ -35,9 +36,17 @@
  *     A price change is a cash change at game start (the HQ deed counts at its own value in net
  *     worth), so it is applied as cash on HQ_CHOSEN without touching the rules. Measures how far
  *     a price moves an HQ's win rate. Needs the mirror series in the same run.
+ *   - order: the start-order bonus rule (`startOrderBonus`), for each b in --start-bonus (default
+ *     0,50,100; it replaces the scenario's own value): the k-th player to move gets (k − 1) × b
+ *     extra cash at game start (the first mover nothing, the last 3b). Replays the mirror (turn
+ *     order only), ai-draft and informed-draft games on their own seeds, so runs with different b
+ *     are paired. Needs the mirror series in the same run (informed ranking). Until the rule was
+ *     adopted (P-002, 2026-12-02) this series added the cash on HQ_CHOSEN instead; the AI's HQ pick
+ *     does not look at cash, so both give the same games.
  * The first map listed is the reference (Seoul by default); others are reported against it.
  */
 import {
+  CLASSIC_START_ORDER_BONUS,
   GameSession,
   DomainEvent,
   getPlayerNetWorth,
@@ -62,37 +71,47 @@ type ScenarioId =
   | 'trade'
   | 'takeover'
   | 'speed-choice'
-  | 'speed-monopoly';
+  | 'speed-monopoly'
+  | 'classic-b0'
+  | 'trade-b0'
+  | 'takeover-b0';
 
 /**
- * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes).
+ * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes, which
+ * the lobby reaches from Classic, so they keep its start-order bonus).
  * `speed-choice` (Speed before P-017, with choice transfers) and `speed-monopoly` (Speed with
  * Classic's monopoly build rule, to see what free build does in a 20-round game) are references,
  * not lobby presets; they only run when asked for with --scenarios. (While P-017 was measured they
  * were `speed` and `speed-forced-monopoly`, and today's `speed` was `speed-forced`.)
+ * `classic-b0`, `trade-b0` and `takeover-b0` are the same without the start-order bonus, i.e. as
+ * they were before P-002's bonus was adopted (2026-12-02); also references, run only when asked for.
  */
 const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
-  classic: { preset: 'classic' },
+  classic: { preset: 'classic', startOrderBonus: CLASSIC_START_ORDER_BONUS },
   speed: SPEED_RULE_OVERRIDES,
   hyper: HYPER_RULE_OVERRIDES,
-  trade: { preset: 'custom', enableTrade: true },
-  takeover: { preset: 'custom', enableTakeover: true },
+  trade: { preset: 'custom', enableTrade: true, startOrderBonus: CLASSIC_START_ORDER_BONUS },
+  takeover: { preset: 'custom', enableTakeover: true, startOrderBonus: CLASSIC_START_ORDER_BONUS },
   'speed-choice': { ...SPEED_RULE_OVERRIDES, transferMode: 'choice' },
   'speed-monopoly': { ...SPEED_RULE_OVERRIDES, buildRule: 'monopoly' },
+  'classic-b0': { preset: 'classic', startOrderBonus: 0 },
+  'trade-b0': { preset: 'custom', enableTrade: true, startOrderBonus: 0 },
+  'takeover-b0': { preset: 'custom', enableTakeover: true, startOrderBonus: 0 },
 };
 const DEFAULT_SCENARIOS: ScenarioId[] = ['classic', 'speed', 'hyper', 'trade', 'takeover'];
 
 const LADDER: AiDifficulty[] = ['beginner', 'weak', 'medium', 'strong'];
 const PLAYERS = [0, 1, 2, 3].map((i) => ({ id: `p${i}`, name: `P${i}`, color: '#888888' }));
 
-type SeriesId = 'mirror' | 'ladder' | 'draft' | 'price';
-const SERIES: SeriesId[] = ['mirror', 'ladder', 'draft', 'price'];
+type SeriesId = 'mirror' | 'ladder' | 'draft' | 'price' | 'order';
+const SERIES: SeriesId[] = ['mirror', 'ladder', 'draft', 'price', 'order'];
 
 interface Args {
   maps: string[];
   scenarios: ScenarioId[];
   series: SeriesId[];
   priceDeltas: number[];
+  startBonuses: number[];
   games: number;
   seed: number;
   json?: string;
@@ -110,9 +129,11 @@ function parseArgs(argv: string[]): Args {
   for (const s of scenarios) if (!SCENARIOS[s]) throw new Error(`Unknown scenario: ${s}`);
   const series = (get('--series') ?? 'mirror,ladder').split(',').map((s) => s.trim()) as SeriesId[];
   for (const s of series) if (!SERIES.includes(s)) throw new Error(`Unknown series: ${s}`);
-  if ((series.includes('draft') || series.includes('price')) && !series.includes('mirror')) {
-    throw new Error('--series draft / price need mirror in the same run (they use its HQ win rates)');
+  if (['draft', 'price', 'order'].some((x) => series.includes(x as SeriesId)) && !series.includes('mirror')) {
+    throw new Error('--series draft / price / order need mirror in the same run (they use its HQ win rates)');
   }
+  const startBonuses = (get('--start-bonus') ?? '0,50,100').split(',').map(Number);
+  if (startBonuses.some((d) => !Number.isFinite(d) || d < 0)) throw new Error('--start-bonus: numbers ≥ 0');
   const priceDeltas = (get('--price-deltas') ?? '100,200').split(',').map(Number);
   if (priceDeltas.some((d) => !Number.isFinite(d) || d <= 0)) throw new Error('--price-deltas: positive numbers');
   return {
@@ -120,6 +141,7 @@ function parseArgs(argv: string[]): Args {
     scenarios,
     series,
     priceDeltas,
+    startBonuses,
     games: Number(get('--games') ?? 80),
     seed: Number(get('--seed') ?? 20261126),
     json: get('--json'),
@@ -426,6 +448,17 @@ interface ScenarioResult {
   draft?: { ai: DraftResult; informed: DraftResult };
   /** Price series (P-002): best mirror HQ +Δ, worst −Δ; Δ = 0 is the mirror series itself */
   price?: { top: string; bottom: string; rows: PriceRow[] };
+  /** Order series (P-002): win rate of the 1st…4th HQ picker with a start-order bonus b */
+  order?: OrderRow[];
+}
+
+interface OrderRow {
+  bonus: number;
+  /** by picker (1st…4th; the 4th moves first) */
+  forced: number[];
+  ai: number[];
+  informed: number[];
+  bankruptRate: number;
 }
 
 interface DraftResult {
@@ -516,14 +549,16 @@ async function runScenario(
   const ranked = [...hq].sort((a, b) => b.winRate - a.winRate);
 
   let draft: ScenarioResult['draft'];
-  if (args.series.includes('draft')) {
-    const play = async (policy: 'ai' | 'informed', seedBase: number): Promise<DraftResult> => {
+  let order: ScenarioResult['order'];
+  {
+    const play = async (policy: 'ai' | 'informed', seedBase: number, startBonus?: number): Promise<DraftResult> => {
+      const playRules = startBonus === undefined ? rules : { ...rules, startOrderBonus: startBonus };
       const byPick = [0, 0, 0, 0];
       const picks: Record<string, number> = {};
       const wins: Record<string, number> = {};
       let firstTookBest = 0;
       for (let g = 0; g < args.games; g++) {
-        const { state } = await playGame(map, rules, MIRROR, args.seed + seedBase + g, {
+        const { state } = await playGame(map, playRules, MIRROR, args.seed + seedBase + g, {
           hqRank: policy === 'informed' ? mirrorRank : undefined,
         });
         const winner = state.winnerOrder[0];
@@ -534,7 +569,7 @@ async function runScenario(
           picks[p.hqStationId] = (picks[p.hqStationId] ?? 0) + 1;
           if (p.index === winner) wins[p.hqStationId] = (wins[p.hqStationId] ?? 0) + 1;
         }
-        onGame(`draft-${policy}`, g + 1);
+        onGame(startBonus !== undefined ? `order+${startBonus} ${policy}` : `draft-${policy}`, g + 1);
       }
       return {
         games: args.games,
@@ -547,7 +582,33 @@ async function runScenario(
         firstTookBest: firstTookBest / args.games,
       };
     };
-    draft = { ai: await play('ai', 200_000), informed: await play('informed', 300_000) };
+    if (args.series.includes('draft')) {
+      draft = { ai: await play('ai', 200_000), informed: await play('informed', 300_000) };
+    }
+    if (args.series.includes('order')) {
+      order = [];
+      for (const bonus of args.startBonuses) {
+        const forcedWins = [0, 0, 0, 0];
+        let bankruptO = 0;
+        for (let g = 0; g < args.games; g++) {
+          const { state } = await playGame(map, { ...rules, startOrderBonus: bonus }, MIRROR, args.seed + g, {
+            forcedHqs: mirrorHqs(g),
+          });
+          forcedWins[state.hqPickOrder.indexOf(state.winnerOrder[0])] += 1;
+          bankruptO += state.players.filter((p) => p.bankrupt).length;
+          onGame(`order+${bonus} forced`, g + 1);
+        }
+        const ai = await play('ai', 200_000, bonus);
+        const informed = await play('informed', 300_000, bonus);
+        order.push({
+          bonus,
+          forced: forcedWins.map((w) => w / args.games),
+          ai: ai.byPick,
+          informed: informed.byPick,
+          bankruptRate: bankruptO / (args.games * 4),
+        });
+      }
+    }
   }
 
   let price: ScenarioResult['price'];
@@ -618,6 +679,7 @@ async function runScenario(
     mirrorByPick: mirrorByPick.map((w) => w / (args.games || 1)),
     ...(draft ? { draft } : {}),
     ...(price ? { price } : {}),
+    ...(order ? { order } : {}),
   };
 }
 
@@ -707,6 +769,18 @@ function printTable(results: ScenarioResult[], reference: string): void {
       console.log(`  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} ${r.price.top} / ${r.price.bottom}  ${rows}`);
     }
   }
+  if (results.some((r) => r.order)) {
+    console.log('\nStart-order bonus (win rate of the 1st / 2nd / 3rd / 4th picker; the 4th moves first and gets 0, the 1st gets 3b)');
+    for (const r of results) {
+      if (!r.order) continue;
+      for (const row of r.order) {
+        console.log(
+          `  ${r.scenario.padEnd(12)} ${r.map.padEnd(10)} b=${String(row.bonus).padEnd(4)} forced ${row.forced.map(pct).join(' / ')}` +
+            `  ai ${row.ai.map(pct).join(' / ')}  informed ${row.informed.map(pct).join(' / ')}  bankrupt ${pct(row.bankruptRate)}`
+        );
+      }
+    }
+  }
   console.log('\nDecision load (mirror series, per turn start: prompts with a choice / actions beyond roll / build offered)');
   for (const r of results) {
     const t = r.routes.turns || 1;
@@ -724,11 +798,13 @@ async function main(): Promise<void> {
     `Balance benchmark: maps=${args.maps.join(',')} scenarios=${args.scenarios.join(',')} ` +
     `games=${args.games} series=${args.series.join(',')}` +
     (args.series.includes('price') ? ` price-deltas=${args.priceDeltas.join(',')}` : '') +
+    (args.series.includes('order') ? ` start-bonus=${args.startBonuses.join(',')}` : '') +
     ` seed=${args.seed}`;
   console.log(`${header} (available maps: ${CITY_MAPS.map((m) => m.id).join(', ')})`);
   console.log(`Progress file: ${args.progress}\n`);
   const runsPerScenario = args.series.reduce(
-    (n, s) => n + (s === 'draft' ? 2 : s === 'price' ? args.priceDeltas.length : 1),
+    (n, s) =>
+      n + (s === 'draft' ? 2 : s === 'price' ? args.priceDeltas.length : s === 'order' ? 3 * args.startBonuses.length : 1),
     0
   );
   const progress = new ProgressFile(

@@ -113,6 +113,7 @@ export const HI_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 बारी (तेज़)',
   'lobby.setting.takeover': 'जबरन अधिग्रहण',
   'lobby.setting.trade': 'स्टेशन अदला-बदली',
+  'lobby.setting.startOrderBonus': 'चाल क्रम बोनस',
   'lobby.settingHelpAria': '{setting} के बारे में',
   'lobby.settingHelp.rounds': 'इतने राउंड के बाद गेम खत्म होता है, और सबसे अधिक कुल संपत्ति (नकद + स्टेशन मूल्य + सुविधा निवेश) वाला जीतता है। लंबे गेम में विकास और वापसी के ज़्यादा मौके मिलते हैं।',
   'lobby.settingHelp.turnTimeout': 'हर फ़ैसले के लिए मानव खिलाड़ी के पास कितना समय है। समय खत्म होने पर सुरक्षित डिफ़ॉल्ट अपने आप चलता है (ख़रीद छोड़ें, बोली से हटें, बारी खत्म करें)।',
@@ -125,6 +126,7 @@ export const HI_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'हर इतनी बारी में निपटान दिवस आता है: भाड़ा निपटान पाएँ, समाचार/सूचना कार्ड निकालें, और कोई स्टेशन बचा हो तो सार्वजनिक पेशकश से 1 स्टेशन ख़रीदें।',
   'lobby.settingHelp.takeover': 'चालू होने पर, प्रतिद्वंद्वी के सामान्य स्टेशन पर किराया देने के बाद आप उसे (बाज़ार मूल्य + सुविधा लागत) × 2 में ज़बरदस्ती ख़रीद सकते हैं। कॉम्प्लेक्स (Lv5) और गिरवी स्टेशन इससे बाहर हैं।',
   'lobby.settingHelp.trade': 'चालू होने पर, अपनी बारी में आप बिना सुविधा वाले स्टेशनों और नकद की 1:1 अदला-बदली का प्रस्ताव दे सकते हैं, हर प्रतिद्वंद्वी को हर बारी में एक बार।',
+  'lobby.settingHelp.startOrderBonus': 'चालू होने पर बाद में चलने वाले ऑपरेटर को ज़्यादा शुरुआती नकद मिलता है (दूसरे को +{startBonus2}, तीसरे को +{startBonus3}, चौथे को +{startBonus4})। इससे पहले चलने का फ़ायदा कम होता है। क्लासिक प्रीसेट में यह चालू रहता है।',
   'lobby.setting.off': 'बंद',
   'lobby.setting.on': 'चालू',
   'lobby.spectateBadge': '4-AI दर्शक मोड',
@@ -209,6 +211,7 @@ export const HI_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} ने मुख्यालय बनाया → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} चाल क्रम बोनस (क्रम {order}) +{amount}',
   'event.settlementPaid': '{player} भाड़ा निपटान +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] "{title}"{delta}',
   'event.deck.news': 'समाचार',

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  CLASSIC_RULES,
   DAILY_AI_DIFFICULTIES,
   DAILY_EPOCH,
   DAILY_RULE_CHANGES,
@@ -84,6 +85,13 @@ describe('daily challenge schedule (P-004)', () => {
         expect(c.variant).toBe('speed');
         expect(c.rules).toMatchObject({ maxRounds: 20, enableTrade: false, enableTakeover: false });
       }
+    }
+  });
+
+  it('daily rules never carry the Classic start-order bonus (P-002), on any date', () => {
+    for (const date of DATES) {
+      const c = getDailyChallenge(date, MAP_IDS)!;
+      expect({ ...CLASSIC_RULES, ...c.rules }.startOrderBonus).toBe(0);
     }
   });
 

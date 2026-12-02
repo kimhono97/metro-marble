@@ -276,6 +276,12 @@ export interface RuleOptions {
   settlementInterval: number;
   settlementAmount: number;
   startingCash: number;
+  /**
+   * Start-order bonus (P-002): the k-th player to move (from `firstPlayer`, in turn order) starts
+   * with (k − 1) × this much extra cash. 0 = off (the default, so older replays are unchanged);
+   * the lobby's Classic preset uses `CLASSIC_START_ORDER_BONUS`.
+   */
+  startOrderBonus: number;
   hqPrice: number;
   bailAmount: number;
   facilityStock: number;
@@ -460,6 +466,8 @@ export type PlayerAction =
 
 export type DomainEvent =
   | { type: 'GAME_STARTED'; mapId: string; seed: number }
+  /** Start-order bonus (P-002), one per player who gets one: `order` is 1-based (2 = second to move) */
+  | { type: 'START_ORDER_BONUS'; playerIndex: number; order: number; amount: number }
   | { type: 'HQ_CHOSEN'; playerIndex: number; stationId: string; price: number }
   | { type: 'TURN_STARTED'; round: number; playerIndex: number }
   | { type: 'SETTLEMENT_PAID'; playerIndex: number; amount: number }

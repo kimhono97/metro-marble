@@ -117,6 +117,7 @@ export const AR_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 أدوار (سريع)',
   'lobby.setting.takeover': 'الاستحواذ العدائي',
   'lobby.setting.trade': 'مبادلة المحطات',
+  'lobby.setting.startOrderBonus': 'تعويض ترتيب الانطلاق',
   'lobby.settingHelpAria': 'حول {setting}',
   'lobby.settingHelp.rounds': 'تنتهي اللعبة بعد هذا العدد من الجولات، ويفوز صاحب أعلى صافي ثروة (النقد + قيمة المحطات + الاستثمار في التطوير). المباريات الأطول تتيح مجالًا أكبر للتطوير والعودة.',
   'lobby.settingHelp.turnTimeout': 'المدة المتاحة للاعب البشري لكل قرار. عند انتهاء الوقت يُنفَّذ خيار آمن تلقائيًا (تخطي الشراء، الانسحاب من المزايدة، إنهاء الدور).',
@@ -129,6 +130,7 @@ export const AR_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'يأتي يوم التسوية كل هذا العدد من الأدوار: احصل على تسوية الأجرة، واسحب بطاقة أخبار/إشعار، واشترِ محطة واحدة بلا مشغّل عبر الطرح العام إن بقيت محطات.',
   'lobby.settingHelp.takeover': 'عند التفعيل، يمكنك بعد دفع رسوم الاستخدام في محطة عادية لمنافس أن تشتريها قسرًا مقابل (سعر السوق + تكلفة التطوير) × 2. المجمّعات (المستوى 5) والمحطات المرهونة مستثناة.',
   'lobby.settingHelp.trade': 'عند التفعيل، يمكنك في دورك أن تعرض على منافس مبادلة 1:1 لمحطات بلا تطوير مع نقد، مرة واحدة لكل منافس في كل دور.',
+  'lobby.settingHelp.startOrderBonus': 'عند التفعيل يحصل المشغّل الذي ينطلق لاحقًا على نقد ابتدائي إضافي (الثاني +{startBonus2} والثالث +{startBonus3} والرابع +{startBonus4}). يقلّل ذلك من أفضلية الانطلاق أولًا. مفعّل في النمط الكلاسيكي.',
   'lobby.setting.off': 'إيقاف',
   'lobby.setting.on': 'تشغيل',
   'lobby.spectateBadge': 'وضع مشاهدة 4 لاعبين بالذكاء الاصطناعي',
@@ -213,6 +215,7 @@ export const AR_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} أسّس مقره الرئيسي في {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} تعويض ترتيب الانطلاق (الترتيب {order}) +{amount}',
   'event.settlementPaid': '{player} تسوية الأجرة +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] "{title}"{delta}',
   'event.deck.news': 'أخبار',

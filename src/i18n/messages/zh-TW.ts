@@ -107,6 +107,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3回合(快速)',
   'lobby.setting.takeover': '強制收購',
   'lobby.setting.trade': '車站交易協商',
+  'lobby.setting.startOrderBonus': '出發順序補償',
   'lobby.settingHelpAria': '{setting}說明',
   'lobby.settingHelp.rounds': '達到該回合數後遊戲結束，企業價值（現金 + 車站市價 + 設施投資）最高者獲勝。回合越多，開發和逆轉的空間越大。',
   'lobby.settingHelp.turnTimeout': '真人玩家每次決策的可用時間。逾時後會自動執行預設操作（放棄購買、放棄競標、結束回合等）。',
@@ -119,6 +120,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': '每隔該回合數迎來結算日：領取票價結算金、抽取新聞/公文卡，若有未認購車站還可透過公募購買 1 座。',
   'lobby.settingHelp.takeover': '開啟後，在對手的一般站支付使用費後，可支付（目前市價 + 設施費）× 2 強制收購該站。複合站房（Lv5）與抵押中的車站除外。',
   'lobby.settingHelp.trade': '開啟後，可在自己回合將無設施車站與現金組合，向對手提出 1 對 1 交易，每回合對每位對手限 1 次。',
+  'lobby.settingHelp.startOrderBonus': '開啟後，越晚出發的營運商初始資金越多（第 2 位 +{startBonus2}，第 3 位 +{startBonus3}，第 4 位 +{startBonus4}），以抵銷先出發的優勢。經典預設為開啟。',
   'lobby.setting.off': '關',
   'lobby.setting.on': '開',
   'lobby.spectateBadge': '4-AI 觀戰模式',
@@ -203,6 +205,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} 設立總部 → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} 出發順序補償（第 {order} 位出發）+{amount}',
   'event.settlementPaid': '{player} 票價結算 +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] 「{title}」{delta}',
   'event.deck.news': '新聞',

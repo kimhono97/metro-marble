@@ -114,6 +114,7 @@ export const TH_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 ตา (เร็ว)',
   'lobby.setting.takeover': 'เทกโอเวอร์',
   'lobby.setting.trade': 'แลกเปลี่ยนสถานี',
+  'lobby.setting.startOrderBonus': 'โบนัสลำดับออกตัว',
   'lobby.settingHelpAria': 'เกี่ยวกับ{setting}',
   'lobby.settingHelp.rounds': 'เกมจบเมื่อเล่นครบจำนวนรอบนี้ และผู้ที่มีทรัพย์สินสุทธิสูงสุด (เงินสด + มูลค่าสถานี + เงินลงทุนการพัฒนา) เป็นผู้ชนะ เกมที่ยาวขึ้นเปิดโอกาสให้พัฒนาและพลิกเกมได้มากขึ้น',
   'lobby.settingHelp.turnTimeout': 'เวลาที่ผู้เล่นมีในการตัดสินใจแต่ละครั้ง เมื่อหมดเวลา ระบบจะเลือกตัวเลือกที่ปลอดภัยให้อัตโนมัติ (ไม่ซื้อ ถอนตัวจากการประมูล จบตา)',
@@ -126,6 +127,7 @@ export const TH_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'วันสรุปรายได้มาถึงทุก ๆ จำนวนตานี้: รับรายได้ค่าโดยสาร จั่วการ์ดข่าว/ประกาศ และซื้อสถานีว่าง 1 แห่งผ่านการเสนอขายสาธารณะหากยังเหลืออยู่',
   'lobby.settingHelp.takeover': 'เมื่อเปิด หลังจ่ายค่าใช้สถานีที่สถานีปกติของคู่แข่ง คุณบังคับซื้อสถานีนั้นได้ในราคา (ราคาตลาด + ค่าการพัฒนา) × 2 ยกเว้นคอมเพล็กซ์ (Lv5) และสถานีที่จำนองอยู่',
   'lobby.settingHelp.trade': 'เมื่อเปิด คุณเสนอแลกเปลี่ยนแบบ 1:1 กับคู่แข่งในตาของคุณได้ โดยใช้สถานีที่ยังไม่มีการพัฒนาและเงินสด ได้ครั้งเดียวต่อคู่แข่งต่อตา',
+  'lobby.settingHelp.startOrderBonus': 'เมื่อเปิด ผู้เดินรถที่ออกตัวทีหลังจะได้เงินสดเริ่มต้นเพิ่ม (ลำดับที่ 2 +{startBonus2} ลำดับที่ 3 +{startBonus3} ลำดับที่ 4 +{startBonus4}) เพื่อลดความได้เปรียบของผู้ที่ออกตัวก่อน โหมดคลาสสิกเปิดไว้',
   'lobby.setting.off': 'ปิด',
   'lobby.setting.on': 'เปิด',
   'lobby.spectateBadge': 'โหมดชม AI 4 ราย',
@@ -210,6 +212,7 @@ export const TH_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} ตั้งสำนักงานใหญ่ → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} โบนัสลำดับออกตัว (ออกตัวลำดับที่ {order}) +{amount}',
   'event.settlementPaid': '{player} รับรายได้ค่าโดยสาร +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] "{title}"{delta}',
   'event.deck.news': 'ข่าว',

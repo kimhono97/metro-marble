@@ -107,6 +107,7 @@ export const RU_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 хода (быстро)',
   'lobby.setting.takeover': 'Враждебное поглощение',
   'lobby.setting.trade': 'Обмен станциями',
+  'lobby.setting.startOrderBonus': 'Бонус за очерёдность',
   'lobby.settingHelpAria': 'Подробнее: {setting}',
   'lobby.settingHelp.rounds': 'Игра заканчивается после этого числа раундов; побеждает оператор с наибольшим капиталом (наличные + стоимость станций + вложения в постройки). Чем длиннее игра, тем больше места для развития и отыгрыша.',
   'lobby.settingHelp.turnTimeout': 'Время на одно решение для игрока-человека. Когда оно истекает, автоматически выполняется безопасное действие: отказ от покупки, пас на аукционе, конец хода.',
@@ -119,6 +120,7 @@ export const RU_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'Через это число ходов наступает расчётный день: вы получаете расчёт выручки, тянете карту «Новости» или «Приказ» и, если остались свободные станции, можете купить одну по размещению.',
   'lobby.settingHelp.takeover': 'Если включено, после уплаты аренды на обычной станции соперника её можно принудительно выкупить за (рыночная цена + стоимость построек) × 2. Комплексы (Ур. 5) и заложенные станции исключены.',
   'lobby.settingHelp.trade': 'Если включено, в свой ход можно предложить сопернику обмен 1:1 — станции без построек плюс наличные; не чаще раза за ход для каждого соперника.',
+  'lobby.settingHelp.startOrderBonus': 'Если включено, операторы, которые ходят позже, получают больше стартовых средств (2-й +{startBonus2}, 3-й +{startBonus3}, 4-й +{startBonus4}). Это уравновешивает преимущество первого хода. В пресете «Классика» включено.',
   'lobby.setting.off': 'Выкл.',
   'lobby.setting.on': 'Вкл.',
   'lobby.spectateBadge': 'Наблюдение: 4 ИИ',
@@ -203,6 +205,7 @@ export const RU_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player}: штаб-квартира → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player}: бонус за очерёдность ({order}-й по ходу) +{amount}',
   'event.settlementPaid': '{player}: расчёт выручки +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] «{title}»{delta}',
   'event.deck.news': 'Новости',

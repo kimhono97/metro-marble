@@ -172,8 +172,19 @@ export function createGame(
     winnerOrder: [],
   };
 
-  recordOhlc(state, map);
   const events: DomainEvent[] = [{ type: 'GAME_STARTED', mapId: map.id, seed }];
+  // Start-order bonus (P-002): the k-th mover (1-based, from firstPlayer in turn order) gets
+  // (k − 1) × startOrderBonus. Before recordOhlc so the opening net worth includes it.
+  if (rules.startOrderBonus > 0) {
+    for (let k = 2; k <= players.length; k++) {
+      const playerIndex = (firstPlayer + k - 1) % players.length;
+      const amount = (k - 1) * rules.startOrderBonus;
+      players[playerIndex].cash += amount;
+      events.push({ type: 'START_ORDER_BONUS', playerIndex, order: k, amount });
+    }
+  }
+
+  recordOhlc(state, map);
   return { state, events };
 }
 

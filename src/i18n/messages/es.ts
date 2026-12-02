@@ -107,6 +107,7 @@ export const ES_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 turnos (Ráp.)',
   'lobby.setting.takeover': 'OPA hostil',
   'lobby.setting.trade': 'Intercambio',
+  'lobby.setting.startOrderBonus': 'Compensación por orden de salida',
   'lobby.settingHelpAria': 'Sobre {setting}',
   'lobby.settingHelp.rounds': 'La partida termina tras estas rondas y gana el mayor patrimonio (efectivo + valor de estaciones + inversión en instalaciones). Más rondas dan margen para construir y remontar.',
   'lobby.settingHelp.turnTimeout': 'Tiempo máximo para cada decisión humana. Si se agota, se ejecuta automáticamente una acción segura.',
@@ -119,6 +120,7 @@ export const ES_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'Cada este número de turnos llega el Día de liquidación: cobras tarifas, robas carta de Noticias/Aviso y puedes comprar 1 estación libre en oferta pública.',
   'lobby.settingHelp.takeover': 'Si está activo, tras pagar tarifa en una estación normal rival puedes adquirirla por (cotización + coste de instalaciones) × 2. Los complejos (Nv.5) e hipotecadas están excluidos.',
   'lobby.settingHelp.trade': 'Si está activo, puedes proponer un intercambio 1:1 de estaciones sin obras y efectivo en tu turno, una vez por rival y turno.',
+  'lobby.settingHelp.startOrderBonus': 'Si está activa, los operadores que salen más tarde empiezan con más efectivo (2.º +{startBonus2}, 3.º +{startBonus3}, 4.º +{startBonus4}). Compensa la ventaja de salir primero. Activa en el modo Clásico.',
   'lobby.setting.off': 'No',
   'lobby.setting.on': 'Sí',
   'lobby.spectateBadge': 'Modo espectador 4-IA',
@@ -203,6 +205,7 @@ export const ES_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} fundó sede → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} compensación por orden de salida ({order}.º en salir) +{amount}',
   'event.settlementPaid': '{player} cobró liquidación +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] "{title}"{delta}',
   'event.deck.news': 'Noticias',

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BuildRule,
+  CLASSIC_START_ORDER_BONUS,
   CityMapSpec,
   DAILY_AI_DIFFICULTIES,
   DailyChallenge,
@@ -67,6 +68,7 @@ type SettingHelpId =
   | 'transferMode'
   | 'marketVolatility'
   | 'startingCash'
+  | 'startOrderBonus'
   | 'buildRule'
   | 'maxBuildsPerTurn'
   | 'settlementInterval'
@@ -316,6 +318,11 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   });
   const [startingCash, setStartingCash] = useState<number>(
     initialConfig?.rules?.startingCash ?? 1500
+  );
+  // P-002: on in the Classic preset (the lobby's default rules); a launch config without the
+  // field (a daily challenge, which is Speed / Hyper) means off
+  const [startOrderBonusOn, setStartOrderBonusOn] = useState<boolean>(() =>
+    initialConfig ? (initialConfig.rules?.startOrderBonus ?? 0) > 0 : true
   );
   const [buildRule, setBuildRule] = useState<BuildRule>(
     initialConfig?.rules?.buildRule ?? 'monopoly'
@@ -617,6 +624,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setTransferMode('forced');
       setMarketVolatility('standard');
       setStartingCash(1500);
+      setStartOrderBonusOn(true);
       setBuildRule('monopoly');
       setMaxBuildsPerTurn(2);
       setSettlementInterval(5);
@@ -628,6 +636,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setTransferMode('forced');
       setMarketVolatility('standard');
       setStartingCash(1500);
+      setStartOrderBonusOn(false);
       setBuildRule('free');
       setMaxBuildsPerTurn(2);
       setSettlementInterval(3);
@@ -639,6 +648,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       setTransferMode('choice');
       setMarketVolatility('dynamic');
       setStartingCash(2200);
+      setStartOrderBonusOn(false);
       setBuildRule('free');
       setMaxBuildsPerTurn(3);
       setSettlementInterval(3);
@@ -654,6 +664,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       transferMode === 'forced' &&
       marketVolatility === 'standard' &&
       startingCash === 1500 &&
+      startOrderBonusOn &&
       buildRule === 'monopoly' &&
       maxBuildsPerTurn === 2 &&
       settlementInterval === 5 &&
@@ -668,6 +679,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       transferMode === 'forced' &&
       marketVolatility === 'standard' &&
       startingCash === 1500 &&
+      !startOrderBonusOn &&
       buildRule === 'free' &&
       maxBuildsPerTurn === 2 &&
       settlementInterval === 3 &&
@@ -682,6 +694,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       transferMode === 'choice' &&
       marketVolatility === 'dynamic' &&
       startingCash === 2200 &&
+      !startOrderBonusOn &&
       buildRule === 'free' &&
       maxBuildsPerTurn === 3 &&
       settlementInterval === 3 &&
@@ -697,6 +710,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     transferMode,
     marketVolatility,
     startingCash,
+    startOrderBonusOn,
     buildRule,
     maxBuildsPerTurn,
     settlementInterval,
@@ -734,6 +748,13 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const isSpectateMode = slots.every((s) => s.kind === 'ai');
   const localHumanCount = slots.filter((s) => s.kind === 'human').length;
 
+  /** Amounts quoted by the setting explanations (only the start-order bonus uses them) */
+  const settingHelpParams = {
+    startBonus2: money(CLASSIC_START_ORDER_BONUS, selectedMap),
+    startBonus3: money(2 * CLASSIC_START_ORDER_BONUS, selectedMap),
+    startBonus4: money(3 * CLASSIC_START_ORDER_BONUS, selectedMap),
+  };
+
   /** Setting name plus a "?" toggle that shows a one-line explanation under the row */
   const renderSettingLabel = (id: SettingHelpId) => {
     const label = t(`lobby.setting.${id}`);
@@ -747,7 +768,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           aria-label={t('lobby.settingHelpAria', { setting: label })}
           aria-expanded={open}
           aria-controls={`setting-help-${id}`}
-          title={t(`lobby.settingHelp.${id}`)}
+          title={t(`lobby.settingHelp.${id}`, settingHelpParams)}
           onClick={() => setOpenSettingHelp(open ? null : id)}
         >
           <UiIcon name="help" pos="solo" />
@@ -759,7 +780,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const renderSettingHelp = (id: SettingHelpId) =>
     openSettingHelp === id ? (
       <p id={`setting-help-${id}`} className="setting-help">
-        {t(`lobby.settingHelp.${id}`)}
+        {t(`lobby.settingHelp.${id}`, settingHelpParams)}
       </p>
     ) : null;
 
@@ -779,6 +800,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       enableTakeover,
       enableTrade,
       startingCash,
+      startOrderBonus: startOrderBonusOn ? CLASSIC_START_ORDER_BONUS : 0,
       settlementInterval,
       maxRounds,
       ...market,
@@ -1150,6 +1172,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                 <span className="rule-chip">
                   {money(startingCash, selectedMap)}
                 </span>
+                {startOrderBonusOn && (
+                  <span className="rule-chip accent">
+                    <UiIcon name="cash" />
+                    {t('lobby.setting.startOrderBonus')}
+                  </span>
+                )}
                 <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
                 <span className="rule-chip">
                   {maxBuildsPerTurn === 0
@@ -1787,6 +1815,22 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   ))}
                 </div>
                 {renderSettingHelp('startingCash')}
+              </div>
+              <div className="setting-item">
+                {renderSettingLabel('startOrderBonus')}
+                <div className="picker-group">
+                  {[false, true].map((flag) => (
+                    <button
+                      type="button"
+                      key={String(flag)}
+                      className={`btn ${startOrderBonusOn === flag ? 'btn-primary' : ''}`}
+                      onClick={() => setStartOrderBonusOn(flag)}
+                    >
+                      {t(flag ? 'lobby.setting.on' : 'lobby.setting.off')}
+                    </button>
+                  ))}
+                </div>
+                {renderSettingHelp('startOrderBonus')}
               </div>
               <div className="setting-item">
                 {renderSettingLabel('buildRule')}

@@ -73,7 +73,8 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
    - A `metro-marble-replay/v1` record (`seed + rules + players + actions[]`) deterministically reconstructs the exact `GameState` via `reconstructReplayState()`.
 5. **Rule Extensibility (`RuleOptions`)**:
    - `CLASSIC_RULES` is the default preset, faithfully implementing the validated `marble/` ruleset: forced transfers, omitted intermediate stops counted as steps, Settlement Day every 5 turns + Event Card + Public Offering, ±20% traffic-based market factor, auctions, zone monopoly & even building, mortgages, 30-round limit.
-   - Structured flags (`loopDirection`, `transferMode` = `forced` | `choice` | `random`, `buildRule`, `maxBuildsPerTurn`, `enableTrade`, `enableTakeover`, `maxRounds`, `settlementInterval`, `startingCash`, market tuning, etc.) let the lobby compose **Classic / Speed / Hyper** presets and custom Trade / Takeover modes (`preset: 'custom'`) without touching core invariants.
+   - Structured flags (`loopDirection`, `transferMode` = `forced` | `choice` | `random`, `buildRule`, `maxBuildsPerTurn`, `enableTrade`, `enableTakeover`, `maxRounds`, `settlementInterval`, `startingCash`, `startOrderBonus`, market tuning, etc.) let the lobby compose **Classic / Speed / Hyper** presets and custom Trade / Takeover modes (`preset: 'custom'`) without touching core invariants.
+   - A new flag defaults to the old behaviour in `CLASSIC_RULES`, because replays merge their stored `rules` over it: `startOrderBonus` (P-002: the k-th player to move starts with (k − 1) × b extra cash, logged as `START_ORDER_BONUS` events after `GAME_STARTED`) is `0` there, and the lobby's Classic preset passes `CLASSIC_START_ORDER_BONUS` (50). Speed and Hyper keep it off; custom rule sets show it as an on / off setting.
 
 ---
 

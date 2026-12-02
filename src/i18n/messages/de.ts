@@ -107,6 +107,7 @@ export const DE_MESSAGES: MessageDict = {
   'lobby.setting.settlementInterval.3': '3 Züge (schnell)',
   'lobby.setting.takeover': 'Feindliche Übernahme',
   'lobby.setting.trade': 'Stationstausch',
+  'lobby.setting.startOrderBonus': 'Ausgleich der Startreihenfolge',
   'lobby.settingHelpAria': 'Über {setting}',
   'lobby.settingHelp.rounds': 'Das Spiel endet nach so vielen Runden; der höchste Gesamtwert (Bargeld + Stationswert + Anlageninvestitionen) gewinnt. Längere Partien lassen mehr Raum für Ausbau und Aufholjagden.',
   'lobby.settingHelp.turnTimeout': 'Wie viel Zeit ein menschlicher Spieler pro Entscheidung hat. Läuft die Zeit ab, wird automatisch eine sichere Standardaktion ausgeführt (Kauf auslassen, bei der Auktion passen, Zug beenden).',
@@ -119,6 +120,7 @@ export const DE_MESSAGES: MessageDict = {
   'lobby.settingHelp.settlementInterval': 'Alle so vielen Züge ist Abrechnungstag: Fahrgeldabrechnung kassieren, eine Nachrichten-/Bekanntmachungskarte ziehen und über die Ausschreibung 1 freie Station kaufen, falls noch welche übrig sind.',
   'lobby.settingHelp.takeover': 'Wenn aktiv, darfst du nach Zahlung der Nutzungsgebühr auf einer normalen Station eines Gegners diese für (Marktpreis + Anlagenkosten) × 2 zwangsweise kaufen. Großbahnhöfe (Stufe 5) und beliehene Stationen sind ausgenommen.',
   'lobby.settingHelp.trade': 'Wenn aktiv, kannst du in deinem Zug einem Gegner einen 1:1-Tausch von Stationen ohne Anlagen plus Bargeld anbieten, einmal pro Gegner und Zug.',
+  'lobby.settingHelp.startOrderBonus': 'Wenn aktiv, starten Betreiber, die später ziehen, mit mehr Geld (2. +{startBonus2}, 3. +{startBonus3}, 4. +{startBonus4}). Das gleicht den Vorteil des ersten Zuges aus. Im Preset Klassisch aktiv.',
   'lobby.setting.off': 'Aus',
   'lobby.setting.on': 'An',
   'lobby.spectateBadge': 'Zuschauen: 4 KIs',
@@ -203,6 +205,7 @@ export const DE_MESSAGES: MessageDict = {
 
   // Domain events
   'event.hqChosen': '{player} gründet Zentrale → {station} ({price}{unit})',
+  'event.startOrderBonus': '{player} Ausgleich der Startreihenfolge ({order}. am Zug) +{amount}',
   'event.settlementPaid': '{player} Fahrgeldabrechnung +{amount}{unit}',
   'event.cardDrawn': '{player} [{deck}] „{title}“{delta}',
   'event.deck.news': 'Nachrichten',

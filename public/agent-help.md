@@ -35,7 +35,7 @@ Station, line and zone ids in `view` / `state` are map-specific; HQ candidates a
 
 The host may change rules — always trust `snapshot.rules` / `state.rules` and your `legalActions` over this summary.
 
-- **HQ Selection**: At game start, each player picks 1 HQ station (flat `230`) from 6 loop-line candidates in reverse turn order. Starting cash is `1,500`.
+- **HQ Selection**: At game start, each player picks 1 HQ station (flat `230`) from 6 loop-line candidates in reverse turn order. Starting cash is `1,500`; with the start-order bonus (`rules.startOrderBonus`, `50` in the Classic preset, `0` in Speed / Hyper) the k-th player to move starts with (k − 1) × that much extra, so later movers (earlier HQ pickers) get more.
 - **Movement**: Roll 2d6 (doubles roll again; 3rd consecutive double = Service Suspension). Omitted intermediate stations count as steps. Stopping on a transfer station switches lines according to `rules.transferMode` (`forced` = right-turn onto the next line, `choice`, or `random`).
 - **Settlement Day (every 5 turns)**: Receive `+200`, draw 1 News/Notice card, then **Public Offering** (optionally buy 1 unowned station at its current market price).
 - **Market**: Station prices float with traffic (±20% by default).
