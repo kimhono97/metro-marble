@@ -36,14 +36,17 @@
  *     A price change is a cash change at game start (the HQ deed counts at its own value in net
  *     worth), so it is applied as cash on HQ_CHOSEN without touching the rules. Measures how far
  *     a price moves an HQ's win rate. Needs the mirror series in the same run.
- *   - order: a start-order cash bonus, for each b in --start-bonus (default 50,100): the k-th
- *     player to move gets (k − 1) × b extra cash at game start (the first mover nothing, the last
- *     3b). Replays the mirror (turn order only), ai-draft and informed-draft games on their own
- *     seeds, so each is paired with its b = 0 run. Applied as cash on HQ_CHOSEN like the price
- *     series. Needs the mirror series in the same run (informed ranking).
+ *   - order: the start-order bonus rule (`startOrderBonus`), for each b in --start-bonus (default
+ *     0,50,100; it replaces the scenario's own value): the k-th player to move gets (k − 1) × b
+ *     extra cash at game start (the first mover nothing, the last 3b). Replays the mirror (turn
+ *     order only), ai-draft and informed-draft games on their own seeds, so runs with different b
+ *     are paired. Needs the mirror series in the same run (informed ranking). Until the rule was
+ *     adopted (P-002, 2026-12-02) this series added the cash on HQ_CHOSEN instead; the AI's HQ pick
+ *     does not look at cash, so both give the same games.
  * The first map listed is the reference (Seoul by default); others are reported against it.
  */
 import {
+  CLASSIC_START_ORDER_BONUS,
   GameSession,
   DomainEvent,
   getPlayerNetWorth,
@@ -68,23 +71,32 @@ type ScenarioId =
   | 'trade'
   | 'takeover'
   | 'speed-choice'
-  | 'speed-monopoly';
+  | 'speed-monopoly'
+  | 'classic-b0'
+  | 'trade-b0'
+  | 'takeover-b0';
 
 /**
- * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes).
+ * Mirrors the lobby presets in GameSetupScreen.applyPreset (+ Trade / Takeover custom modes, which
+ * the lobby reaches from Classic, so they keep its start-order bonus).
  * `speed-choice` (Speed before P-017, with choice transfers) and `speed-monopoly` (Speed with
  * Classic's monopoly build rule, to see what free build does in a 20-round game) are references,
  * not lobby presets; they only run when asked for with --scenarios. (While P-017 was measured they
  * were `speed` and `speed-forced-monopoly`, and today's `speed` was `speed-forced`.)
+ * `classic-b0`, `trade-b0` and `takeover-b0` are the same without the start-order bonus, i.e. as
+ * they were before P-002's bonus was adopted (2026-12-02); also references, run only when asked for.
  */
 const SCENARIOS: Record<ScenarioId, Partial<RuleOptions>> = {
-  classic: { preset: 'classic' },
+  classic: { preset: 'classic', startOrderBonus: CLASSIC_START_ORDER_BONUS },
   speed: SPEED_RULE_OVERRIDES,
   hyper: HYPER_RULE_OVERRIDES,
-  trade: { preset: 'custom', enableTrade: true },
-  takeover: { preset: 'custom', enableTakeover: true },
+  trade: { preset: 'custom', enableTrade: true, startOrderBonus: CLASSIC_START_ORDER_BONUS },
+  takeover: { preset: 'custom', enableTakeover: true, startOrderBonus: CLASSIC_START_ORDER_BONUS },
   'speed-choice': { ...SPEED_RULE_OVERRIDES, transferMode: 'choice' },
   'speed-monopoly': { ...SPEED_RULE_OVERRIDES, buildRule: 'monopoly' },
+  'classic-b0': { preset: 'classic', startOrderBonus: 0 },
+  'trade-b0': { preset: 'custom', enableTrade: true, startOrderBonus: 0 },
+  'takeover-b0': { preset: 'custom', enableTakeover: true, startOrderBonus: 0 },
 };
 const DEFAULT_SCENARIOS: ScenarioId[] = ['classic', 'speed', 'hyper', 'trade', 'takeover'];
 
@@ -120,8 +132,8 @@ function parseArgs(argv: string[]): Args {
   if (['draft', 'price', 'order'].some((x) => series.includes(x as SeriesId)) && !series.includes('mirror')) {
     throw new Error('--series draft / price / order need mirror in the same run (they use its HQ win rates)');
   }
-  const startBonuses = (get('--start-bonus') ?? '50,100').split(',').map(Number);
-  if (startBonuses.some((d) => !Number.isFinite(d) || d <= 0)) throw new Error('--start-bonus: positive numbers');
+  const startBonuses = (get('--start-bonus') ?? '0,50,100').split(',').map(Number);
+  if (startBonuses.some((d) => !Number.isFinite(d) || d < 0)) throw new Error('--start-bonus: numbers ≥ 0');
   const priceDeltas = (get('--price-deltas') ?? '100,200').split(',').map(Number);
   if (priceDeltas.some((d) => !Number.isFinite(d) || d <= 0)) throw new Error('--price-deltas: positive numbers');
   return {
@@ -283,8 +295,6 @@ interface PlayOptions {
   hqRank?: Record<string, number>;
   /** Extra HQ price per station (price series): taken from the picker's cash on HQ_CHOSEN */
   hqPriceDelta?: Record<string, number>;
-  /** Start-order bonus (order series): the k-th mover gets (k − 1) × startBonus on HQ_CHOSEN */
-  startBonus?: number;
 }
 
 async function playGame(
@@ -294,7 +304,7 @@ async function playGame(
   seed: number,
   opts: PlayOptions = {}
 ): Promise<PlayedGame> {
-  const { forcedHqs, routes, hqRank, hqPriceDelta, startBonus } = opts;
+  const { forcedHqs, routes, hqRank, hqPriceDelta } = opts;
   const ports: PlayerPort[] = seats.map((difficulty, i) => {
     const ai = new LocalAiAdapter({ id: `p${i}`, name: `P${i}`, difficulty, map });
     if (forcedHqs) return new ForcedHqPort(ai, forcedHqs[i], map, routes);
@@ -307,12 +317,9 @@ async function playGame(
     onEvents: (events: DomainEvent[], s: GameState) => {
       // The session keeps this state object and clones it for the next action, so a cash change
       // here carries into the game (benchmark-only HQ pricing, no rule change)
-      if (hqPriceDelta || startBonus) {
+      if (hqPriceDelta) {
         for (const e of events) {
-          if (e.type !== 'HQ_CHOSEN') continue;
-          if (hqPriceDelta) s.players[e.playerIndex].cash -= hqPriceDelta[e.stationId] ?? 0;
-          // The last picker moves first: the j-th picker (0-based) is mover 4 − j and gets (3 − j) × b
-          if (startBonus) s.players[e.playerIndex].cash += (3 - s.hqPickOrder.indexOf(e.playerIndex)) * startBonus;
+          if (e.type === 'HQ_CHOSEN') s.players[e.playerIndex].cash -= hqPriceDelta[e.stationId] ?? 0;
         }
       }
       LEAD_CHECKPOINTS.forEach((f, i) => {
@@ -545,14 +552,14 @@ async function runScenario(
   let order: ScenarioResult['order'];
   {
     const play = async (policy: 'ai' | 'informed', seedBase: number, startBonus?: number): Promise<DraftResult> => {
+      const playRules = startBonus === undefined ? rules : { ...rules, startOrderBonus: startBonus };
       const byPick = [0, 0, 0, 0];
       const picks: Record<string, number> = {};
       const wins: Record<string, number> = {};
       let firstTookBest = 0;
       for (let g = 0; g < args.games; g++) {
-        const { state } = await playGame(map, rules, MIRROR, args.seed + seedBase + g, {
+        const { state } = await playGame(map, playRules, MIRROR, args.seed + seedBase + g, {
           hqRank: policy === 'informed' ? mirrorRank : undefined,
-          startBonus,
         });
         const winner = state.winnerOrder[0];
         byPick[state.hqPickOrder.indexOf(winner)] += 1;
@@ -562,7 +569,7 @@ async function runScenario(
           picks[p.hqStationId] = (picks[p.hqStationId] ?? 0) + 1;
           if (p.index === winner) wins[p.hqStationId] = (wins[p.hqStationId] ?? 0) + 1;
         }
-        onGame(startBonus ? `order+${startBonus} ${policy}` : `draft-${policy}`, g + 1);
+        onGame(startBonus !== undefined ? `order+${startBonus} ${policy}` : `draft-${policy}`, g + 1);
       }
       return {
         games: args.games,
@@ -584,7 +591,9 @@ async function runScenario(
         const forcedWins = [0, 0, 0, 0];
         let bankruptO = 0;
         for (let g = 0; g < args.games; g++) {
-          const { state } = await playGame(map, rules, MIRROR, args.seed + g, { forcedHqs: mirrorHqs(g), startBonus: bonus });
+          const { state } = await playGame(map, { ...rules, startOrderBonus: bonus }, MIRROR, args.seed + g, {
+            forcedHqs: mirrorHqs(g),
+          });
           forcedWins[state.hqPickOrder.indexOf(state.winnerOrder[0])] += 1;
           bankruptO += state.players.filter((p) => p.bankrupt).length;
           onGame(`order+${bonus} forced`, g + 1);
