@@ -196,56 +196,57 @@ const ZONES: ZoneSpec[] = [
   { id: 'L', name: '파리아 리마·베히니', color: '#1E2A78', stations: ['faria_lima', 'cidade_jardim', 'vila_olimpia', 'berrini'] },
 ];
 
-// Riyadh's zone ladder (developed rents at 90%) in eleven zones, F and L holding four stations.
+// Riyadh's zone ladder in eleven zones, F and L holding four stations; developed rents at 80% for
+// levels 1-3 and 90% for levels 4-5 (Speed and Hyper bankruptcy).
 // Within a zone the landing magnets (the cell right after a dot) are the cheapest deeds and the
 // quiet cells the dearest; the top zone L sits on a quiet Linha 9 stretch.
 const DEEDS: Record<string, DeedSpec> = {
   // Zone A
-  juventus_mooca: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 24, 72, 130, 184], houseCost: 50 },
-  ipiranga: { kind: 'street', groupId: 'A', price: 60, rent: [2, 10, 30, 86, 144, 202], houseCost: 50 },
-  tamanduatei: { kind: 'street', groupId: 'A', price: 70, rent: [3, 12, 34, 100, 166, 234], houseCost: 50 },
+  juventus_mooca: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 22, 64, 130, 184], houseCost: 50 },
+  ipiranga: { kind: 'street', groupId: 'A', price: 60, rent: [2, 8, 26, 76, 144, 202], houseCost: 50 },
+  tamanduatei: { kind: 'street', groupId: 'A', price: 70, rent: [3, 10, 30, 88, 166, 234], houseCost: 50 },
   // Zone B
-  sacoma: { kind: 'street', groupId: 'B', price: 85, rent: [4, 15, 38, 116, 180, 252], houseCost: 50 },
-  alto_ipiranga: { kind: 'street', groupId: 'B', price: 90, rent: [4, 16, 42, 126, 194, 266], houseCost: 50 },
-  santos_imigrantes: { kind: 'street', groupId: 'B', price: 100, rent: [5, 18, 48, 140, 208, 284], houseCost: 50 },
+  sacoma: { kind: 'street', groupId: 'B', price: 85, rent: [4, 14, 34, 104, 180, 252], houseCost: 50 },
+  alto_ipiranga: { kind: 'street', groupId: 'B', price: 90, rent: [4, 14, 38, 112, 194, 266], houseCost: 50 },
+  santos_imigrantes: { kind: 'street', groupId: 'B', price: 100, rent: [5, 16, 42, 124, 208, 284], houseCost: 50 },
   // Zone C
-  barra_funda: { kind: 'street', groupId: 'C', price: 110, rent: [6, 24, 60, 184, 274, 374], houseCost: 50 },
-  marechal: { kind: 'street', groupId: 'C', price: 120, rent: [7, 28, 68, 202, 302, 396], houseCost: 50 },
-  santa_cecilia: { kind: 'street', groupId: 'C', price: 130, rent: [8, 32, 86, 256, 364, 454], houseCost: 50 },
+  barra_funda: { kind: 'street', groupId: 'C', price: 110, rent: [6, 22, 54, 164, 274, 374], houseCost: 50 },
+  marechal: { kind: 'street', groupId: 'C', price: 120, rent: [7, 24, 60, 180, 302, 396], houseCost: 50 },
+  santa_cecilia: { kind: 'street', groupId: 'C', price: 130, rent: [8, 28, 76, 228, 364, 454], houseCost: 50 },
   // Zone D
-  republica: { kind: 'street', groupId: 'D', price: 130, rent: [10, 48, 130, 388, 544, 662], houseCost: 100 },
-  anhangabau: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 140, 418, 580, 702], houseCost: 100 },
-  pedro_ii: { kind: 'street', groupId: 'D', price: 140, rent: [11, 52, 140, 418, 580, 702], houseCost: 100 },
+  republica: { kind: 'street', groupId: 'D', price: 130, rent: [10, 42, 116, 346, 544, 662], houseCost: 100 },
+  anhangabau: { kind: 'street', groupId: 'D', price: 140, rent: [11, 46, 124, 372, 580, 702], houseCost: 100 },
+  pedro_ii: { kind: 'street', groupId: 'D', price: 140, rent: [11, 46, 124, 372, 580, 702], houseCost: 100 },
   // Zone E
-  sao_joaquim: { kind: 'street', groupId: 'E', price: 150, rent: [12, 54, 140, 410, 568, 698], houseCost: 100 },
-  liberdade: { kind: 'street', groupId: 'E', price: 160, rent: [13, 58, 156, 432, 604, 774], houseCost: 100 },
-  paraiso: { kind: 'street', groupId: 'E', price: 170, rent: [14, 64, 166, 454, 630, 800], houseCost: 100 },
+  sao_joaquim: { kind: 'street', groupId: 'E', price: 150, rent: [12, 48, 124, 364, 568, 698], houseCost: 100 },
+  liberdade: { kind: 'street', groupId: 'E', price: 160, rent: [13, 52, 138, 384, 604, 774], houseCost: 100 },
+  paraiso: { kind: 'street', groupId: 'E', price: 170, rent: [14, 56, 148, 404, 630, 800], houseCost: 100 },
   // Zone F (four stations)
-  morumbi: { kind: 'street', groupId: 'F', price: 170, rent: [14, 64, 170, 470, 650, 820], houseCost: 100 },
-  joao_dias: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 186, 512, 702, 886], houseCost: 100 },
-  largo_treze: { kind: 'street', groupId: 'F', price: 180, rent: [16, 72, 186, 512, 702, 886], houseCost: 100 },
-  alto_boa_vista: { kind: 'street', groupId: 'F', price: 190, rent: [18, 80, 194, 532, 716, 904], houseCost: 100 },
+  morumbi: { kind: 'street', groupId: 'F', price: 170, rent: [14, 56, 152, 418, 650, 820], houseCost: 100 },
+  joao_dias: { kind: 'street', groupId: 'F', price: 180, rent: [16, 64, 166, 456, 702, 886], houseCost: 100 },
+  largo_treze: { kind: 'street', groupId: 'F', price: 180, rent: [16, 64, 166, 456, 702, 886], houseCost: 100 },
+  alto_boa_vista: { kind: 'street', groupId: 'F', price: 190, rent: [18, 72, 172, 474, 716, 904], houseCost: 100 },
   // Zone G
-  campo_belo: { kind: 'street', groupId: 'G', price: 200, rent: [20, 96, 238, 648, 864, 1080], houseCost: 150 },
-  borba_gato: { kind: 'street', groupId: 'G', price: 210, rent: [22, 104, 256, 692, 922, 1152], houseCost: 150 },
-  eucaliptos: { kind: 'street', groupId: 'G', price: 220, rent: [24, 112, 274, 748, 972, 1188], houseCost: 150 },
+  campo_belo: { kind: 'street', groupId: 'G', price: 200, rent: [20, 86, 212, 576, 864, 1080], houseCost: 150 },
+  borba_gato: { kind: 'street', groupId: 'G', price: 210, rent: [22, 92, 228, 616, 922, 1152], houseCost: 150 },
+  eucaliptos: { kind: 'street', groupId: 'G', price: 220, rent: [24, 100, 244, 666, 972, 1188], houseCost: 150 },
   // Zone H
-  hospital_sp: { kind: 'street', groupId: 'H', price: 220, rent: [22, 104, 260, 706, 936, 1160], houseCost: 150 },
-  moema: { kind: 'street', groupId: 'H', price: 230, rent: [24, 112, 280, 760, 986, 1196], houseCost: 150 },
-  santa_cruz: { kind: 'street', groupId: 'H', price: 240, rent: [26, 120, 302, 814, 1022, 1224], houseCost: 150 },
+  hospital_sp: { kind: 'street', groupId: 'H', price: 220, rent: [22, 92, 232, 628, 936, 1160], houseCost: 150 },
+  moema: { kind: 'street', groupId: 'H', price: 230, rent: [24, 100, 250, 676, 986, 1196], houseCost: 150 },
+  santa_cruz: { kind: 'street', groupId: 'H', price: 240, rent: [26, 106, 268, 724, 1022, 1224], houseCost: 150 },
   // Zone I
-  ana_rosa: { kind: 'street', groupId: 'I', price: 250, rent: [28, 136, 356, 886, 1088, 1288], houseCost: 150 },
-  vila_mariana: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 378, 922, 1124, 1324], houseCost: 150 },
-  chacara_klabin: { kind: 'street', groupId: 'I', price: 260, rent: [30, 140, 382, 932, 1134, 1336], houseCost: 150 },
+  ana_rosa: { kind: 'street', groupId: 'I', price: 250, rent: [28, 122, 316, 788, 1088, 1288], houseCost: 150 },
+  vila_mariana: { kind: 'street', groupId: 'I', price: 260, rent: [30, 124, 336, 820, 1124, 1324], houseCost: 150 },
+  chacara_klabin: { kind: 'street', groupId: 'I', price: 260, rent: [30, 124, 340, 830, 1134, 1336], houseCost: 150 },
   // Zone K
-  higienopolis: { kind: 'street', groupId: 'K', price: 290, rent: [34, 160, 426, 1008, 1224, 1440], houseCost: 200 },
-  paulista: { kind: 'street', groupId: 'K', price: 300, rent: [36, 168, 450, 1036, 1264, 1468], houseCost: 200 },
-  oscar_freire: { kind: 'street', groupId: 'K', price: 310, rent: [38, 182, 490, 1102, 1328, 1552], houseCost: 200 },
+  higienopolis: { kind: 'street', groupId: 'K', price: 290, rent: [34, 142, 380, 898, 1224, 1440], houseCost: 200 },
+  paulista: { kind: 'street', groupId: 'K', price: 300, rent: [36, 150, 400, 922, 1264, 1468], houseCost: 200 },
+  oscar_freire: { kind: 'street', groupId: 'K', price: 310, rent: [38, 162, 436, 980, 1328, 1552], houseCost: 200 },
   // Zone L
-  faria_lima: { kind: 'street', groupId: 'L', price: 350, rent: [46, 214, 566, 1270, 1524, 1780], houseCost: 200 },
-  cidade_jardim: { kind: 'street', groupId: 'L', price: 360, rent: [48, 222, 588, 1318, 1580, 1844], houseCost: 200 },
-  vila_olimpia: { kind: 'street', groupId: 'L', price: 380, rent: [56, 244, 648, 1484, 1792, 2096], houseCost: 200 },
-  berrini: { kind: 'street', groupId: 'L', price: 400, rent: [64, 256, 688, 1612, 1958, 2304], houseCost: 200 },
+  faria_lima: { kind: 'street', groupId: 'L', price: 350, rent: [46, 190, 504, 1130, 1524, 1780], houseCost: 200 },
+  cidade_jardim: { kind: 'street', groupId: 'L', price: 360, rent: [48, 198, 524, 1174, 1580, 1844], houseCost: 200 },
+  vila_olimpia: { kind: 'street', groupId: 'L', price: 380, rent: [56, 218, 576, 1320, 1792, 2096], houseCost: 200 },
+  berrini: { kind: 'street', groupId: 'L', price: 400, rent: [64, 228, 612, 1434, 1958, 2304], houseCost: 200 },
 
   // 4 Transfer Hubs: three joints of the ring and the eastern rail hub
   luz: { kind: 'hub', price: 200, rent: [25, 50, 100, 200] }, // Linhas 1, 4 and 10 (and the CPTM north lines)
@@ -555,8 +556,8 @@ export const SAOPAULO_MAP: CityMapSpec = {
   })),
   stations: buildSaoPauloStations(),
   zones: ZONES.map((z) => ({ ...z, i18n: SAOPAULO_ZONE_I18N[z.id] })),
-  // Provisional, fixed by the HQ scan: six ring streets spread round the four segments
-  hqCandidates: ['higienopolis', 'vila_olimpia', 'largo_treze', 'eucaliptos', 'vila_mariana', 'liberdade'],
+  // From the HQ scan of all 23 ring streets and three six-station sets: one or two per ring line
+  hqCandidates: ['oscar_freire', 'vila_olimpia', 'borba_gato', 'moema', 'paraiso', 'liberdade'],
   waterways: RIVERS.map((r) => ({
     id: r.id,
     name: r.name,
