@@ -3,7 +3,8 @@
  * lists the BGM of the city currently picked on the globe (three acts where the city has them) and
  * plays the chosen track. Non-modal, so the globe stays usable and the list follows the selection.
  * The player bar at the bottom shows what is playing and can shuffle every city's music: each track
- * once per round in random order (`shufflePlaylist.ts`), two loops per track.
+ * once per round in random order (`shufflePlaylist.ts`), two loops per track, and the globe follows
+ * the city of each shuffled track (`onShuffleCity`).
  * Closing the room brings the lobby music back (the caller crossfades to `lobby`).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -54,7 +55,9 @@ export const SoundRoom: React.FC<{
   /** Playable map of the picked city; undefined for roadmap cities without a map yet */
   map: CityMapSpec | undefined;
   onClose: () => void;
-}> = ({ cityName, map, onClose }) => {
+  /** Shuffle moved to a track of this city: select it on the globe so the list shows its tracks */
+  onShuffleCity?: (mapId: string) => void;
+}> = ({ cityName, map, onClose, onShuffleCity }) => {
   const { t, locale, mapName } = useI18n();
   const [prefs, setPrefs] = useState<AudioPrefs>(() => soundEngine.getPrefs());
   const [active, setActive] = useState<BgmTheme | null>(() => soundEngine.getActiveBgmTheme());
@@ -62,6 +65,8 @@ export const SoundRoom: React.FC<{
   const [shuffle, setShuffle] = useState<ShuffleState<BgmTheme> | null>(null);
   const shuffleRef = useRef(shuffle);
   shuffleRef.current = shuffle;
+  const onShuffleCityRef = useRef(onShuffleCity);
+  onShuffleCityRef.current = onShuffleCity;
 
   useEffect(() => soundEngine.subscribe(setPrefs), []);
   useEffect(() => {
@@ -109,6 +114,8 @@ export const SoundRoom: React.FC<{
     let cancelled = false;
     let timer: number | undefined;
     play(shuffleTheme);
+    const city = PLAYLIST_BY_THEME.get(shuffleTheme)?.map.id;
+    if (city) onShuffleCityRef.current?.(city);
     void soundEngine.prepareBgm(shuffleTheme).then(() => {
       if (cancelled) return;
       const next = upcomingTrack(shuffle);

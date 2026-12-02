@@ -608,6 +608,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     cityListShown.current = true;
   }, [view, focusedGlobeCityId]);
 
+  // Sound room shuffle moved to another city's track: the globe and the room's list follow it like
+  // a pick, without the pin SFX (it would play over the music). A late GPS answer must not undo it.
+  const followShuffleCity = React.useCallback((mapId: string) => {
+    playerPickedCity.current = true;
+    setFocusedGlobeCityId(mapId);
+    setSelectedMapId(mapId);
+  }, []);
+
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
     playerPickedCity.current = true;
@@ -967,6 +975,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                     cityName={focusedCity.name}
                     map={CITY_MAPS.find((m) => m.id === focusedCity.id)}
                     onClose={closeSoundRoom}
+                    onShuffleCity={followShuffleCity}
                   />
                 </React.Suspense>
               )}
