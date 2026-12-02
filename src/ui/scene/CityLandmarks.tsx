@@ -44,7 +44,9 @@ export type LandmarkKind =
   | 'pyramids'
   | 'iconic_tower'
   | 'hassan_ii_mosque'
-  | 'twin_center';
+  | 'twin_center'
+  | 'ponte_estaiada'
+  | 'masp';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -135,6 +137,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'hassan_ii_mosque', x: -15.3, z: -12.3 },
     // Boulevard Zerktouni in Maârif, just west of the T1 ring between Place Mohammed V and Abdelmoumen
     { id: 'twin_center', x: -15.5, z: -3.6 },
+  ],
+  saopaulo: [
+    // The cable-stayed bridge over the Rio Pinheiros between Berrini and Morumbi, just off Linha 9
+    { id: 'ponte_estaiada', x: -12.7, z: 9.0, rotationY: 1.35 },
+    // On Avenida Paulista beside Trianon-Masp, its red frame over the free span
+    { id: 'masp', x: 0.68, z: -7.67, rotationY: -0.88 },
   ],
 };
 
@@ -1149,6 +1157,86 @@ const LandmarkMesh: React.FC<{
           ))}
         </group>
       );
+
+    case 'ponte_estaiada':
+      return (
+        <group>
+          {/* The X-shaped mast on the Pinheiros bank, its two legs crossing at deck height */}
+          {[-1, 1].map((s) => (
+            <mesh key={s} position={[0, 1.1, 0]} rotation={[0, 0, s * 0.2]} castShadow>
+              <boxGeometry args={[0.1, 2.25, 0.12]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.4} emissive="#f8fafc" emissiveIntensity={lamp * 0.25} />
+            </mesh>
+          ))}
+          <mesh position={[0, 2.3, 0]}>
+            <boxGeometry args={[0.14, 0.16, 0.14]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#fde047" emissiveIntensity={beacon * 0.7} />
+          </mesh>
+          {/* Two curved decks leaving the mast towards both banks, low over the water */}
+          {[-1, 1].map((s) => (
+            <group key={s} rotation={[0, s * 0.35, 0]}>
+              <mesh position={[0, 0.32, s * 0.4]} castShadow>
+                <boxGeometry args={[0.24, 0.06, 0.8]} />
+                <meshStandardMaterial color="#94a3b8" roughness={0.6} />
+              </mesh>
+            </group>
+          ))}
+          {/* Stay cables fanning down to both decks, lit gold at night */}
+          {[-1, 1].flatMap((s) =>
+            [0.25, 0.45, 0.68].map((d) => {
+              const topY = 2.1;
+              const deckY = 0.34;
+              const len = Math.hypot(d, topY - deckY);
+              const tilt = Math.atan2(d, topY - deckY);
+              return (
+                <group key={`${s}-${d}`} rotation={[0, s * 0.35, 0]}>
+                  <mesh position={[0, (topY + deckY) / 2, (s * d) / 2]} rotation={[s * tilt, 0, 0]}>
+                    <cylinderGeometry args={[0.008, 0.008, len, 4]} />
+                    <meshStandardMaterial color="#e2e8f0" emissive="#facc15" emissiveIntensity={lamp * 0.9} />
+                  </mesh>
+                </group>
+              );
+            })
+          )}
+        </group>
+      );
+
+    case 'masp':
+      return (
+        <group>
+          {/* The free span: an open plaza on Avenida Paulista under the lifted gallery */}
+          <mesh position={[0, 0.02, 0]} receiveShadow>
+            <boxGeometry args={[1.5, 0.04, 0.7]} />
+            <meshStandardMaterial color="#9ca3af" roughness={0.9} />
+          </mesh>
+          {/* Four red pillars and the two red beams they carry */}
+          {[-0.7, 0.7].map((ox) =>
+            [-0.28, 0.28].map((oz) => (
+              <mesh key={`${ox}-${oz}`} position={[ox, 0.45, oz]} castShadow>
+                <boxGeometry args={[0.1, 0.9, 0.1]} />
+                <meshStandardMaterial color="#dc2626" roughness={0.45} />
+              </mesh>
+            ))
+          )}
+          {[-0.28, 0.28].map((oz) => (
+            <mesh key={oz} position={[0, 0.94, oz]} castShadow>
+              <boxGeometry args={[1.52, 0.1, 0.1]} />
+              <meshStandardMaterial color="#dc2626" roughness={0.45} />
+            </mesh>
+          ))}
+          {/* The glass gallery hung from the beams, glowing at night */}
+          <mesh position={[0, 0.66, 0]} castShadow>
+            <boxGeometry args={[1.36, 0.42, 0.5]} />
+            <meshStandardMaterial
+              color="#334155"
+              metalness={0.4}
+              roughness={0.2}
+              emissive="#fde68a"
+              emissiveIntensity={lamp * 0.35}
+            />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -1692,6 +1780,36 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Twin Center',
     ar: 'توين سنتر',
     pt: 'Twin Center',
+  },
+  ponte_estaiada: {
+    ko: '옥타비우 프리아스 지 올리베이라 다리',
+    en: 'Octávio Frias de Oliveira Bridge',
+    ja: 'オクタビオ・フリアス・デ・オリヴェイラ橋',
+    'zh-CN': '奥克塔维奥·弗里亚斯·德奥利维拉大桥',
+    'zh-TW': '奧克塔維奧·弗里亞斯·德奧利維拉大橋',
+    ru: 'Мост Октавиу Фриаса ди Оливейры',
+    de: 'Ponte Octávio Frias de Oliveira',
+    hi: 'ओक्टावियो फ्रियास डी ओलिवेरा पुल',
+    es: 'Puente Octávio Frias de Oliveira',
+    th: 'สะพานออกตาวีอู ฟรีอัส จี โอลีเวย์รา',
+    fr: 'Pont Octávio Frias de Oliveira',
+    ar: 'جسر أوكتافيو فرياس دي أوليفيرا',
+    pt: 'Ponte Estaiada',
+  },
+  masp: {
+    ko: '상파울루 미술관 (MASP)',
+    en: 'São Paulo Museum of Art (MASP)',
+    ja: 'サンパウロ美術館 (MASP)',
+    'zh-CN': '圣保罗艺术博物馆 (MASP)',
+    'zh-TW': '聖保羅美術館 (MASP)',
+    ru: 'Художественный музей Сан-Паулу (MASP)',
+    de: 'Kunstmuseum São Paulo (MASP)',
+    hi: 'साओ पाउलो कला संग्रहालय (MASP)',
+    es: 'Museo de Arte de São Paulo (MASP)',
+    th: 'พิพิธภัณฑ์ศิลปะเซาเปาลู (MASP)',
+    fr: "Musée d'art de São Paulo (MASP)",
+    ar: 'متحف ساو باولو للفنون (MASP)',
+    pt: 'MASP',
   },
 };
 

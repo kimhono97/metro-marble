@@ -470,14 +470,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         available: false,
       },
       {
-        id: 'saopaulo',
-        name: t('city.saopaulo'),
-        subtitle: t('city.saopauloSub'),
-        lat: -23.5505,
-        lng: -46.6333,
-        available: false,
-      },
-      {
         id: 'santiago',
         name: t('city.santiago'),
         subtitle: t('city.santiagoSub'),
