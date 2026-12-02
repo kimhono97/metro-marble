@@ -866,6 +866,6 @@ export const SYDNEY_MAP: CityMapSpec = {
     },
   ],
   // Placeholder: the first UTC day after the release, set when the push date is known
-  dailySince: '2026-12-10',
+  dailySince: '2026-12-03',
   cards: CARDS.map((c) => ({ ...c, i18n: SYDNEY_CARD_I18N[c.id] })),
 };

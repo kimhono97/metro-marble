@@ -91,4 +91,4 @@ node scripts/qa-map-spots.mjs <output_dir> --map tokyo --lang ja 銀座 秋葉�
   - Bump minor for a new city map or major feature, patch for fixes and tuning.
   - Bump `package.json` / `package-lock.json` `version` to match in the same push (`npm version X.Y.Z --no-git-tag-version`).
   - Push tags by name (`git push origin main vX.Y.Z`), never with `--tags`.
-  - Tags so far: v0.1.0 Seoul, v0.2.0 Tokyo, v0.3.0 Beijing, v0.4.0 Moscow + `ru`, v0.5.0 Singapore, v0.6.0 London, v0.7.0 Berlin + `de`, v0.8.0 Delhi + `hi`, v0.9.0 Madrid + `es`, v0.10.0 New York, v0.11.0 Mexico City + Bangkok + `th`, v0.12.0 Paris + `fr` and Riyadh + `ar` (RTL), v0.13.0 Cairo + Casablanca.
+  - Tags so far: v0.1.0 Seoul, v0.2.0 Tokyo, v0.3.0 Beijing, v0.4.0 Moscow + `ru`, v0.5.0 Singapore, v0.6.0 London, v0.7.0 Berlin + `de`, v0.8.0 Delhi + `hi`, v0.9.0 Madrid + `es`, v0.10.0 New York, v0.11.0 Mexico City + Bangkok + `th`, v0.12.0 Paris + `fr` and Riyadh + `ar` (RTL), v0.13.0 Cairo + Casablanca, v0.14.0 São Paulo + `pt` and Sydney.

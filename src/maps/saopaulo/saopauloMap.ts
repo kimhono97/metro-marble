@@ -573,6 +573,6 @@ export const SAOPAULO_MAP: CityMapSpec = {
     },
   ],
   // Placeholder: MM Main sets the first UTC day after the v0.14.0 push
-  dailySince: '2026-12-31',
+  dailySince: '2026-12-03',
   cards: CARDS.map((c) => ({ ...c, i18n: SAOPAULO_CARD_I18N[c.id] })),
 };
