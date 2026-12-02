@@ -1169,6 +1169,101 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
       ],
     },
   },
+  pt: {
+    modalTitle: 'Manual do Metro Marble',
+    modalSubtitle: 'Jogo de tabuleiro estratégico 3D de metrô com geografia real',
+    closeLabel: 'Fechar',
+    tabs: {
+      basics: 'Básico',
+      economy: 'Economia',
+      options: 'Opções de regras',
+      controls: 'Controles e on-line',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. Fundação da sede e partida',
+          items: [
+            'No início da partida, cada operadora escolhe, em ordem inversa de jogada, 1 das {hqCount} estações candidatas a sede, a preço fixo ({hqPrice}).',
+            'Com o bônus por ordem de partida ativado (padrão no Clássico), quem joga depois começa com caixa extra: 2ª +{startBonus2}, 3ª +{startBonus3}, 4ª +{startBonus4}.',
+            'Cada operadora parte da sua sede e percorre a linha circular ({loops}) e os ramais internos conforme a soma de 2 dados.',
+          ],
+        },
+        {
+          title: '2. Baldeações e paradas',
+          items: [
+            'Tanto as {cells} estações de baldeação jogáveis quanto os pontinhos intermediários contam como 1 passo. Quem para em um pontinho segue até a próxima estação jogável.',
+            'Na regra padrão (baldeação obrigatória), a troca de linha nas estações de baldeação é feita no sentido horário (virando à direita).',
+          ],
+        },
+        {
+          title: '3. Dia do Repasse e vitória',
+          items: [
+            'A cada 5 vezes (ou no intervalo configurado), receba um repasse tarifário de {settlement} e tire uma carta de Notícia/Comunicado. Se ainda houver estações sem dono, você pode comprar 1 pela Oferta Pública.',
+            'A partida termina ao fim das rodadas ou quando resta só 1 operadora. Vence o maior patrimônio líquido (caixa + valor das estações + instalações).',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Tipos de estação e taxa de uso',
+          items: [
+            'Zonas de cor: ter todas as estações de uma zona de cor dobra a taxa de uso básica e libera as instalações Nv.1–4 até o complexo (Nv.5 ★).',
+            'Polos de integração ({hubCount}): a taxa de uso sobe muito com o número de polos em posse: {hubRents}.',
+            'Pontos turísticos ({landmarkCount}): a taxa de uso é a soma dos dados × {landmarkOne} (1 em posse) ou × {landmarkTwo} (ambos em posse).',
+          ],
+        },
+        {
+          title: 'Mercado dinâmico e leilões',
+          items: [
+            'Estações muito visitadas ganham multiplicadores de mercado maiores, e as tranquilas caem (Padrão ±20%, Dinâmico ±40%, Fixo 0%).',
+            'Recusar a compra de uma estação sem dono abre na hora um leilão entre todas as operadoras ativas.',
+          ],
+        },
+        {
+          title: 'Hipoteca, liquidação e falência',
+          items: [
+            'Sem caixa suficiente, venda instalações com reembolso de 50% ou hipoteque estações sem instalações por 50% do preço-base.',
+            'Estações hipotecadas não cobram taxa de uso, e a hipoteca pode ser quitada por 110% do seu valor. Quem não consegue cobrir a dívida vai à falência.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Opções de circulação e baldeação',
+          items: [
+            'Sentido da linha circular: horário (virando à direita) ou anti-horário (virando à esquerda).',
+            'Modo de baldeação: obrigatória (padrão), escolha (a linha de partida é escolhida antes de rolar os dados) ou aleatória (ramal sorteado de forma determinística).',
+          ],
+        },
+        {
+          title: 'Opções de construção e negociação',
+          items: [
+            'Regra e limite de construção: só com monopólio ou construção livre, mais um limite por vez (ilimitado ou 1–3 por vez).',
+            'Aquisição hostil: depois de pagar a taxa de uso em uma estação comum de uma operadora rival (abaixo do complexo Nv.5, sem hipoteca), compre-a por 2 × (preço de mercado + custo das instalações).',
+            'Negociação de estações: na sua vez, proponha trocas 1:1 combinando estações sem instalações e dinheiro (uma vez por rival a cada vez).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: 'Câmera 3D e atalhos',
+          items: [
+            'Mouse: arrastar com o botão esquerdo (girar) · roda (zoom) · arrastar com o botão direito (mover) · clicar em uma estação (detalhes e foco).',
+            'Toque: arrastar com 1 dedo (girar) · pinçar (zoom) · tocar em uma estação (abrir a ficha de detalhes).',
+            'Teclado: Espaço (rolar dados / encerrar vez) · M (mapa estratégico completo) · Esc (fechar a janela).',
+          ],
+        },
+        {
+          title: 'Assistir à IA e multijogador on-line',
+          items: [
+            'Mude P1 para [IA local] na configuração solo para assistir a uma partida entre 4 IAs.',
+            'Crie uma sala on-line para compartilhar um código de 6 caracteres ou um link de convite com amigos, ou convide agentes LLM externos com o prompt de convite para agente.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 /**

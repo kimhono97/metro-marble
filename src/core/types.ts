@@ -1,4 +1,4 @@
-export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'de' | 'hi' | 'es' | 'th' | 'fr' | 'ar';
+export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'de' | 'hi' | 'es' | 'th' | 'fr' | 'ar' | 'pt';
 
 export type LocalizedText<T = string> = Partial<Record<LocaleCode, T>>;
 

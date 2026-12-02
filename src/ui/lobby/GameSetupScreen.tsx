@@ -164,6 +164,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'سكك المدينة',
     aiPool: ['المترو المركزي', 'المترو السريع', 'النقل الحضري', 'سكك المدينة', 'الخط الدائري', 'مترو السماء'],
   },
+  pt: {
+    defaultHuman: 'Transporte Metropolitano',
+    defaultGuest: 'Ferrovia Urbana',
+    aiPool: ['Metrô Central', 'Metrô Expresso', 'Trânsito Urbano', 'Ferrovia Urbana', 'Linha Circular', 'Metrô Celeste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
