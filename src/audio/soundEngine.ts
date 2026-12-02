@@ -14,6 +14,7 @@ import { PARIS_THEME } from './tracks/parisActs';
 import { RIYADH_THEME } from './tracks/riyadhActs';
 import { CAIRO_THEME } from './tracks/cairoActs';
 import { CASABLANCA_THEME } from './tracks/casablancaActs';
+import { SYDNEY_THEME } from './tracks/sydneyActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -511,6 +512,9 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Casablanca: the Gnawa call in A minor pentatonic over the chorus, the guembri riff and the qraqeb
   // (the opening of the three-act score's Act A)
   casablanca: CASABLANCA_THEME,
+  // Sydney: the bush band jig in G major on the accordion over the banjo vamp, the double bass and
+  // the bodhran (the opening of the three-act score's Act A)
+  sydney: SYDNEY_THEME,
 
   default: {
     tempoMs: 185,

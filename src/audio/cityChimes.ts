@@ -157,6 +157,15 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 587.33, offset: 0.38, duration: 0.34, gain: 0.16 },
     { wave: 'triangle', freq: 220.0, endFreq: 219.0, offset: 0.14, duration: 0.56, gain: 0.05 },
   ],
+  // Sydney: a jig pickup in G major — D5, then B4 and G5 in the lilt of the bush band — after a
+  // lagerphone jingle, over a low B3
+  sydney: [
+    { wave: 'square', freq: 1975.53, offset: 0.0, duration: 0.03, gain: 0.025 },
+    { wave: 'triangle', freq: 587.33, offset: 0.06, duration: 0.14, gain: 0.14 },
+    { wave: 'triangle', freq: 493.88, offset: 0.2, duration: 0.08, gain: 0.13 },
+    { wave: 'sine', freq: 783.99, offset: 0.3, duration: 0.38, gain: 0.16 },
+    { wave: 'triangle', freq: 246.94, offset: 0.06, duration: 0.6, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
