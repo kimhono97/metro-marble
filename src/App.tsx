@@ -35,7 +35,7 @@ import { StationInspector } from './ui/hud/StationInspector';
 import { ValueChartModal } from './ui/hud/ValueChartModal';
 import { CenterFeedbackItem, CenterFeedbackOverlay } from './ui/hud/CenterFeedbackOverlay';
 import { AWARD_LABEL_KEY, GameOverModal } from './ui/hud/GameOverModal';
-import { MyStationsPanel } from './ui/hud/MyStationsPanel';
+import { MyStationsPanel, SeatPill } from './ui/hud/MyStationsPanel';
 import { TradeProposeModal, TradeResponseModal } from './ui/hud/TradeModal';
 import { AudioControlButton } from './ui/hud/AudioControlButton';
 import { GraphicsControlButton } from './ui/hud/GraphicsControlButton';
@@ -1276,10 +1276,26 @@ export function App() {
     [teardownAll, buildOnlineDeps]
   );
 
+  // Set below once the offering candidates are known; read by the arrow-key shortcut
+  const cycleOfferRef = useRef<((dir: 1 | -1) => boolean) | null>(null);
+
   // Keyboard shortcuts
   useEffect(() => {
     if (screen !== 'game') return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+        !showFullMap &&
+        !showChart &&
+        !showTradeModal &&
+        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)
+      ) {
+        // Settlement offering: step through the candidate stations (reading direction follows the locale)
+        const rtl = document.documentElement.dir === 'rtl';
+        const forward = (e.key === 'ArrowRight') !== rtl;
+        if (cycleOfferRef.current?.(forward ? 1 : -1)) e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape') {
         setShowFullMap(false);
         setShowChart(false);
@@ -1324,6 +1340,21 @@ export function App() {
     }
     return set;
   }, [legalActions, gameState?.phase]);
+
+  // Settlement offering candidates in board order (the loop line first, then the other lines)
+  const offerCandidateIds = useMemo(() => {
+    const ids = legalActions
+      .filter((a): a is Extract<PlayerAction, { type: 'PUBLIC_OFFERING_BUY' }> => a.type === 'PUBLIC_OFFERING_BUY')
+      .map((a) => a.stationId);
+    if (ids.length < 2 || !map) return ids;
+    const order = new Map<string, number>();
+    const loop = map.lines.find((l) => l.id === map.loopLineId);
+    const lines = loop ? [loop, ...map.lines.filter((l) => l !== loop)] : map.lines;
+    for (const line of lines) {
+      for (const id of line.stations) if (!order.has(id)) order.set(id, order.size);
+    }
+    return [...ids].sort((a, b) => (order.get(a) ?? Infinity) - (order.get(b) ?? Infinity));
+  }, [legalActions, map]);
 
   const localHumanIndices = useMemo(() => {
     if (sessionMode !== 'single' || !launchConfig) return [];
@@ -1507,6 +1538,28 @@ export function App() {
     },
     [map, isMobile]
   );
+
+  /** Select the previous / next offering candidate and fly the camera to it; false when there is none */
+  const cycleOfferCandidate = useCallback(
+    (dir: 1 | -1): boolean => {
+      if (!map || offerCandidateIds.length === 0) return false;
+      const cur = selectedStationId ? offerCandidateIds.indexOf(selectedStationId) : -1;
+      const n = offerCandidateIds.length;
+      const nextIdx = cur < 0 ? (dir === 1 ? 0 : n - 1) : (cur + dir + n) % n;
+      const id = offerCandidateIds[nextIdx];
+      // Unlike a board click, this keeps the mobile sheet closed so the board and dock stay visible
+      setSelectedStationId(id);
+      const st = map.stations[id];
+      if (st) {
+        setCameraMode('focus');
+        setManualFocus([st.x, st.z]);
+        setFocusTrigger((k) => k + 1);
+      }
+      return true;
+    },
+    [map, offerCandidateIds, selectedStationId]
+  );
+  cycleOfferRef.current = cycleOfferCandidate;
 
   const handleAction = useCallback(
     (action: PlayerAction) => {
@@ -2405,25 +2458,8 @@ export function App() {
           const decider = gameState.players[pendingDecision.view.deciderIndex];
           if (!decider) return null;
           return (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '3px 10px',
-                borderRadius: 999,
-                background: 'rgba(15, 23, 42, 0.92)',
-                border: `1.5px solid ${decider.color}`,
-                color: decider.color,
-                fontSize: 12,
-                fontWeight: 700,
-                marginBottom: 4,
-              }}
-            >
-              <span>●</span>
-              <span>
-                P{decider.index + 1}. {decider.name}
-              </span>
+            <div className="dock-seat-row">
+              <SeatPill index={decider.index} name={decider.name} color={decider.color} />
             </div>
           );
         })()}
@@ -2505,6 +2541,38 @@ export function App() {
                 ) : (
                   <span><UiIcon name="publicOffering" />{t('dock.publicOfferingSelect')}</span>
                 )}
+                {offerCandidateIds.length > 0 && (() => {
+                  const idx = selectedStationId ? offerCandidateIds.indexOf(selectedStationId) : -1;
+                  return (
+                    <div className="offer-nav">
+                      <button
+                        type="button"
+                        className="btn offer-nav-btn"
+                        aria-label={t('dock.offerPrev')}
+                        title={t('dock.offerPrev')}
+                        onClick={() => cycleOfferCandidate(-1)}
+                      >
+                        <UiIcon name="prev" pos="solo" />
+                      </button>
+                      <span className="offer-nav-count">
+                        {t('dock.offerCount', {
+                          index: idx >= 0 ? idx + 1 : '–',
+                          total: offerCandidateIds.length,
+                        })}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn offer-nav-btn"
+                        aria-label={t('dock.offerNext')}
+                        title={t('dock.offerNext')}
+                        onClick={() => cycleOfferCandidate(1)}
+                      >
+                        <UiIcon name="next" pos="solo" />
+                      </button>
+                      {!isMobile && <kbd className="kbd-hint">← →</kbd>}
+                    </div>
+                  );
+                })()}
                 <div className="dock-buttons">
                   {selectedPubBuy && (
                     <button

@@ -1890,6 +1890,12 @@ body,
   text-overflow: ellipsis;
 }
 
+.status-banner > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .dice-pill {
   background: #1e293b;
   border: 1px solid #475569;
@@ -1991,6 +1997,13 @@ body,
   gap: 10px;
   z-index: 15;
   pointer-events: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.right-hud > .minimap-card,
+.right-hud > .panel-card:not(.log-panel) {
+  flex-shrink: 0;
 }
 
 .right-hud > * {
@@ -2378,6 +2391,72 @@ body,
   background: #ec4899;
 }
 
+/* Same-zone stations in the station inspector, each with its owner's colour */
+.zone-members {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--zone-color, #38bdf8) 12%, rgba(15, 23, 42, 0.75));
+  border: 1px solid color-mix(in srgb, var(--zone-color, #38bdf8) 55%, transparent);
+}
+
+.zone-members-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.zone-member-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.zone-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #f1f5f9;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zone-member:hover {
+  background: #334155;
+}
+
+.zone-member.current {
+  border-color: var(--zone-color, #38bdf8);
+  box-shadow: inset 0 0 0 1px var(--zone-color, #38bdf8);
+}
+
+.zone-member-owner {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.zone-member-owner.none {
+  background: transparent;
+  border: 1.5px dashed #64748b;
+}
+
+.zone-member-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .line-badges {
   display: flex;
   flex-wrap: wrap;
@@ -2408,17 +2487,28 @@ body,
 
 .rent-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin-top: 8px;
 }
 
+.rent-strip.hub {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .rent-cell {
+  min-width: 0;
   background: #1e293b;
   border-radius: 6px;
-  padding: 4px 2px;
+  padding: 4px 3px;
   text-align: center;
   font-size: 12px;
+}
+
+.rent-cell b {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
 .rent-cell.active {
@@ -2512,6 +2602,35 @@ body,
   padding: 13px 26px;
   font-size: 17px;
   border-radius: 12px;
+}
+
+/* Settlement offering: step through the candidate stations */
+.offer-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-dock .offer-nav-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.offer-nav-count {
+  min-width: 4.5em;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fdba74;
+  font-variant-numeric: tabular-nums;
+}
+
+.offer-nav .kbd-hint {
+  margin-inline-start: 0;
 }
 
 /* Buy-or-auction dock: station name + one line of zone / rent context */
@@ -2831,9 +2950,94 @@ html:lang(ko) .keep-words {
 
 .my-stations-head {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.my-stations-head .seat-pill {
+  align-self: flex-start;
+}
+
+.my-stations-title-row {
+  display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  min-width: 0;
+}
+
+.my-stations-title-row .panel-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-stations-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.mini-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mini-tag.builds {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+/* Hot-seat seat badge (holdings header and action dock) */
+.seat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid var(--seat-color, #94a3b8);
+  color: var(--seat-color, #e2e8f0);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.seat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--seat-color, #94a3b8);
+  flex-shrink: 0;
+}
+
+.seat-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-seat-row {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  margin-bottom: 6px;
 }
 
 .mini-tag.build {
@@ -3674,7 +3878,8 @@ html:lang(ko) .keep-words {
     font-size: 13px;
   }
 
-  .station-chip {
+  .station-chip,
+  .zone-member {
     min-height: 38px;
     padding: 6px 10px;
     font-size: 13px;

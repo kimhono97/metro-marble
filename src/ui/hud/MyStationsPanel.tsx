@@ -3,6 +3,25 @@ import { CityMapSpec, GameState, PlayerAction } from '../../core';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 
+/** Seat badge for hot-seat play ("P2. Name" in the seat colour); long names end in an ellipsis */
+export const SeatPill: React.FC<{ index: number; name: string; color: string; className?: string }> = ({
+  index,
+  name,
+  color,
+  className,
+}) => (
+  <span
+    className={`seat-pill ${className ?? ''}`}
+    style={{ '--seat-color': color } as React.CSSProperties}
+    title={`P${index + 1}. ${name}`}
+  >
+    <span className="seat-dot" aria-hidden="true" />
+    <span className="seat-name">
+      P{index + 1}. {name}
+    </span>
+  </span>
+);
+
 interface MyStationsPanelProps {
   map: CityMapSpec;
   state: GameState;
@@ -74,27 +93,18 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
     <div className="panel-card my-stations-card">
       {!hideHeader && (
         <div className="my-stations-head">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
-            {showOwnerBadge && (
-              <span
-                className="mini-tag"
-                style={{
-                  background: 'rgba(15, 23, 42, 0.85)',
-                  border: `1px solid ${me.color}`,
-                  color: me.color,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ● P{me.index + 1}. {me.name}
-              </span>
-            )}
-            <span className="panel-title">{t('hud.myStations', { count: owned.length })}</span>
-          </div>
-          <div style={{ display: 'flex', gap: 5, alignItems: 'center' }}>
+          {/* Hot-seat: whose holdings these are gets its own row so long names never squeeze the title */}
+          {showOwnerBadge && <SeatPill index={me.index} name={me.name} color={me.color} />}
+          <div className="my-stations-title-row">
+            <span className="panel-title">
+              {showOwnerBadge
+                ? t('hud.seatStations', { count: owned.length })
+                : t('hud.myStations', { count: owned.length })}
+            </span>
+            <div className="my-stations-tags">
             {state.rules.maxBuildsPerTurn > 0 && state.activePlayerIndex === myPlayerIndex && (
               <span
-                className="mini-tag"
-                style={{ background: 'rgba(56, 189, 248, 0.16)', color: '#7dd3fc' }}
+                className="mini-tag builds"
                 title={t('hud.buildsLeftHelp', { max: state.rules.maxBuildsPerTurn })}
               >
                 {t('hud.buildsLeft', {
@@ -108,6 +118,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
                 {t('hud.buildable', { count: buildableSet.size })}
               </span>
             )}
+            </div>
           </div>
         </div>
       )}

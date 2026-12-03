@@ -628,6 +628,9 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     return m;
   }, [map.zones]);
 
+  const selectedDeed = selectedStationId ? map.stations[selectedStationId]?.deed : undefined;
+  const selectedZoneId = selectedDeed?.kind === 'street' && selectedDeed.groupId ? selectedDeed.groupId : null;
+
   const { t, locale, stationName, money } = useI18n();
   const cellStations = useMemo(
     () => Object.values(map.stations).filter((s) => s.isCell),
@@ -810,6 +813,12 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
         const isSelected = selectedStationId === st.id;
         const isHighlighted = highlightStationIds.has(st.id);
+        // Same-zone stations of the selected station get a ring in the zone colour
+        const inSelectedZone =
+          !isSelected &&
+          selectedZoneId !== null &&
+          deed.kind === 'street' &&
+          deed.groupId === selectedZoneId;
         const price = getCurrentPrice(state, map, st.id);
         const factor = getMarketFactor(state, st.id);
         const trend: 'up' | 'down' | null = factor >= 1.05 ? 'up' : factor <= 0.95 ? 'down' : null;
@@ -857,6 +866,12 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 />
               </mesh>
             )}
+            {!isHighlighted && inSelectedZone && (
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+                <ringGeometry args={[0.94, 1.1, 24]} />
+                <meshBasicMaterial color={zoneColor} transparent opacity={0.85} />
+              </mesh>
+            )}
 
             {owner && cell && cell.level > 0 && (
               <StationBuildings
@@ -882,7 +897,10 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                     ? 'rgba(14, 116, 144, 0.96)'
                     : 'rgba(15, 23, 42, 0.9)',
                   color: '#f8fafc',
-                  border: `1.5px solid ${owner ? owner.color : zoneColor}`,
+                  // Top edge always carries the zone colour, so owned stations still show their zone
+                  borderStyle: 'solid',
+                  borderWidth: '3.5px 1.5px 1.5px',
+                  borderColor: `${zoneColor} ${owner ? owner.color : zoneColor} ${owner ? owner.color : zoneColor}`,
                   borderRadius: '6px',
                   padding: '2px 7px',
                   fontSize: '11px',

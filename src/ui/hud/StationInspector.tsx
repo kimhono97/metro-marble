@@ -29,7 +29,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
   onAction,
   onFocusStation,
 }) => {
-  const { t, stationNameWithNative, zoneName, lineName, money } = useI18n();
+  const { t, stationName, stationNameWithNative, zoneName, lineName, money } = useI18n();
 
   if (!stationId) {
     return (
@@ -73,6 +73,13 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
 
   const primaryColor = lines[0]?.color ?? zone?.color ?? '#38bdf8';
 
+  // Every station of this zone, cheapest first, with who owns it
+  const zoneMembers = zone
+    ? Object.values(map.stations)
+        .filter((s) => s.deed?.kind === 'street' && s.deed.groupId === zone.id && state.cells[s.id])
+        .sort((a, b) => (a.deed?.price ?? 0) - (b.deed?.price ?? 0))
+    : [];
+
   return (
     <div className="panel-card">
       <div
@@ -96,6 +103,37 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
         {' · '}
         {t('inspector.marketPct', { pct: Math.round(factor * 100) })}
       </div>
+
+      {zone && zoneMembers.length > 1 && (
+        <div className="zone-members" style={{ '--zone-color': zone.color } as React.CSSProperties}>
+          <span className="zone-members-label">{t('inspector.sameZone')}</span>
+          <div className="zone-member-list">
+            {zoneMembers.map((s) => {
+              const memberCell = state.cells[s.id];
+              const memberOwner =
+                memberCell && memberCell.ownerIndex !== null ? state.players[memberCell.ownerIndex] : null;
+              const label = stationName(map, s.id);
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`zone-member ${s.id === stationId ? 'current' : ''}`}
+                  onClick={() => onFocusStation(s.id)}
+                  title={`${label} · ${memberOwner ? memberOwner.name : t('inspector.unowned')}`}
+                  aria-current={s.id === stationId ? 'true' : undefined}
+                >
+                  <span
+                    className={`zone-member-owner ${memberOwner ? '' : 'none'}`}
+                    style={memberOwner ? { background: memberOwner.color } : undefined}
+                    aria-hidden="true"
+                  />
+                  <span className="zone-member-name">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="line-badges">
         {lines.map((l) => (
@@ -133,7 +171,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
       </div>
 
       {deed.kind === 'street' && (
-        <div className="rent-strip">
+        <div className="rent-strip street">
           {streetLabels.map((label, i) => (
             <div key={i} className={`rent-cell ${cell.level === i ? 'active' : ''}`}>
               <span>{label}</span>
@@ -144,7 +182,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
       )}
 
       {deed.kind === 'hub' && (
-        <div className="rent-strip">
+        <div className="rent-strip hub">
           {[1, 2, 3, 4].map((cnt, i) => (
             <div key={cnt} className="rent-cell">
               <span>{t('inspector.hubCount', { count: cnt })}</span>
