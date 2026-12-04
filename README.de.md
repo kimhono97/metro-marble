@@ -2,43 +2,53 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | **Deutsch** | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md)
 
-Ein **3D-U-Bahn-Brettspiel auf realer Stadtgeografie**, entwickelt mit **TypeScript, React, Three.js (React Three Fiber) und Ably Realtime** und als installierbare PWA bereitgestellt.
+Ein kostenloses, nicht-kommerzielles **3D-U-Bahn-Brettspiel auf realer Geografie**, direkt im Browser spielbar — würfeln, echte Ring- und Umsteigelinien in **18 Städten auf 6 Kontinenten** befahren, Stationen kaufen und das eigene Netz ausbauen — ohne Installation, ohne Anmeldung und ohne Werbung.
 
-🌐 **Live-Demo**: https://metro-marble.vercel.app/
+Entwickelt mit **TypeScript, React, Three.js (React Three Fiber) und Ably Realtime**, bereitgestellt als installierbare PWA.
+
+- 🌐 **Live-Demo**: https://metro-marble.vercel.app/
+- 🎬 **Trailer (28 s)**: [English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4) ([Release v0.14.2](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2))
 
 ---
 
 ## ✨ Hauptfunktionen
 
-- **3D-U-Bahn-Spielbretter auf realer Geografie (Seoul · Tokio · Peking · Moskau · Singapur · London · Berlin · Delhi · Madrid · New York · Mexiko-Stadt · Bangkok · Paris · Riad · Kairo · Casablanca · São Paulo · Sydney)**:
-  - **Seoul**: Ringlinie 2 + 12 innere Linien (**13 Linien · 46 spielbare Umsteigebahnhöfe · 12 Farbzonen · 32 Karten**) mit Han-Fluss und Saetgang.
-  - **Tokio**: JR-Yamanote-Ringlinie + 15 Linien von Tokyo Metro, Toei, Chuo-Sobu, Yurikamome und Rinkai (**16 Linien · 56 spielbare Umsteigebahnhöfe · 152 Halte insgesamt · 15 Farbzonen · 32 Karten**) mit Sumida-Fluss, Bucht von Tokio und 5 aufgeschütteten Inseln (Odaiba, Ariake, Toyosu, Tsukishima, Tennozu Isle).
-  - **Peking**: Doppelring aus Linie 10 (außen) und Linie 2 (innen) + 10 Radial- und Querlinien (**12 Linien · 50 spielbare Umsteigebahnhöfe · 133 Halte insgesamt · 14 Farbzonen · 32 Karten**) mit Tonghui-Fluss sowie den Seen Beihai und Zhongnanhai.
-  - **Moskau**: Doppelring aus MZK (Linie 14, außen) und Kolzewaja (Linie 5, innen) + 9 Radiallinien (**11 Linien · 49 spielbare Umsteigebahnhöfe · 85 Halte insgesamt · 14 Farbzonen · 32 Karten**) mit Moskwa und Jausa.
-  - **Singapur**: Ringlinie Circle Line (2026 geschlossen) mit Zweig nach Dhoby Ghaut + North–South, East–West, North East, Downtown und Thomson–East Coast Line (**6 Linien · 42 spielbare Stationen · 100 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit Singapore River und Kallang River, Marina Bay, der Straße von Singapur, Sentosa und Pulau Brani.
-  - **London**: Ringlinie Circle line + Central, Bakerloo, Victoria, Northern (beide Zweige), Piccadilly, Jubilee, Elizabeth, Waterloo & City, District, DLR und Hammersmith & City line (**12 Linien · 44 spielbare Stationen · 97 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit Themse und Regent's Canal.
-  - **Berlin**: S-Bahn-Ringbahn + U1–U9, Stadtbahn, Nord-Süd-Tunnel der S1/S2 und S15 (eröffnet 2026) (**14 Linien · 47 spielbare Stationen · 123 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit Spree, Landwehrkanal und Berlin-Spandauer Schifffahrtskanal.
-  - **Delhi**: Ring der Pinken Linie (2026 geschlossen) + Gelbe, Blaue (mit Zweig nach Vaishali), Rote, Violette und Grüne Linie (mit Zweig nach Kirti Nagar) sowie Airport Express (**7 Linien · 46 spielbare Stationen · 96 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit der Yamuna.
-  - **Madrid**: Ringlinie Línea 6 Circular + Linien 1, 2, 3, 4, 5, 7, 9, 10 und der Ramal Ópera–Príncipe Pío (**10 Linien · 42 spielbare Stationen · 73 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit dem Manzanares.
-  - **New York**: Außenring aus den Linien 7, G und A/C (jede in ihrer Linienfarbe gezeichnet) + Stammstrecken Lexington, Broadway, 6th Av, 7th Av, L und J/Z sowie die East-River-Fähre (**8 Linien · 44 spielbare Stationen · 59 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit dem East River und dem Newtown Creek.
-  - **Mexiko-Stadt**: Außenring aus den Metro-Linien 7, 6, 5 und 9 (verknüpft in Tacubaya, El Rosario, Instituto del Petróleo und Pantitlán; jede in ihrer Linienfarbe gezeichnet) + Linien 1, 2, 3, 4, 8 und B (**7 Linien · 45 spielbare Stationen · 81 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit den Chapultepec-Seen (Lago de Chapultepec, Lago Mayor).
-  - **Bangkok**: Ring der MRT Blauen Linie (der Abschnitt Tha Phra–Bang Wa als eigene Linie) + BTS Sukhumvit- und Silom-Linie, Airport Rail Link und Chao-Phraya-Expressboot (**6 Linien · 45 spielbare Stationen · 62 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit dem Chao Phraya.
-  - **Paris**: Ring aus den Métro-Linien 2 und 6 (verknüpft in Charles de Gaulle–Étoile und Nation; jede in ihrer Linienfarbe gezeichnet) + Linien 1, 3, 4, 5, 10 und 14 (**7 Linien · 46 spielbare Stationen · 106 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit der Seine, der Île de la Cité, der Île Saint-Louis und der Île aux Cygnes.
-  - **Riad**: Ring aus den Linien Blau, Orange und Violett der Metro Riad (verknüpft in KAFD, Qasr Al Hokm und An Naseem; jede in ihrer Linienfarbe gezeichnet) + Rote und Grüne Linie im Inneren (**3 Linien · 42 spielbare Stationen · 51 Halte insgesamt · 12 Farbzonen · 32 Karten**).
-  - **Kairo**: zwei Ringe, verbunden durch die Metro-Linie 3 – der Ostring aus Linie 3 (Stadion Kairo → Heliopolis → Adly Mansour), der Stadtbahn (LRT; → Badr → Kunst- und Kulturstadt in der Neuen Verwaltungshauptstadt) und der Ostnil-Einschienenbahn (→ Neu-Kairo → Nasr City → Stadion Kairo) sowie der Nilring aus den Linien 3, 1 und 2 (beide in den Linienfarben gezeichnet) + Linie 3 zwischen den Ringen (Nasser → Attaba → Abbassia → Stadion Kairo) und die Ringstraßen-BRT quer durch den Ostring (Adly Mansour → One Ninety) (**4 Linien · 47 spielbare Stationen · 64 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit dem Nil und den Inseln Gezira und Roda.
-  - **Casablanca**: Ring aus den Straßenbahnlinien T1, T2 und T4 der Casa Tramway (verknüpft in Okba Ibn Nafii / Moulay Rachid, Abdelmoumen / Anoual und Derb Milan / Hay Tissir; jede in ihrer Linienfarbe gezeichnet) + T3, T4 und T2 quer durch das Innere, T3 mit einem Bogen nach Süden durch Sbata (**4 Linien · 42 spielbare Stationen · 57 Halte insgesamt · 12 Farbzonen · 32 Karten**) mit der Atlantikküste und dem Hafen. Jeder Straßenbahn-Umstieg ist ein Paar unterschiedlich benannter Haltestellen, zu einem Feld zusammengefasst.
-  - **São Paulo**: Ring aus Linha 4-Amarela, Linha 9-Esmeralda, Linha 5-Lilás und Linha 1-Azul (verknüpft in Luz, Pinheiros, Santo Amaro und Santa Cruz; jede in ihrer Linienfarbe gezeichnet) + Linha 2-Verde, Linha 3-Vermelha, Linha 10-Turquesa und die Einschienenbahn Linha 17-Ouro im Inneren (**8 Linien · 41 spielbare Stationen · 52 Halte insgesamt · 11 Farbzonen · 32 Karten**) mit dem Rio Pinheiros und dem Rio Tamanduateí. Die Stationsnamen sind die Grundnamen des offiziellen Netzplans; Namenszusätze aus Namensrechten sind weggelassen.
-  - **Sydney**: Ring aus Metro M1, T9 Northern, T3 Liverpool und T6 Bankstown (verknüpft in Bankstown, Epping, Strathfield und Lidcombe; jede in ihrer Linienfarbe gezeichnet) + T2 Inner West, die Stadtbahn L1 um Pyrmont, T1 North Shore über die Harbour Bridge und die Fähre F3 auf dem Parramatta River (**5 Linien · 48 spielbare Stationen · 82 Halte insgesamt · 13 Farbzonen · 32 Karten**) mit Port Jackson, Middle Harbour und Cockatoo Island. Barangaroo und Wynyard teilen sich ein Feld, an dem T1 und die Fähre auf den Ring treffen.
-- **Interaktiver 3D-Städteglobus**: Kartenauswahl auf einem 3D-Globus aus Natural-Earth-110m-Daten mit automatischer Auswahl der nächstgelegenen Stadt per GPS und Roadmap für weitere Städte (Taipeh und weitere folgen).
-- **Umfangreiche Regel-Presets & eigene Optionen**:
-  - Presets: **Klassisch**, **Schnell** und **Hyper**
-  - Anpassbare Regeln: Ringrichtung (`Uhrzeigersinn` / `Gegenläufig`), Umstiegsmodus (`Pflicht` / `Wahl` / `Zufall`), Marktschwankung (`0%` / `±20%` / `±40%`), Startkapital, Bauregel (`Nur Monopol` / `Freier Bau`) & Baulimit pro Zug, Abrechnungsintervall, **Feindliche Übernahme** und **1:1-Stationstausch-Verhandlungen**.
-- **Lokales Hot-Seat-Spiel für 1–4 Personen, regelbewusste KI (4 Stufen) & Zuschauen bei 4 KIs**: Mensch oder KI für alle 4 Plätze umschaltbar, um reihum an einem Gerät zu spielen; KI-Gegner der Stufen `Anfänger` / `Leicht` / `Normal` / `Schwer` herausfordern oder einer Partie mit 4 KIs zuschauen.
-- **Online-Mehrspieler & Unterstützung externer LLM-Agenten**: Räume mit 6-stelligem Code über Ably Realtime erstellen (Menschen, lokale KIs und externe LLM-Agenten gemeinsam, siehe [public/agent-help.md](./public/agent-help.md)).
-- **Tagesaufgabe**: Eine gemeinsame Partie pro UTC-Tag – wechselnde Stadt, Regeln auf Basis von „Schnell“, fester Seed und feste KI-Besetzung – mit Bestwert auf dem Gerät, Serie und kopierbarem Ergebnis samt Link, damit Freunde dieselbe Partie spielen können.
-- **Deterministische 3D-Replays (`metro-marble-replay/v1`)**: Replays mit Seed-basiertem PRNG, variabler Wiedergabegeschwindigkeit (`0.5×`–`4×`), Zeitleiste, Export/Teilen sowie Gesamtwert- und OHLC-Kerzencharts in Tabs.
-- **i18n in 13 Sprachen**: Vollständige Unterstützung für **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** – Benutzeroberfläche, 3D-Stationsbeschriftungen, Karten, stadtbezogene Betreibernamen und Spielanleitung; auf Arabisch ist die Oberfläche gespiegelt und läuft von rechts nach links.
-- **Hybride Web-Audio-Engine**: Stadtmusik in drei Akten (traditionell → modern → Finale), die dem Spielverlauf folgt, oder wahlweise ein festes traditionelles oder modernes Stück; eigene Aufnahmen echter Instrumente lassen sich einbinden, prozedurale Soundeffekte für Lobby und Spiel klingen ohne Verzögerung.
+- **18 3D-U-Bahn-Spielbretter auf realer Geografie auf 6 Kontinenten**: Echte Koordinaten, Ringlinien, Zweige, Umsteigeknoten, Gewässer & Inseln, 3D-Miniatur-Wahrzeichen sowie dynamische Drei-Akte-Beleuchtung (**Tag → Abenddämmerung → Nacht**).
+- **Interaktiver 3D-Städteglobus**: Kartenauswahl auf einem 3D-Globus aus Natural-Earth-110m-Daten mit berechtigungsfreier Standardstadt-Auswahl nach Zeitzone & Sprache und Roadmap für weitere Städte (Taipeh und weitere folgen).
+- **Drei-Akte-Stadtmusik & Einfahrts-Jingles**: Hybride Web-Audio-Engine mit stadtspezifischen Drei-Akte-Kompositionen (traditionell → modern → Finale), Stations-Einfahrts-Jingles, Unterstützung für eigene Aufnahmen echter Instrumente und latenzfreien prozeduralen Soundeffekten.
+- **Umfangreiche Regel-Presets & eigene Optionen**: **Klassisch**, **Schnell** und **Hyper** sowie anpassbare Ringrichtung (`Uhrzeigersinn` / `Gegenläufig`), Umstiegsmodus (`Pflicht` / `Wahl` / `Zufall`), Marktschwankung (`0%` / `±20%` / `±40%`), Startkapital, Bauregel (`Nur Monopol` / `Freier Bau`) & Baulimit pro Zug, Abrechnungsintervall, **Feindliche Übernahme** und **1:1-Stationstausch-Verhandlungen**.
+- **Lokales Hot-Seat-Spiel (1–4P), Online-Mehrspieler & externe LLM-Agenten**: Menschen, regelbewusste lokale KI in 4 Stufen (`Anfänger` / `Leicht` / `Normal` / `Schwer`, plus 4-KI-Zuschauermodus), Online-Räume mit 6-stelligem Code über Ably Realtime und externe LLM-Agenten via [public/agent-help.md](./public/agent-help.md) frei kombinierbar.
+- **Tagesaufgabe**: Eine gemeinsame Partie pro UTC-Tag — wechselnde Stadt, Regeln auf Basis von „Schnell“, fester Seed und feste KI-Besetzung — mit Bestwert auf dem Gerät, Serie und kopierbarem Link zum Teilen.
+- **Deterministische 3D-Replays (`metro-marble-replay/v1`)**: Seed-basierte PRNG-Replays mit `0.5×`–`4×` Geschwindigkeit, Zeitleiste, Sprung zu Highlight-Zügen, Export/Teilen sowie Gesamtwert- und OHLC-Kerzencharts in Tabs.
+- **i18n in 13 Sprachen**: Vollständige Unterstützung für **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** für Oberfläche, 3D-Stationsbeschriftungen, Karten, stadtbezogene Betreibernamen und Spielanleitung, inklusive gespiegelter RTL-Oberfläche auf Arabisch.
+
+<details>
+<summary><strong>🗺️ Alle 18 Städte auf einen Blick (zum Aufklappen klicken)</strong></summary>
+
+| Stadt | Ring & Kernlinien | Umfang (Linien · Spielbar) | Gewässer & Geografie |
+|---|---|---|---|
+| **Seoul** | Ringlinie 2 + 12 innere Linien | 13 Linien · 46 Stationen | Han-Fluss · Saetgang |
+| **Tokio** | JR Yamanote + Metro, Toei, Yurikamome, Rinkai | 16 Linien · 56 *(152 Halte)* | Sumida-Fluss · Bucht von Tokio · 5 Inseln |
+| **Peking** | Doppelring Linie 10 (außen) & 2 (innen) + 10 Linien | 12 Linien · 50 *(133 Halte)* | Tonghui-Fluss · Beihai & Zhongnanhai |
+| **Moskau** | Doppelring MZK (außen) & Kolzewaja (innen) + 9 Linien | 11 Linien · 49 *(85 Halte)* | Moskwa & Jausa |
+| **Singapur** | Circle Line (2026) + NSL, EWL, NEL, DTL, TEL | 6 Linien · 42 *(100 Halte)* | Singapore/Kallang River · Marina Bay · Sentosa |
+| **London** | Circle line + 11 Linien (Central, Elizabeth, DLR u. a.) | 12 Linien · 44 *(97 Halte)* | Themse · Regent's Canal |
+| **Berlin** | S-Bahn-Ringbahn + U1–U9, Stadtbahn, S15 (2026) | 14 Linien · 47 *(123 Halte)* | Spree · Landwehr- & Spandauer Kanal |
+| **Delhi** | Ring der Pinken Linie (2026) + Gelb, Blau, Rot, Airport Exp. | 7 Linien · 46 *(96 Halte)* | Yamuna |
+| **Madrid** | Línea 6 Circular + Linien 1–5, 7, 9, 10 & Ramal | 10 Linien · 42 *(73 Halte)* | Manzanares |
+| **New York** | Verknüpfter Ring 7 / G / A·C + Manhattan-Stammstrecken & Fähre | 8 Linien · 44 *(59 Halte)* | East River · Newtown Creek |
+| **Mexiko-Stadt** | Verknüpfter Ring Linien 7·6·5·9 + Linien 1, 2, 3, 4, 8, B | 7 Linien · 45 *(81 Halte)* | Chapultepec-Seen |
+| **Bangkok** | MRT Blaue Linie (Ring) + BTS Sukhumvit/Silom, ARL & Boot | 6 Linien · 45 *(62 Halte)* | Chao Phraya |
+| **Paris** | Verknüpfter Ring Métro 2·6 + Linien 1, 3, 4, 5, 10, 14 | 7 Linien · 46 *(106 Halte)* | Seine · Île de la Cité / Saint-Louis / Cygnes |
+| **Riad** | Verknüpfter Ring Blau·Orange·Violett + Rot & Grün | 3 Linien · 42 *(51 Halte)* | — |
+| **Kairo** | Ostring (L. 3 + LRT + Monorail) & Nilring + BRT | 4 Linien · 47 *(64 Halte)* | Nil · Inseln Gezira & Roda |
+| **Casablanca** | Verknüpfter Ring Casa Tramway T1·T2·T4 + T2, T3, T4 | 4 Linien · 42 *(57 Halte)* | Atlantikküste & Hafen |
+| **São Paulo** | Verknüpfter Ring Linhas 4·9·5·1 + Linhas 2, 3, 10 & 17 | 8 Linien · 41 *(52 Halte)* | Rio Pinheiros & Rio Tamanduateí |
+| **Sydney** | Verknüpfter Ring M1·T9·T3·T6 + T1, T2, L1 & Fähre F3 | 5 Linien · 48 *(82 Halte)* | Port Jackson · Middle Harbour · Cockatoo Island |
+
+*Jede Stadt umfasst 11–15 Farbzonen und 32 Ereigniskarten; Zahlen in Klammern schließen ausgelassene Zwischenhalte (Punkte) ein.*
+
+</details>
 
 ---
 
@@ -87,10 +97,20 @@ npm run bridge    # Local HTTP Agent Bridge (:5174) for external agent testing
 
 ## 🗺️ Daten & Quellen
 
-- **Flussläufe in Moskau** (Moskwa, Jausa), **Gewässer in London** (Themse, Regent's Canal), **Gewässer in Berlin** (Spree, Landwehrkanal, Berlin-Spandauer Schifffahrtskanal), **Flusslauf in Delhi** (Yamuna), **Flusslauf in Madrid** (Manzanares), **Gewässer in New York** (East River, Newtown Creek), **Seen in Mexiko-Stadt** (Lago de Chapultepec, Lago Mayor), **Flusslauf in Bangkok** (Chao Phraya samt Anlegern des Expressboots), **Flusslauf in Paris** (Seine mit Île de la Cité, Île Saint-Louis und Île aux Cygnes), **Stationslagen in Riad** (Linienrelationen der Metro Riad, abgeglichen mit [Wikidata](https://www.wikidata.org/), CC0), **Flusslauf und Stationslagen in Kairo** (Nil mit den Inseln Gezira und Roda sowie die Stationsknoten, abgeglichen mit Wikidata), **Küste und Straßenbahnhalte in Casablanca** (Atlantikküste mit dem Hafen sowie die Haltepositionen aus den Linienrelationen der Casa Tramway), **Flussläufe und Stationslagen in São Paulo** (Mittellinien von Rio Pinheiros und Rio Tamanduateí sowie die Halteknoten der Linhas 9, 10 und 17; Lagen der Metrô-Stationen abgeglichen mit Wikidata, CC0), **Hafen und Stationen in Sydney** (Port Jackson und Middle Harbour mit Cockatoo Island sowie die Stationspositionen aus den Linienrelationen von Zügen, Metro, Stadtbahn und Fähren), **Gewässergeometrie in Singapur** (Singapore River und Kallang River, Marina Reservoir, südliche Küstenlinie, Sentosa und Pulau Brani) und die **Uferlinie des Hafens von Tokio** (Kanäle, Tsukishima bis Wakasu, Zentraler Wellenbrecher; an die Lage der Stationen angepasst) basieren auf Daten von [OpenStreetMap](https://www.openstreetmap.org/copyright) – © OpenStreetMap contributors, verfügbar unter der [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Das Spiel zeigt diese Quellenangabe unter der Gesamtkarte und in der Spielanleitung, sobald eine dieser Karten verwendet wird.
-- **Landmassen des Globus** stammen von [Natural Earth](https://www.naturalearthdata.com/) (gemeinfrei) über das Paket `world-atlas` (ISC).
-- **Schriften**: Noto-Sans-Familie (SIL Open Font License), geladen über Google Fonts.
-- Stationsnamen, Liniennamen und Linienfarben verweisen nur zur Orientierung auf die realen Netze. Metro Marble ist ein unabhängiges Projekt und steht in keiner Verbindung zu einem Verkehrsbetreiber, noch wird es von einem solchen unterstützt; die Betreibernamen der Spielenden sind frei erfunden.
+| Daten | Quelle | Lizenz |
+|---|---|---|
+| Gewässer, Küstenlinien & Stationsknoten | [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors) · [Wikidata](https://www.wikidata.org/) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) · CC0 |
+| Landmassen des 3D-Globus | [Natural Earth](https://www.naturalearthdata.com/) (`world-atlas`) | Gemeinfrei · ISC |
+| Schriften | Noto-Sans-Familie (Google Fonts) | SIL Open Font License |
+
+<details>
+<summary>OpenStreetMap- & Wikidata-Quellenangaben nach Stadt</summary>
+
+Flussläufe in Moskau (Moskwa, Jausa), Gewässer in London (Themse, Regent's Canal), Gewässer in Berlin (Spree, Landwehrkanal, Berlin-Spandauer Schifffahrtskanal), Flusslauf in Delhi (Yamuna), Flusslauf in Madrid (Manzanares), Gewässer in New York (East River, Newtown Creek), Seen in Mexiko-Stadt (Lago de Chapultepec, Lago Mayor), Flusslauf in Bangkok (Chao Phraya samt Anlegern des Expressboots), Flusslauf in Paris (Seine mit Île de la Cité, Île Saint-Louis und Île aux Cygnes), Stationslagen in Riad (Linienrelationen der Metro Riad, abgeglichen mit Wikidata), Flusslauf und Stationslagen in Kairo (Nil mit den Inseln Gezira und Roda sowie die Stationsknoten, abgeglichen mit Wikidata), Küste und Straßenbahnhalte in Casablanca (Atlantikküste mit dem Hafen sowie die Haltepositionen aus den Linienrelationen der Casa Tramway), Flussläufe und Stationslagen in São Paulo (Mittellinien von Rio Pinheiros und Rio Tamanduateí sowie die Halteknoten der Linhas 9, 10 und 17; Lagen der Metrô-Stationen abgeglichen mit Wikidata), Hafen und Stationen in Sydney (Port Jackson und Middle Harbour mit Cockatoo Island sowie die Stationspositionen aus den Linienrelationen von Zügen, Metro, Stadtbahn und Fähren), Gewässergeometrie in Singapur (Singapore River und Kallang River, Marina Reservoir, südliche Küstenlinie, Sentosa und Pulau Brani) und die Uferlinie des Hafens von Tokio (Kanäle, Tsukishima bis Wakasu, Zentraler Wellenbrecher; an die Lage der Stationen angepasst) basieren auf Daten von OpenStreetMap. Das Spiel zeigt diese Quellenangabe zudem unter der 2D-Gesamtkarte und in der Spielanleitung, sobald eine dieser Karten verwendet wird.
+
+</details>
+
+*Stationsnamen, Liniennamen und Linienfarben verweisen nur zur Orientierung auf die realen Netze. Metro Marble ist ein unabhängiges Projekt und steht in keiner Verbindung zu einem Verkehrsbetreiber, noch wird es von einem solchen unterstützt; die Betreibernamen der Spielenden sind frei erfunden.*
 
 ---
 
