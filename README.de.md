@@ -7,9 +7,9 @@ Ein kostenloses, nicht-kommerzielles **3D-U-Bahn-Brettspiel auf realer Geografie
 Entwickelt mit **TypeScript, React, Three.js (React Three Fiber) und Ably Realtime**, bereitgestellt als installierbare PWA.
 
 - 🌐 **Live-Demo**: https://metro-marble.vercel.app/
-- 🎬 **Trailer (28 s)**: [English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4) ([Release v0.14.2](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2))
+- 
 
----
+https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 
 ## ✨ Hauptfunktionen
 

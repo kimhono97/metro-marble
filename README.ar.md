@@ -9,9 +9,9 @@
 مبنية بـ **TypeScript وReact وThree.js (React Three Fiber) وAbly Realtime**، ومنشورة تطبيقَ ويب تقدّميًا (PWA) قابلًا للتثبيت.
 
 - 🌐 **العب الآن**: https://metro-marble.vercel.app/
-- 🎬 **عرض ترويجي (28 ثانية)**: [English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4) ([إصدار v0.14.2](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2))
+- 
 
----
+https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 
 ## ✨ الميزات الرئيسية
 

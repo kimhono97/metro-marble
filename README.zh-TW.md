@@ -7,9 +7,9 @@
 基於 **TypeScript、React、Three.js (React Three Fiber) 與 Ably Realtime** 建構，作為可安裝的 PWA 應用發布。
 
 - 🌐 **線上試玩**：https://metro-marble.vercel.app/
-- 🎬 **預告片（28秒）**：[English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4)（[v0.14.2 發布頁](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2)）
+- 
 
----
+https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 
 ## ✨ 核心特色
 

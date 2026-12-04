@@ -7,9 +7,9 @@ Um **jogo de tabuleiro 3D de metrô sobre a geografia real** gratuito e sem fins
 Feito com **TypeScript, React, Three.js (React Three Fiber) e Ably Realtime** e publicado como PWA instalável.
 
 - 🌐 **Jogar agora**: https://metro-marble.vercel.app/
-- 🎬 **Trailer (28s)**: [English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4) ([Lançamento v0.14.2](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2))
+- 
 
----
+https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 
 ## ✨ Principais recursos
 
