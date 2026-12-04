@@ -5,6 +5,7 @@
 A **3D real-geography subway transit board game** built with **TypeScript, React, Three.js (React Three Fiber), and Ably Realtime**, deployed as an installable PWA.
 
 🌐 **Live Demo**: https://metro-marble.vercel.app/
+🎬 **Trailer (28s)**: [English](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-en.mp4) · [한국어](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ko.mp4) · [日本語](https://github.com/kimhono97/metro-marble/releases/download/v0.14.2/metro-marble-trailer-ja.mp4) ([v0.14.2 Release](https://github.com/kimhono97/metro-marble/releases/tag/v0.14.2))
 
 ---
 
@@ -29,7 +30,7 @@ A **3D real-geography subway transit board game** built with **TypeScript, React
   - **Casablanca**: a ring stitched from Casa Tramway T1, T2 and T4 (joined at Okba Ibn Nafii / Moulay Rachid, Abdelmoumen / Anoual and Derb Milan / Hay Tissir; drawn in each line's colour) + T3, T4 and T2 crossing inside, with T3 bending south through Sbata (**4 lines · 42 playable stations · 57 total stops · 12 color zones · 32 cards**) with the Atlantic coast and the port. Every tram interchange is a pair of differently named stops, merged into one cell.
   - **São Paulo**: a ring stitched from Linha 4-Amarela, Linha 9-Esmeralda, Linha 5-Lilás and Linha 1-Azul (joined at Luz, Pinheiros, Santo Amaro and Santa Cruz; drawn in each line's colour) + Linha 2-Verde, Linha 3-Vermelha, Linha 10-Turquesa and the Linha 17-Ouro monorail inside it (**8 lines · 41 playable stations · 52 total stops · 11 color zones · 32 cards**) with the Rio Pinheiros and the Rio Tamanduateí. Station names are the base names of the official map; naming-rights subtitles are left out.
   - **Sydney**: a ring stitched from Metro M1, T9 Northern, T3 Liverpool and T6 Bankstown (joined at Bankstown, Epping, Strathfield and Lidcombe; drawn in each line's colour) + the T2 Inner West, the L1 light rail round Pyrmont, the T1 North Shore over the Harbour Bridge and the F3 Parramatta River ferry (**5 lines · 48 playable stations · 82 total stops · 13 color zones · 32 cards**) with Port Jackson, Middle Harbour and Cockatoo Island. Barangaroo and Wynyard share one cell, where T1 and the ferry meet the ring.
-- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with GPS nearest-city auto-selection and multi-city roadmap (Taipei and more coming soon).
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with permission-free timezone & locale default city selection and multi-city roadmap (Taipei and more coming soon).
 - **Rich Rule Presets & Custom Options**:
   - Presets: **Classic**, **Speed**, and **Hyper**
   - Customizable rules: Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
