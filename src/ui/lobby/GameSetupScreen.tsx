@@ -30,6 +30,7 @@ import {
 import { loadRecentRoomCode } from '../../storage/recentRoomStorage';
 import { getDailyStreak, loadDailyStore } from '../../storage/dailyStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
+import { detectBrowserTimeZone, hasExplicitLangParam, pickDefaultCityId } from './defaultCity';
 import { UiIcon, UiIconName } from '../icons';
 
 const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
@@ -303,10 +304,21 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [showManualModal, setShowManualModal] = useState(false);
   const [soundRoomOpen, setSoundRoomOpen] = useState(false);
 
-  const [selectedMapId, setSelectedMapId] = useState(initialConfig?.map.id ?? CITY_MAPS[0].id);
-  const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(
-    initialConfig?.map.id ?? CITY_MAPS[0].id
+  const initialDefaultMapId = useMemo(
+    () =>
+      initialConfig?.map.id ??
+      pickDefaultCityId({
+        locale,
+        timeZone: detectBrowserTimeZone(),
+        availableIds: CITY_MAPS.map((m) => m.id),
+        preferLocale: hasExplicitLangParam(),
+      }),
+    // Only computed once on mount so changing language later never overrides the player's pick (ISS-078)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
   );
+  const [selectedMapId, setSelectedMapId] = useState(initialDefaultMapId);
+  const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(initialDefaultMapId);
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
   const [turnTimeoutSec, setTurnTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
   const [loopDirection, setLoopDirection] = useState<LoopDirection>(
@@ -509,75 +521,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     if (view !== 'hub' && soundRoomOpen) closeSoundRoom();
   }, [view, soundRoomOpen, closeSoundRoom]);
 
-  // Auto-select nearest available city map using browser GPS (non-blocking, once per session).
-  // Runs once per mount: `globeCities` is rebuilt on every language change, and re-running would
-  // throw a city the player already picked back to the GPS city (ISS-078). A late GPS answer
-  // does not override a city the player picked meanwhile either.
-  const gpsAutoSelectDone = useRef(false);
-  const playerPickedCity = useRef(false);
-  useEffect(() => {
-    if (gpsAutoSelectDone.current) return;
-    gpsAutoSelectDone.current = true;
-    if (initialConfig?.map.id) return;
-    if (typeof navigator === 'undefined' || !navigator.geolocation) return;
-    const GPS_KEY = 'metro-marble-gps-city';
-    try {
-      const cached = sessionStorage.getItem(GPS_KEY);
-      if (cached) {
-        const hit = globeCities.find((c) => c.id === cached && c.available);
-        if (hit) {
-          setSelectedMapId(hit.id);
-          setFocusedGlobeCityId(hit.id);
-        }
-        return;
-      }
-    } catch {
-      // ignore storage errors
-    }
-
-    const toRad = (deg: number) => (deg * Math.PI) / 180;
-    const haversineKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
-      const dLat = toRad(lat2 - lat1);
-      const dLng = toRad(lng2 - lng1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    };
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        if (playerPickedCity.current) return;
-        const { latitude, longitude } = pos.coords;
-        const avail = globeCities.filter((c) => c.available);
-        if (avail.length === 0) return;
-        let nearest = avail[0];
-        let bestDist = Infinity;
-        for (const c of avail) {
-          const d = haversineKm(latitude, longitude, c.lat, c.lng);
-          if (d < bestDist) {
-            bestDist = d;
-            nearest = c;
-          }
-        }
-        setSelectedMapId(nearest.id);
-        setFocusedGlobeCityId(nearest.id);
-        try {
-          sessionStorage.setItem(GPS_KEY, nearest.id);
-        } catch {
-          // ignore
-        }
-      },
-      () => {
-        // Silently ignore denied/unavailable GPS and keep default city
-      },
-      { timeout: 4000, maximumAge: 600_000 }
-    );
-  }, [globeCities, initialConfig?.map.id]);
-
-  // The city list scrolls on its own, so a city chosen on the title globe (or by GPS, or from the
-  // last game) can sit far below the list's first rows when the setup page opens. Bring the focused
-  // tile into view: at once when the page opens, smoothly when a globe pin is picked later (ISS-077).
+  // The city list scrolls on its own, so a city chosen on the title globe (or from timezone/locale
+  // default, or from the last game) can sit far below the list's first rows when the setup page
+  // opens. Bring the focused tile into view: at once when the page opens, smoothly when a globe pin
+  // is picked later (ISS-077).
   const cityListRef = useRef<HTMLDivElement>(null);
   const cityListShown = useRef(false);
   useEffect(() => {
@@ -598,16 +545,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   }, [view, focusedGlobeCityId]);
 
   // Sound room shuffle moved to another city's track: the globe and the room's list follow it like
-  // a pick, without the pin SFX (it would play over the music). A late GPS answer must not undo it.
+  // a pick, without the pin SFX (it would play over the music).
   const followShuffleCity = React.useCallback((mapId: string) => {
-    playerPickedCity.current = true;
     setFocusedGlobeCityId(mapId);
     setSelectedMapId(mapId);
   }, []);
 
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
-    playerPickedCity.current = true;
     setFocusedGlobeCityId(city.id);
     if (city.available) {
       setSelectedMapId(city.id);
