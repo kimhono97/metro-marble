@@ -299,6 +299,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [playMode, setPlayMode] = useState<SetupPlayMode>(() =>
     hostSnapshot ? 'online' : 'single'
   );
+  const [setupStep, setSetupStep] = useState<1 | 2 | 3>(() => (hostSnapshot ? 3 : 1));
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [openSettingHelp, setOpenSettingHelp] = useState<SettingHelpId | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
@@ -521,6 +522,14 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     if (view !== 'hub' && soundRoomOpen) closeSoundRoom();
   }, [view, soundRoomOpen, closeSoundRoom]);
 
+  // When an online room is opened, stay on step 3 (room lobby) and switch to online mode.
+  useEffect(() => {
+    if (hostSnapshot) {
+      setPlayMode('online');
+      setSetupStep(3);
+    }
+  }, [hostSnapshot]);
+
   // The city list scrolls on its own, so a city chosen on the title globe (or from timezone/locale
   // default, or from the last game) can sit far below the list's first rows when the setup page
   // opens. Bring the focused tile into view: at once when the page opens, smoothly when a globe pin
@@ -537,12 +546,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     if (!tile) return;
     const listRect = list.getBoundingClientRect();
     const tileRect = tile.getBoundingClientRect();
-    if (tileRect.top < listRect.top || tileRect.bottom > listRect.bottom) {
+    if (listRect.height > 0 && (tileRect.top < listRect.top || tileRect.bottom > listRect.bottom)) {
       const top = list.scrollTop + (tileRect.top - listRect.top) - (list.clientHeight - tileRect.height) / 2;
       list.scrollTo({ top: Math.max(0, top), behavior: cityListShown.current ? 'smooth' : 'auto' });
     }
     cityListShown.current = true;
-  }, [view, focusedGlobeCityId]);
+  }, [view, focusedGlobeCityId, setupStep]);
 
   // Sound room shuffle moved to another city's track: the globe and the room's list follow it like
   // a pick, without the pin SFX (it would play over the music).
@@ -749,8 +758,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     };
   };
 
-  const handleSingleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const startSingleGame = () => {
     soundEngine.playSfx('gameStart');
     const cleaned = slots.map((s, i) => ({
       ...s,
@@ -764,6 +772,21 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
       turnTimeoutSec,
       rules: buildRuleOptions(),
       slots: cleaned,
+    });
+  };
+
+  const handleSingleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    startSingleGame();
+  };
+
+  const handleCreateHostRoom = () => {
+    onCreateHostRoom({
+      hostName: slots[0].name.trim() || getMapOperatorNames(selectedMap, locale).defaultHuman,
+      mapId: selectedMapId,
+      maxRounds,
+      turnTimeoutSec: turnTimeoutSec || 45,
+      rules: buildRuleOptions(),
     });
   };
 
@@ -833,9 +856,28 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     }
   };
 
+  const activeMapForSummary = hostSnapshot ? getCityMapById(hostSnapshot.mapId) : selectedMap;
+  const activeRoundsForSummary = hostSnapshot ? hostSnapshot.maxRounds : maxRounds;
+  const stepCitySummary = mapName(activeMapForSummary);
+  const stepRulesSummary = `${t(`lobby.preset.${activePreset}`)} · ${t('common.roundsShort', {
+    rounds: activeRoundsForSummary,
+  })}`;
+  const stepPlayersSummary =
+    playMode === 'online'
+      ? t('lobby.seat.online')
+      : isSpectateMode
+      ? t('lobby.spectateBadge')
+      : localHumanCount === 4
+      ? '4P'
+      : `${localHumanCount}P · AI ${4 - localHumanCount}`;
+
   return (
-    <div className="lobby-root" onClick={handleLobbyClickSound}>
-      <div className={`lobby-card ${view === 'hub' ? 'hub-mode' : ''}`}>
+    <div className={`lobby-root ${view === 'setup' ? 'setup-wizard-root' : ''}`} onClick={handleLobbyClickSound}>
+      <div
+        className={`lobby-card ${view === 'hub' ? 'hub-mode' : ''} ${
+          view === 'setup' ? 'setup-wizard-card' : ''
+        }`}
+      >
         {/* ================= HEADER ================= */}
         {view === 'hub' ? (
           <header className="lobby-header">
@@ -919,7 +961,10 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               <button
                 type="button"
                 className="hub-hero-btn"
-                onClick={() => setView('setup')}
+                onClick={() => {
+                  setSetupStep(hostSnapshot ? 3 : 1);
+                  setView('setup');
+                }}
               >
                 <span className="hub-btn-title"><UiIcon name="newGame" />{t('lobby.hub.newGame')}</span>
                 <span className="hub-btn-sub">{t('lobby.hub.newGameDesc')}</span>
@@ -1009,413 +1054,636 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
         {/* ================= VIEW 2: UNIFIED NEW GAME SETUP ================= */}
         {view === 'setup' && (
-          <div className="lobby-form-body">
-            {/* Play Mode Switcher: Single vs Online Room */}
-            <div className="mode-switch-bar" role="tablist">
+          <div className="lobby-form-body setup-wizard-body">
+            {/* Mobile / Tablet 3-step stepper bar (hidden on desktop) */}
+            <nav className="setup-stepper" role="tablist" aria-label={t('lobby.setupTitle')}>
               <button
                 type="button"
                 role="tab"
-                aria-selected={playMode === 'single'}
-                className={`mode-switch-tab ${playMode === 'single' ? 'active' : ''}`}
+                data-qa="setup-step-1"
+                aria-selected={setupStep === 1}
                 disabled={hostSnapshot !== null}
-                onClick={() => setPlayMode('single')}
+                className={`setup-step-tab ${setupStep === 1 ? 'active' : ''} ${setupStep > 1 ? 'done' : ''}`}
+                onClick={() => setSetupStep(1)}
               >
-                <UiIcon name="newGame" />{t('lobby.mode.single')}
+                <span className="setup-step-head">
+                  <span className="setup-step-num">1</span>
+                  <span className="setup-step-label">{t('lobby.step.city')}</span>
+                </span>
+                <span className="setup-step-value">{stepCitySummary}</span>
               </button>
               <button
                 type="button"
                 role="tab"
-                aria-selected={playMode === 'online'}
-                className={`mode-switch-tab ${playMode === 'online' ? 'active' : ''}`}
-                onClick={() => setPlayMode('online')}
+                data-qa="setup-step-2"
+                aria-selected={setupStep === 2}
+                disabled={hostSnapshot !== null}
+                className={`setup-step-tab ${setupStep === 2 ? 'active' : ''} ${setupStep > 2 ? 'done' : ''}`}
+                onClick={() => setSetupStep(2)}
               >
-                <UiIcon name="online" />{t('lobby.mode.online')}
+                <span className="setup-step-head">
+                  <span className="setup-step-num">2</span>
+                  <span className="setup-step-label">{t('lobby.step.rules')}</span>
+                </span>
+                <span className="setup-step-value">{stepRulesSummary}</span>
               </button>
-            </div>
+              <button
+                type="button"
+                role="tab"
+                data-qa="setup-step-3"
+                aria-selected={setupStep === 3}
+                className={`setup-step-tab ${setupStep === 3 ? 'active' : ''}`}
+                onClick={() => setSetupStep(3)}
+              >
+                <span className="setup-step-head">
+                  <span className="setup-step-num">3</span>
+                  <span className="setup-step-label">{t('lobby.step.players')}</span>
+                </span>
+                <span className="setup-step-value">{stepPlayersSummary}</span>
+              </button>
+            </nav>
 
-            {/* 1. City Map (3D Interactive Globe + City Cards) */}
-            <section className="lobby-section">
-              <div className="section-row">
-                <h2>{t('lobby.section.map')}</h2>
-                <span className="muted" style={{ fontSize: 12 }}>{t('lobby.globeHint')}</span>
-              </div>
-              <div className="globe-picker-layout">
-                <CityGlobePicker
-                  cities={globeCities}
-                  selectedId={focusedGlobeCityId}
-                  onSelect={handleSelectGlobeCity}
-                  compact
-                />
-                <div className="globe-city-list" ref={cityListRef}>
-                  {globeCities.map((city) => (
+            <div className="setup-steps-container">
+              {hostSnapshot !== null && (
+                <div className="room-settings-summary">
+                  <span className="rule-chip accent">
+                    <UiIcon name="online" />
+                    {stepCitySummary}
+                  </span>
+                  <span className="rule-chip">{stepRulesSummary}</span>
+                </div>
+              )}
+
+              {/* 1. City Map (3D Interactive Globe + City Cards) */}
+              {hostSnapshot === null && (
+                <section
+                  className={`lobby-section setup-step-panel setup-step-city ${
+                    setupStep === 1 ? 'is-active' : ''
+                  }`}
+                >
+                  <div className="section-row">
+                    <h2>{t('lobby.section.map')}</h2>
+                    <span className="muted setup-globe-hint" style={{ fontSize: 12 }}>
+                      {t('lobby.globeHint')}
+                    </span>
+                  </div>
+                  <div className="globe-picker-layout">
+                    <CityGlobePicker
+                      cities={globeCities}
+                      selectedId={focusedGlobeCityId}
+                      onSelect={handleSelectGlobeCity}
+                      compact
+                    />
+                    <div className="globe-city-list" ref={cityListRef}>
+                      {globeCities.map((city) => (
+                        <button
+                          type="button"
+                          key={city.id}
+                          data-map-id={city.id}
+                          className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
+                            !city.available ? 'disabled' : ''
+                          }`}
+                          onClick={() => handleSelectGlobeCity(city)}
+                        >
+                          <div className="map-tile-title">
+                            {city.name}
+                            {!city.available && (
+                              <span className="city-soon-tag">{t('lobby.citySoon')}</span>
+                            )}
+                          </div>
+                          <div className="map-tile-sub">{city.subtitle}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* 2. Game Rules (Presets + Summary Chips + Detail Modal) */}
+              {hostSnapshot === null && (
+                <section
+                  className={`lobby-section setup-step-panel setup-step-rules ${
+                    setupStep === 2 ? 'is-active' : ''
+                  }`}
+                >
+                  <div className="section-row">
+                    <h2>{t('lobby.section.settings')}</h2>
                     <button
                       type="button"
-                      key={city.id}
-                      data-map-id={city.id}
-                      className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
-                        !city.available ? 'disabled' : ''
-                      }`}
-                      onClick={() => handleSelectGlobeCity(city)}
+                      className="btn"
+                      onClick={() => setShowRulesModal(true)}
                     >
-                      <div className="map-tile-title">
-                        {city.name}
-                        {!city.available && (
-                          <span className="city-soon-tag">{t('lobby.citySoon')}</span>
-                        )}
-                      </div>
-                      <div className="map-tile-sub">{city.subtitle}</div>
+                      <UiIcon name="settings" />{t('lobby.rulesModalBtn')}
                     </button>
-                  ))}
-                </div>
-              </div>
-            </section>
+                  </div>
+                  <div className="preset-grid">
+                    {(['classic', 'speed', 'hyper'] as const).map((pid) => (
+                      <button
+                        type="button"
+                        key={pid}
+                        className={`preset-card ${activePreset === pid ? 'selected' : ''}`}
+                        onClick={() => applyPreset(pid)}
+                      >
+                        <div className="preset-title">
+                          <UiIcon name={PRESET_ICONS[pid]} />
+                          {t(`lobby.preset.${pid}`)}
+                        </div>
+                        <div className="preset-desc">{t(`lobby.preset.${pid}Desc`)}</div>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="rule-summary-chips">
+                    <span className="rule-chip">{t('common.roundsShort', { rounds: maxRounds })}</span>
+                    <span className="rule-chip">
+                      {turnTimeoutSec === 0
+                        ? `${t('lobby.setting.turnTimeout')} ${t('common.unlimited')}`
+                        : `${t('lobby.setting.turnTimeout')} ${t('common.seconds', { sec: turnTimeoutSec })}`}
+                    </span>
+                    <span className="rule-chip">{t(`lobby.setting.loopDirection.${loopDirection}`)}</span>
+                    <span className="rule-chip">
+                      {t('lobby.setting.transferMode')} {t(`lobby.setting.transferMode.${transferMode}`)}
+                    </span>
+                    <span className="rule-chip">
+                      {t('lobby.setting.marketVolatility')} {t(`lobby.setting.marketVolatility.${marketVolatility}`)}
+                    </span>
+                    <span className="rule-chip">
+                      {money(startingCash, selectedMap)}
+                    </span>
+                    {startOrderBonusOn && (
+                      <span className="rule-chip accent">
+                        <UiIcon name="cash" />
+                        {t('lobby.setting.startOrderBonus')}
+                      </span>
+                    )}
+                    <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
+                    <span className="rule-chip">
+                      {maxBuildsPerTurn === 0
+                        ? `${t('lobby.setting.maxBuildsPerTurn')} ${t('common.unlimited')}`
+                        : t('lobby.setting.buildsChip', { count: maxBuildsPerTurn })}
+                    </span>
+                    <span className="rule-chip">
+                      {t(
+                        settlementInterval === 5
+                          ? 'lobby.setting.settlementInterval.5'
+                          : 'lobby.setting.settlementInterval.3'
+                      )}
+                    </span>
+                    {enableTakeover && (
+                      <span className="rule-chip accent">
+                        <UiIcon name="takeover" />
+                        {t('lobby.setting.takeover')}
+                      </span>
+                    )}
+                    {enableTrade && (
+                      <span className="rule-chip accent">
+                        <UiIcon name="trade" />
+                        {t('lobby.setting.trade')}
+                      </span>
+                    )}
+                  </div>
+                </section>
+              )}
 
-            {/* 2. Game Rules (Presets + Summary Chips + Detail Modal) */}
-            <section className="lobby-section">
-              <div className="section-row">
-                <h2>{t('lobby.section.settings')}</h2>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => setShowRulesModal(true)}
-                >
-                  <UiIcon name="settings" />{t('lobby.rulesModalBtn')}
-                </button>
-              </div>
-              <div className="preset-grid">
-                {(['classic', 'speed', 'hyper'] as const).map((pid) => (
-                  <button
-                    type="button"
-                    key={pid}
-                    className={`preset-card ${activePreset === pid ? 'selected' : ''}`}
-                    onClick={() => applyPreset(pid)}
-                  >
-                    <div className="preset-title">
-                      <UiIcon name={PRESET_ICONS[pid]} />
-                      {t(`lobby.preset.${pid}`)}
-                    </div>
-                    <div className="preset-desc">{t(`lobby.preset.${pid}Desc`)}</div>
-                  </button>
-                ))}
-              </div>
-              <div className="rule-summary-chips">
-                <span className="rule-chip">{t('common.roundsShort', { rounds: maxRounds })}</span>
-                <span className="rule-chip">
-                  {turnTimeoutSec === 0
-                    ? `${t('lobby.setting.turnTimeout')} ${t('common.unlimited')}`
-                    : `${t('lobby.setting.turnTimeout')} ${t('common.seconds', { sec: turnTimeoutSec })}`}
-                </span>
-                <span className="rule-chip">{t(`lobby.setting.loopDirection.${loopDirection}`)}</span>
-                <span className="rule-chip">
-                  {t('lobby.setting.transferMode')} {t(`lobby.setting.transferMode.${transferMode}`)}
-                </span>
-                <span className="rule-chip">
-                  {t('lobby.setting.marketVolatility')} {t(`lobby.setting.marketVolatility.${marketVolatility}`)}
-                </span>
-                <span className="rule-chip">
-                  {money(startingCash, selectedMap)}
-                </span>
-                {startOrderBonusOn && (
-                  <span className="rule-chip accent">
-                    <UiIcon name="cash" />
-                    {t('lobby.setting.startOrderBonus')}
-                  </span>
-                )}
-                <span className="rule-chip">{t(`lobby.setting.buildRule.${buildRule}`)}</span>
-                <span className="rule-chip">
-                  {maxBuildsPerTurn === 0
-                    ? `${t('lobby.setting.maxBuildsPerTurn')} ${t('common.unlimited')}`
-                    : t('lobby.setting.buildsChip', { count: maxBuildsPerTurn })}
-                </span>
-                <span className="rule-chip">
-                  {t(
-                    settlementInterval === 5
-                      ? 'lobby.setting.settlementInterval.5'
-                      : 'lobby.setting.settlementInterval.3'
-                  )}
-                </span>
-                {enableTakeover && (
-                  <span className="rule-chip accent">
-                    <UiIcon name="takeover" />
-                    {t('lobby.setting.takeover')}
-                  </span>
-                )}
-                {enableTrade && (
-                  <span className="rule-chip accent">
-                    <UiIcon name="trade" />
-                    {t('lobby.setting.trade')}
-                  </span>
-                )}
-              </div>
-            </section>
-
-            {/* 3. Participants: Single Play OR Online Host */}
-            {playMode === 'single' ? (
-              <form onSubmit={handleSingleSubmit} className="lobby-form-body">
+              {/* 3. Participants: Single Play OR Online Host */}
+              <div
+                className={`setup-step-panel setup-step-players ${
+                  setupStep === 3 ? 'is-active' : ''
+                }`}
+              >
                 <section className="lobby-section">
                   <div className="section-row">
-                    <h2>{t('lobby.section.players')}</h2>
-                    {isSpectateMode ? (
-                      <span className="spectate-pill"><UiIcon name="spectate" />{t('lobby.spectateBadge')}</span>
-                    ) : localHumanCount >= 2 ? (
-                      <span className="spectate-pill" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>
-                        <UiIcon name="roster" />
-                        {localHumanCount}P
-                      </span>
-                    ) : null}
+                    <h2>{hostSnapshot ? t('lobby.host.seatsTitle') : t('lobby.section.players')}</h2>
+                    {playMode === 'single' &&
+                      (isSpectateMode ? (
+                        <span className="spectate-pill">
+                          <UiIcon name="spectate" />
+                          {t('lobby.spectateBadge')}
+                        </span>
+                      ) : localHumanCount >= 2 ? (
+                        <span className="spectate-pill" style={{ borderColor: '#38bdf8', color: '#7dd3fc' }}>
+                          <UiIcon name="roster" />
+                          {localHumanCount}P
+                        </span>
+                      ) : null)}
                   </div>
 
-                  <div className="roster-list">
-                    {slots.map((slot, idx) => (
-                      <div key={slot.id} className="roster-row" style={{ borderLeftColor: slot.color }}>
-                        <div className="roster-badge" style={{ background: slot.color }}>
-                          P{idx + 1}
-                        </div>
-                        <div className="role-switch" role="group" aria-label={`P${idx + 1} role`}>
-                          <button
-                            type="button"
-                            className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
-                            onClick={() => setSlotKind(idx, 'human')}
+                  {/* Play Mode Switcher: Single vs Online Room (scoped to Step 3) */}
+                  <div className="mode-switch-bar" role="tablist">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={playMode === 'single'}
+                      className={`mode-switch-tab ${playMode === 'single' ? 'active' : ''}`}
+                      disabled={hostSnapshot !== null}
+                      onClick={() => setPlayMode('single')}
+                    >
+                      <UiIcon name="newGame" />{t('lobby.mode.single')}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={playMode === 'online'}
+                      className={`mode-switch-tab ${playMode === 'online' ? 'active' : ''}`}
+                      onClick={() => setPlayMode('online')}
+                    >
+                      <UiIcon name="online" />{t('lobby.mode.online')}
+                    </button>
+                  </div>
+
+                  {playMode === 'single' ? (
+                    <form id="single-setup-form" onSubmit={handleSingleSubmit} className="single-roster-form">
+                      <div className="roster-list">
+                        {slots.map((slot, idx) => (
+                          <div
+                            key={slot.id}
+                            className={`roster-row ${slot.kind === 'human' ? 'is-human' : 'is-ai'}`}
+                            style={{ borderLeftColor: slot.color }}
                           >
-                            {idx === 0 ? t('lobby.role.me') : t('lobby.role.humanTag')}
-                          </button>
-                          <button
-                            type="button"
-                            className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
-                            onClick={() => setSlotKind(idx, 'ai')}
-                          >
-                            {t('lobby.role.localAi')}
-                          </button>
+                            <div className="roster-badge" style={{ background: slot.color }}>
+                              P{idx + 1}
+                            </div>
+                            <div className="role-switch" role="group" aria-label={`P${idx + 1} role`}>
+                              <button
+                                type="button"
+                                className={`role-switch-btn ${slot.kind === 'human' ? 'active' : ''}`}
+                                onClick={() => setSlotKind(idx, 'human')}
+                              >
+                                {idx === 0 ? t('lobby.role.me') : t('lobby.role.humanTag')}
+                              </button>
+                              <button
+                                type="button"
+                                className={`role-switch-btn ${slot.kind === 'ai' ? 'active' : ''}`}
+                                onClick={() => setSlotKind(idx, 'ai')}
+                              >
+                                {t('lobby.role.localAi')}
+                              </button>
+                            </div>
+                            {slot.kind === 'human' ? (
+                              <input
+                                type="text"
+                                className="roster-input"
+                                value={slot.name}
+                                maxLength={14}
+                                onChange={(e) => updateSlot(idx, { name: e.target.value })}
+                                placeholder={t('lobby.playerNamePlaceholder')}
+                                aria-label={t('lobby.slot.nameAria', { n: idx + 1 })}
+                              />
+                            ) : (
+                              <div className="roster-ai-name" title={t('lobby.aiNameTooltip')}>
+                                {slot.name}
+                              </div>
+                            )}
+                            {slot.kind === 'human' ? (
+                              <div className="roster-human-tag">{t('lobby.role.humanTag')}</div>
+                            ) : (
+                              <div className="diff-group">
+                                {DIFF_OPTIONS.map((opt) => (
+                                  <button
+                                    type="button"
+                                    key={opt.value}
+                                    title={t(`ai.diff.${opt.value}`)}
+                                    className={`diff-btn ${slot.difficulty === opt.value ? 'active' : ''}`}
+                                    onClick={() => updateSlot(idx, { difficulty: opt.value })}
+                                  >
+                                    {t(`ai.diff.${opt.value}`)}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      <footer className="lobby-footer desktop-setup-footer">
+                        <div className="lobby-hints desktop-only-hints">
+                          <span>{t('lobby.hint.desktop1')}</span>
+                          <span>{t('lobby.hint.desktop2')}</span>
                         </div>
-                        {slot.kind === 'human' ? (
+                        <div className="lobby-hints touch-only-hints">
+                          <span>{t('lobby.hint.touch')}</span>
+                        </div>
+                        <button type="submit" className="btn btn-primary btn-xl" data-qa="start-single">
+                          {isSpectateMode ? (
+                            <>
+                              <UiIcon name="spectate" />
+                              {t('lobby.startSpectate')}
+                            </>
+                          ) : (
+                            <>
+                              <UiIcon name="newGame" />
+                              {t('lobby.startSingle')}
+                            </>
+                          )}
+                        </button>
+                      </footer>
+                    </form>
+                  ) : !hostSnapshot ? (
+                    <div className="online-host-panel">
+                      <p className="muted" style={{ fontSize: 13, margin: 0 }}>
+                        {t('lobby.host.desc')}
+                      </p>
+                      <div className="online-setup-row">
+                        <label className="online-field">
+                          <span>{t('lobby.host.nameLabel')}</span>
                           <input
                             type="text"
                             className="roster-input"
-                            value={slot.name}
+                            value={slots[0].name}
                             maxLength={14}
-                            onChange={(e) => updateSlot(idx, { name: e.target.value })}
-                            placeholder={t('lobby.playerNamePlaceholder')}
-                            aria-label={t('lobby.slot.nameAria', { n: idx + 1 })}
+                            onChange={(e) => updateSlot(0, { name: e.target.value })}
                           />
-                        ) : (
-                          <div className="roster-ai-name" title={t('lobby.aiNameTooltip')}>
-                            {slot.name}
-                          </div>
-                        )}
-                        {slot.kind === 'human' ? (
-                          <div className="roster-human-tag">{t('lobby.role.humanTag')}</div>
-                        ) : (
-                          <div className="diff-group">
-                            {DIFF_OPTIONS.map((opt) => (
-                              <button
-                                type="button"
-                                key={opt.value}
-                                title={t(`ai.diff.${opt.value}`)}
-                                className={`diff-btn ${slot.difficulty === opt.value ? 'active' : ''}`}
-                                onClick={() => updateSlot(idx, { difficulty: opt.value })}
-                              >
-                                {t(`ai.diff.${opt.value}`)}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        </label>
                       </div>
-                    ))}
-                  </div>
-                </section>
-
-                <footer className="lobby-footer">
-                  <div className="lobby-hints desktop-only-hints">
-                    <span>{t('lobby.hint.desktop1')}</span>
-                    <span>{t('lobby.hint.desktop2')}</span>
-                  </div>
-                  <div className="lobby-hints touch-only-hints">
-                    <span>{t('lobby.hint.touch')}</span>
-                  </div>
-                  <button type="submit" className="btn btn-primary btn-xl">
-                    {isSpectateMode ? <><UiIcon name="spectate" />{t('lobby.startSpectate')}</> : <><UiIcon name="newGame" />{t('lobby.startSingle')}</>}
-                  </button>
-                </footer>
-              </form>
-            ) : !hostSnapshot ? (
-              <section className="lobby-section">
-                <h2>{t('lobby.section.players')}</h2>
-                <p className="muted" style={{ fontSize: 13, marginTop: 0 }}>
-                  {t('lobby.host.desc')}
-                </p>
-                <div className="online-setup-row">
-                  <label className="online-field">
-                    <span>{t('lobby.host.nameLabel')}</span>
-                    <input
-                      type="text"
-                      className="roster-input"
-                      value={slots[0].name}
-                      maxLength={14}
-                      onChange={(e) => updateSlot(0, { name: e.target.value })}
-                    />
-                  </label>
-                </div>
-                <footer className="lobby-footer" style={{ marginTop: 14 }}>
-                  <div className="lobby-hints">
-                    <span>{t('lobby.host.applyNote')}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-xl"
-                    onClick={() =>
-                      onCreateHostRoom({
-                        hostName: slots[0].name.trim() || getMapOperatorNames(selectedMap, locale).defaultHuman,
-                        mapId: selectedMapId,
-                        maxRounds,
-                        turnTimeoutSec: turnTimeoutSec || 45,
-                        rules: buildRuleOptions(),
-                      })
-                    }
-                  >
-                    <UiIcon name="online" />{t('lobby.host.openRoom')}
-                  </button>
-                </footer>
-              </section>
-            ) : (
-              <>
-                <div className="room-code-banner">
-                  <div>
-                    <div className="muted" style={{ fontSize: 12 }}>
-                      {t('lobby.host.roomCodeLabel', { status: hostConnStatus })}
+                      <p className="muted online-apply-note" style={{ fontSize: 12, margin: 0 }}>
+                        {t('lobby.host.applyNote')}
+                      </p>
+                      <footer className="lobby-footer desktop-setup-footer">
+                        <div className="lobby-hints">
+                          <span>{t('lobby.host.applyNote')}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-xl"
+                          onClick={handleCreateHostRoom}
+                        >
+                          <UiIcon name="online" />{t('lobby.host.openRoom')}
+                        </button>
+                      </footer>
                     </div>
-                    <div className="room-code-text">{hostSnapshot.roomId}</div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button type="button" className="btn btn-primary" onClick={handleCopyInvite}>
-                      {copied ? <><UiIcon name="check" />{t('lobby.host.copiedInvite')}</> : <><UiIcon name="link" />{t('lobby.host.copyInvite')}</>}
-                    </button>
-                    <button type="button" className="btn btn-success" onClick={handleCopyAgentPrompt}>
-                      {copiedAgent ? <><UiIcon name="check" />{t('lobby.host.copiedAgent')}</> : <><UiIcon name="agent" />{t('lobby.host.copyAgent')}</>}
-                    </button>
-                    <button type="button" className="btn btn-danger" onClick={onCloseHostRoom}>
-                      {t('lobby.host.closeRoom')}
-                    </button>
-                  </div>
-                </div>
+                  ) : (
+                    <div className="online-host-panel">
+                      <div className="room-code-banner">
+                        <div>
+                          <div className="muted" style={{ fontSize: 12 }}>
+                            {t('lobby.host.roomCodeLabel', { status: hostConnStatus })}
+                          </div>
+                          <div className="room-code-text">{hostSnapshot.roomId}</div>
+                        </div>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                          <button type="button" className="btn btn-primary" onClick={handleCopyInvite}>
+                            {copied ? (
+                              <>
+                                <UiIcon name="check" />
+                                {t('lobby.host.copiedInvite')}
+                              </>
+                            ) : (
+                              <>
+                                <UiIcon name="link" />
+                                {t('lobby.host.copyInvite')}
+                              </>
+                            )}
+                          </button>
+                          <button type="button" className="btn btn-success" onClick={handleCopyAgentPrompt}>
+                            {copiedAgent ? (
+                              <>
+                                <UiIcon name="check" />
+                                {t('lobby.host.copiedAgent')}
+                              </>
+                            ) : (
+                              <>
+                                <UiIcon name="agent" />
+                                {t('lobby.host.copyAgent')}
+                              </>
+                            )}
+                          </button>
+                          <button type="button" className="btn btn-danger" onClick={onCloseHostRoom}>
+                            {t('lobby.host.closeRoom')}
+                          </button>
+                        </div>
+                      </div>
 
-                <section className="lobby-section">
-                  <h2>{t('lobby.host.seatsTitle')}</h2>
-                  <div className="roster-list">
-                    {hostSnapshot.seats.map((seat, idx) => (
-                      <div key={seat.id} className="roster-row" style={{ borderLeftColor: seat.color }}>
-                        <div className="roster-badge" style={{ background: seat.color }}>
-                          P{idx + 1}
-                        </div>
-                        <div className="roster-role">
-                          {seat.kind === 'host'
-                            ? t('lobby.host.hostMe')
-                            : seat.kind === 'remote'
-                            ? seat.connected
-                              ? <><UiIcon name="connected" color="#22c55e" size="0.72em" />{t('lobby.host.onlineJoined')}</>
-                              : <><UiIcon name="waiting" />{t('lobby.host.waitingJoin')}</>
-                            : t('lobby.role.localAi')}
-                        </div>
-                        <div className="roster-ai-name">
-                          {seat.kind === 'remote' && !seat.connected
-                            ? t('lobby.host.waitingCode')
-                            : seat.name}
-                        </div>
-                        {seat.kind === 'host' ? (
-                          <div className="roster-human-tag">{t('lobby.host.hostTag')}</div>
-                        ) : (
-                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                            <button
-                              type="button"
-                              className={`diff-btn ${seat.kind === 'remote' ? 'active' : ''}`}
-                              onClick={() => {
-                                const next = hostSnapshot.seats.map((s, i) =>
-                                  i === idx
-                                    ? {
-                                        ...s,
-                                        kind: 'remote' as const,
-                                        clientId: null,
-                                        connected: false,
-                                      }
-                                    : s
-                                );
-                                onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
-                              }}
-                            >
-                              {t('lobby.seat.online')}
-                            </button>
-                            <button
-                              type="button"
-                              className={`diff-btn ${seat.kind === 'local_ai' ? 'active' : ''}`}
-                              onClick={() => {
-                                const randName = pickRandomAiNames(1, locale, selectedMap)[0];
-                                const next = hostSnapshot.seats.map((s, i) =>
-                                  i === idx
-                                    ? {
-                                        ...s,
-                                        kind: 'local_ai' as const,
-                                        name: randName,
-                                        clientId: null,
-                                        connected: true,
-                                      }
-                                    : s
-                                );
-                                onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
-                              }}
-                            >
-                              {t('lobby.role.localAi')}
-                            </button>
-                            {seat.kind === 'local_ai' && (
-                              <select
-                                className="select-btn"
-                                value={seat.difficulty}
-                                onChange={(e) => {
-                                  const next = hostSnapshot.seats.map((s, i) =>
-                                    i === idx ? { ...s, difficulty: e.target.value as AiDifficulty } : s
-                                  );
-                                  onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
-                                }}
-                              >
-                                {DIFF_OPTIONS.map((o) => (
-                                  <option key={o.value} value={o.value}>
-                                    {t(`ai.diff.${o.value}`)}
-                                  </option>
-                                ))}
-                              </select>
+                      <div className="roster-list">
+                        {hostSnapshot.seats.map((seat, idx) => (
+                          <div key={seat.id} className="roster-row" style={{ borderLeftColor: seat.color }}>
+                            <div className="roster-badge" style={{ background: seat.color }}>
+                              P{idx + 1}
+                            </div>
+                            <div className="roster-role">
+                              {seat.kind === 'host' ? (
+                                t('lobby.host.hostMe')
+                              ) : seat.kind === 'remote' ? (
+                                seat.connected ? (
+                                  <>
+                                    <UiIcon name="connected" color="#22c55e" size="0.72em" />
+                                    {t('lobby.host.onlineJoined')}
+                                  </>
+                                ) : (
+                                  <>
+                                    <UiIcon name="waiting" />
+                                    {t('lobby.host.waitingJoin')}
+                                  </>
+                                )
+                              ) : (
+                                t('lobby.role.localAi')
+                              )}
+                            </div>
+                            <div className="roster-ai-name">
+                              {seat.kind === 'remote' && !seat.connected
+                                ? t('lobby.host.waitingCode')
+                                : seat.name}
+                            </div>
+                            {seat.kind === 'host' ? (
+                              <div className="roster-human-tag">{t('lobby.host.hostTag')}</div>
+                            ) : (
+                              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                                <button
+                                  type="button"
+                                  className={`diff-btn ${seat.kind === 'remote' ? 'active' : ''}`}
+                                  onClick={() => {
+                                    const next = hostSnapshot.seats.map((s, i) =>
+                                      i === idx
+                                        ? {
+                                            ...s,
+                                            kind: 'remote' as const,
+                                            clientId: null,
+                                            connected: false,
+                                          }
+                                        : s
+                                    );
+                                    onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
+                                  }}
+                                >
+                                  {t('lobby.seat.online')}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`diff-btn ${seat.kind === 'local_ai' ? 'active' : ''}`}
+                                  onClick={() => {
+                                    const randName = pickRandomAiNames(1, locale, selectedMap)[0];
+                                    const next = hostSnapshot.seats.map((s, i) =>
+                                      i === idx
+                                        ? {
+                                            ...s,
+                                            kind: 'local_ai' as const,
+                                            name: randName,
+                                            clientId: null,
+                                            connected: true,
+                                          }
+                                        : s
+                                    );
+                                    onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
+                                  }}
+                                >
+                                  {t('lobby.role.localAi')}
+                                </button>
+                                {seat.kind === 'local_ai' && (
+                                  <select
+                                    className="select-btn"
+                                    value={seat.difficulty}
+                                    onChange={(e) => {
+                                      const next = hostSnapshot.seats.map((s, i) =>
+                                        i === idx ? { ...s, difficulty: e.target.value as AiDifficulty } : s
+                                      );
+                                      onUpdateHostSeats(next, hostSnapshot.mapId, hostSnapshot.maxRounds);
+                                    }}
+                                  >
+                                    {DIFF_OPTIONS.map((o) => (
+                                      <option key={o.value} value={o.value}>
+                                        {t(`ai.diff.${o.value}`)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+                              </div>
                             )}
                           </div>
-                        )}
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </section>
 
-                <footer className="lobby-footer">
-                  <div className="lobby-hints">
-                    <span>
-                      {allRemoteSeatsReady ? (
+                      <footer className="lobby-footer desktop-setup-footer">
+                        <div className="lobby-hints">
+                          <span>
+                            {allRemoteSeatsReady ? (
+                              <>
+                                <UiIcon name="check" />
+                                {t('lobby.host.allReady')}
+                              </>
+                            ) : (
+                              <>
+                                <UiIcon name="waiting" />
+                                {t('lobby.host.waitingSeats')}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-success btn-xl"
+                          disabled={!allRemoteSeatsReady}
+                          onClick={onStartHostGame}
+                        >
+                          <UiIcon name="newGame" />{t('lobby.host.startOnline')}
+                        </button>
+                      </footer>
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+
+            {/* Mobile / Tablet sticky wizard navigation footer (hidden on desktop) */}
+            <footer className="setup-wizard-footer">
+              {setupStep === 1 && (
+                <>
+                  {playMode === 'single' && !hostSnapshot && (
+                    <button
+                      type="button"
+                      className="btn setup-quick-start-btn"
+                      data-qa="quick-start"
+                      onClick={startSingleGame}
+                    >
+                      <UiIcon name="newGame" />
+                      {t('lobby.step.quickStart')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-primary setup-next-btn"
+                    data-qa="setup-next"
+                    onClick={() => setSetupStep(2)}
+                  >
+                    {t('lobby.step.next')} · {t('lobby.step.rules')}
+                    <UiIcon name="next" pos="trail" />
+                  </button>
+                </>
+              )}
+              {setupStep === 2 && (
+                <>
+                  <button
+                    type="button"
+                    className="btn setup-prev-btn"
+                    data-qa="setup-prev"
+                    onClick={() => setSetupStep(1)}
+                  >
+                    <UiIcon name="prev" />
+                    {t('lobby.step.prev')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary setup-next-btn"
+                    data-qa="setup-next"
+                    onClick={() => setSetupStep(3)}
+                  >
+                    {t('lobby.step.next')} · {t('lobby.step.players')}
+                    <UiIcon name="next" pos="trail" />
+                  </button>
+                </>
+              )}
+              {setupStep === 3 && (
+                <>
+                  {!hostSnapshot && (
+                    <button
+                      type="button"
+                      className="btn setup-prev-btn"
+                      data-qa="setup-prev"
+                      onClick={() => setSetupStep(2)}
+                    >
+                      <UiIcon name="prev" />
+                      {t('lobby.step.prev')}
+                    </button>
+                  )}
+                  {playMode === 'single' ? (
+                    <button
+                      type="submit"
+                      form="single-setup-form"
+                      className="btn btn-primary setup-next-btn"
+                      data-qa="wizard-start-single"
+                    >
+                      {isSpectateMode ? (
                         <>
-                          <UiIcon name="check" />
-                          {t('lobby.host.allReady')}
+                          <UiIcon name="spectate" />
+                          {t('lobby.startSpectate')}
                         </>
                       ) : (
                         <>
-                          <UiIcon name="waiting" />
-                          {t('lobby.host.waitingSeats')}
+                          <UiIcon name="newGame" />
+                          {t('lobby.startSingle')}
                         </>
                       )}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-success btn-xl"
-                    disabled={!allRemoteSeatsReady}
-                    onClick={onStartHostGame}
-                  >
-                    <UiIcon name="newGame" />{t('lobby.host.startOnline')}
-                  </button>
-                </footer>
-              </>
-            )}
+                    </button>
+                  ) : !hostSnapshot ? (
+                    <button
+                      type="button"
+                      className="btn btn-primary setup-next-btn"
+                      onClick={handleCreateHostRoom}
+                    >
+                      <UiIcon name="online" />
+                      {t('lobby.host.openRoom')}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-success setup-next-btn"
+                      disabled={!allRemoteSeatsReady}
+                      onClick={onStartHostGame}
+                    >
+                      <UiIcon name="newGame" />
+                      {t('lobby.host.startOnline')}
+                    </button>
+                  )}
+                </>
+              )}
+            </footer>
           </div>
         )}
 

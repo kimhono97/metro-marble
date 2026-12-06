@@ -3860,7 +3860,11 @@ html:lang(ko) .keep-words {
   .hub-daily-today,
   .audio-style-btn,
   .report-issue-link,
-  .roster-input {
+  .roster-input,
+  .setup-step-tab,
+  .setup-wizard-footer .btn,
+  .mode-switch-tab,
+  .role-switch-btn {
     min-height: 40px;
   }
 
@@ -4772,6 +4776,362 @@ html:lang(ko) .keep-words {
 @media (max-width: 640px) {
   .manual-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Responsive Game Setup Wizard (A + C): Desktop keeps the full single-screen layout with the
+   Single/Online switcher scoped to Step 3; Mobile & Tablet (<= 900px) present a zero-scroll
+   3-step wizard with interactive stepper, 2-column city grid, and compact 2-line player rows.
+   --------------------------------------------------------------------------------------------- */
+.setup-stepper,
+.setup-wizard-footer,
+.online-apply-note {
+  display: none;
+}
+
+.setup-steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.single-roster-form,
+.online-host-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setup-step-players .mode-switch-bar {
+  margin-bottom: 12px;
+}
+
+.room-settings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 900px) {
+  .lobby-root.setup-wizard-root {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .lobby-card.setup-wizard-card {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .setup-wizard-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .setup-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .setup-step-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 8px;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.65);
+    color: #94a3b8;
+    cursor: pointer;
+    text-align: start;
+    min-width: 0;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+
+  .setup-step-tab.active {
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.28);
+    color: #f8fafc;
+  }
+
+  .setup-step-tab.done {
+    border-color: rgba(56, 189, 248, 0.34);
+    color: #cbd5e1;
+  }
+
+  .setup-step-tab:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .setup-step-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 100%;
+  }
+
+  .setup-step-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(148, 163, 184, 0.2);
+    color: inherit;
+    flex-shrink: 0;
+  }
+
+  .setup-step-tab.active .setup-step-num {
+    background: #38bdf8;
+    color: #082f49;
+  }
+
+  .setup-step-tab.done .setup-step-num {
+    background: rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+  }
+
+  .setup-step-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .setup-step-value {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7dd3fc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .setup-steps-container {
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .room-settings-summary {
+    display: none;
+  }
+
+  .setup-step-panel {
+    display: none;
+  }
+
+  .setup-step-panel.is-active {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    gap: 10px;
+  }
+
+  .setup-step-city.is-active {
+    overflow: hidden;
+  }
+
+  .setup-step-city .globe-picker-layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .setup-step-city .globe-canvas-wrap.compact {
+    flex-shrink: 0;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .setup-step-city .globe-city-list {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-height: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    gap: 8px;
+    align-content: start;
+    padding-block: 2px 4px;
+    padding-inline: 0 4px;
+  }
+
+  .setup-step-city .map-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    min-height: 54px;
+  }
+
+  .setup-step-city .map-tile-title {
+    font-size: 13px;
+    line-height: 1.25;
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .setup-step-city .map-tile-sub {
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .setup-step-players > .lobby-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .setup-step-players .mode-switch-bar {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .setup-step-players .mode-switch-tab {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .desktop-setup-footer {
+    display: none;
+  }
+
+  .online-apply-note {
+    display: block;
+  }
+
+  .setup-wizard-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
+
+  .setup-wizard-footer .btn {
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 8px 14px;
+  }
+
+  .setup-next-btn {
+    flex: 1;
+  }
+
+  .setup-prev-btn,
+  .setup-quick-start-btn {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 900px) {
+  .lobby-card.setup-wizard-card {
+    padding: 18px 20px;
+    gap: 14px;
+  }
+
+  .setup-step-city .globe-canvas-wrap.compact {
+    height: 240px;
+  }
+
+  .setup-step-city .globe-city-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .setup-step-rules .preset-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .setup-wizard-card .lobby-sub-header .lobby-sub-title {
+    display: none;
+  }
+
+  .setup-globe-hint {
+    display: none;
+  }
+
+  .setup-step-players .roster-list {
+    gap: 7px;
+  }
+
+  .setup-step-players .roster-row {
+    grid-template-columns: 30px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 7px 9px;
+  }
+
+  .setup-step-players .roster-badge {
+    width: 30px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .setup-step-players .role-switch {
+    flex-shrink: 0;
+  }
+
+  .setup-step-players .role-switch-btn {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .setup-step-players .roster-row > :nth-child(3) {
+    grid-column: 3 / 4;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .setup-step-players .roster-row.is-human > .roster-human-tag {
+    display: none;
+  }
+
+  .setup-step-players .roster-row > :nth-child(4) {
+    grid-column: 1 / -1;
+    width: 100%;
   }
 }
 

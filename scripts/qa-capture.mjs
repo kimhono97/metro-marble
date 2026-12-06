@@ -38,8 +38,21 @@ async function captureViewport(browser, name, width, height) {
   }
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_lobby.png`), fullPage: false });
 
-  // Start single play game
-  await page.locator('form button[type="submit"]').first().click();
+  if (width <= 900) {
+    // Capture Step 2 (Rules) and Step 3 (Players) on mobile & tablet wizard
+    await page.locator('[data-qa="setup-next"]').click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, `${name}_lobby_step2.png`), fullPage: false });
+
+    await page.locator('[data-qa="setup-next"]').click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, `${name}_lobby_step3.png`), fullPage: false });
+
+    await page.locator('[data-qa="wizard-start-single"]').click();
+  } else {
+    // Start single play game on desktop
+    await page.locator('[data-qa="start-single"]').click();
+  }
   await page.waitForTimeout(1600);
   await page.screenshot({ path: path.join(OUT_DIR, `${name}_ingame.png`), fullPage: false });
 
