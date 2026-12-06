@@ -18,6 +18,7 @@ import {
 import { AiDifficulty } from '../../ai/localAi';
 import { AVAILABLE_LOCALES, LocaleCode, intlLocaleTag, useI18n } from '../../i18n';
 import { CITY_MAPS, getCityMapById } from '../../maps';
+import { computeMapComplexity, MapComplexityInfo, MapComplexityTier } from '../../maps/complexity';
 import { RoomSeat, RoomSnapshot } from '../../multiplayer/protocol';
 import {
   dailyVariantLabelKey,
@@ -38,6 +39,48 @@ const PRESET_ICONS: Record<'classic' | 'speed' | 'hyper', UiIconName> = {
   speed: 'presetSpeed',
   hyper: 'presetHyper',
 };
+
+/** 16×16 metro-network glyph representing map complexity (loop / chord / cross / dense hub) */
+const ComplexityNetworkIcon: React.FC<{ tier: MapComplexityTier }> = ({ tier }) => (
+  <svg
+    className={`complexity-icon tier-${tier}`}
+    viewBox="0 0 16 16"
+    width="15"
+    height="15"
+    aria-hidden="true"
+  >
+    {tier === 'simple' ? (
+      <>
+        <circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" strokeWidth="1.75" />
+        <circle cx="8" cy="2.6" r="1.45" fill="currentColor" />
+        <circle cx="8" cy="13.4" r="1.45" fill="currentColor" />
+      </>
+    ) : tier === 'moderate' ? (
+      <>
+        <circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" strokeWidth="1.65" />
+        <line x1="2.8" y1="8" x2="13.2" y2="8" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
+        <circle cx="2.7" cy="8" r="1.5" fill="currentColor" />
+        <circle cx="13.3" cy="8" r="1.5" fill="currentColor" />
+      </>
+    ) : tier === 'complex' ? (
+      <>
+        <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.55" />
+        <line x1="2.6" y1="8" x2="13.4" y2="8" stroke="currentColor" strokeWidth="1.5" />
+        <line x1="8" y1="2.6" x2="8" y2="13.4" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="8" cy="8" r="1.75" fill="currentColor" />
+      </>
+    ) : (
+      <>
+        <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <line x1="2.5" y1="8" x2="13.5" y2="8" stroke="currentColor" strokeWidth="1.35" />
+        <line x1="8" y1="2.5" x2="8" y2="13.5" stroke="currentColor" strokeWidth="1.35" />
+        <line x1="4.0" y1="4.0" x2="12.0" y2="12.0" stroke="currentColor" strokeWidth="1.25" />
+        <line x1="12.0" y1="4.0" x2="4.0" y2="12.0" stroke="currentColor" strokeWidth="1.25" />
+        <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+      </>
+    )}
+  </svg>
+);
 import { AudioControlButton } from '../hud/AudioControlButton';
 import { GraphicsControlButton } from '../hud/GraphicsControlButton';
 import { ReportIssueButton } from '../hud/ReportIssueLinks';
@@ -320,6 +363,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   );
   const [selectedMapId, setSelectedMapId] = useState(initialDefaultMapId);
   const [focusedGlobeCityId, setFocusedGlobeCityId] = useState(initialDefaultMapId);
+  const [complexityFilter, setComplexityFilter] = useState<'all' | 'simple' | 'moderate' | 'complex'>('all');
   const [maxRounds, setMaxRounds] = useState(initialConfig?.maxRounds ?? 30);
   const [turnTimeoutSec, setTurnTimeoutSec] = useState(initialConfig?.turnTimeoutSec ?? 0);
   const [loopDirection, setLoopDirection] = useState<LoopDirection>(
@@ -511,6 +555,26 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
     return [...playable, ...upcoming];
   }, [mapName, mapSubtitle, t]);
 
+  const cityComplexityById = useMemo<Record<string, MapComplexityInfo>>(() => {
+    const out: Record<string, MapComplexityInfo> = {};
+    for (const m of CITY_MAPS) {
+      out[m.id] = computeMapComplexity(m);
+    }
+    return out;
+  }, []);
+
+  const matchesComplexityFilter = (cityId: string, filter: 'all' | 'simple' | 'moderate' | 'complex') => {
+    if (filter === 'all') return true;
+    const tier = cityComplexityById[cityId]?.tier;
+    if (!tier) return false;
+    return filter === 'complex' ? tier === 'complex' || tier === 'extreme' : tier === filter;
+  };
+
+  const filteredGlobeCities = useMemo(() => {
+    if (complexityFilter === 'all') return globeCities;
+    return globeCities.filter((c) => c.available && matchesComplexityFilter(c.id, complexityFilter));
+  }, [globeCities, complexityFilter, cityComplexityById]);
+
   const focusedCity = globeCities.find((c) => c.id === focusedGlobeCityId) ?? globeCities[0];
 
   const closeSoundRoom = React.useCallback(() => {
@@ -563,6 +627,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const handleSelectGlobeCity = (city: GlobeCityPin) => {
     soundEngine.playSfx('pinSelect', { pitchOffset: city.available ? 0 : -3 });
     setFocusedGlobeCityId(city.id);
+    if (complexityFilter !== 'all' && (!city.available || !matchesComplexityFilter(city.id, complexityFilter))) {
+      setComplexityFilter('all');
+    }
     if (city.available) {
       setSelectedMapId(city.id);
     }
@@ -1134,26 +1201,63 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       onSelect={handleSelectGlobeCity}
                       compact
                     />
-                    <div className="globe-city-list" ref={cityListRef}>
-                      {globeCities.map((city) => (
-                        <button
-                          type="button"
-                          key={city.id}
-                          data-map-id={city.id}
-                          className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
-                            !city.available ? 'disabled' : ''
-                          }`}
-                          onClick={() => handleSelectGlobeCity(city)}
-                        >
-                          <div className="map-tile-title">
-                            {city.name}
-                            {!city.available && (
-                              <span className="city-soon-tag">{t('lobby.citySoon')}</span>
-                            )}
-                          </div>
-                          <div className="map-tile-sub">{city.subtitle}</div>
-                        </button>
-                      ))}
+                    <div className="globe-city-column">
+                      <div
+                        className="complexity-filter-bar"
+                        role="group"
+                        aria-label={t('lobby.complexity.label')}
+                      >
+                        {(['all', 'simple', 'moderate', 'complex'] as const).map((tier) => (
+                          <button
+                            type="button"
+                            key={tier}
+                            data-qa={`complexity-filter-${tier}`}
+                            aria-pressed={complexityFilter === tier}
+                            className={`complexity-filter-chip tier-${tier} ${
+                              complexityFilter === tier ? 'active' : ''
+                            }`}
+                            onClick={() => setComplexityFilter(tier)}
+                          >
+                            {tier !== 'all' && <ComplexityNetworkIcon tier={tier} />}
+                            <span>{t(`lobby.complexity.${tier}`)}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="globe-city-list" ref={cityListRef}>
+                        {filteredGlobeCities.map((city) => {
+                          const complexity = city.available ? cityComplexityById[city.id] : undefined;
+                          const complexityText = complexity
+                            ? `${t('lobby.complexity.label')}: ${t(`lobby.complexity.${complexity.tier}`)}`
+                            : undefined;
+                          return (
+                            <button
+                              type="button"
+                              key={city.id}
+                              data-map-id={city.id}
+                              className={`map-tile ${selectedMapId === city.id ? 'selected' : ''} ${
+                                !city.available ? 'disabled' : ''
+                              }`}
+                              onClick={() => handleSelectGlobeCity(city)}
+                            >
+                              <div className="map-tile-title">
+                                <span className="map-tile-name">{city.name}</span>
+                                {!city.available ? (
+                                  <span className="city-soon-tag">{t('lobby.citySoon')}</span>
+                                ) : complexity ? (
+                                  <span
+                                    className="complexity-badge-icon"
+                                    title={complexityText}
+                                    aria-label={complexityText}
+                                  >
+                                    <ComplexityNetworkIcon tier={complexity.tier} />
+                                  </span>
+                                ) : null}
+                              </div>
+                              <div className="map-tile-sub">{city.subtitle}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </section>
