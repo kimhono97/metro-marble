@@ -637,4 +637,9 @@ export const TH_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'บทเรียนสอนเล่น',
   'tutorial.hubDesc': 'แนะนำทีละขั้นตั้งแต่ตั้งค่าเกม การเปลี่ยนสาย เสนอขาย สร้างสิ่งปลูกสร้าง และจำนอง',
   'tutorial.recommendedTag': 'แนะนำสำหรับมือใหม่',
+  'daily.doneTag': 'เสร็จแล้ว',
+  'daily.doneModalTitle': 'ภารกิจประจำวันเสร็จสมบูรณ์แล้ว',
+  'daily.doneModalDesc': 'ภารกิจประจำวันเล่นแบบทางการได้วันละ 1 ครั้งและคุณเล่นครบแล้ว ต้องการเล่นเกมปกติ (ซีดใหม่) ด้วยเมือง กติกา และ AI เดียวกันหรือไม่?',
+  'daily.doneModalConfirm': 'เล่นเกมปกติ',
+  'daily.doneModalCancel': 'ยกเลิก',
 };

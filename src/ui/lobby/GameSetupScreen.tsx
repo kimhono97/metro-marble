@@ -362,6 +362,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [openSettingHelp, setOpenSettingHelp] = useState<SettingHelpId | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
+  const [showDailyDoneModal, setShowDailyDoneModal] = useState(false);
   const [soundRoomOpen, setSoundRoomOpen] = useState(false);
   const [tutorialDone] = useState(isTutorialDone);
 
@@ -531,8 +532,39 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const handleStartDaily = () => {
     if (!dailyChallenge) return;
+    if (!dailyPractice && dailyEntry) {
+      setShowDailyDoneModal(true);
+      return;
+    }
     soundEngine.playSfx('gameStart');
     onStartSingle(buildDailyLaunchConfig(dailyChallenge));
+  };
+
+  const handleDailyToRegularSetup = () => {
+    if (!dailyChallenge) return;
+    const cfg = buildDailyLaunchConfig(dailyChallenge);
+    const r = dailyChallenge.rules;
+    setPlayMode('single');
+    setSelectedMapId(dailyChallenge.mapId);
+    setFocusedGlobeCityId(dailyChallenge.mapId);
+    setMaxRounds(r.maxRounds ?? 20);
+    setTurnTimeoutSec(0);
+    setLoopDirection(r.loopDirection ?? 'cw');
+    setTransferMode(r.transferMode ?? 'forced');
+    setMarketVolatility(
+      r.marketBeta === 0 ? 'fixed' : (r.marketBeta ?? 0.1) >= 0.18 ? 'dynamic' : 'standard'
+    );
+    setStartingCash(r.startingCash ?? 1500);
+    setStartOrderBonusOn((r.startOrderBonus ?? 0) > 0);
+    setBuildRule(r.buildRule ?? 'monopoly');
+    setMaxBuildsPerTurn(r.maxBuildsPerTurn ?? 2);
+    setSettlementInterval(r.settlementInterval ?? 5);
+    setEnableTakeover(r.enableTakeover ?? false);
+    setEnableTrade(r.enableTrade ?? false);
+    setSlots(cfg.slots);
+    setShowDailyDoneModal(false);
+    setSetupStep(3);
+    setView('setup');
   };
 
   // Sync city-themed AI & default operator names when map or UI language changes
@@ -1134,6 +1166,9 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       <UiIcon name="daily" />
                       {t('daily.hubTitle')}
                       {dailyPractice && <span className="hub-daily-tag">{t('daily.practiceTag')}</span>}
+                      {!dailyPractice && dailyEntry && (
+                        <span className="hub-daily-tag done">{t('daily.doneTag')}</span>
+                      )}
                     </span>
                     <span className="hub-btn-sub">
                       {t('daily.hubMeta', {
@@ -2360,6 +2395,36 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
           </div>
         </div>
       )}
+      {showDailyDoneModal && dailyChallenge && dailyMap && (
+        <div className="modal-backdrop" onClick={() => setShowDailyDoneModal(false)}>
+          <div className="modal-card confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h3>
+                  <UiIcon name="daily" />
+                  {t('daily.doneModalTitle')}
+                </h3>
+                <p className="muted keep-words">{t('daily.doneModalDesc')}</p>
+              </div>
+            </div>
+            <div className="result-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                data-qa="daily-to-regular"
+                onClick={handleDailyToRegularSetup}
+              >
+                <UiIcon name="newGame" />
+                {t('daily.doneModalConfirm')}
+              </button>
+              <button type="button" className="btn" onClick={() => setShowDailyDoneModal(false)}>
+                {t('daily.doneModalCancel')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showManualModal && (
         <React.Suspense fallback={null}>
           <GameManualModal map={selectedMap} reportSource="manual (lobby)" onClose={() => setShowManualModal(false)} />

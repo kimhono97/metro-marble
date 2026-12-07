@@ -630,4 +630,9 @@ export const DE_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Tutorial',
   'tutorial.hubDesc': 'Schritt-für-Schritt-Anleitung von den Einstellungen bis zu Bau & Hypothek',
   'tutorial.recommendedTag': 'Empfohlen',
+  'daily.doneTag': 'Erledigt',
+  'daily.doneModalTitle': 'Tages-Challenge abgeschlossen',
+  'daily.doneModalDesc': 'Du hast die tägliche offizielle Challenge bereits gespielt. Möchtest du mit derselben Stadt, denselben Regeln und derselben KI eine reguläre Partie mit neuem Seed starten?',
+  'daily.doneModalConfirm': 'Reguläre Partie',
+  'daily.doneModalCancel': 'Abbrechen',
 };

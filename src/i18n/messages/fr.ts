@@ -630,4 +630,9 @@ export const FR_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Tutoriel',
   'tutorial.hubDesc': 'Guide pas à pas : réglages, correspondances, offre publique, construction et hypothèque',
   'tutorial.recommendedTag': 'Recommandé',
+  'daily.doneTag': 'Terminé',
+  'daily.doneModalTitle': 'Défi du jour terminé',
+  'daily.doneModalDesc': 'Vous avez déjà effectué le défi officiel du jour (une fois par jour). Voulez-vous lancer une partie normale (nouvelle graine) avec la même ville, les mêmes règles et les mêmes IA ?',
+  'daily.doneModalConfirm': 'Partie normale',
+  'daily.doneModalCancel': 'Annuler',
 };

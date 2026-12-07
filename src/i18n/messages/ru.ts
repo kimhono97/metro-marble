@@ -630,4 +630,9 @@ export const RU_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Обучение',
   'tutorial.hubDesc': 'Пошаговый гид: настройка, пересадки, размещение, стройка и залог',
   'tutorial.recommendedTag': 'Рекомендуем',
+  'daily.doneTag': 'Пройдено',
+  'daily.doneModalTitle': 'Испытание дня завершено',
+  'daily.doneModalDesc': 'Официальное испытание дня доступно один раз в сутки и уже пройдено. Сыграть обычную партию с новым сидом и теми же городом, правилами и ИИ?',
+  'daily.doneModalConfirm': 'Обычная партия',
+  'daily.doneModalCancel': 'Отмена',
 };

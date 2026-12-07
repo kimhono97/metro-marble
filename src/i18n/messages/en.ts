@@ -630,4 +630,9 @@ export const EN_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Tutorial',
   'tutorial.hubDesc': 'Step-by-step guide from game setup to transfers, offerings, building & mortgages',
   'tutorial.recommendedTag': 'Recommended',
+  'daily.doneTag': 'Done',
+  'daily.doneModalTitle': "Today's Challenge Completed",
+  'daily.doneModalDesc': "You already finished today's once-per-day official challenge. Would you like to play a regular match (new seed) with the same city, rules, and AI setup?",
+  'daily.doneModalConfirm': 'Play Regular Match',
+  'daily.doneModalCancel': 'Cancel',
 };

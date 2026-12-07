@@ -640,4 +640,9 @@ export const AR_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'دليل تعليمي',
   'tutorial.hubDesc': 'شرح خطوة بخطوة من الإعداد حتى التحويل والطرح العام والبناء والرهن',
   'tutorial.recommendedTag': 'موصى به',
+  'daily.doneTag': 'مكتمل',
+  'daily.doneModalTitle': 'اكتمل تحدي اليوم',
+  'daily.doneModalDesc': 'التحدي اليومي الرسمي متاح مرة واحدة يوميًا وقد أكملته بالفعل. هل تريد لعب مباراة عادية (بذرة جديدة) بنفس المدينة والقواعد والذكاء الاصطناعي؟',
+  'daily.doneModalConfirm': 'متابعة كمباراة عادية',
+  'daily.doneModalCancel': 'إلغاء',
 };

@@ -630,4 +630,9 @@ export const JA_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'チュートリアル',
   'tutorial.hubDesc': 'ゲーム設定から乗換・公募・建設・抵当まで順を追って体験',
   'tutorial.recommendedTag': '初回おすすめ',
+  'daily.doneTag': '完了',
+  'daily.doneModalTitle': '本日のチャレンジ完了',
+  'daily.doneModalDesc': '本日のチャレンジは1日1回の公式挑戦として完了済みです。同じ都市・ルール・AI設定で新しいシードの通常対局を始めますか？',
+  'daily.doneModalConfirm': '通常対局へ進む',
+  'daily.doneModalCancel': 'キャンセル',
 };

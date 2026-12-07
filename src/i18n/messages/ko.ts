@@ -632,6 +632,11 @@ export const KO_MESSAGES = {
   'tutorial.hubTitle': '튜토리얼',
   'tutorial.hubDesc': '게임 설정부터 환승 · 공모 · 건설 · 담보까지 단계별로 익히기',
   'tutorial.recommendedTag': '처음 추천',
+  'daily.doneTag': '완료',
+  'daily.doneModalTitle': '오늘의 챌린지 완료',
+  'daily.doneModalDesc': '오늘의 챌린지는 하루 1회 공식 도전으로 이미 진행했습니다. 같은 도시·규칙·AI 설정으로 새 시드 일반 게임을 진행할까요?',
+  'daily.doneModalConfirm': '일반 게임으로 진행',
+  'daily.doneModalCancel': '취소',
 } as const;
 
 export type MessageKey = keyof typeof KO_MESSAGES;

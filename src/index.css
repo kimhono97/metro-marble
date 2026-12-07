@@ -753,6 +753,11 @@ body,
   color: #e2e8f0;
 }
 
+.hub-daily-tag.done {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+}
+
 .hub-daily-record {
   font-size: 12px;
   color: #fde68a;

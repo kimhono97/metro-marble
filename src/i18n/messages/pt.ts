@@ -630,4 +630,9 @@ export const PT_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Tutorial',
   'tutorial.hubDesc': 'Guia passo a passo: configuração, baldeação, oferta pública, construção e hipoteca',
   'tutorial.recommendedTag': 'Recomendado',
+  'daily.doneTag': 'Concluído',
+  'daily.doneModalTitle': 'Desafio de hoje concluído',
+  'daily.doneModalDesc': 'O desafio oficial é uma vez por dia e você já o concluiu. Deseja jogar uma partida normal (nova semente) com a mesma cidade, regras e IAs?',
+  'daily.doneModalConfirm': 'Jogar partida normal',
+  'daily.doneModalCancel': 'Cancelar',
 };

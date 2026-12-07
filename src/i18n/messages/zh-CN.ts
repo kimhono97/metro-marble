@@ -630,4 +630,9 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'tutorial.hubTitle': '新手教程',
   'tutorial.hubDesc': '从开局设置到换乘、公募、建设与抵押的分步引导',
   'tutorial.recommendedTag': '新手推荐',
+  'daily.doneTag': '已完成',
+  'daily.doneModalTitle': '今日挑战已完成',
+  'daily.doneModalDesc': '今日挑战为每日一次官方挑战，您已完成。是否使用相同城市、规则与AI配置开启新种子的常规对局？',
+  'daily.doneModalConfirm': '前往常规对局',
+  'daily.doneModalCancel': '取消',
 };

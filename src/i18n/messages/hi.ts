@@ -636,4 +636,9 @@ export const HI_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'ट्यूटोरियल',
   'tutorial.hubDesc': 'गेम सेटअप से ट्रांसफ़र, पब्लिक ऑफ़रिंग, निर्माण और गिरवी तक चरण-दर-चरण मार्गदर्शिका',
   'tutorial.recommendedTag': 'सुझाया गया',
+  'daily.doneTag': 'पूर्ण',
+  'daily.doneModalTitle': 'आज की चुनौती पूरी हुई',
+  'daily.doneModalDesc': 'आज की आधिकारिक चुनौती दिन में एक बार होती है और आप इसे पूरा कर चुके हैं। क्या आप उसी शहर, नियम और AI सेटअप के साथ नए सीड पर सामान्य मैच खेलना चाहेंगे?',
+  'daily.doneModalConfirm': 'सामान्य मैच खेलें',
+  'daily.doneModalCancel': 'रद्द करें',
 };

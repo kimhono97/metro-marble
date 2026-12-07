@@ -630,4 +630,9 @@ export const ES_MESSAGES: MessageDict = {
   'tutorial.hubTitle': 'Tutorial',
   'tutorial.hubDesc': 'Guía paso a paso: configuración, transbordos, ofertas, construcción e hipotecas',
   'tutorial.recommendedTag': 'Recomendado',
+  'daily.doneTag': 'Completado',
+  'daily.doneModalTitle': 'Desafío de hoy completado',
+  'daily.doneModalDesc': 'Ya completaste el desafío oficial de hoy (una vez al día). ¿Quieres jugar una partida normal con nueva semilla usando la misma ciudad, reglas e IA?',
+  'daily.doneModalConfirm': 'Jugar partida normal',
+  'daily.doneModalCancel': 'Cancelar',
 };
