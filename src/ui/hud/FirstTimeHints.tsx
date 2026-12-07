@@ -41,6 +41,17 @@ export function resetFirstTimeHints(): void {
   window.dispatchEvent(new Event(RESET_EVENT));
 }
 
+const ALL_HINT_IDS: HintId[] = ['hq', 'buy', 'transfer', 'rent', 'settlement', 'build', 'card'];
+
+/** Mark all first-time hints as seen (used after completing the interactive tutorial) */
+export function markAllFirstTimeHintsSeen(): void {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(ALL_HINT_IDS));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function useFirstTimeHints() {
   // Hints already queued in this page load; storage only learns about a hint once dismissed
   const queuedRef = useRef<Set<HintId>>(new Set());

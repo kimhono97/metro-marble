@@ -30,6 +30,7 @@ import {
 } from '../../storage/replayStorage';
 import { loadRecentRoomCode } from '../../storage/recentRoomStorage';
 import { getDailyStreak, loadDailyStore } from '../../storage/dailyStorage';
+import { isTutorialDone } from '../../storage/tutorialStorage';
 import { CityGlobePicker, GlobeCityPin } from './CityGlobePicker';
 import { detectBrowserTimeZone, hasExplicitLangParam, pickDefaultCityId } from './defaultCity';
 import { UiIcon, UiIconName } from '../icons';
@@ -125,10 +126,12 @@ export interface GameLaunchConfig {
   turnTimeoutSec: number;
   rules: Partial<RuleOptions>;
   slots: PlayerSlotConfig[];
-  /** Fixed seed (daily challenge); a random one otherwise */
+  /** Fixed seed (daily challenge or tutorial); a random one otherwise */
   seed?: number;
   /** Daily seed challenge (P-004); App decides at start whether it is practice */
   daily?: Omit<ReplayDailyInfo, 'practice'>;
+  /** Spotlight tutorial match (P-005): fast AI, excluded from replay history */
+  isTutorial?: boolean;
 }
 
 /** Seat colours shared by the default single-play slots and the daily challenge */
@@ -316,6 +319,13 @@ interface GameSetupScreenProps {
   onLeaveGuestRoom: () => void;
   // Replay playback
   onPlayReplay: (replay: ReplayRecord) => void;
+  // Spotlight tutorial (P-005)
+  tutorialActive?: boolean;
+  tutorialPrepareSeq?: number;
+  tutorialResetSeq?: number;
+  tutorialSetupStep?: 2 | 3 | null;
+  onStartTutorial?: () => void;
+  onLobbyViewChange?: (view: LobbyView) => void;
 }
 
 export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
@@ -334,6 +344,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   onJoinRoom,
   onLeaveGuestRoom,
   onPlayReplay,
+  tutorialActive = false,
+  tutorialPrepareSeq = 0,
+  tutorialResetSeq = 0,
+  tutorialSetupStep = null,
+  onStartTutorial,
+  onLobbyViewChange,
 }) => {
   const { t, locale, setLocale, mapName, mapSubtitle, money, stationName } = useI18n();
   const [view, setView] = useState<LobbyView>(() =>
@@ -347,6 +363,56 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
   const [openSettingHelp, setOpenSettingHelp] = useState<SettingHelpId | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
   const [soundRoomOpen, setSoundRoomOpen] = useState(false);
+  const [tutorialDone] = useState(isTutorialDone);
+
+  useEffect(() => {
+    onLobbyViewChange?.(view);
+  }, [view, onLobbyViewChange]);
+
+  useEffect(() => {
+    if (tutorialResetSeq > 0) {
+      setView('hub');
+      setShowRulesModal(false);
+      setShowManualModal(false);
+      setSoundRoomOpen(false);
+    }
+  }, [tutorialResetSeq]);
+
+  useEffect(() => {
+    if (tutorialActive && tutorialSetupStep) {
+      setSetupStep(tutorialSetupStep);
+    }
+  }, [tutorialActive, tutorialSetupStep]);
+
+  useEffect(() => {
+    if (tutorialPrepareSeq > 0) {
+      setPlayMode('single');
+      setSetupStep(2);
+      setSelectedMapId('singapore');
+      setFocusedGlobeCityId('singapore');
+      setMaxRounds(30);
+      setTurnTimeoutSec(0);
+      setLoopDirection('cw');
+      setTransferMode('forced');
+      setMarketVolatility('standard');
+      setStartingCash(1500);
+      setStartOrderBonusOn(true);
+      setBuildRule('monopoly');
+      setMaxBuildsPerTurn(2);
+      setSettlementInterval(5);
+      setEnableTakeover(false);
+      setEnableTrade(false);
+      const sgMap = getCityMapById('singapore');
+      const ops = getMapOperatorNames(sgMap, locale);
+      const aiNames = ops.aiPool.slice(0, 3);
+      setSlots([
+        { id: 'p1', name: ops.defaultHuman, color: SLOT_COLORS[0], kind: 'human', difficulty: 'medium' },
+        { id: 'p2', name: aiNames[0] ?? 'AI 1', color: SLOT_COLORS[1], kind: 'ai', difficulty: 'beginner' },
+        { id: 'p3', name: aiNames[1] ?? 'AI 2', color: SLOT_COLORS[2], kind: 'ai', difficulty: 'beginner' },
+        { id: 'p4', name: aiNames[2] ?? 'AI 3', color: SLOT_COLORS[3], kind: 'ai', difficulty: 'beginner' },
+      ]);
+    }
+  }, [tutorialPrepareSeq, locale]);
 
   const initialDefaultMapId = useMemo(
     () =>
@@ -827,6 +893,29 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
 
   const startSingleGame = () => {
     soundEngine.playSfx('gameStart');
+    if (tutorialActive) {
+      const sgMap = getCityMapById('singapore');
+      const ops = getMapOperatorNames(sgMap, locale);
+      const aiNames = ops.aiPool.slice(0, 3);
+      onStartSingle({
+        map: sgMap,
+        maxRounds: 30,
+        turnTimeoutSec: 0,
+        seed: 35,
+        isTutorial: true,
+        rules: {
+          preset: 'classic',
+          startOrderBonus: CLASSIC_START_ORDER_BONUS,
+        },
+        slots: [
+          { id: 'p1', name: ops.defaultHuman, color: SLOT_COLORS[0], kind: 'human', difficulty: 'medium' },
+          { id: 'p2', name: aiNames[0] ?? 'AI 1', color: SLOT_COLORS[1], kind: 'ai', difficulty: 'beginner' },
+          { id: 'p3', name: aiNames[1] ?? 'AI 2', color: SLOT_COLORS[2], kind: 'ai', difficulty: 'beginner' },
+          { id: 'p4', name: aiNames[2] ?? 'AI 3', color: SLOT_COLORS[3], kind: 'ai', difficulty: 'beginner' },
+        ],
+      });
+      return;
+    }
     const cleaned = slots.map((s, i) => ({
       ...s,
       name:
@@ -1028,6 +1117,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               <button
                 type="button"
                 className="hub-hero-btn"
+                data-tutorial-id="hub-new-game"
                 onClick={() => {
                   setSetupStep(hostSnapshot ? 3 : 1);
                   setView('setup');
@@ -1115,6 +1205,22 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                   <span className="hub-btn-sub">{t('lobby.hub.historyDesc')}</span>
                 </button>
               </div>
+
+              {onStartTutorial && (
+                <button
+                  type="button"
+                  className={`hub-card-btn hub-tutorial-btn ${!tutorialDone ? 'recommended' : ''}`}
+                  data-qa="start-tutorial"
+                  onClick={onStartTutorial}
+                >
+                  <span className="hub-btn-title">
+                    <UiIcon name="help" />
+                    {t('tutorial.hubTitle')}
+                    {!tutorialDone && <span className="hub-tutorial-tag">{t('tutorial.recommendedTag')}</span>}
+                  </span>
+                  <span className="hub-btn-sub">{t('tutorial.hubDesc')}</span>
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1266,6 +1372,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
               {/* 2. Game Rules (Presets + Summary Chips + Detail Modal) */}
               {hostSnapshot === null && (
                 <section
+                  data-tutorial-id="setup-rules"
                   className={`lobby-section setup-step-panel setup-step-rules ${
                     setupStep === 2 ? 'is-active' : ''
                   }`}
@@ -1466,7 +1573,12 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                         <div className="lobby-hints touch-only-hints">
                           <span>{t('lobby.hint.touch')}</span>
                         </div>
-                        <button type="submit" className="btn btn-primary btn-xl" data-qa="start-single">
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-xl"
+                          data-qa="start-single"
+                          data-tutorial-id="setup-start-game"
+                        >
                           {isSpectateMode ? (
                             <>
                               <UiIcon name="spectate" />
@@ -1752,6 +1864,7 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
                       form="single-setup-form"
                       className="btn btn-primary setup-next-btn"
                       data-qa="wizard-start-single"
+                      data-tutorial-id="setup-start-game"
                     >
                       {isSpectateMode ? (
                         <>

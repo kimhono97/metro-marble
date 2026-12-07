@@ -81,7 +81,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
     : [];
 
   return (
-    <div className="panel-card">
+    <div className="panel-card" data-tutorial-id="station-inspector">
       <div
         className="inspector-signboard"
         data-city={map.id}
@@ -105,7 +105,11 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
       </div>
 
       {zone && zoneMembers.length > 1 && (
-        <div className="zone-members" style={{ '--zone-color': zone.color } as React.CSSProperties}>
+        <div
+          className="zone-members"
+          data-tutorial-id="inspector-zone-members"
+          style={{ '--zone-color': zone.color } as React.CSSProperties}
+        >
           <span className="zone-members-label">{t('inspector.sameZone')}</span>
           <div className="zone-member-list">
             {zoneMembers.map((s) => {
@@ -117,6 +121,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
                 <button
                   key={s.id}
                   type="button"
+                  data-tutorial-id={`zone-member-${s.id}`}
                   className={`zone-member ${s.id === stationId ? 'current' : ''}`}
                   onClick={() => onFocusStation(s.id)}
                   title={`${label} · ${memberOwner ? memberOwner.name : t('inspector.unowned')}`}
@@ -171,7 +176,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
       </div>
 
       {deed.kind === 'street' && (
-        <div className="rent-strip street">
+        <div className="rent-strip street" data-tutorial-id="inspector-rent-table">
           {streetLabels.map((label, i) => (
             <div key={i} className={`rent-cell ${cell.level === i ? 'active' : ''}`}>
               <span>{label}</span>
@@ -210,7 +215,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
           </button>
         )}
         {buildAct && deed.houseCost && (
-          <button className="btn btn-success" onClick={() => onAction(buildAct)}>
+          <button className="btn btn-success" data-tutorial-id="inspector-build" onClick={() => onAction(buildAct)}>
             {cell.level === 4
               ? t('inspector.btnBuildComplex', { cost: money(deed.houseCost, map), unit: '' })
               : t('inspector.btnBuild', { cost: money(deed.houseCost, map), unit: '' })}
@@ -222,7 +227,7 @@ export const StationInspector: React.FC<StationInspectorProps> = ({
           </button>
         )}
         {mortAct && (
-          <button className="btn btn-warn" onClick={() => onAction(mortAct)}>
+          <button className="btn btn-warn" data-tutorial-id="inspector-mortgage" onClick={() => onAction(mortAct)}>
             {t('inspector.btnMortgage', { amount: money(getMortgageValue(map, stationId), map), unit: '' })}
           </button>
         )}

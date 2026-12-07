@@ -90,7 +90,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
   if (!me) return null;
 
   return (
-    <div className="panel-card my-stations-card">
+    <div className="panel-card my-stations-card" data-tutorial-id="my-stations">
       {!hideHeader && (
         <div className="my-stations-head">
           {/* Hot-seat: whose holdings these are gets its own row so long names never squeeze the title */}
@@ -143,6 +143,7 @@ export const MyStationsPanel: React.FC<MyStationsPanelProps> = ({
               <button
                 key={station.id}
                 type="button"
+                data-tutorial-id={`my-station-${station.id}`}
                 className={`station-chip ${isSel ? 'selected' : ''} ${canBuild ? 'can-build' : ''} ${
                   isDebtLiquid ? 'debt-liquid' : ''
                 } ${cell.mortgaged ? 'mortgaged' : ''}`}

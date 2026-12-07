@@ -627,4 +627,7 @@ export const ES_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'Los ajustes superan lo recomendado y pueden bajar los FPS.',
   'graphics.lowFpsBanner': 'FPS bajos detectados. ¿Cambiar gráficos a calidad Baja?',
   'graphics.switchToLow': 'Cambiar a Baja',
+  'tutorial.hubTitle': 'Tutorial',
+  'tutorial.hubDesc': 'Guía paso a paso: configuración, transbordos, ofertas, construcción e hipotecas',
+  'tutorial.recommendedTag': 'Recomendado',
 };

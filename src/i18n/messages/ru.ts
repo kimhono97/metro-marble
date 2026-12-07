@@ -627,4 +627,7 @@ export const RU_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'Настройки выше рекомендуемых для этого устройства.',
   'graphics.lowFpsBanner': 'Низкий FPS. Переключить графику на низкую?',
   'graphics.switchToLow': 'На низкую',
+  'tutorial.hubTitle': 'Обучение',
+  'tutorial.hubDesc': 'Пошаговый гид: настройка, пересадки, размещение, стройка и залог',
+  'tutorial.recommendedTag': 'Рекомендуем',
 };

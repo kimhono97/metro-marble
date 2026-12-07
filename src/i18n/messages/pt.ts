@@ -627,4 +627,7 @@ export const PT_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'As configurações atuais excedem a recomendação para o seu dispositivo e podem reduzir a taxa de quadros.',
   'graphics.lowFpsBanner': 'Taxa de quadros baixa detectada. Mudar os gráficos para Baixa?',
   'graphics.switchToLow': 'Mudar para Baixa',
+  'tutorial.hubTitle': 'Tutorial',
+  'tutorial.hubDesc': 'Guia passo a passo: configuração, baldeação, oferta pública, construção e hipoteca',
+  'tutorial.recommendedTag': 'Recomendado',
 };

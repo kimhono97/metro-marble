@@ -627,4 +627,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': '目前設定高於裝置建議檔位，可能導致幀率下降。',
   'graphics.lowFpsBanner': '偵測到幀率較低，是否切換為低畫質？',
   'graphics.switchToLow': '切換為低',
+  'tutorial.hubTitle': '新手教學',
+  'tutorial.hubDesc': '從開局設定到轉乘、公募、建設與抵押的分步引導',
+  'tutorial.recommendedTag': '新手推薦',
 };

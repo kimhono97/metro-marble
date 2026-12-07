@@ -7,6 +7,7 @@ import {
   PlayerAction,
   PlayerInit,
   PlayerPort,
+  ReplayActionEntry,
   ReplayAwardId,
   ReplayRecord,
   RuleOptions,
@@ -57,6 +58,7 @@ import { saveRecentRoomCode } from './storage/recentRoomStorage';
 import {
   GameLaunchConfig,
   GameSetupScreen,
+  LobbyView,
   pickRandomAiNames,
 } from './ui/lobby/GameSetupScreen';
 import type { OnlineRole, OnlineRoom, OnlineRoomDeps } from './multiplayer/onlineRoom';
@@ -82,6 +84,8 @@ import { RouteModeIcon } from './ui/transitModes';
 const GameManualModal = React.lazy(() =>
   import('./ui/hud/GameManualModal').then((m) => ({ default: m.GameManualModal }))
 );
+// Spotlight tutorial (P-005): loaded only when the user starts the tutorial (0 initial bundle cost)
+const TutorialController = React.lazy(() => import('./ui/tutorial/TutorialController'));
 
 type AblyRoomModule = typeof import('./multiplayer/ablyRoom');
 let ablyRoomModulePromise: Promise<AblyRoomModule> | null = null;
@@ -659,10 +663,18 @@ export function App() {
   const [manualFocus, setManualFocus] = useState<[number, number] | null>(null);
   const [activeMove, setActiveMove] = useState<ActiveTrainMove | null>(null);
   const [centerFeedback, setCenterFeedback] = useState<CenterFeedbackItem | null>(null);
+  const [isPlayingEvents, setIsPlayingEvents] = useState(false);
+  const playingEventsDepthRef = useRef(0);
   const [logs, setLogs] = useState<string[]>([]);
   const [banner, setBanner] = useState<string>('');
   const [pendingDecision, setPendingDecision] = useState<PendingHumanDecision | null>(null);
   const hints = useFirstTimeHints();
+  // Spotlight tutorial (P-005)
+  const [tutorialActive, setTutorialActive] = useState(false);
+  const [tutorialStepIndex, setTutorialStepIndex] = useState(0);
+  const [tutorialPrepareSeq, setTutorialPrepareSeq] = useState(0);
+  const [tutorialResetSeq, setTutorialResetSeq] = useState(0);
+  const [lobbyView, setLobbyView] = useState<LobbyView>('hub');
   /** Assigned each render once the viewer's seat is known; called for every played event */
   const hintEventRef = useRef<((ev: DomainEvent) => void) | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -687,6 +699,9 @@ export function App() {
   /** Shared sequential event playback pipeline for Single, Host, and Guest! */
   const playEventsSequentially = useCallback(
     async (events: DomainEvent[], nextState: GameState, map: CityMapSpec) => {
+      playingEventsDepthRef.current += 1;
+      setIsPlayingEvents(true);
+      try {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (const ev of events) {
         hintEventRef.current?.(ev);
@@ -803,12 +818,19 @@ export function App() {
           setGameState(nextState);
           const isFast =
             ev.type === 'AUCTION_BID' || ev.type === 'TRADE_PROPOSED' || ev.type === 'TRADE_REJECTED';
-          const isHighlight = ev.type === 'AUCTION_ENDED' || ev.type === 'TRADE_ACCEPTED';
-          showFeedback(fb, isFast ? 750 : isHighlight ? 1550 : 1250);
-          await delay(isFast ? 460 : isHighlight ? 1050 : 820);
+          const isHighlight =
+            ev.type === 'AUCTION_ENDED' || ev.type === 'TRADE_ACCEPTED' || ev.type === 'PLAYER_BANKRUPT';
+          showFeedback(fb, isFast ? 750 : ev.type === 'PLAYER_BANKRUPT' ? 1850 : isHighlight ? 1550 : 1250);
+          await delay(isFast ? 460 : ev.type === 'PLAYER_BANKRUPT' ? 1400 : isHighlight ? 1050 : 820);
         }
       }
       setGameState(nextState);
+      } finally {
+        playingEventsDepthRef.current = Math.max(0, playingEventsDepthRef.current - 1);
+        if (playingEventsDepthRef.current === 0) {
+          setIsPlayingEvents(false);
+        }
+      }
     },
     [showFeedback]
   );
@@ -849,6 +871,8 @@ export function App() {
     setManualFocus(null);
     setActiveMove(null);
     setCenterFeedback(null);
+    playingEventsDepthRef.current = 0;
+    setIsPlayingEvents(false);
     setCompletedReplay(null);
     setShowResultModal(false);
     setCameraMode('focus');
@@ -947,7 +971,7 @@ export function App() {
 
   // ================= MODE 1: SINGLE PLAY =================
   const startSingleSession = useCallback(
-    (config: GameLaunchConfig) => {
+    (config: GameLaunchConfig, resumeActions?: readonly ReplayActionEntry[]) => {
       teardownAll();
       setLaunchConfig(config);
       setSessionMode('single');
@@ -988,7 +1012,7 @@ export function App() {
           name: slot.name,
           difficulty: slot.difficulty,
           map,
-          thinkDelayMs: 320,
+          thinkDelayMs: config.isTutorial ? 80 : 320,
         });
       });
       humanAdaptersRef.current = humanAdapters;
@@ -1000,6 +1024,7 @@ export function App() {
         seed,
         rules: { ...config.rules, maxRounds: config.maxRounds },
         turnTimeoutSec: config.turnTimeoutSec,
+        resume: resumeActions ? { actions: [...resumeActions] } : undefined,
         onTimeout: (pIdx) => {
           const msg = translate(localeRef.current, 'event.timeoutAuto', {
             player: playerInits[pIdx]?.name ?? `P${pIdx + 1}`,
@@ -1019,7 +1044,7 @@ export function App() {
       void session
         .runToEnd()
         .then((finalState) => {
-          if (finalState.phase === 'GAME_OVER') {
+          if (finalState.phase === 'GAME_OVER' && !config.isTutorial) {
             const rep = buildReplayRecord({ map, state: finalState, actions: session.getActionLog(), daily });
             saveReplayToHistory(rep);
             if (daily) {
@@ -1302,6 +1327,7 @@ export function App() {
         setShowTradeModal(false);
         return;
       }
+      if (tutorialActive) return;
       if (e.key === 'm' || e.key === 'M') {
         setShowFullMap((v) => !v);
         return;
@@ -1322,7 +1348,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [screen, pendingDecision, showFullMap, showChart, showTradeModal]);
+  }, [screen, pendingDecision, showFullMap, showChart, showTradeModal, tutorialActive]);
 
   const map = activeMap;
   const legalActions = useMemo(() => pendingDecision?.legalActions ?? [], [pendingDecision]);
@@ -1569,6 +1595,122 @@ export function App() {
     },
     [pendingDecision]
   );
+
+  const handleStartTutorial = useCallback(() => {
+    teardownAll();
+    setScreen('lobby');
+    setTutorialStepIndex(0);
+    setTutorialResetSeq((n) => n + 1);
+    setTutorialActive(true);
+  }, [teardownAll]);
+
+  const handleExitTutorial = useCallback(() => {
+    setTutorialActive(false);
+    setTutorialStepIndex(0);
+    setShowChart(false);
+    setShowFullMap(false);
+    setMobileSheet('none');
+    teardownAll();
+    setScreen('lobby');
+    setTutorialResetSeq((n) => n + 1);
+  }, [teardownAll]);
+
+  const handleStartClassicAfterTutorial = useCallback(() => {
+    setTutorialActive(false);
+    setTutorialStepIndex(0);
+    setShowChart(false);
+    setShowFullMap(false);
+    setMobileSheet('none');
+    if (launchConfig) {
+      startSingleSession({
+        ...launchConfig,
+        seed: undefined,
+        isTutorial: false,
+      });
+    } else {
+      teardownAll();
+      setScreen('lobby');
+    }
+  }, [launchConfig, startSingleSession, teardownAll]);
+
+  const handleJumpToTutorialCheckpoint = useCallback(
+    (seed: number, checkpoint: readonly ReplayActionEntry[]) => {
+      if (!launchConfig) return;
+      setMobileSheet('none');
+      startSingleSession({ ...launchConfig, seed }, checkpoint);
+    },
+    [launchConfig, startSingleSession]
+  );
+
+  const handleTutorialPrepareSetup = useCallback(() => {
+    setTutorialPrepareSeq((n) => n + 1);
+  }, []);
+
+  const handleTutorialFocusInspector = useCallback(
+    (stationId: string) => {
+      setSelectedStationId(stationId);
+      setHideDesktopSidebars(false);
+      if (isMobile) setMobileSheet('inspector');
+      const st = map?.stations[stationId];
+      if (st) {
+        setCameraMode('focus');
+        setManualFocus([st.x, st.z]);
+        setFocusTrigger((n) => n + 1);
+      }
+    },
+    [map, isMobile]
+  );
+
+  const handleTutorialFocusMyStations = useCallback(() => {
+    setHideDesktopSidebars(false);
+    if (isMobile) setMobileSheet('stations');
+  }, [isMobile]);
+
+  const handleTutorialSelectStation = useCallback(
+    (stationId: string) => {
+      setSelectedStationId(stationId);
+      const st = map?.stations[stationId];
+      if (st) {
+        setCameraMode('focus');
+        setManualFocus([st.x, st.z]);
+        setFocusTrigger((n) => n + 1);
+      }
+    },
+    [map]
+  );
+
+  const handleTutorialCloseMobileSheet = useCallback(() => {
+    setMobileSheet('none');
+  }, []);
+
+  const tutorialOverlayNode = tutorialActive ? (
+    <React.Suspense fallback={null}>
+      <TutorialController
+        stepIndex={tutorialStepIndex}
+        onStepIndexChange={setTutorialStepIndex}
+        screen={screen}
+        lobbyView={lobbyView}
+        gameState={gameState}
+        hasPendingDecision={pendingDecision !== null}
+        isAnimatingMove={activeMove !== null}
+        isShowingFeedback={centerFeedback !== null}
+        isPlayingEvents={isPlayingEvents}
+        showChart={showChart}
+        showFullMap={showFullMap}
+        onPrepareSetup={handleTutorialPrepareSetup}
+        onFocusInspector={handleTutorialFocusInspector}
+        onFocusMyStations={handleTutorialFocusMyStations}
+        onSelectStation={handleTutorialSelectStation}
+        onCloseMobileSheet={handleTutorialCloseMobileSheet}
+        onJumpToCheckpoint={handleJumpToTutorialCheckpoint}
+        selectedStationId={selectedStationId}
+        onCloseChart={() => setShowChart(false)}
+        onCloseFullMap={() => setShowFullMap(false)}
+        onExit={handleExitTutorial}
+        onStartClassic={handleStartClassicAfterTutorial}
+      />
+    </React.Suspense>
+  ) : null;
 
   // ================= 3D REPLAY PLAYER SCREEN =================
   if (screen === 'replay' && replayRecord && activeMap && replayState) {
@@ -1936,23 +2078,32 @@ export function App() {
 
   if (screen === 'lobby' || !map || !gameState) {
     return (
-      <GameSetupScreen
-        initialConfig={launchConfig}
-        initialRoomCode={initialUrlRoom}
-        onStartSingle={startSingleSession}
-        hostSnapshot={hostSnapshot}
-        hostConnStatus={hostConnStatus}
-        onCreateHostRoom={handleCreateHostRoom}
-        onUpdateHostSeats={handleUpdateHostSeats}
-        onStartHostGame={handleStartHostGame}
-        onCloseHostRoom={teardownAll}
-        guestSnapshot={guestSnapshot}
-        guestConnStatus={guestConnStatus}
-        guestClientId={onlineClientId}
-        onJoinRoom={handleJoinRoom}
-        onLeaveGuestRoom={teardownAll}
-        onPlayReplay={handleOpenReplay}
-      />
+      <>
+        <GameSetupScreen
+          initialConfig={launchConfig}
+          initialRoomCode={initialUrlRoom}
+          onStartSingle={startSingleSession}
+          hostSnapshot={hostSnapshot}
+          hostConnStatus={hostConnStatus}
+          onCreateHostRoom={handleCreateHostRoom}
+          onUpdateHostSeats={handleUpdateHostSeats}
+          onStartHostGame={handleStartHostGame}
+          onCloseHostRoom={teardownAll}
+          guestSnapshot={guestSnapshot}
+          guestConnStatus={guestConnStatus}
+          guestClientId={onlineClientId}
+          onJoinRoom={handleJoinRoom}
+          onLeaveGuestRoom={teardownAll}
+          onPlayReplay={handleOpenReplay}
+          tutorialActive={tutorialActive}
+          tutorialPrepareSeq={tutorialPrepareSeq}
+          tutorialResetSeq={tutorialResetSeq}
+          tutorialSetupStep={tutorialActive ? (tutorialStepIndex === 3 ? 3 : tutorialStepIndex === 2 ? 2 : null) : null}
+          onStartTutorial={handleStartTutorial}
+          onLobbyViewChange={setLobbyView}
+        />
+        {tutorialOverlayNode}
+      </>
     );
   }
 
@@ -2092,6 +2243,7 @@ export function App() {
           <button
             className="btn"
             data-qa="open-full-map"
+            data-tutorial-id="topbar-full-map"
             onClick={() => setShowFullMap(true)}
             aria-label={t('topbar.fullMap')}
             title={!isMobile && compactTopBar ? t('topbar.fullMap') : undefined}
@@ -2112,6 +2264,7 @@ export function App() {
           </button>
           <button
             className="btn"
+            data-tutorial-id="topbar-chart"
             onClick={() => setShowChart(true)}
             aria-label={t('topbar.valueChart')}
             title={!isMobile && compactTopBar ? t('topbar.valueChart') : undefined}
@@ -2127,23 +2280,29 @@ export function App() {
               t('topbar.valueChart')
             )}
           </button>
-          {isSmallMobile ? (
-            <MobileToolsMenu onOpenManual={() => setShowManual(true)} />
-          ) : (
-            <>
-              <button
-                type="button"
-                className="btn audio-toggle-btn"
-                aria-label={t('common.manual')}
-                title={t('common.manual')}
-                onClick={() => setShowManual(true)}
-              >
-                <UiIcon name="help" pos="solo" />
-              </button>
-              <AudioControlButton />
-              <GraphicsControlButton />
-            </>
-          )}
+          <div
+            className="topbar-tools-group"
+            data-tutorial-id="topbar-tools"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+          >
+            {isSmallMobile ? (
+              <MobileToolsMenu onOpenManual={() => setShowManual(true)} />
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn audio-toggle-btn"
+                  aria-label={t('common.manual')}
+                  title={t('common.manual')}
+                  onClick={() => setShowManual(true)}
+                >
+                  <UiIcon name="help" pos="solo" />
+                </button>
+                <AudioControlButton />
+                <GraphicsControlButton />
+              </>
+            )}
+          </div>
           {!isMobile && (
             <button
               className={`btn ${hideDesktopSidebars ? 'btn-primary' : ''}`}
@@ -2197,6 +2356,7 @@ export function App() {
               <button
                 key={p.id}
                 type="button"
+                data-tutorial-id={`player-card-${p.index}`}
                 className={`mobile-score-cell ${isActive ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`}
                 style={{ borderTopColor: p.color }}
                 onClick={() => {
@@ -2237,6 +2397,7 @@ export function App() {
           return (
             <div
               key={p.id}
+              data-tutorial-id={`player-card-${p.index}`}
               className={`player-card ${isActive ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`}
               style={{ borderLeftColor: p.color }}
               onClick={() => {
@@ -2451,7 +2612,7 @@ export function App() {
         )}
 
       <div className="action-dock">
-        {hints.current && (
+        {!tutorialActive && hints.current && (
           <FirstTimeHintCard id={hints.current} onDismiss={hints.dismiss} onTurnOff={hints.turnOff} />
         )}
         {isHotSeat && isHumanTurn && pendingDecision && (() => {
@@ -2510,7 +2671,12 @@ export function App() {
               {legalActions
                 .filter((a): a is Extract<PlayerAction, { type: 'CHOOSE_HQ' }> => a.type === 'CHOOSE_HQ')
                 .map((a) => (
-                  <button key={a.stationId} className="btn btn-primary" onClick={() => handleAction(a)}>
+                  <button
+                    key={a.stationId}
+                    className="btn btn-primary"
+                    data-tutorial-id={`hq-${a.stationId}`}
+                    onClick={() => handleAction(a)}
+                  >
                     {stationName(map, a.stationId)}
                   </button>
                 ))}
@@ -2577,6 +2743,7 @@ export function App() {
                   {selectedPubBuy && (
                     <button
                       className="btn btn-success btn-lg"
+                      data-tutorial-id="action-pub-buy"
                       onClick={() => handleAction(selectedPubBuy)}
                     >
                       {t('dock.publicOfferingBuy', {
@@ -2613,7 +2780,7 @@ export function App() {
             </span>
             <div className="dock-buttons">
               {buyAct && (
-                <button className="btn btn-success btn-lg" onClick={() => handleAction(buyAct)}>
+                <button className="btn btn-success btn-lg" data-tutorial-id="action-buy" onClick={() => handleAction(buyAct)}>
                   {t('dock.buyStation', {
                     price: money(getCurrentPrice(gameState, map, gameState.pendingBuyStationId), map),
                     unit: '',
@@ -2621,7 +2788,11 @@ export function App() {
                 </button>
               )}
               {aucAct && (
-                <button className="btn btn-warn btn-lg" onClick={() => handleAction(aucAct)}>
+                <button
+                  className="btn btn-warn btn-lg"
+                  data-tutorial-id="action-start-auction"
+                  onClick={() => handleAction(aucAct)}
+                >
                   {t('dock.startAuction')}
                 </button>
               )}
@@ -2638,13 +2809,22 @@ export function App() {
               </b>
             </span>
             <div className="dock-buttons">
-              {bidActs.map((b) => (
-                <button key={b.amount} className="btn btn-primary" onClick={() => handleAction(b)}>
+              {bidActs.map((b, idx) => (
+                <button
+                  key={b.amount}
+                  className="btn btn-primary"
+                  data-tutorial-id={idx === 0 ? 'action-bid-first' : undefined}
+                  onClick={() => handleAction(b)}
+                >
                   {t('dock.auctionBid', { amount: money(b.amount, map), unit: '' })}
                 </button>
               ))}
               {foldAct && (
-                <button className="btn btn-danger" onClick={() => handleAction(foldAct)}>
+                <button
+                  className="btn btn-danger"
+                  data-tutorial-id="action-fold"
+                  onClick={() => handleAction(foldAct)}
+                >
                   {t('dock.auctionFold')}
                 </button>
               )}
@@ -2843,13 +3023,13 @@ export function App() {
                 </button>
               )}
               {rollAct && (
-                <button className="btn btn-primary btn-lg" onClick={() => handleAction(rollAct)}>
+                <button className="btn btn-primary btn-lg" data-tutorial-id="action-roll" onClick={() => handleAction(rollAct)}>
                   <UiIcon name="dice" />{t('dock.rollDice')}
                   {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
               )}
               {endAct && (
-                <button className="btn btn-success btn-lg" onClick={() => handleAction(endAct)}>
+                <button className="btn btn-success btn-lg" data-tutorial-id="action-end-turn" onClick={() => handleAction(endAct)}>
                   {t('dock.endTurn')}
                   {!isMobile && <kbd className="kbd-hint">Space</kbd>}
                 </button>
@@ -2956,6 +3136,7 @@ export function App() {
           </div>
         </div>
       )}
+      {tutorialOverlayNode}
     </div>
   );
 }

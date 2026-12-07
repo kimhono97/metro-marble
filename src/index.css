@@ -3956,6 +3956,8 @@ html:lang(ko) .keep-words {
   .recent-room-btn,
   .setting-help-btn,
   .first-hint-actions .btn,
+  .tutorial-exit-btn,
+  .tutorial-card .btn,
   .sound-room .btn,
   .hub-daily-today,
   .audio-style-btn,
@@ -5311,4 +5313,219 @@ html:lang(ko) .keep-words {
 /* Arabic letters join; any letter-spacing breaks the joins */
 html:lang(ar) * {
   letter-spacing: 0 !important;
+}
+
+/* ================= SPOTLIGHT TUTORIAL (P-005) ================= */
+.hub-tutorial-btn {
+  width: 100%;
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.hub-tutorial-btn .hub-btn-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.hub-tutorial-btn.recommended {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.24), rgba(15, 23, 42, 0.85));
+}
+
+.hub-tutorial-tag {
+  margin-inline-start: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+.tutorial-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.tutorial-topbar {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  inset-inline: 12px;
+  z-index: 84;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.tutorial-topbar.at-bottom {
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.tutorial-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #e0f2fe;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.tutorial-exit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.tutorial-exit-btn:hover {
+  background: rgba(127, 29, 29, 0.85);
+  border-color: rgba(248, 113, 113, 0.8);
+}
+
+.tutorial-shield {
+  position: fixed;
+  z-index: 80;
+  background: rgba(2, 6, 23, 0.68);
+  pointer-events: auto;
+}
+
+.tutorial-shield-full {
+  inset: 0;
+}
+
+.tutorial-cutout-blocker {
+  position: fixed;
+  z-index: 81;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.tutorial-spotlight-ring {
+  position: fixed;
+  z-index: 82;
+  border-radius: 12px;
+  border: 2.5px solid #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3), 0 0 24px rgba(56, 189, 248, 0.55);
+  pointer-events: none;
+}
+
+.tutorial-spotlight-ring.pulse {
+  animation: tutorialRingPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes tutorialRingPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35), 0 0 18px rgba(56, 189, 248, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.18), 0 0 30px rgba(56, 189, 248, 0.85);
+  }
+}
+
+.tutorial-card {
+  position: fixed;
+  z-index: 83;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+  color: #f8fafc;
+  pointer-events: auto;
+  overflow-wrap: break-word;
+}
+
+.tutorial-card-complete {
+  border-color: rgba(52, 211, 153, 0.7);
+}
+
+.tutorial-card-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+  overflow-wrap: break-word;
+}
+
+.tutorial-card-complete .tutorial-card-title {
+  color: #6ee7b7;
+}
+
+.tutorial-card-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+:lang(ko) .tutorial-card-title,
+:lang(ko) .tutorial-card-body {
+  word-break: keep-all;
+}
+
+.tutorial-card-footer {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tutorial-action-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.tutorial-waiting-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.tutorial-waiting-pill {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 83;
+  max-width: calc(100vw - 24px);
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  pointer-events: none;
 }

@@ -633,4 +633,7 @@ export const HI_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'वर्तमान सेटिंग डिवाइस की अनुशंसा से अधिक है।',
   'graphics.lowFpsBanner': 'कम फ़्रेम दर पाई गई। क्या ग्राफ़िक्स को कम करें?',
   'graphics.switchToLow': 'कम पर बदलें',
+  'tutorial.hubTitle': 'ट्यूटोरियल',
+  'tutorial.hubDesc': 'गेम सेटअप से ट्रांसफ़र, पब्लिक ऑफ़रिंग, निर्माण और गिरवी तक चरण-दर-चरण मार्गदर्शिका',
+  'tutorial.recommendedTag': 'सुझाया गया',
 };

@@ -637,4 +637,7 @@ export const AR_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'الإعدادات الحالية تتجاوز الموصى به لجهازك وقد تخفض معدل الإطارات.',
   'graphics.lowFpsBanner': 'اكتُشف معدل إطارات منخفض. التحويل إلى الرسوميات المنخفضة؟',
   'graphics.switchToLow': 'التحويل إلى منخفض',
+  'tutorial.hubTitle': 'دليل تعليمي',
+  'tutorial.hubDesc': 'شرح خطوة بخطوة من الإعداد حتى التحويل والطرح العام والبناء والرهن',
+  'tutorial.recommendedTag': 'موصى به',
 };

@@ -627,4 +627,7 @@ export const JA_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': '端末の推奨設定より高いため動作が重くなる場合があります。',
   'graphics.lowFpsBanner': 'フレームレートが低下しています。グラフィックを「低」にしますか？',
   'graphics.switchToLow': '低に切替',
+  'tutorial.hubTitle': 'チュートリアル',
+  'tutorial.hubDesc': 'ゲーム設定から乗換・公募・建設・抵当まで順を追って体験',
+  'tutorial.recommendedTag': '初回おすすめ',
 };

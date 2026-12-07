@@ -627,4 +627,7 @@ export const DE_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'Einstellungen liegen über der Geräteempfehlung.',
   'graphics.lowFpsBanner': 'Niedrige Bildrate erkannt. Auf Niedrig wechseln?',
   'graphics.switchToLow': 'Auf Niedrig',
+  'tutorial.hubTitle': 'Tutorial',
+  'tutorial.hubDesc': 'Schritt-für-Schritt-Anleitung von den Einstellungen bis zu Bau & Hypothek',
+  'tutorial.recommendedTag': 'Empfohlen',
 };

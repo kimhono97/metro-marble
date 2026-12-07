@@ -627,4 +627,7 @@ export const FR_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'Les réglages actuels dépassent la recommandation pour votre appareil et peuvent réduire la fréquence d’images.',
   'graphics.lowFpsBanner': 'Fréquence d’images faible détectée. Passer les graphismes en Bas ?',
   'graphics.switchToLow': 'Passer en Bas',
+  'tutorial.hubTitle': 'Tutoriel',
+  'tutorial.hubDesc': 'Guide pas à pas : réglages, correspondances, offre publique, construction et hypothèque',
+  'tutorial.recommendedTag': 'Recommandé',
 };

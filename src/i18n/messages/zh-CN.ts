@@ -627,4 +627,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': '当前设置高于设备推荐档位，可能导致帧率下降。',
   'graphics.lowFpsBanner': '检测到帧率较低，是否切换为低画质？',
   'graphics.switchToLow': '切换为低',
+  'tutorial.hubTitle': '新手教程',
+  'tutorial.hubDesc': '从开局设置到换乘、公募、建设与抵押的分步引导',
+  'tutorial.recommendedTag': '新手推荐',
 };

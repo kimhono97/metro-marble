@@ -634,4 +634,7 @@ export const TH_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'การตั้งค่าปัจจุบันสูงกว่าที่แนะนำสำหรับอุปกรณ์ อาจทำให้อัตราเฟรมลดลง',
   'graphics.lowFpsBanner': 'ตรวจพบอัตราเฟรมต่ำ เปลี่ยนกราฟิกเป็นระดับต่ำหรือไม่?',
   'graphics.switchToLow': 'เปลี่ยนเป็นระดับต่ำ',
+  'tutorial.hubTitle': 'บทเรียนสอนเล่น',
+  'tutorial.hubDesc': 'แนะนำทีละขั้นตั้งแต่ตั้งค่าเกม การเปลี่ยนสาย เสนอขาย สร้างสิ่งปลูกสร้าง และจำนอง',
+  'tutorial.recommendedTag': 'แนะนำสำหรับมือใหม่',
 };

@@ -627,4 +627,7 @@ export const EN_MESSAGES: MessageDict = {
   'graphics.warnAboveRec': 'Current settings exceed your device recommendation and may reduce frame rate.',
   'graphics.lowFpsBanner': 'Low frame rate detected. Switch graphics to Low?',
   'graphics.switchToLow': 'Switch to Low',
+  'tutorial.hubTitle': 'Tutorial',
+  'tutorial.hubDesc': 'Step-by-step guide from game setup to transfers, offerings, building & mortgages',
+  'tutorial.recommendedTag': 'Recommended',
 };

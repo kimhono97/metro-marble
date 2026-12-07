@@ -629,6 +629,9 @@ export const KO_MESSAGES = {
   'graphics.warnAboveRec': '현재 설정이 기기 권장 사양보다 높아 프레임이 떨어질 수 있습니다.',
   'graphics.lowFpsBanner': '프레임이 낮게 측정되었습니다. 그래픽을 낮음으로 전환할까요?',
   'graphics.switchToLow': '낮음으로 전환',
+  'tutorial.hubTitle': '튜토리얼',
+  'tutorial.hubDesc': '게임 설정부터 환승 · 공모 · 건설 · 담보까지 단계별로 익히기',
+  'tutorial.recommendedTag': '처음 추천',
 } as const;
 
 export type MessageKey = keyof typeof KO_MESSAGES;
