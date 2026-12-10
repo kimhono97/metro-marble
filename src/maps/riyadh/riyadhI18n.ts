@@ -25,6 +25,7 @@ export const RIYADH_MAP_I18N: LocalizedText<{
   fr: { name: 'Riyad', subtitle: 'Anneau des lignes bleue · orange · violette + lignes rouge et verte · 42 stations', currencyUnit: 'M' },
   ar: { name: 'الرياض', subtitle: 'حلقة المسارات الأزرق والبرتقالي والبنفسجي + المساران الأحمر والأخضر · 42 محطة', currencyUnit: 'مليون' },
   pt: { name: 'Riad', subtitle: 'Anel das Linhas Azul · Laranja · Roxa + Linhas Vermelha e Verde · 42 estações', currencyUnit: 'mi' },
+  it: { name: 'Riad', subtitle: 'Anello delle linee Blu · Arancione · Viola + linee Rossa e Verde · 42 stazioni', currencyUnit: 'mln' },
 };
 
 // Strictly fictional operators (never Riyadh Metro / قطار الرياض, RCRC, RPT, CAMCO, SAPTCO, RATP,
@@ -147,6 +148,15 @@ export const RIYADH_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Lince do Deserto Expresso', 'Ferrovia Tâmara', 'Linha Rosa do Deserto', 'Sadu Transportes',
     ],
   },
+  it: {
+    defaultHuman: 'Ferrovia del Najd',
+    defaultGuest: 'Falco Trasporti',
+    aiPool: [
+      'Falco Trasporti', 'Metro Oasi', 'Wadi Express', 'Linea Palma',
+      'Ferrovia Tuwaiq', 'Diriyah Elettrica', 'Duna Mobilità', 'Linea Zafferano',
+      'Lince del Deserto Express', 'Ferrovia Dattero', 'Linea Rosa del Deserto', 'Sadu Trasporti',
+    ],
+  },
 };
 
 export const RIYADH_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -163,6 +173,7 @@ export const RIYADH_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   fr: { A: 'Ardah · tabl et tar', B: 'Pop khaliji · oud et qanûn', C: 'Ardah × khaliji' },
   ar: { A: 'العرضة · الطبل والطار', B: 'البوب الخليجي · العود والقانون', C: 'العرضة × الخليجي' },
   pt: { A: 'Ardah · tabl e tar', B: 'Pop khaliji · oud e qanun', C: 'Ardah × khaliji' },
+  it: { A: 'Ardah · tabl e tar', B: 'Pop khaliji · oud e qanun', C: 'Ardah × khaliji' },
 };
 
 /** `values` in `LOCALES` order (ko … ar) */
@@ -1283,3 +1294,128 @@ addLocaleText(RIYADH_SEGMENT_I18N, 'pt', PT_SEGMENTS, 'riyadh');
 addLocaleText(RIYADH_ZONE_I18N, 'pt', PT_ZONES, 'riyadh');
 addLocaleStationNames(RIYADH_STATION_I18N, 'pt', PT_STATIONS, 'riyadh');
 addLocaleCards(RIYADH_CARD_I18N, 'pt', PT_CARDS, 'riyadh');
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+const IT_LINES: Record<string, string> = {
+  RING: 'Anello (linee Blu · Arancione · Viola)',
+  L2: 'Linea Rossa',
+  L5: 'Linea Verde',
+};
+
+const IT_SEGMENTS: Record<string, string> = {
+  blue: 'Linea Blu',
+  orange: 'Linea Arancione',
+  purple: 'Linea Viola',
+  purple_yellow: 'Linee Viola e Gialla',
+};
+
+const IT_ZONES: Record<string, string> = {
+  A: 'Ad Dirah',
+  B: 'Distretto Re Fahd',
+  C: 'Granada · Ar Rabi',
+  D: 'Ministeri del Sud',
+  E: 'Al Wizarat',
+  F: 'Olaya',
+  G: 'Al Hamra',
+  H: 'Al Malaz',
+  I: 'Ar Rawdah',
+  J: 'As Sulimaniyah',
+  K: 'An Nuzhah',
+  L: 'Al Wurud',
+};
+
+/** The English Latin-script names, with Italian for the generic words */
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  kafd: ['KAFD', 'Distretto finanziario Re Abdullah (KAFD)'],
+  al_murooj: 'Al Murooj',
+  kfd2: 'Distretto Re Fahd 2',
+  stc: ['STC', 'STC (ex Olaya)'],
+  al_wurud_2: 'Al Wurud 2',
+  al_urubah: ['Al Urubah', 'Al Urubah · Kingdom Centre'],
+  kf_library: ['Biblioteca Re Fahd', 'Biblioteca nazionale Re Fahd'],
+  moi: "Ministero dell'Interno",
+  al_murabba: 'Al Murabba',
+  national_museum: ['Museo nazionale', 'Museo nazionale · Palazzo Murabba'],
+  qasr_al_hokm: ['Qasr Al Hokm', 'Qasr Al Hokm · Fortezza Masmak'],
+  al_hilla: 'Al Hilla',
+  as_salhiyah: 'As Salhiyah',
+  railway: ['Stazione ferroviaria', 'Stazione ferroviaria di Riad'],
+  al_malaz: 'Al Malaz',
+  jarir: 'Distretto Jarir',
+  al_rajhi: ['Moschea Al Rajhi', 'Grande Moschea Al Rajhi'],
+  harun_ar_rashid: 'Via Harun Ar Rashid',
+  an_naseem: 'An Naseem',
+  as_salam: 'As Salam',
+  khurais: 'Via Khurais',
+  al_andalus: 'Al Andalus',
+  al_hamra: 'Al Hamra',
+  al_yarmuk: 'Al Yarmuk',
+  granada: 'Granada',
+  uthman: 'Via Uthman Bin Affan',
+  ar_rabi: 'Ar Rabi',
+  al_wurud: 'Al Wurud',
+  king_abdulaziz_rd: 'Via Re Abdulaziz',
+  moe: "Ministero dell'Istruzione",
+  an_nuzhah: 'An Nuzhah',
+  exhibition: 'Centro fieristico di Riad',
+  kbw: 'Via Khalid Bin Alwaleed',
+  salahaddin: 'Saladino',
+  sulimaniyah: 'As Sulimaniyah',
+  abu_dhabi_sq: 'Piazza Abu Dhabi',
+  officers_club: 'Circolo Ufficiali',
+  gosi: ['GOSI', 'Ente generale per le assicurazioni sociali (GOSI)'],
+  al_wizarat: ['Al Wizarat', 'Al Wizarat (Ministeri)'],
+  mod: 'Ministero della Difesa',
+  mewa: ['MEWA', "Ministero dell'Ambiente, dell'Acqua e dell'Agricoltura"],
+  mof: 'Ministero delle Finanze',
+  kfd1: 'Distretto Re Fahd',
+  alinma: 'Alinma Bank',
+  albilad: 'Bank Albilad',
+  passport: 'Dipartimento Passaporti',
+  al_batha: "Al Bat'ha",
+  al_margab: 'Al Margab',
+  first_industrial: 'Prima Città Industriale',
+  sabic: 'SABIC',
+  ad_dhabab: 'Ad Dhabab',
+};
+
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'rd-news-1': ["Servizio notturno prolungato per l'apertura della Riyadh Season", 'Ricevi subito un incasso tariffario extra.'],
+  'rd-news-2': ['Mostra del Giorno della Fondazione al Museo nazionale', "Vai al Museo nazionale. Se ha un operatore, paga il canone d'uso."],
+  'rd-news-3': ['Apertura serale dello Sky Bridge del Kingdom Centre', "Vai a Al Urubah. Se ha un operatore, paga il canone d'uso."],
+  'rd-news-4': ["L'allerta tempesta di sabbia ferma gli autobus", "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'rd-news-5': ['Gli acquazzoni invernali allagano i sottopassi', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'rd-news-6': ['Festival delle luci Noor Riyadh', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'rd-news-7': ["Contratto pubblicitario con l'E-Prix di Diriyah", 'Ricevi 10 mln SAR.'],
+  'rd-news-8': ['Premio per la campagna di sicurezza sulle banchine', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'rd-news-9': ['Deviazione per le strade chiuse della maratona di Riad', 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'rd-news-10': ['Un guasto a una sottostazione blocca il servizio', 'Servizio sospeso.'],
+  'rd-news-11': ['Rimozione della sabbia da binari e banchine', 'Paga 5 mln SAR per livello di impianto e 20 mln SAR per complesso.'],
+  'rd-news-12': ['Nuovi treni sulla Ferrovia del Nord', "Vai alla Stazione ferroviaria. Se ha un operatore, paga il canone d'uso."],
+  'rd-news-13': ['Apertura serale della Biblioteca nazionale Re Fahd', "Vai alla Biblioteca Re Fahd. Se ha un operatore, paga il canone d'uso."],
+  'rd-news-14': ["Fondo trasporti per l'Expo 2030", 'Ricevi 30 mln SAR.'],
+  'rd-news-15': ['Eletto presidente del Consiglio dei trasporti del Golfo', 'Paga 10 mln SAR a ciascun altro operatore.'],
+  'rd-news-16': ['Multa per aver mangiato a bordo', 'Paga 3 mln SAR.'],
+  'rd-notice-1': ['Incasso della carta di mobilità integrata', 'Ricevi subito un incasso tariffario extra.'],
+  'rd-notice-2': ['Rimborso tariffe della carta trasporti', 'Ricevi 40 mln SAR.'],
+  'rd-notice-3': ['Ispezione di sicurezza su tutta la rete', 'Paga 10 mln SAR.'],
+  'rd-notice-4': ['Vendita delle concessioni commerciali nelle stazioni', 'Ricevi 10 mln SAR.'],
+  'rd-notice-5': ['Premio sicurezza zero incidenti', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'rd-notice-6': ['Ispezione straordinaria di sicurezza', 'Servizio sospeso.'],
+  'rd-notice-7': ['Quota dei ricavi turistici della Riyadh Season', 'Ricevi 20 mln SAR.'],
+  'rd-notice-8': ['Risparmio con il fotovoltaico al deposito', 'Ricevi 4 mln SAR.'],
+  'rd-notice-9': ["Anniversario dell'inaugurazione (1º dicembre 2024)", 'Ricevi 2 mln SAR da ciascun altro operatore.'],
+  'rd-notice-10': ['Scadenza della polizza assicurativa ferroviaria', 'Ricevi 20 mln SAR.'],
+  'rd-notice-11': ['Contributo per il restauro delle facciate del centro storico di Ad Dirah', 'Paga 20 mln SAR.'],
+  'rd-notice-12': ['Formazione dei controllori della guida senza conducente', 'Paga 10 mln SAR.'],
+  'rd-notice-13': ['Compenso di consulenza per il servizio notturno', 'Ricevi 5 mln SAR.'],
+  'rd-notice-14': ["Revisione dell'aria condizionata per estati a 50 °C", 'Paga 8 mln SAR per livello di impianto e 23 mln SAR per complesso.'],
+  'rd-notice-15': ['Secondo posto al premio di architettura delle stazioni', 'Ricevi 2 mln SAR.'],
+  'rd-notice-16': ['Rimborso dal fondo trasporti', 'Ricevi 20 mln SAR.'],
+};
+
+addLocaleText(RIYADH_LINE_I18N, 'it', IT_LINES, 'riyadh');
+addLocaleText(RIYADH_SEGMENT_I18N, 'it', IT_SEGMENTS, 'riyadh');
+addLocaleText(RIYADH_ZONE_I18N, 'it', IT_ZONES, 'riyadh');
+addLocaleStationNames(RIYADH_STATION_I18N, 'it', IT_STATIONS, 'riyadh');
+addLocaleCards(RIYADH_CARD_I18N, 'it', IT_CARDS, 'riyadh');

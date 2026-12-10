@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocaleCode, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames, addLocaleText } from '../localeOverlay';
 
 /** Every locale of the São Paulo map, in the order the positional helpers below take them */
 const LOCALES = ['ko', 'en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr', 'ar', 'pt'] as const satisfies readonly LocaleCode[];
@@ -24,6 +25,7 @@ export const SAOPAULO_MAP_I18N: LocalizedText<{
   fr: { name: 'São Paulo', subtitle: 'Anneau des lignes 4 · 9 · 5 · 1 + lignes 2, 3, 10 et 17 · 41 stations', currencyUnit: 'M' },
   ar: { name: 'ساو باولو', subtitle: 'حلقة الخطوط 4 · 9 · 5 · 1 + الخطوط 2 و3 و10 و17 · 41 محطة', currencyUnit: 'مليون' },
   pt: { name: 'São Paulo', subtitle: 'Anel das Linhas 4 · 9 · 5 · 1 + Linhas 2, 3, 10 e 17 · 41 estações', currencyUnit: 'mi' },
+  it: { name: 'San Paolo', subtitle: 'Anello delle linee 4 · 9 · 5 · 1 + linee 2, 3, 10 e 17 · 41 stazioni', currencyUnit: 'mln' },
 };
 
 // Strictly fictional operators (never Metrô, CPTM, Motiva, ViaQuatro, ViaMobilidade, Trivia, TIC
@@ -146,6 +148,15 @@ export const SAOPAULO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Expresso Onça', 'Ferrovia do Café', 'Mata Atlântica Mobilidade', 'Garoa Transportes',
     ],
   },
+  it: {
+    defaultHuman: 'Ferrovia Garoa',
+    defaultGuest: 'Ipê Express',
+    aiPool: [
+      'Ipê Express', 'Metro Sabiá', 'Linea Araucaria', 'Ferrovia Jabuticaba',
+      'Tucano Trasporti', 'Linee Pau-Brasil', 'Altopiano Elettrico', 'Linea Colibrì',
+      'Giaguaro Express', 'Ferrovia della Via del Caffè', 'Mata Atlântica Mobilità', 'Pioviggine Trasporti',
+    ],
+  },
 };
 
 export const SAOPAULO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -162,6 +173,7 @@ export const SAOPAULO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   fr: { A: 'Samba paulista · choro', B: 'Bossa électronique', C: 'Bateria × bossa' },
   ar: { A: 'سامبا باوليستا · شورو', B: 'بوسا إلكترونية', C: 'باتيريا × بوسا' },
   pt: { A: 'Samba paulista · choro', B: 'Bossa eletrônica', C: 'Bateria × bossa' },
+  it: { A: 'Samba paulista · choro', B: 'Bossa elettronica', C: 'Bateria × bossa' },
 };
 
 /** `values` in `LOCALES` order (ko … pt) */
@@ -1182,3 +1194,138 @@ export const SAOPAULO_CARD_I18N: Record<string, LocalizedText<{ title: string; t
     T.collect(100)
   ),
 };
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+// Added after the 13-locale positional helpers above, through id-keyed tables (see localeOverlay)
+const IT_LINES: Record<string, string> = {
+  RING: 'Anello (linee 4 · 9 · 5 · 1)',
+  L2: 'Linea 2-Verde',
+  L2E: 'Linea 2-Verde',
+  L3: 'Linea 3-Rossa',
+  L10: 'Linea 10-Turchese',
+  L17: 'Linea 17-Oro',
+};
+
+const IT_SEGMENTS: Record<string, string> = {
+  l4: 'Linea 4-Gialla',
+  l9: 'Linea 9-Smeraldo',
+  l5: 'Linea 5-Lilla',
+  l1: 'Linea 1-Blu',
+};
+
+const IT_WATER: Record<string, string> = {
+  pinheiros: 'fiume Pinheiros',
+  tamanduatei: 'fiume Tamanduateí',
+};
+
+const IT_ZONES: Record<string, string> = {
+  A: 'Mooca · Ipiranga',
+  B: 'Sacomã',
+  C: 'Barra Funda',
+  D: 'Centro',
+  E: 'Liberdade',
+  F: 'Santo Amaro',
+  G: 'Brooklin · Campo Belo',
+  H: 'Moema',
+  I: 'Vila Mariana',
+  K: 'Higienópolis · Paulista',
+  L: 'Faria Lima · Berrini',
+};
+
+/** The Portuguese names as signed, with Italian for the descriptive parts */
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  luz: 'Luz',
+  republica: 'República',
+  higienopolis: ['Higienópolis', 'Higienópolis-Mackenzie'],
+  paulista: ['Paulista', 'Paulista · Consolação'],
+  oscar_freire: 'Oscar Freire',
+  faria_lima: 'Faria Lima',
+  pinheiros: 'Pinheiros',
+  cidade_jardim: 'Cidade Jardim',
+  vila_olimpia: 'Vila Olímpia',
+  berrini: 'Berrini',
+  morumbi: 'Morumbi',
+  joao_dias: 'João Dias',
+  santo_amaro: 'Santo Amaro',
+  largo_treze: 'Largo Treze',
+  alto_boa_vista: 'Alto da Boa Vista',
+  borba_gato: 'Borba Gato',
+  campo_belo: 'Campo Belo',
+  eucaliptos: 'Eucaliptos',
+  moema: 'Moema',
+  hospital_sp: 'Hospital São Paulo',
+  santa_cruz: 'Santa Cruz',
+  vila_mariana: 'Vila Mariana',
+  ana_rosa: 'Ana Rosa',
+  paraiso: 'Paraíso',
+  sao_joaquim: 'São Joaquim',
+  liberdade: ['Liberdade', 'Japão-Liberdade'],
+  se: ['Sé', 'Cattedrale della Sé'],
+  trianon: 'Trianon-Masp',
+  chacara_klabin: 'Chácara Klabin',
+  santos_imigrantes: 'Santos-Imigrantes',
+  alto_ipiranga: 'Alto do Ipiranga',
+  sacoma: 'Sacomã',
+  tamanduatei: 'Tamanduateí',
+  barra_funda: ['Barra Funda', 'Palmeiras-Barra Funda'],
+  marechal: 'Marechal Deodoro',
+  santa_cecilia: 'Santa Cecília',
+  anhangabau: 'Anhangabaú',
+  pedro_ii: 'Pedro II',
+  bras: 'Brás',
+  juventus_mooca: 'Juventus-Mooca',
+  ipiranga: 'Ipiranga',
+  fradique: 'Fradique Coutinho',
+  hebraica: 'Hebraica-Rebouças',
+  granja_julieta: 'Granja Julieta',
+  adolfo_pinheiro: 'Adolfo Pinheiro',
+  brooklin: 'Brooklin',
+  aacd: 'AACD-Servidor',
+  vergueiro: 'Vergueiro',
+  sao_bento: 'São Bento',
+  brigadeiro: 'Brigadeiro',
+  chucri_zaidan: 'Chucri Zaidan',
+  vila_cordeiro: 'Vila Cordeiro',
+};
+
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'sp-news-1': ['Servizio notturno per la Virada Cultural', 'Ricevi subito un incasso tariffario extra.'],
+  'sp-news-2': ['Festa per il compleanno della città in Praça da Sé', "Vai a Sé. Se ha un operatore, paga il canone d'uso."],
+  'sp-news-3': ['Festival Tanabata a Liberdade', "Vai a Liberdade. Se ha un operatore, paga il canone d'uso."],
+  'sp-news-4': ['Un temporale estivo allaga la Marginal', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'sp-news-5': ['Lo sciopero degli autobus affolla gli interscambi', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'sp-news-6': ['Domenica senza auto in Avenida Paulista', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'sp-news-7': ['Contratto pubblicitario della Fashion Week nelle stazioni', 'Ricevi 15 mln R$.'],
+  'sp-news-8': ['Premio per la campagna di sicurezza sulle banchine', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'sp-news-9': ['La corsa di San Silvestro chiude le strade a Capodanno', 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'sp-news-10': ['Un blackout in una sottostazione ferma i treni', 'Servizio sospeso.'],
+  'sp-news-11': ['Pulizia dei drenaggi dei binari prima delle piogge', 'Paga 7,5 mln R$ per livello di impianto e 30 mln R$ per complesso.'],
+  'sp-news-12': ['Nuova mostra al Museo della Lingua Portoghese', "Vai a Luz. Se ha un operatore, paga il canone d'uso."],
+  'sp-news-13': ['Apre una mostra speciale al MASP', "Vai a Trianon-Masp. Se ha un operatore, paga il canone d'uso."],
+  'sp-news-14': ["Fondi federali per l'espansione della rete ferroviaria", 'Ricevi 45 mln R$.'],
+  'sp-news-15': ['Presidenza del Consiglio latinoamericano delle metropolitane', 'Paga 15 mln R$ a ciascun altro operatore.'],
+  'sp-news-16': ['Multa per musica ad alto volume in treno', 'Paga 4,5 mln R$.'],
+  'sp-notice-1': ['Incasso della carta trasporti integrata', 'Ricevi subito un incasso tariffario extra.'],
+  'sp-notice-2': ['Rimborso tariffe della carta trasporti', 'Ricevi 60 mln R$.'],
+  'sp-notice-3': ['Ispezione di sicurezza su tutta la rete', 'Paga 15 mln R$.'],
+  'sp-notice-4': ['Vendita delle concessioni commerciali nelle stazioni', 'Ricevi 15 mln R$.'],
+  'sp-notice-5': ['Premio sicurezza zero incidenti', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'sp-notice-6': ['Ispezione straordinaria di sicurezza', 'Servizio sospeso.'],
+  'sp-notice-7': ['Quota dei ricavi turistici del Carnevale', 'Ricevi 30 mln R$.'],
+  'sp-notice-8': ['Risparmio con il fotovoltaico al deposito', 'Ricevi 6 mln R$.'],
+  'sp-notice-9': ['Anniversario della metropolitana: 14 settembre 1974', 'Ricevi 3 mln R$ da ciascun altro operatore.'],
+  'sp-notice-10': ['Scadenza della polizza assicurativa ferroviaria', 'Ricevi 30 mln R$.'],
+  'sp-notice-11': ['Contributo per il restauro delle facciate storiche del Centro', 'Paga 30 mln R$.'],
+  'sp-notice-12': ['Formazione dei conducenti della monorotaia', 'Paga 15 mln R$.'],
+  'sp-notice-13': ['Compenso di consulenza per il servizio notturno', 'Ricevi 7,5 mln R$.'],
+  'sp-notice-14': ['Impermeabilizzazione delle stazioni prima dei temporali estivi', 'Paga 12 mln R$ per livello di impianto e 34,5 mln R$ per complesso.'],
+  'sp-notice-15': ['Secondo posto al premio di architettura delle stazioni', 'Ricevi 3 mln R$.'],
+  'sp-notice-16': ['Rimborso dal fondo trasporti', 'Ricevi 30 mln R$.'],
+};
+
+addLocaleText(SAOPAULO_LINE_I18N, 'it', IT_LINES, 'saopaulo');
+addLocaleText(SAOPAULO_SEGMENT_I18N, 'it', IT_SEGMENTS, 'saopaulo');
+addLocaleText(SAOPAULO_WATER_I18N, 'it', IT_WATER, 'saopaulo');
+addLocaleText(SAOPAULO_ZONE_I18N, 'it', IT_ZONES, 'saopaulo');
+addLocaleStationNames(SAOPAULO_STATION_I18N, 'it', IT_STATIONS, 'saopaulo');
+addLocaleCards(SAOPAULO_CARD_I18N, 'it', IT_CARDS, 'saopaulo');

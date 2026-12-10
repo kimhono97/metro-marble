@@ -19,6 +19,7 @@ export const PARIS_MAP_I18N: LocalizedText<{
   fr: { name: 'Paris', subtitle: 'Boucle des lignes 2 et 6 + 6 lignes · 46 stations', currencyUnit: 'M' },
   ar: { name: 'باريس', subtitle: 'حلقة الخطين 2 · 6 + 6 خطوط · 46 محطة', currencyUnit: 'مليون' },
   pt: { name: 'Paris', subtitle: 'Anel das Linhas 2 · 6 + 6 linhas · 46 estações', currencyUnit: 'mi' },
+  it: { name: 'Parigi', subtitle: 'Anello delle linee 2 · 6 + 6 linee · 46 stazioni', currencyUnit: 'mln' },
 };
 
 // Strictly fictional operators (never RATP, IDFM, SNCF, Transilien, RER, Navigo, Batobus, Bateaux
@@ -141,6 +142,15 @@ export const PARIS_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Linha Canal Saint-Martin', 'Lumière Transportes', 'Grands Boulevards Expresso', 'Ferrovia Bastilha',
     ],
   },
+  it: {
+    defaultHuman: 'Ferrovia Lutezia',
+    defaultGuest: 'Senna Trasporti',
+    aiPool: [
+      'Senna Trasporti', 'Haussmann Express', 'Linea Montmartre', 'Rive Gauche Rail',
+      'Ferrovia Belle Époque', 'Tranvia Guimard', 'Bièvre Mobilità', 'Marais Elettrica',
+      'Linea Canal Saint-Martin', 'Lumière Trasporti', 'Grands Boulevards Express', 'Ferrovia Bastiglia',
+    ],
+  },
 };
 
 export const PARIS_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -157,6 +167,7 @@ export const PARIS_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   fr: { A: "Valse musette à l'accordéon", B: 'House filtrée French touch', C: 'Finale en valse électro' },
   ar: { A: 'فالس موسيت على الأكورديون', B: 'فلتر هاوس بلمسة فرنسية', C: 'ختام فالس إلكترو' },
   pt: { A: 'Valsa musette no acordeão', B: 'Filter house French touch', C: 'Final em valse électro' },
+  it: { A: 'Valzer musette alla fisarmonica', B: 'Filter house French touch', C: 'Finale in valse électro' },
 };
 
 export const PARIS_WATER_I18N: Record<string, LocalizedText<string>> = {
@@ -174,6 +185,7 @@ export const PARIS_WATER_I18N: Record<string, LocalizedText<string>> = {
     fr: 'la Seine',
     ar: 'نهر السين',
     pt: 'rio Sena',
+    it: 'Senna',
   },
 };
 
@@ -192,6 +204,7 @@ const lineName = (n: string): LocalizedText<string> => ({
   fr: `Ligne ${n}`,
   ar: `الخط ${n}`,
   pt: `Linha ${n}`,
+  it: `Linea ${n}`,
 });
 
 export const PARIS_LINE_I18N: Record<string, LocalizedText<string>> = {
@@ -209,6 +222,7 @@ export const PARIS_LINE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Boucle (lignes 2 · 6)',
     ar: 'الحلقة (الخطان 2 · 6)',
     pt: 'Anel (Linhas 2 · 6)',
+    it: 'Anello (linee 2 · 6)',
   },
   M1: lineName('1'),
   M3: lineName('3'),
@@ -239,6 +253,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: "Place d'Italie · Rive gauche",
     ar: 'ساحة إيطاليا · الضفة اليسرى',
     pt: "Place d'Italie · Rive Gauche",
+    it: "Place d'Italie · Rive Gauche",
   },
   B: {
     ko: '메닐몽탕·샤론',
@@ -254,6 +269,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Ménilmontant · Charonne',
     ar: 'مينيلمونتان · شارون',
     pt: 'Ménilmontant · Charonne',
+    it: 'Ménilmontant · Charonne',
   },
   C: {
     ko: '벨빌·생마르탱 운하',
@@ -269,6 +285,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Belleville · canal Saint-Martin',
     ar: 'بيلفيل · قناة سان مارتان',
     pt: 'Belleville · Canal Saint-Martin',
+    it: 'Belleville · Canale Saint-Martin',
   },
   D: {
     ko: '나시옹·베르시',
@@ -284,6 +301,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Nation · Bercy',
     ar: 'ناسيون · بيرسي',
     pt: 'Nation · Bercy',
+    it: 'Nation · Bercy',
   },
   E: {
     ko: '몽마르트르',
@@ -299,6 +317,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Montmartre',
     ar: 'مونمارتر',
     pt: 'Montmartre',
+    it: 'Montmartre',
   },
   F: {
     ko: '북역·레퓌블리크',
@@ -314,6 +333,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Gare du Nord · République',
     ar: 'محطة الشمال · ريبوبليك',
     pt: 'Gare du Nord · République',
+    it: 'Gare du Nord · République',
   },
   G: {
     ko: '몽파르나스·당페르',
@@ -329,6 +349,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Montparnasse · Denfert',
     ar: 'مونبارناس · دانفير',
     pt: 'Montparnasse · Denfert',
+    it: 'Montparnasse · Denfert',
   },
   H: {
     ko: '바티뇰·몽소',
@@ -344,6 +365,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Batignolles · Monceau',
     ar: 'باتينيول · مونسو',
     pt: 'Batignolles · Monceau',
+    it: 'Batignolles · Monceau',
   },
   I: {
     ko: '마레·바스티유',
@@ -359,6 +381,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Marais · Bastille',
     ar: 'ماريه · الباستيل',
     pt: 'Marais · Bastille',
+    it: 'Marais · Bastiglia',
   },
   J: {
     ko: '샹젤리제·콩코르드',
@@ -374,6 +397,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Champs-Élysées · Concorde',
     ar: 'الشانزليزيه · كونكورد',
     pt: 'Champs-Élysées · Concorde',
+    it: 'Champs-Élysées · Concorde',
   },
   K: {
     ko: '그르넬·트로카데로',
@@ -389,6 +413,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Grenelle · Trocadéro',
     ar: 'غرونيل · تروكاديرو',
     pt: 'Grenelle · Trocadéro',
+    it: 'Grenelle · Trocadéro',
   },
   L: {
     ko: '오페라·그랑 불바르',
@@ -404,6 +429,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Opéra · Grands Boulevards',
     ar: 'أوبرا · الجادات الكبرى',
     pt: 'Opéra · Grands Boulevards',
+    it: 'Opéra · Grands Boulevards',
   },
   M: {
     ko: '라탱 지구·생제르맹',
@@ -419,6 +445,7 @@ export const PARIS_ZONE_I18N: Record<string, LocalizedText<string>> = {
     fr: 'Quartier latin · Saint-Germain',
     ar: 'الحي اللاتيني · سان جيرمان',
     pt: 'Quartier Latin · Saint-Germain',
+    it: 'Quartiere Latino · Saint-Germain',
   },
 };
 
@@ -3093,3 +3120,151 @@ const PT_CARDS: Record<string, readonly [string, string]> = {
 
 addLocaleStationNames(PARIS_STATION_I18N, 'pt', PT_STATIONS, 'paris');
 addLocaleCards(PARIS_CARD_I18N, 'pt', PT_CARDS, 'paris');
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  etoile: ['Étoile', 'Charles de Gaulle–Étoile'],
+  courcelles: 'Courcelles',
+  villiers: 'Villiers',
+  place_de_clichy: 'Place de Clichy',
+  pigalle: 'Pigalle',
+  anvers: ['Anvers', 'Anvers (Sacré-Cœur)'],
+  barbes: ['Barbès', 'Barbès–Rochechouart'],
+  stalingrad: 'Stalingrad',
+  colonel_fabien: 'Colonel Fabien',
+  belleville: 'Belleville',
+  menilmontant: 'Ménilmontant',
+  pere_lachaise: 'Père Lachaise',
+  alexandre_dumas: 'Alexandre Dumas',
+  nation: 'Nation',
+  daumesnil: 'Daumesnil',
+  bercy: 'Bercy',
+  quai_de_la_gare: 'Quai de la Gare',
+  place_d_italie: "Place d'Italie",
+  corvisart: 'Corvisart',
+  denfert_rochereau: 'Denfert-Rochereau',
+  montparnasse: ['Montparnasse', 'Montparnasse–Bienvenüe'],
+  pasteur: 'Pasteur',
+  la_motte_picquet: ['La Motte-Picquet', 'La Motte-Picquet–Grenelle'],
+  bir_hakeim: ['Bir-Hakeim', 'Bir-Hakeim (Torre Eiffel)'],
+  trocadero: 'Trocadéro',
+  champs_elysees_clemenceau: ['Champs-Élysées', 'Champs-Élysées–Clemenceau'],
+  concorde: 'Concorde',
+  palais_royal: ['Louvre', 'Palais Royal–Musée du Louvre'],
+  chatelet: ['Châtelet', 'Châtelet (Châtelet–Les Halles)'],
+  hotel_de_ville: ['Hôtel de Ville', 'Hôtel de Ville (Municipio di Parigi)'],
+  bastille: 'Bastille',
+  gare_de_lyon: 'Gare de Lyon',
+  saint_lazare: 'Saint-Lazare',
+  opera: 'Opéra',
+  reaumur_sebastopol: ['Réaumur', 'Réaumur–Sébastopol'],
+  republique: 'République',
+  gare_du_nord: 'Gare du Nord',
+  gare_de_l_est: "Gare de l'Est",
+  cite: ['Cité', 'Cité (Cattedrale di Notre-Dame)'],
+  saint_michel: 'Saint-Michel',
+  odeon: 'Odéon',
+  saint_germain_des_pres: 'Saint-Germain-des-Prés',
+  oberkampf: 'Oberkampf',
+  gare_d_austerlitz: "Gare d'Austerlitz",
+  sevres_babylone: 'Sèvres–Babylone',
+  madeleine: 'Madeleine',
+  ternes: 'Ternes',
+  monceau: 'Monceau',
+  rome: 'Rome',
+  blanche: 'Blanche',
+  la_chapelle: 'La Chapelle',
+  jaures: 'Jaurès',
+  couronnes: 'Couronnes',
+  philippe_auguste: 'Philippe Auguste',
+  avron: 'Avron',
+  picpus: 'Picpus',
+  bel_air: 'Bel-Air',
+  dugommier: 'Dugommier',
+  chevaleret: 'Chevaleret',
+  nationale: 'Nationale',
+  glaciere: 'Glacière',
+  saint_jacques: 'Saint-Jacques',
+  raspail: 'Raspail',
+  edgar_quinet: 'Edgar Quinet',
+  sevres_lecourbe: 'Sèvres–Lecourbe',
+  cambronne: 'Cambronne',
+  dupleix: 'Dupleix',
+  passy: 'Passy',
+  boissiere: 'Boissière',
+  kleber: 'Kléber',
+  george_v: 'George V',
+  franklin_roosevelt: 'Franklin D. Roosevelt',
+  tuileries: 'Tuileries',
+  louvre_rivoli: 'Louvre–Rivoli',
+  saint_paul: 'Saint-Paul',
+  reuilly_diderot: 'Reuilly–Diderot',
+  europe: 'Europe–Simone Veil',
+  havre_caumartin: 'Havre–Caumartin',
+  quatre_septembre: 'Quatre-Septembre',
+  bourse: 'Bourse',
+  sentier: 'Sentier',
+  arts_et_metiers: 'Arts et Métiers',
+  temple: 'Temple',
+  parmentier: 'Parmentier',
+  rue_saint_maur: 'Rue Saint-Maur',
+  chateau_d_eau: "Château d'Eau",
+  strasbourg_saint_denis: 'Strasbourg–Saint-Denis',
+  etienne_marcel: 'Étienne Marcel',
+  les_halles: 'Les Halles',
+  saint_sulpice: 'Saint-Sulpice',
+  saint_placide: 'Saint-Placide',
+  jacques_bonsergent: 'Jacques Bonsergent',
+  richard_lenoir: 'Richard-Lenoir',
+  breguet_sabin: 'Bréguet–Sabin',
+  quai_de_la_rapee: 'Quai de la Rapée',
+  saint_marcel: 'Saint-Marcel',
+  campo_formio: 'Campo-Formio',
+  segur: 'Ségur',
+  duroc: 'Duroc',
+  vaneau: 'Vaneau',
+  mabillon: 'Mabillon',
+  cluny_la_sorbonne: 'Cluny–La Sorbonne',
+  maubert_mutualite: 'Maubert–Mutualité',
+  cardinal_lemoine: 'Cardinal Lemoine',
+  jussieu: 'Jussieu',
+  pyramides: 'Pyramides',
+};
+
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'par-news-1': ['Servizio per tutta la notte della Nuit Blanche', 'Ricevi subito un incasso tariffario extra.'],
+  'par-news-2': ['Festa delle campane di Notre-Dame', "Vai a Cité. Se ha un operatore, paga il canone d'uso."],
+  'par-news-3': ['Apertura serale del Louvre', "Vai al Louvre. Se ha un operatore, paga il canone d'uso."],
+  'par-news-4': ['Allerta piena della Senna', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'par-news-5': ['Lo sciopero ferroviario affolla gli interscambi', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'par-news-6': ['Fête de la Musique di mezza estate', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'par-news-7': ['Contratto pubblicitario per la Settimana della moda', 'Ricevi 3 mln €.'],
+  'par-news-8': ['Premio per la campagna di sicurezza sulle banchine', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'par-news-9': ['Deviazione per la parata del 14 luglio', 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'par-news-10': ['Un guasto al segnalamento ferma il servizio', 'Servizio sospeso.'],
+  'par-news-11': ["Restauro delle stazioni dell'epoca di Haussmann", 'Paga 1,5 mln € per livello di impianto e 6 mln € per complesso.'],
+  'par-news-12': ["Tornano i treni notturni alla Gare de l'Est", "Vai alla Gare de l'Est. Se ha un operatore, paga il canone d'uso."],
+  'par-news-13': ['Ballo del 14 luglio in Place de la Bastille', "Vai a Bastille. Se ha un operatore, paga il canone d'uso."],
+  'par-news-14': ["Contributo dal fondo per l'eredità olimpica", 'Ricevi 9 mln €.'],
+  'par-news-15': ['Eletto presidente del consiglio dei trasporti della regione di Parigi', 'Paga 3 mln € a ciascun altro operatore.'],
+  'par-news-16': ['Multa per evasione tariffaria', 'Paga 900.000 €.'],
+  'par-notice-1': ['Incasso della carta di mobilità integrata', 'Ricevi subito un incasso tariffario extra.'],
+  'par-notice-2': ['Rimborso tariffario sulla tessera di trasporto', 'Ricevi 12 mln €.'],
+  'par-notice-3': ['Ispezione di sicurezza su tutta la rete', 'Paga 3 mln €.'],
+  'par-notice-4': ['Vendita delle concessioni commerciali in stazione', 'Ricevi 3 mln €.'],
+  'par-notice-5': ['Premio di sicurezza per zero incidenti', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'par-notice-6': ['Verifica straordinaria di sicurezza', 'Servizio sospeso.'],
+  'par-notice-7': ["Quota dei ricavi dell'alta stagione turistica", 'Ricevi 6 mln €.'],
+  'par-notice-8': ['Rimborso per il risparmio energetico', 'Ricevi 1,2 mln €.'],
+  'par-notice-9': ['Anniversario del primo Métro (1900)', 'Ricevi 600.000 € da ciascun altro operatore.'],
+  'par-notice-10': ['Liquidazione della polizza ferroviaria', 'Ricevi 6 mln €.'],
+  'par-notice-11': ['Restauro degli ingressi Art Nouveau', 'Paga 6 mln €.'],
+  'par-notice-12': ['Formazione dei macchinisti', 'Paga 3 mln €.'],
+  'par-notice-13': ['Compenso per consulenza sul servizio notturno', 'Ricevi 1,5 mln €.'],
+  'par-notice-14': ['Ordine di revisione dei treni su gomma', 'Paga 2,4 mln € per livello di impianto e 6,9 mln € per complesso.'],
+  'par-notice-15': ['Secondo posto al premio di design delle stazioni in piastrelle bianche', 'Ricevi 600.000 €.'],
+  'par-notice-16': ['Rimborso del fondo trasporti', 'Ricevi 6 mln €.'],
+};
+
+addLocaleStationNames(PARIS_STATION_I18N, 'it', IT_STATIONS, 'paris');
+addLocaleCards(PARIS_CARD_I18N, 'it', IT_CARDS, 'paris');

@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames, addLocaleText } from '../localeOverlay';
 
 export const SANTIAGO_MAP_I18N: LocalizedText<{
   name: string;
@@ -18,6 +19,7 @@ export const SANTIAGO_MAP_I18N: LocalizedText<{
   fr: { name: 'Santiago', subtitle: 'Boucle L1·L4·L4A·L2 + L3·L5·L6 · 42 stations', currencyUnit: 'Md' },
   ar: { name: 'سانتياغو', subtitle: 'حلقة L1·L4·L4A·L2 + L3·L5·L6 · 42 محطة', currencyUnit: 'مليار' },
   pt: { name: 'Santiago', subtitle: 'Anel L1·L4·L4A·L2 + L3·L5·L6 · 42 estações', currencyUnit: 'bi' },
+  it: { name: 'Santiago', subtitle: 'Anello L1·L4·L4A·L2 + L3·L5·L6 · 42 stazioni', currencyUnit: 'mld' },
 };
 
 export const SANTIAGO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -34,6 +36,7 @@ export const SANTIAGO_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   fr: { A: 'Charango & cueca andine', B: 'Synth-pop indie de Santiago', C: 'Final andin-électro' },
   ar: { A: 'تشارانغو وإيقاع الأنديز', B: 'سينث بوب إندي سانتياغو', C: 'خاتمة الأنديز الإلكترونية' },
   pt: { A: 'Charango e cueca andina', B: 'Synth-pop indie de Santiago', C: 'Final andino-eletrônico' },
+  it: { A: 'Charango e cueca andina', B: 'Synth-pop indie di Santiago', C: 'Finale andino-elettronico' },
 };
 
 export const SANTIAGO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
@@ -101,6 +104,11 @@ export const SANTIAGO_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     defaultHuman: 'Ferrovia dos Andes',
     defaultGuest: 'Trânsito Mapocho',
     aiPool: ['Cordilheira Rail', 'Linha Alameda', 'Expresso Providencia', 'Bonde Ñuñoa', 'Condor Trânsito', 'Ferrovia San Cristóbal', 'Linhas Araucária', 'Pacífico Express', 'Las Condes Rail', 'Vale Central Trens', 'Cruzeiro do Sul Rail', 'Mobilidade Costanera'],
+  },
+  it: {
+    defaultHuman: 'Ferrovia delle Ande',
+    defaultGuest: 'Mapocho Trasporti',
+    aiPool: ['Cordigliera Rail', 'Linea Alameda', 'Providencia Express', 'Tranvia Ñuñoa', 'Condor Trasporti', 'Ferrovia San Cristóbal', 'Linee Araucaria', 'Pacífico Express', 'Las Condes Rail', 'Valle Central Treni', 'Croce del Sud Rail', 'Costanera Mobilità'],
   },
 };
 
@@ -604,3 +612,151 @@ export const SANTIAGO_CARD_I18N: Record<string, LocalizedText<{ title: string; t
     cashEff(100)
   ),
 };
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+// Added after the 13-locale positional helpers above, through id-keyed tables (see localeOverlay)
+const IT_LINES: Record<string, string> = {
+  RING: 'Anello di Santiago (L1·L4·L4A·L2)',
+  L2N: 'Linea 2 (Centro storico)',
+  L3: 'Linea 3',
+  L5: 'Linea 5',
+  L4S: 'Linea 4 (Raccordo sud)',
+  L6: 'Linea 6',
+};
+
+const IT_SEGMENTS: Record<string, string> = {
+  L1: 'Linea 1',
+  L4: 'Linea 4',
+  L4A: 'Linea 4A',
+  L2: 'Linea 2',
+};
+
+const IT_ZONES: Record<string, string> = {
+  A: 'Corridoio Sud',
+  B: 'La Florida',
+  C: 'San Miguel',
+  D: 'Macul e Quilín',
+  E: 'Franklin e Bío Bío',
+  F: 'San Joaquín e Ñuble',
+  G: 'La Reina e Egaña',
+  H: 'Ñuñoa',
+  I: 'Centro storico nord',
+  J: 'Centro e Bellas Artes',
+  K: 'Providencia centrale',
+  L: 'Providencia e Las Condes',
+};
+
+const IT_WATER: Record<string, string> = {
+  mapocho: 'Mapocho',
+};
+
+/** The Chilean Spanish names as signed, with Italian for the universities and the stadium */
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  los_heroes: 'Los Héroes',
+  la_moneda: 'La Moneda',
+  universidad_de_chile: ['U. del Cile', 'Università del Cile'],
+  universidad_catolica: ['U. Cattolica', 'Università Cattolica'],
+  baquedano: 'Baquedano',
+  salvador: 'Salvador',
+  manuel_montt: 'Manuel Montt',
+  los_leones: 'Los Leones',
+  tobalaba: 'Tobalaba',
+  cristobal_colon: 'Cristóbal Colón',
+  principe_de_gales: 'Príncipe de Gales',
+  plaza_egana: 'Plaza Egaña',
+  grecia: 'Grecia',
+  quilin: 'Quilín',
+  macul: 'Macul',
+  vicuna_mackenna: 'Vicuña Mackenna',
+  santa_julia: 'Santa Julia',
+  santa_rosa: 'Santa Rosa',
+  la_cisterna: 'La Cisterna',
+  lo_ovalle: 'Lo Ovalle',
+  departamental: 'Departamental',
+  san_miguel: 'San Miguel',
+  franklin: 'Franklin',
+  parque_ohiggins: "Parque O'Higgins",
+  santa_ana: 'Santa Ana',
+  puente_cal_y_canto: ['Cal y Canto', 'Puente Cal y Canto'],
+  plaza_de_armas: 'Plaza de Armas',
+  matta: 'Matta',
+  irarrazaval: 'Irarrázaval',
+  nunoa: 'Ñuñoa',
+  chile_espana: 'Chile España',
+  bellas_artes: 'Bellas Artes',
+  santa_isabel: 'Santa Isabel',
+  nuble: 'Ñuble',
+  carlos_valdovinos: ['C. Valdovinos', 'Carlos Valdovinos'],
+  san_joaquin: 'San Joaquín',
+  pedrero: 'Pedrero',
+  bellavista_de_la_florida: ['Bellavista', 'Bellavista de La Florida'],
+  vicente_valdes: 'Vicente Valdés',
+  bio_bio: 'Bío Bío',
+  estadio_nacional: 'Stadio Nazionale',
+  ines_de_suarez: 'Inés de Suárez',
+  santa_lucia: 'Santa Lucía',
+  pedro_de_valdivia: 'Pedro de Valdivia',
+  francisco_bilbao: 'Francisco Bilbao',
+  simon_bolivar: 'Simón Bolívar',
+  los_orientales: 'Los Orientales',
+  los_presidentes: 'Los Presidentes',
+  las_torres: 'Las Torres',
+  la_granja: 'La Granja',
+  san_ramon: 'San Ramón',
+  el_parron: 'El Parrón',
+  ciudad_del_nino: 'Ciudad del Niño',
+  lo_vial: 'Lo Vial',
+  el_llano: 'El Llano',
+  rondizzoni: 'Rondizzoni',
+  toesca: 'Toesca',
+  parque_almagro: 'Parque Almagro',
+  monsenor_eyzaguirre: 'M. Eyzaguirre',
+  villa_frei: 'Villa Frei',
+  parque_bustamante: 'Parque Bustamante',
+  rodrigo_de_araya: 'Rodrigo de Araya',
+  camino_agricola: 'Camino Agrícola',
+  mirador: 'Mirador',
+};
+
+/** Amounts in the map's currency-unit style (en "50B", it "50 mld") */
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'cl-news-1': ['Servizio prolungato per le Fiestas Patrias', 'Ricevi subito un incasso tariffario extra.'],
+  'cl-news-2': ['Folla al Costanera Center', "Vai a Tobalaba. Se ha un operatore, paga il canone d'uso."],
+  'cl-news-3': ['Mercato del fine settimana al Persa Bío Bío', "Vai a Franklin. Se ha un operatore, paga il canone d'uso."],
+  'cl-news-4': ['Allerta acquazzone invernale sul Mapocho', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'cl-news-5': ['Rallentamenti per lo smog andino', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'cl-news-6': ['Cambio della guardia alla Moneda', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'cl-news-7': ['Concessioni commerciali a Providencia', 'Ricevi 50 mld.'],
+  'cl-news-8': ['Permesso temporaneo di ripresa', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'cl-news-9': ["Inversione di marcia per un controllo dei segnali sull'Alameda", 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'cl-news-10': ["Ispezione sismica d'emergenza dei binari", 'Servizio sospeso.'],
+  'cl-news-11': ['Adeguamento sismico su tutta la rete', 'Paga 25 mld per livello di impianto e 100 mld per complesso.'],
+  'cl-news-12': ['Multa per sovraffollamento nei corridoi di interscambio', 'Paga 15 mld.'],
+  'cl-news-13': ['Treno speciale per la festa in Plaza de Armas', "Vai a Plaza de Armas. Se ha un operatore, paga il canone d'uso."],
+  'cl-news-14': ['Raduno in piazza Baquedano', "Vai a Baquedano. Se ha un operatore, paga il canone d'uso."],
+  'cl-news-15': ['Quote del Consiglio ferroviario di Santiago', 'Paga 50 mld a ciascun altro operatore.'],
+  'cl-news-16': ['Premio energetico per la flotta su gomma', 'Ricevi 150 mld.'],
+  'cl-notice-1': ['Contributo metropolitano ai trasporti', 'Ricevi subito un incasso tariffario extra.'],
+  'cl-notice-2': ['Rimborso dalla compensazione della smartcard', 'Ricevi 200 mld.'],
+  'cl-notice-3': ['Riparazione urgente delle scale mobili', 'Paga 50 mld.'],
+  'cl-notice-4': ['Proventi degli affitti delle gallerie commerciali in stazione', 'Ricevi 50 mld.'],
+  'cl-notice-5': ['Avviso di ripresa immediata del servizio', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'cl-notice-6': ["Ordine correttivo dell'autorità di sicurezza", 'Servizio sospeso.'],
+  'cl-notice-7': ['Servizio congiunto per la maratona di Santiago', 'Ricevi 50 mld da ciascun altro operatore.'],
+  'cl-notice-8': ['Sgravio fiscale per la ferrovia a energia solare', 'Ricevi 20 mld.'],
+  'cl-notice-9': ["Anniversario dell'inaugurazione della metropolitana", 'Ricevi 10 mld da ciascun altro operatore.'],
+  'cl-notice-10': ['Scadenza della polizza assicurativa ferroviaria', 'Ricevi 100 mld.'],
+  'cl-notice-11': ['Revisione della ventilazione delle gallerie', 'Paga 100 mld.'],
+  'cl-notice-12': ['Corso di sicurezza per i conducenti', 'Paga 50 mld.'],
+  'cl-notice-13': ['Contributo per i murales nelle stazioni', 'Ricevi 25 mld.'],
+  'cl-notice-14': ["Ordine di miglioramento dell'accessibilità", 'Paga 40 mld per livello di impianto e 115 mld per complesso.'],
+  'cl-notice-15': ['Secondo posto al premio di design delle stazioni', 'Ricevi 10 mld.'],
+  'cl-notice-16': ['Rimborso dal fondo per il trasporto pubblico', 'Ricevi 100 mld.'],
+};
+
+addLocaleText(SANTIAGO_LINE_I18N, 'it', IT_LINES, 'santiago');
+addLocaleText(SANTIAGO_SEGMENT_I18N, 'it', IT_SEGMENTS, 'santiago');
+addLocaleText(SANTIAGO_ZONE_I18N, 'it', IT_ZONES, 'santiago');
+addLocaleText(SANTIAGO_WATER_I18N, 'it', IT_WATER, 'santiago');
+addLocaleStationNames(SANTIAGO_STATION_I18N, 'it', IT_STATIONS, 'santiago');
+addLocaleCards(SANTIAGO_CARD_I18N, 'it', IT_CARDS, 'santiago');
