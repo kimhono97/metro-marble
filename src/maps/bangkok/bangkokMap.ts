@@ -163,7 +163,9 @@ const LINES_RAW: SubwayLineSpec[] = [
   {
     id: 'BOAT',
     name: '짜오프라야 익스프레스 보트',
-    // The operator tells its services apart by flag colour only; the orange flag stands in
+    // Orange-flag piers per the operator's route map (2025-05-05); the midday yellow flag stops at
+    // the same ones. The operator tells its services apart by flag colour only; the orange flag
+    // stands in (ISS-067).
     color: '#F28C28',
     isLoop: false,
     mode: 'ferry',
