@@ -53,6 +53,9 @@ function ablyDevTokenPlugin(): Plugin {
  * the app's own code and changes on a different rhythm, so each city gets its own `maps-<city>`
  * chunk (the registry in `src/maps/index.ts` stays in `maps`): adding or tuning one city only
  * invalidates that city's chunk, and no single chunk grows with the number of cities.
+ * `src/maps/localeOverlay.ts` is imported by every city's `*I18n.ts`, so it gets its own
+ * `maps-locale` chunk: left in `maps`, each city chunk would import the registry chunk that
+ * imports it back (`maps -> maps-<city> -> maps`, ISS-090).
  */
 function vendorChunk(id: string): string | undefined {
   const normalized = id.replace(/\\/g, '/');
@@ -60,6 +63,7 @@ function vendorChunk(id: string): string | undefined {
   if (idx < 0) {
     const city = /\/src\/maps\/([^/]+)\//.exec(normalized);
     if (city) return `maps-${city[1]}`;
+    if (normalized.endsWith('/src/maps/localeOverlay.ts')) return 'maps-locale';
     if (normalized.includes('/src/maps/')) return 'maps';
     if (normalized.includes('/src/audio/tracks/')) return 'audio-tracks';
     if (normalized.includes('/src/ui/scene/CityLandmarks.tsx')) return 'scene-landmarks';
