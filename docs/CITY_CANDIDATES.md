@@ -395,6 +395,59 @@ colours: [Sydney Trains](https://en.wikipedia.org/wiki/Module:Adjacent_stations/
 
 ---
 
+## Milan — built 2026-12-10 (research checked 2026-12-10)
+
+Built as `src/maps/milan/` with a new `it` locale. See NEW_CITY_GUIDE.md §11.
+
+The screening note had the two trams joined at Centrale and Porta Genova. They really share track
+between Piazza XXIV Maggio and Porta Genova and from Viale Monte Santo towards Centrale, so the ring
+joins at **Piazza XXIV Maggio** and **Viale Monte Santo**; Centrale stays off the ring and M2 and M3
+both end there, each turning onto the other.
+
+**Ring — 46 stops (tram 9 + tram 10), 22 cells + 24 dots**
+- Tram 9 (Spanish walls, south-east): Repubblica → Vittorio Veneto → Porta Venezia → Piave →
+  Tricolore → Premuda → Cinque Giornate → Monte Nero (Spartaco, Bergamo, Pier Lombardo) → Porta
+  Romana → Sabotino → Ripamonti → Bligny → Bocconi → Porta Lodovica → Col di Lana → Piazza XXIV
+  Maggio.
+- Tram 10 (west and north): Viale Gorizia → Vigevano/Corsico → Porta Genova → Cantore → Coni Zugna
+  (Solari) → Aquileia → San Michele del Carso / De Meis → Baracca → Conciliazione → Ariosto → Quinto
+  Alpini → Pagano/Canova → Arco della Pace → Sempione (Canova, Villasanta, Procaccini) → Gramsci →
+  Procaccini/Lomazzo → Procaccini/Nono → Bramante → Monumentale → Farini → Garibaldi → Rosales →
+  Monte Grappa → Principessa Clotilde → Viale Monte Santo.
+- Tram stops are street pairs 250–300 m apart; most became dots and each cell takes the leading
+  street or place name.
+
+**Inside**
+- M1 Porta Venezia → Palestro → San Babila → Duomo → Cordusio → Cairoli → Cadorna → Conciliazione;
+  M2 Centrale → Gioia → Garibaldi → Moscova → Lanza → Cadorna → Sant'Ambrogio → Sant'Agostino →
+  Porta Genova; M3 Centrale → Repubblica → Turati → Montenapoleone → Duomo → Missori → Crocetta →
+  Porta Romana; M4 Tricolore → San Babila → Sforza-Policlinico → Santa Sofia → Vetra → De Amicis →
+  Sant'Ambrogio → Coni Zugna.
+- Left off: M5 (its Garibaldi – Monumentale chord runs beside the ring), the tram 9/10 tails to
+  Centrale, the Passante and S-lines.
+
+**Notes and risks**
+- Tram 10 is diverted 2026-12-03 → 2027-03-30 for works; the map keeps the regular route.
+- All ATM trams are #F38230; tram 10 takes a provisional ochre (#B7791F) so the two ring segments
+  read apart. M4's official #1F3E6D is too dark on the board and is drawn #3B6FC9.
+- Water: the Darsena basin and the Naviglio Grande / Pavese (OSM); Piazza XXIV Maggio and Viale
+  Gorizia sit on the Darsena's south quay and are nudged off its edge (render only).
+- Traffic: Coni Zugna (M4 terminus right after two ring dots) collects 3.3× the mean stops in
+  Classic and won 49–58% as an HQ, so it is a hub instead of San Babila; the inner M4 and M3 cells
+  see 0.2–0.5×. Prices follow traffic, not the zone letters.
+- Landmarks: Duomo, Castello Sforzesco (Cairoli), Scala, the Navigli, Porta Nuova / Bosco
+  Verticale, Arco della Pace, the Monumentale. Hubs: Centrale, Garibaldi, Cadorna, Coni Zugna.
+
+Sources: route relations in OpenStreetMap (tram 9 rel 929849, tram 10 rel 5637210, M1 919277, M2
+919291, M3 919312, M4 14937463; Darsena way 345030396, Naviglio Grande 146524627, Naviglio Pavese
+297207165), colours from Wikidata P465,
+[Trams in Milan](https://en.wikipedia.org/wiki/Trams_in_Milan),
+[Milan Metro](https://en.wikipedia.org/wiki/Milan_Metro),
+[Milan tram 9](https://transitapp.com/en/region/milano/atm-milano/tram-9),
+[Milan tram 10](https://transitapp.com/en/region/milano/atm-milano/tram-10).
+
+---
+
 ## Istanbul — viable, not selected (research checked 2026-12-02)
 
 The ring in the earlier note (M2 Yenikapı → Taksim, F1, ferry to Üsküdar, Marmaray back) has about
@@ -464,7 +517,7 @@ new-countries-first policy.
 |---|---|---|---|---|---|
 | **Santiago** | L1 Los Héroes → Tobalaba, L4 → Vicuña Mackenna, L4A → La Cisterna, L2 → Los Héroes (39) | L3, L5, L6 | 70+ | `es` | Viable now |
 | **Kuala Lumpur** | MRT Putrajaya Kwasa Damansara → Titiwangsa → TRX, MRT Kajang TRX → Pasar Seni → Kwasa Damansara (35) | Kelana Jaya, Ampang, Monorail, KTM | ~60 | + `ms` | Viable now |
-| **Milan** | Tram 9 + 10 around the Bastioni, joined at Centrale and Porta Genova (51) | M1, M2, M3, M4 | ~70 | + `it` | Viable now |
+| **Milan** | Tram 9 + 10 around the Bastioni, joined at Piazza XXIV Maggio and Viale Monte Santo (46) | M1, M2, M3, M4 | 66 | + `it` | Shipped (see the Milan section) |
 | Toronto | L5 Eglinton Cedarvale → Kennedy, L2 → St George, L1 → Cedarvale (39); L5 opened 2026-02-08 | L1 Yonge only (4 stops); downtown U as a second loop | ~57 | `en` | Viable, weak inside |
 | Vienna | U4 Hütteldorf → Karlsplatz → Heiligenstadt + S45 → Hütteldorf (27) | U6, U3, U2, U1, Ring trams | ~50 | `de` | Viable, at the 27 floor |
 | Helsinki | Metro Keilaniemi → Itäkeskus + Jokeri light rail 15 (46) | commuter rail via Pasila, trams | ~55 | + `fi` | Viable, suburban inside |
