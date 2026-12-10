@@ -335,7 +335,7 @@ export const KO_MESSAGES = {
   'city.tokyoSub': '야마노테선 + 도쿄 메트로',
   'city.beijing': '베이징',
   'city.beijingSub': '10호선·2호선 이중 순환선',
-  'city.taipei': '타이페이',
+  'city.taipei': '타이베이',
   'city.taipeiSub': '환상선 + 타이베이 첩운 6개 노선',
   'city.moscow': '모스크바',
   'city.moscowSub': '5호선 콜체바야 순환선',

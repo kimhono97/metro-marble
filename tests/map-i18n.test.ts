@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney', 'santiago', 'milan']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney', 'santiago', 'taipei', 'milan']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -279,6 +279,10 @@ const REAL_OPERATOR_BRANDS = [
   // Santiago / Chile
   'Metro de Santiago', 'EFE', 'Red Movilidad', 'Transantiago', 'TurBus', '산티아고 메트로', 'サンティアゴ地下鉄',
   '圣地亚哥地铁', '聖地牙哥地鐵', 'Метро Сантьяго',
+  // Taipei / Taiwan
+  'Taipei Metro', 'TRTC', 'New Taipei Metro', 'NTMC', 'Taoyuan Metro', 'EasyCard', 'iPASS', 'THSR', 'Taiwan Railway',
+  '台北捷運', '臺北捷運', '台北捷运', '新北捷運', '桃園捷運', '悠遊卡', '一卡通', '台鐵', '臺鐵', '高鐵', '타이베이 첩운',
+  '타이베이 메트로', '台北メトロ', 'Метро Тайбэя',
   // Milan / Italy
   'ATM', 'Azienda Trasporti Milanesi', 'Metropolitana Milanese', 'Metropolitana di Milano', 'Trenord', 'FNM',
   'Ferrovienord', 'Trenitalia', 'Italo', 'Frecciarossa', 'Milano Serravalle', '밀라노 메트로', 'ミラノ地下鉄', '米兰地铁',

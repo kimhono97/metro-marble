@@ -609,7 +609,5 @@ export const MILAN_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
-  // Provisional, so earlier daily challenges keep their games; the release sets the final date
-  dailySince: '2026-12-12',
   cards: CARDS_RAW.map((c) => ({ ...c, i18n: buildMilanCardI18n(c) })),
 };

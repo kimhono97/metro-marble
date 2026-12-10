@@ -51,6 +51,8 @@ export type LandmarkKind =
   | 'opera_house'
   | 'costanera_center'
   | 'palacio_la_moneda'
+  | 'taipei_101'
+  | 'presidential_office_building'
   | 'duomo_milano'
   | 'bosco_verticale';
 
@@ -161,6 +163,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'costanera_center', x: 5.8, z: -18.8, rotationY: 0.25 },
     // Palacio de La Moneda in central Santiago just south of La Moneda station
     { id: 'palacio_la_moneda', x: -8.8, z: -5.4, rotationY: 0.08 },
+  ],
+  taipei: [
+    // Taipei 101 in Xinyi, south of Taipei City Hall and Sun Yat-sen Memorial Hall
+    { id: 'taipei_101', x: 8.4, z: 0.6, rotationY: 0.12 },
+    // Presidential Office Building between Ximen and Xiaonanmen, its tower facing east to Ketagalan Blvd
+    { id: 'presidential_office_building', x: -8.1, z: -0.7, rotationY: 0 },
   ],
   milan: [
     // Duomo di Milano just south-east of the Duomo cell, its facade turned west to the piazza
@@ -1396,6 +1404,66 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+    case 'taipei_101':
+      return (
+        <group>
+          {/* Podium mall */}
+          <mesh position={[0, 0.14, 0]} castShadow>
+            <boxGeometry args={[0.86, 0.28, 0.86]} />
+            <meshStandardMaterial color="#334155" roughness={0.6} />
+          </mesh>
+          {/* Base trunk */}
+          <mesh position={[0, 0.5, 0]} castShadow>
+            <cylinderGeometry args={[0.2, 0.27, 0.44, 4]} />
+            <meshStandardMaterial color="#5eead4" metalness={0.5} roughness={0.3} />
+          </mesh>
+          {/* Eight flared bamboo-joint sections, each wider at the top */}
+          {Array.from({ length: 8 }, (_, i) => (
+            <mesh key={i} position={[0, 0.86 + i * 0.25, 0]} castShadow>
+              <cylinderGeometry args={[0.25, 0.18, 0.24, 4]} />
+              <meshStandardMaterial
+                color="#5eead4"
+                metalness={0.55}
+                roughness={0.25}
+                emissive="#22d3ee"
+                emissiveIntensity={lamp * (0.3 + (i % 2) * 0.15)}
+              />
+            </mesh>
+          ))}
+          {/* Crown and spire with aviation beacon */}
+          <mesh position={[0, 2.9, 0]}>
+            <cylinderGeometry args={[0.07, 0.14, 0.2, 4]} />
+            <meshStandardMaterial color="#ccfbf1" emissive="#2dd4bf" emissiveIntensity={lamp * 0.6} />
+          </mesh>
+          <mesh position={[0, 3.25, 0]}>
+            <cylinderGeometry args={[0.015, 0.03, 0.5, 6]} />
+            <meshStandardMaterial color="#e2e8f0" emissive="#f43f5e" emissiveIntensity={beacon * 0.9} />
+          </mesh>
+        </group>
+      );
+    case 'presidential_office_building':
+      return (
+        <group>
+          {/* Red-brick wings with white stone banding */}
+          <mesh position={[0, 0.2, 0]} castShadow>
+            <boxGeometry args={[1.4, 0.4, 0.6]} />
+            <meshStandardMaterial color="#b45309" roughness={0.75} emissive="#fcd34d" emissiveIntensity={lamp * 0.2} />
+          </mesh>
+          <mesh position={[0, 0.41, 0]}>
+            <boxGeometry args={[1.44, 0.04, 0.64]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.7} />
+          </mesh>
+          {/* Central clock tower facing the boulevard */}
+          <mesh position={[0, 0.7, 0.12]} castShadow>
+            <boxGeometry args={[0.24, 0.62, 0.24]} />
+            <meshStandardMaterial color="#c2410c" roughness={0.7} emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          <mesh position={[0, 1.08, 0.12]}>
+            <cylinderGeometry args={[0.02, 0.14, 0.16, 4]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#fde68a" emissiveIntensity={beacon * 0.5} />
+          </mesh>
+        </group>
+      );
     case 'duomo_milano':
       return (
         <group>
@@ -2171,6 +2239,38 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     ar: 'الغابة العمودية',
     pt: 'Bosco Verticale',
     it: 'Bosco Verticale',
+  },
+  taipei_101: {
+    ko: '타이베이 101',
+    en: 'Taipei 101',
+    ja: '台北101',
+    'zh-CN': '台北101',
+    'zh-TW': '台北101',
+    ru: 'Тайбэй 101',
+    de: 'Taipei 101',
+    hi: 'ताइपे 101',
+    es: 'Taipei 101',
+    th: 'ไทเป 101',
+    fr: 'Taipei 101',
+    ar: 'تايبيه 101',
+    pt: 'Taipei 101',
+    it: 'Taipei 101',
+  },
+  presidential_office_building: {
+    ko: '중화민국 총통부',
+    en: 'Presidential Office Building',
+    ja: '中華民国総統府',
+    'zh-CN': '台北总统府',
+    'zh-TW': '總統府',
+    ru: 'Президентский дворец',
+    de: 'Präsidialamt',
+    hi: 'राष्ट्रपति कार्यालय भवन',
+    es: 'Edificio de la Oficina Presidencial',
+    th: 'ทำเนียบประธานาธิบดี',
+    fr: 'Bâtiment du Bureau présidentiel',
+    ar: 'مبنى المكتب الرئاسي',
+    pt: 'Edifício do Gabinete Presidencial',
+    it: 'Palazzo presidenziale',
   },
 };
 

@@ -38,6 +38,7 @@ import { MILAN_MAP, MILAN_READABILITY_NUDGES } from '../src/maps/milan/milanMap'
 import { MILAN_MONEY } from '../src/maps/milan/milanMoney';
 import { formatCurrency } from '../src/i18n';
 import type { LocaleCode } from '../src/core/types';
+import { TAIPEI_MAP, TAIPEI_READABILITY_NUDGES } from '../src/maps/taipei/taipeiMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -3591,6 +3592,156 @@ describe('Santiago Map (L1·L4·L4A·L2 Ring + L3·L5·L6) Invariants & Simulati
       expect(entry.hqStationId).toBe(hq ?? undefined);
     }
     const rebuilt = reconstructReplayState(replay, SANTIAGO_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Taipei Map (Y·A·O·G Ring + BL·R·G·BR) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 44 playable cells, 23 dots, 12 zones, 32 cards, and the stitched ring with HQs on it', () => {
+    const graph = new MapGraph(TAIPEI_MAP);
+    expect(graph.cellIds).toHaveLength(44);
+    expect(Object.values(TAIPEI_MAP.stations).filter((s) => !s.isCell)).toHaveLength(23);
+    expect(TAIPEI_MAP.zones).toHaveLength(12);
+    expect(TAIPEI_MAP.cards).toHaveLength(32);
+    expect(TAIPEI_MAP.cards.filter((c) => c.deck === 'news')).toHaveLength(16);
+    expect(TAIPEI_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['RING']);
+    expect(TAIPEI_MAP.loopLineId).toBe('RING');
+
+    const ring = TAIPEI_MAP.lines.find((l) => l.id === 'RING')!;
+    expect(ring.stations).toHaveLength(29);
+    expect(TAIPEI_MAP.hqCandidates).toHaveLength(6);
+    for (const hq of TAIPEI_MAP.hqCandidates) {
+      expect(ring.stations, `HQ ${hq} sits on the Taipei Ring`).toContain(hq);
+      expect(TAIPEI_MAP.stations[hq]?.isCell).toBe(true);
+    }
+
+    for (const zone of TAIPEI_MAP.zones) {
+      // Guting·Gongguan (G) and Neihu (J) are four-station zones
+      expect(zone.stations).toHaveLength(zone.id === 'G' || zone.id === 'J' ? 4 : 3);
+      for (const stId of zone.stations) {
+        const st = TAIPEI_MAP.stations[stId];
+        expect(st?.isCell, `Taipei zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    for (const id of graph.cellIds) expect(TAIPEI_MAP.stations[id].deed, `${id} has a deed`).toBeDefined();
+
+    for (const line of TAIPEI_MAP.lines.filter((l) => !l.isLoop)) {
+      for (const end of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const servedBy = TAIPEI_MAP.lines.filter((l) => l.stations.includes(end));
+        expect(servedBy.length, `${line.id} terminus ${end} is an interchange`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps every Taipei station outside the Tamsui, Xindian, Keelung and Dahan rivers', () => {
+    for (const river of TAIPEI_MAP.waterways) {
+      for (const st of Object.values(TAIPEI_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Taipei station ${st.id} sits on ${river.id} (dist=${minDist.toFixed(2)})`).toBeGreaterThan(
+          river.width * 0.5
+        );
+      }
+    }
+  });
+
+  it('keeps every Taipei node clear of other nodes and of foreign tracks', () => {
+    const st = TAIPEI_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(TAIPEI_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays within limit`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of TAIPEI_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of TAIPEI_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 44 Taipei cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(TAIPEI_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Taipei ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(TAIPEI_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(TAIPEI_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Taipei match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: TAIPEI_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: TAIPEI_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: TAIPEI_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: TAIPEI_MAP }),
+    ];
+    const session = new GameSession({
+      map: TAIPEI_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19750915,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: TAIPEI_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, TAIPEI_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });

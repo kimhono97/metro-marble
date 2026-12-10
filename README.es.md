@@ -2,7 +2,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | **Español** | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md) | [Italiano](./README.it.md)
 
-Un **juego de mesa 3D de metro sobre la geografía real** gratuito y sin fines comerciales que se juega directamente en el navegador: tira los dados, recorre anillos y líneas de transbordo reales en **20 ciudades de 6 continentes**, compra estaciones y haz crecer tu red sin descargas, sin registro y sin anuncios.
+Un **juego de mesa 3D de metro sobre la geografía real** gratuito y sin fines comerciales que se juega directamente en el navegador: tira los dados, recorre anillos y líneas de transbordo reales en **21 ciudades de 6 continentes**, compra estaciones y haz crecer tu red sin descargas, sin registro y sin anuncios.
 
 Construido con **TypeScript, React, Three.js (React Three Fiber) y Ably Realtime**, y publicado como PWA instalable.
 
@@ -15,8 +15,8 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 
 ## ✨ Características principales
 
-- **20 tableros 3D de metro con geografía real en 6 continentes**: Coordenadas reales, anillos, ramales, nodos de transbordo, ríos e islas, monumentos 3D en miniatura e iluminación dinámica en tres actos **Día → Atardecer → Noche**.
-- **Globo terráqueo 3D interactivo**: Selector de mapas 3D basado en Natural Earth 110m con selección predeterminada de ciudad según la zona horaria y el idioma (sin permisos) y hoja de ruta de próximas ciudades (Taipéi y más próximamente).
+- **21 tableros 3D de metro con geografía real en 6 continentes**: Coordenadas reales, anillos, ramales, nodos de transbordo, ríos e islas, monumentos 3D en miniatura e iluminación dinámica en tres actos **Día → Atardecer → Noche**.
+- **Globo terráqueo 3D interactivo**: Selector de mapas 3D basado en Natural Earth 110m con selección predeterminada de ciudad según la zona horaria y el idioma (sin permisos) y hoja de ruta de próximas ciudades (Kuala Lumpur y más próximamente).
 - **Música urbana en tres actos y sintonías de llegada**: Motor híbrido Web Audio con bandas sonoras en tres actos por ciudad (tradicional → moderna → final), sintonías de llegada a estación, soporte para archivos de instrumentos reales y efectos de sonido procedimentales sin latencia.
 - **Preajustes de reglas y opciones personalizadas**: Preajustes **Clásico**, **Rápido** e **Híper**, además de sentido del anillo (`Horario` / `Antihorario`), modo de transbordo (`Obligatorio` / `Elección` / `Aleatorio`), volatilidad del mercado (`0%` / `±20%` / `±40%`), efectivo inicial, regla de construcción (`Solo monopolio` / `Construcción libre`) y límite por turno, intervalo de liquidación, **adquisición hostil** y **negociación de intercambio de estaciones 1:1**.
 - **Multijugador local 1–4J (hot-seat), en línea y agentes LLM externos**: Combina humanos, IA locales adaptables a reglas en 4 niveles (`Novato` / `Fácil` / `Normal` / `Difícil`, además del modo espectador 4-IA), salas en línea de 6 caracteres sobre Ably Realtime y agentes LLM externos mediante [public/agent-help.md](./public/agent-help.md).
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **Internacionalización en 14 idiomas**: Soporte completo para **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português e Italiano** en la interfaz, etiquetas 3D de estaciones, cartas, nombres de operadores por ciudad y manual integrado, con la interfaz en árabe reflejada de derecha a izquierda.
 
 <details>
-<summary><strong>🗺️ Las 20 ciudades de un vistazo (haz clic para desplegar)</strong></summary>
+<summary><strong>🗺️ Las 21 ciudades de un vistazo (haz clic para desplegar)</strong></summary>
 
 | Ciudad | Anillo y líneas principales | Escala (Líneas · Jugables) | Ríos y geografía |
 |---|---|---|---|
@@ -48,6 +48,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **São Paulo** | Anillo Líneas 4·9·5·1 + Líneas 2, 3, 10 y 17 | 8 líneas · 41 *(52 paradas)* | Ríos Pinheiros y Tamanduateí |
 | **Sídney** | Anillo M1·T9·T3·T6 + T1, T2, L1 y ferry F3 | 5 líneas · 48 *(82 paradas)* | Port Jackson · Middle Harbour · Cockatoo Island |
 | **Santiago** | Anillo L1·L4·L4A·L2 + L2N, L3, L5, L6 | 6 líneas · 42 *(64 paradas)* | Río Mapocho |
+| **Taipéi** | Anillo Y·A·O·G + BL, R, G, BR | 7 líneas · 44 *(67 paradas)* | Ríos Tamsui, Xindian y Keelung |
 | **Milán** | Anillo del tranvía 9 · 10 + Metro M1, M2, M3 y M4 | 5 líneas · 42 *(66 paradas)* | Darsena · Naviglio Grande y Naviglio Pavese |
 
 *Todas las ciudades incluyen entre 11 y 15 zonas de color y 32 cartas de evento; los números entre paréntesis incluyen las paradas intermedias omitidas (puntos).*
@@ -61,7 +62,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble sigue una **arquitectura hexagonal** (consulta [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Motor de juego determinista en TypeScript puro **sin dependencias de UI ni E/S** (puertos `PlayerPort` / `PresentationPort`). Se ejecuta de forma idéntica en el navegador y en simulaciones Vitest de Node.js.
-- `src/maps/` — Definiciones de ciudades basadas en datos `CityMapSpec` (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/`, `milan/` — cada una con `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — Definiciones de ciudades basadas en datos `CityMapSpec` (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/`, `taipei/`, `milan/` — cada una con `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter`, implementación de `PlayerPort`.
 - `src/multiplayer/` — Salas host/invitado en Ably Realtime y `RemotePlayerAdapter`.
 - `src/ui/` — Escena 3D con React Three Fiber, sala de espera con globo 3D, HUD adaptable para móvil/tableta/escritorio y modales de intercambio, gráficos y manual.

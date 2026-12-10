@@ -395,6 +395,47 @@ colours: [Sydney Trains](https://en.wikipedia.org/wiki/Module:Adjacent_stations/
 
 ---
 
+## Taipei — built 2026-12-10 (research checked 2026-12-10)
+
+Built as `src/maps/taipei/` (no new locale: `zh-TW` exists). See NEW_CITY_GUIDE.md §11.
+
+The Circular Line opened only its first stage (Y07 Dapinglin – Y20 New Taipei Industrial Park, 14
+stations); the north and south sections are due about 2031 and the east section 2032–2034, and the
+Wanda Line's first phase (end of 2027) is not open. Of the stitched rings that obey the 2–4 line
+rule, the longest closes through four official interchanges:
+
+**Ring — 29 stops (Circular + Airport MRT + Zhonghe–Xinlu + Songshan–Xindian), every joint an
+official interchange (\*)**
+- Circular: Dapinglin\* → Shisizhang → Xiulang Bridge → Jingping → Jing'an → Zhonghe → Qiaohe →
+  Zhongyuan → Banxin → Banqiao → Xinpu Minsheng → Touqianzhuang → Xingfu → New Taipei Industrial
+  Park\*
+- Airport MRT: → Sanchong\*
+- Zhonghe–Xinlu (Luzhou branch → trunk): → Cailiao → Taipei Bridge → Daqiaotou → Minquan W. Rd. →
+  Zhongshan Elementary School → Xingtian Temple → Songjiang Nanjing → Zhongxiao Xinsheng → Dongmen →
+  Guting\*
+- Songshan–Xindian: → Taipower Building → Gongguan → Wanlong → Jingmei → Dapinglin
+
+Inside: Bannan (Xinpu Minsheng ↔ Xinpu, an official out-of-station transfer merged into one cell →
+Ximen → Taipei Main Station → Zhongxiao Xinsheng), Tamsui–Xinyi (Minquan W. Rd. → Taipei Main →
+Dongmen), Songshan–Xindian (Guting → Ximen → Zhongshan → Songjiang Nanjing), the Zhonghe branch
+(Guting → Jing'an), the Xinzhuang branch (Touqianzhuang → Sanchong) and the Airport MRT link
+(Sanchong → Taipei Main; its Taipei Main Station is merged into Taipei Main Station). East of the
+ring Bannan runs on to Nangang Exhibition Center and the Wenhu Line loops back through Neihu and
+Songshan Airport to Daan, where Tamsui–Xinyi ends. 44 cells / 23 dots (67 stops).
+
+Rejected rings: Circular + Orange + Green only (28, the Sanchong joint misses), a 31–32 stop ring
+that leaves Taipei Main outside, a six-line ring (51 stops, breaks the 2–4 rule) and a second east
+loop (nothing crosses inside it).
+
+Risks: the real Circular Line north, south and east sections (2031–2034) would replace the stitched
+ring; Wikidata's Circular codes were off by one around Banqiao (BL07 is Y16 Banqiao, Y17 Xinpu
+Minsheng, Y18 Touqianzhuang, Y19 Xingfu, Y20 New Taipei Industrial Park); Xinzhuang Fuduxin is an
+Airport MRT stop only.
+
+Sources: station coordinates and names from Wikidata (P625, P465 line colours), rivers from
+OpenStreetMap (ODbL),
+[Taipei Circular](https://www.bnext.com.tw/article/65327/mrt-taipei-circle-line-south-north).
+
 ## Milan — built 2026-12-10 (research checked 2026-12-10)
 
 Built as `src/maps/milan/` with a new `it` locale. See NEW_CITY_GUIDE.md §11.
@@ -588,7 +629,7 @@ gate); "same as …" notes how the board would differ from the shipped map of th
 | Busan | Line 2 + Line 3 (38) | Line 1 (3 stops) | ~52 | `ko` | Weak now; better after Sasang–Hadan (2027) |
 | Hamburg | U1 + S1 + U3 south (27); U3 alone 23 | U1, U2, U3 north, S-Bahn | ~70 | `de` | Viable, at the 27 floor |
 | Portland | Streetcar A/B Loop, real (~30) | MAX Blue/Red, Yellow/Orange | ~55–60 | `en` | Viable; tiny board (3 × 2.5 km) |
-| Taipei | Circular → Orange → Green (28) | Blue, Red, Green | ~55 | `zh-TW` | Stitched now; real loop 2031+ |
+| Taipei | Circular → Airport → Orange → Green (29) | Blue, Red, Green, Brown | 67 | `zh-TW` | Built 2026-12-10; real loop 2031+ |
 | Kaohsiung | Circular light rail, real (38) | Red, Orange | ~55 | `zh-TW` | Viable (tram loop) |
 | Xi'an | L8, real (37) | L1–L6, L9 | 70+ | `zh-CN` | Viable; too much like Beijing |
 | Zhengzhou | L5, real (32) | L1–L4 | ~60 | `zh-CN` | Viable; plain theme |

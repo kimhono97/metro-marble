@@ -266,6 +266,15 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **Taipei** (no new locale, `zh-TW`): Circular · Airport MRT · Zhonghe–Xinlu · Songshan–Xindian
+  ring stitched at New Taipei Industrial Park, Sanchong, Guting and Dapinglin (29 ring stops: 25
+  cells + 4 dots) + Bannan, Tamsui–Xinyi, Songshan–Xindian, the Zhonghe and Xinzhuang branches and
+  the Airport MRT link inside, with Bannan and the Wenhu Line closing an east lobe at Nangang
+  Exhibition Center and Daan; 44 cells / 23 dots, 12 zones (two of four), the Tamsui, Xindian,
+  Keelung and Dahan rivers (OSM), Taipei 101 and Presidential Office Building 3D landmarks.
+  Forced turns on this ring always point inward, so the east lobe and the centre are quiet (0.4–0.7×
+  the mean stops) and sit in the dear zones; Xingtian Temple (the cell after a ring dot) is the
+  landmark. The real Circular north, south and east sections (2031–2034) would replace the ring.
 - **Milan** (+ `it`): tram 9 · 10 ring round the Bastioni, joined at Piazza XXIV Maggio and Viale
   Monte Santo (46 ring stops: 22 cells + 24 dots) + Metro M1, M2, M3 and M4 crossing inside, M2 and
   M3 both ending at Centrale off the ring; 42 cells / 24 dots, 12 zones, the Darsena basin and the
@@ -345,7 +354,7 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   earlier L2 + L4 + L10 ring has only 16 stops.
 
 **Globe pins: possible now** (since 2026-12-02 the `upcoming` pins are São Paulo, Sydney, Taipei,
-Istanbul, Santiago, Kuala Lumpur and Milan; São Paulo, Sydney, Santiago and Milan have shipped)
+Istanbul, Santiago, Kuala Lumpur and Milan; São Paulo, Sydney, Santiago, Taipei and Milan have shipped)
 - **Istanbul**: M2 · M7 · M3 · Marmaray ring on the European side (32 stops) with M1, T1, T4 and
   T5 crossing inside (≈ 97 stops). Blocked on details, not size: Haliç station stands on the Golden
   Horn bridge (waterway test), repeated station names, no official colours, and the Bosphorus lies
@@ -353,9 +362,6 @@ Istanbul, Santiago, Kuala Lumpur and Milan; São Paulo, Sydney, Santiago and Mil
 - **Kuala Lumpur**: MRT Putrajaya + Kajang ring joined at Kwasa Damansara and TRX (~35) with Kelana
   Jaya, Ampang, the Monorail and KTM inside (~60 stops). Needs `ms`. The real MRT3 Circle Line
   (~2030) could replace it.
-- **Taipei**: a stitched Circular + Orange + Green ring (~28) works now with Blue, Red and Green
-  inside; `zh-TW` exists. The Circular Line's north and east sections (2031–2032) would replace it
-  with the real loop.
 
 **Removed from the globe (2026-12-02)**
 - **San Francisco**: Powell–Hyde cable car + F line ring (44 stops) with Powell–Mason and California
