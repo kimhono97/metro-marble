@@ -16,7 +16,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 ## ✨ Key Features
 
 - **18 Real-Geography 3D Subway Boards across 6 Continents**: Real coordinates, loops, branches, transfer hubs, waterways/islands, 3D miniature landmarks, and dynamic **Day → Dusk → Night** three-act lighting.
-- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with permission-free timezone & locale default city selection and multi-city roadmap (Taipei and more coming soon).
+- **Interactive 3D City Globe**: Natural Earth 110m 3D globe map selector with permission-free timezone & locale default city selection and multi-city roadmap (Kuala Lumpur and more coming soon).
 - **Three-Act City BGM & Arrival Chimes**: Hybrid Web Audio engine with city-specific three-act scores (traditional → modern → finale), station arrival chimes, drop-in real-instrument audio support, and zero-latency procedural SFX.
 - **Rich Rule Presets & Custom Options**: **Classic**, **Speed**, and **Hyper** presets plus customizable Loop Direction (`CW` / `CCW`), Transfer Mode (`Forced` / `Choice` / `Random`), Dynamic Market Volatility (`0%` / `±20%` / `±40%`), Starting Cash, Build Rule (`Monopoly` / `Free`) & Per-Turn Build Limit, Settlement Interval, **Hostile Takeover**, and **1:1 Station Trade Negotiation**.
 - **1–4P Local Hot-Seat, Online Multiplayer & External LLM Agents**: Mix humans, 4-tier option-aware local AIs (`Novice` / `Easy` / `Normal` / `Hard`, plus 4-AI spectate), Ably Realtime 6-character online rooms, and external LLM agents via [public/agent-help.md](./public/agent-help.md).
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **13-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** across UI, 3D station labels, cards, city-themed operator names, and in-game manual, with a mirrored right-to-left UI in Arabic.
 
 <details>
-<summary><strong>🗺️ 19 Cities at a Glance (click to expand)</strong></summary>
+<summary><strong>🗺️ 20 Cities at a Glance (click to expand)</strong></summary>
 
 | City | Ring & Core Lines | Scale (Lines · Playable) | Waterways & Geography |
 |---|---|---|---|
@@ -48,6 +48,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **São Paulo** | Lines 4·9·5·1 stitched ring + Lines 2, 3, 10 & 17 | 8 lines · 41 *(52 stops)* | Pinheiros & Tamanduateí rivers |
 | **Sydney** | M1·T9·T3·T6 stitched ring + T1, T2, L1 & F3 Ferry | 5 lines · 48 *(82 stops)* | Port Jackson · Middle Harbour · Cockatoo Island |
 | **Santiago** | L1·L4·L4A·L2 stitched ring + L2N, L3, L5, L6 | 6 lines · 42 *(64 stops)* | Mapocho River |
+| **Taipei** | Circular · Airport · Orange · Green stitched ring (Y·A·O·G) + BL, R, G, BR | 7 lines · 44 *(67 stops)* | Tamsui, Xindian & Keelung rivers |
 
 *Every city includes 11–15 color zones and 32 event cards; numbers in parentheses include omitted intermediate stops (dots).*
 
@@ -60,7 +61,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble follows a **Hexagonal Architecture** (see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Pure, deterministic TypeScript game engine with **zero UI/IO dependencies** (`PlayerPort` / `PresentationPort` boundaries). Runs identically in browsers and Node.js Vitest simulations.
-- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — each a `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/`, `taipei/` — each a `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter` implementing `PlayerPort`.
 - `src/multiplayer/` — Ably Realtime host/guest rooms & `RemotePlayerAdapter`.
 - `src/ui/` — React Three Fiber 3D scene, 3D Globe lobby, responsive Mobile/Tablet/Desktop HUD, Trade/Chart/Manual modals.
