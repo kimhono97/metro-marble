@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **13-Language i18n**: Full support for **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** across UI, 3D station labels, cards, city-themed operator names, and in-game manual, with a mirrored right-to-left UI in Arabic.
 
 <details>
-<summary><strong>🗺️ 18 Cities at a Glance (click to expand)</strong></summary>
+<summary><strong>🗺️ 19 Cities at a Glance (click to expand)</strong></summary>
 
 | City | Ring & Core Lines | Scale (Lines · Playable) | Waterways & Geography |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **Casablanca** | Casa Tramway T1·T2·T4 stitched ring + T2, T3, T4 | 4 lines · 42 *(57 stops)* | Atlantic coast & port |
 | **São Paulo** | Lines 4·9·5·1 stitched ring + Lines 2, 3, 10 & 17 | 8 lines · 41 *(52 stops)* | Pinheiros & Tamanduateí rivers |
 | **Sydney** | M1·T9·T3·T6 stitched ring + T1, T2, L1 & F3 Ferry | 5 lines · 48 *(82 stops)* | Port Jackson · Middle Harbour · Cockatoo Island |
+| **Santiago** | L1·L4·L4A·L2 stitched ring + L2N, L3, L5, L6 | 6 lines · 42 *(64 stops)* | Mapocho River |
 
 *Every city includes 11–15 color zones and 32 event cards; numbers in parentheses include omitted intermediate stops (dots).*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble follows a **Hexagonal Architecture** (see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Pure, deterministic TypeScript game engine with **zero UI/IO dependencies** (`PlayerPort` / `PresentationPort` boundaries). Runs identically in browsers and Node.js Vitest simulations.
-- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` — each a `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — Data-driven `CityMapSpec` city definitions (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — each a `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter` implementing `PlayerPort`.
 - `src/multiplayer/` — Ably Realtime host/guest rooms & `RemotePlayerAdapter`.
 - `src/ui/` — React Three Fiber 3D scene, 3D Globe lobby, responsive Mobile/Tablet/Desktop HUD, Trade/Chart/Manual modals.

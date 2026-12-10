@@ -266,6 +266,10 @@ working. Station lists, interchanges, risks, sources and the sizing reference (c
 length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
 
 **Shipped**
+- **Santiago** (no new locale, `es`): L1 · L4 · L4A · L2 ring stitched at Los Héroes, Tobalaba,
+  Vicuña Mackenna and La Cisterna (39 ring stops: 23 cells + 16 dots) + L2 North (historic centre),
+  L3, L5, L4 South connector and L6 crossing inside; 42 cells / 22 dots, 12 zones, Río Mapocho
+  (OSM), Costanera Center and Palacio de La Moneda 3D landmarks.
 - **Cairo** (v0.13.0, no new locale): two loops side by side joined by Line 3. The east loop is the
   main loop (39 stops: 25 cells + 14 dots), stitched from Line 3 (Cairo Stadium → Heliopolis →
   Adly Mansour), the LRT (→ Badr → Arts & Culture City) and the East Nile Monorail (→ New Cairo →
@@ -335,7 +339,6 @@ Istanbul, Santiago, Kuala Lumpur and Milan)
   T5 crossing inside (≈ 97 stops). Blocked on details, not size: Haliç station stands on the Golden
   Horn bridge (waterway test), repeated station names, no official colours, and the Bosphorus lies
   outside the ring. Needs `tr`. The earlier M2 + F1 + ferry + Marmaray ring has only ~8 stops.
-- **Santiago**: L1 · L4 · L4A · L2 ring (~39) with L3, L5 and L6 crossing inside (70+ stops). `es`.
 - **Kuala Lumpur**: MRT Putrajaya + Kajang ring joined at Kwasa Damansara and TRX (~35) with Kelana
   Jaya, Ampang, the Monorail and KTM inside (~60 stops). Needs `ms`. The real MRT3 Circle Line
   (~2030) could replace it.

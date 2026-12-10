@@ -2,7 +2,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | **Português**
 
-Um **jogo de tabuleiro 3D de metrô sobre a geografia real** gratuito e sem fins comerciais, jogável direto no navegador — jogue os dados, percorra anéis e linhas de baldeação reais em **18 cidades de 6 continentes**, compre estações e expanda sua rede sem instalação, sem login e sem anúncios.
+Um **jogo de tabuleiro 3D de metrô sobre a geografia real** gratuito e sem fins comerciais, jogável direto no navegador — jogue os dados, percorra anéis e linhas de baldeação reais em **19 cidades de 6 continentes**, compre estações e expanda sua rede sem instalação, sem login e sem anúncios.
 
 Feito com **TypeScript, React, Three.js (React Three Fiber) e Ably Realtime** e publicado como PWA instalável.
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **i18n em 13 idiomas**: Suporte completo a **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** na interface, nos rótulos 3D das estações, nas cartas, nos nomes de operadora inspirados em cada cidade e no manual do jogo, com a interface em árabe espelhada da direita para a esquerda.
 
 <details>
-<summary><strong>🗺️ As 18 cidades em resumo (clique para expandir)</strong></summary>
+<summary><strong>🗺️ As 19 cidades em resumo (clique para expandir)</strong></summary>
 
 | Cidade | Anel e linhas principais | Escala (Linhas · Jogáveis) | Águas e geografia |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **Casablanca** | Anel Casa Tramway T1·T2·T4 + T2, T3, T4 | 4 linhas · 42 *(57 paradas)* | Costa atlântica e porto |
 | **São Paulo** | Anel Linhas 4·9·5·1 + Linhas 2, 3, 10 e 17 | 8 linhas · 41 *(52 paradas)* | Rios Pinheiros e Tamanduateí |
 | **Sydney** | Anel M1·T9·T3·T6 + T1, T2, L1 e barca F3 | 5 linhas · 48 *(82 paradas)* | Port Jackson · Middle Harbour · Ilha Cockatoo |
+| **Santiago** | Anel L1·L4·L4A·L2 + L2N, L3, L5, L6 | 6 linhas · 42 *(64 paradas)* | Rio Mapocho |
 
 *Todas as cidades incluem de 11 a 15 zonas de cor e 32 cartas de evento; os números entre parênteses incluem as paradas intermediárias omitidas (pontos).*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 O Metro Marble segue uma **arquitetura hexagonal** (veja [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — Motor de jogo em TypeScript puro e determinístico, **sem nenhuma dependência de UI/IO** (fronteiras `PlayerPort` / `PresentationPort`). Roda de forma idêntica no navegador e nas simulações do Vitest em Node.js.
-- `src/maps/` — Definições de cidades `CityMapSpec` orientadas a dados (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` — cada uma com `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — Definições de cidades `CityMapSpec` orientadas a dados (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — cada uma com `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter`, que implementa `PlayerPort`.
 - `src/multiplayer/` — Salas de anfitrião/convidado no Ably Realtime e `RemotePlayerAdapter`.
 - `src/ui/` — Cena 3D em React Three Fiber, lobby com globo 3D, HUD responsivo para celular/tablet/desktop e janelas de negociação, gráficos e manual.

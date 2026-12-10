@@ -1,7 +1,7 @@
 # Metro Marble — Architecture & Design Specification
 
 ## 1. Concept & Vision
-**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Eighteen city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), **Delhi** (Pink Line ring), **Madrid** (Línea 6 Circular loop), **New York** (a 7 · G · A/C ring stitched from three real lines), **Mexico City** (a Lines 7 · 6 · 5 · 9 ring stitched from four real lines), **Bangkok** (MRT Blue Line loop), **Paris** (a Lines 2 + 6 ring stitched at Étoile and Nation), **Riyadh** (a Blue · Orange · Purple ring stitched from three real lines), **Cairo** (an east loop stitched from Line 3, the LRT and the East Nile Monorail + a Nile ring from Lines 1 · 2 · 3, two loops side by side joined by Line 3), **Casablanca** (a T1 · T2 · T4 tram ring stitched from three real lines), **São Paulo** (a Linhas 4 · 9 · 5 · 1 ring stitched from four real lines), and **Sydney** (a Metro M1 · T9 · T3 · T6 ring stitched from four real lines) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
+**Metro Marble** is a 2.5D/3D subway-network Monopoly-style board game set inside the loop lines of major metropolitan cities. Nineteen city maps ship today — **Seoul** (Line 2 loop), **Tokyo** (Yamanote loop), **Beijing** (Line 10 + Line 2 double loop), **Moscow** (MCC + Koltsevaya double loop), **Singapore** (Circle Line loop), **London** (Circle line loop), **Berlin** (S-Bahn Ringbahn loop), **Delhi** (Pink Line ring), **Madrid** (Línea 6 Circular loop), **New York** (a 7 · G · A/C ring stitched from three real lines), **Mexico City** (a Lines 7 · 6 · 5 · 9 ring stitched from four real lines), **Bangkok** (MRT Blue Line loop), **Paris** (a Lines 2 + 6 ring stitched at Étoile and Nation), **Riyadh** (a Blue · Orange · Purple ring stitched from three real lines), **Cairo** (an east loop stitched from Line 3, the LRT and the East Nile Monorail + a Nile ring from Lines 1 · 2 · 3, two loops side by side joined by Line 3), **Casablanca** (a T1 · T2 · T4 tram ring stitched from three real lines), **São Paulo** (a Linhas 4 · 9 · 5 · 1 ring stitched from four real lines), **Sydney** (a Metro M1 · T9 · T3 · T6 ring stitched from four real lines), and **Santiago** (a Lines 1 · 4 · 4A · 2 ring stitched from four Metro lines) — and the data-driven `CityMapSpec` format is designed for further expansion (the 3D Globe roadmap cities).
 
 Unlike schematic-only board games, Metro Marble preserves **real-world geographic relationships** (latitude/longitude projection with gentle overlap relaxation, river/bay/island silhouettes, and 3D miniature tracks & stations) while providing:
 - **Turn-Focus 3D Camera**: smoothly tracks the active train along curves, transfers, and station landings.
@@ -57,7 +57,8 @@ Unlike schematic-only board games, Metro Marble preserves **real-world geographi
    │                                   │   │   ├── cairo/               │
    │                                   │   │   ├── casablanca/          │
    │                                   │   │   ├── saopaulo/            │
-   │                                   │   │   └── sydney/              │
+   │                                   │   │   ├── sydney/              │
+   │                                   │   │   └── santiago/            │
    │                                   │   └────────────────────────────┘
    └───────────────────────────────────┘
 ```
@@ -174,6 +175,7 @@ metro-marble/
 │   │   ├── casablanca/    # Tram T1 · T2 · T4 stitched ring + T3, T4 and T2, Atlantic coast and port
 │   │   ├── saopaulo/      # Linhas 4 · 9 · 5 · 1 stitched ring + Linhas 2, 3, 10 and the 17 monorail, Rio Pinheiros and Tamanduateí
 │   │   ├── sydney/        # Metro M1 · T9 · T3 · T6 stitched ring + T2, L1 light rail, T1, F3 ferry, Port Jackson with Cockatoo Island
+│   │   ├── santiago/      # Lines 1 · 4 · 4A · 2 stitched ring + Lines 3, 5, 6 and historic center L2N, Río Mapocho
 │   │   └── localeOverlay.ts # id-keyed station/card tables for a locale added after a map
 │   ├── ai/                # LocalAiAdapter (4 difficulty tiers)
 │   ├── multiplayer/       # Room protocol, OnlineRoom (host/guest + handover), transport port + Ably/in-memory adapters

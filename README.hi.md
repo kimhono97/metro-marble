@@ -2,7 +2,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | **हिन्दी** | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md)
 
-एक मुफ़्त, गैर-व्यावसायिक **असली भूगोल पर बना 3D मेट्रो बोर्ड गेम**, जिसे सीधे ब्राउज़र में खेला जा सकता है — पासा फेंकें, **6 महाद्वीपों के 18 शहरों** की असली रिंग और इंटरचेंज लाइनों पर सफ़र करें, स्टेशन खरीदें और अपना नेटवर्क बढ़ाएँ — बिना इंस्टॉल, बिना लॉगिन और बिना विज्ञापनों के।
+एक मुफ़्त, गैर-व्यावसायिक **असली भूगोल पर बना 3D मेट्रो बोर्ड गेम**, जिसे सीधे ब्राउज़र में खेला जा सकता है — पासा फेंकें, **6 महाद्वीपों के 19 शहरों** की असली रिंग और इंटरचेंज लाइनों पर सफ़र करें, स्टेशन खरीदें और अपना नेटवर्क बढ़ाएँ — बिना इंस्टॉल, बिना लॉगिन और बिना विज्ञापनों के।
 
 **TypeScript, React, Three.js (React Three Fiber) और Ably Realtime** से बनाया गया और इंस्टॉल किए जा सकने वाले PWA के रूप में प्रकाशित।
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **13 भाषाओं में i18n**: **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** में पूरा सपोर्ट — UI, 3D स्टेशन लेबल, कार्ड, शहर-आधारित ऑपरेटर नाम और गेम के भीतर का मैनुअल; अरबी में UI दाएँ से बाएँ दिखता है।
 
 <details>
-<summary><strong>🗺️ एक नज़र में सभी 18 शहर (खोलने के लिए क्लिक करें)</strong></summary>
+<summary><strong>🗺️ एक नज़र में सभी 19 शहर (खोलने के लिए क्लिक करें)</strong></summary>
 
 | शहर | रिंग और मुख्य लाइनें | आकार (लाइनें · खेलने योग्य) | नदियाँ और भूगोल |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **कासाब्लांका** | कासा ट्रामवे T1·T2·T4 जुड़ी रिंग + T2, T3, T4 | 4 लाइनें · 42 *(57 स्टॉप)* | अटलांटिक तट और बंदरगाह |
 | **साओ पाउलो** | लाइन 4·9·5·1 जुड़ी रिंग + लाइन 2, 3, 10 व 17 | 8 लाइनें · 41 *(52 स्टॉप)* | पिन्येइरोस व तमांदुआतेई नदियाँ |
 | **सिडनी** | M1·T9·T3·T6 जुड़ी रिंग + T1, T2, L1 व F3 फ़ेरी | 5 लाइनें · 48 *(82 स्टॉप)* | पोर्ट जैक्सन · मिडिल हार्बर · कॉकटू द्वीप |
+| **सैंटियागो** | L1·L4·L4A·L2 रिंग + L2N, L3, L5, L6 | 6 लाइनें · 42 *(64 स्टॉप)* | मापोचो नदी |
 
 *हर शहर में 11–15 रंग ज़ोन और 32 इवेंट कार्ड शामिल हैं; कोष्ठक में दी गई संख्याओं में बीच के छोड़े गए स्टॉप (डॉट) भी शामिल हैं।*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble **हेक्सागोनल आर्किटेक्चर** पर बना है (देखें [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — शुद्ध, निर्धारक TypeScript गेम इंजन, **UI/IO पर कोई निर्भरता नहीं** (`PlayerPort` / `PresentationPort` सीमाएँ)। ब्राउज़र और Node.js Vitest सिमुलेशन में एक जैसा चलता है।
-- `src/maps/` — डेटा-आधारित `CityMapSpec` शहर परिभाषाएँ (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` — हर एक में `<city>Map.ts` + `<city>I18n.ts`)।
+- `src/maps/` — डेटा-आधारित `CityMapSpec` शहर परिभाषाएँ (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — हर एक में `<city>Map.ts` + `<city>I18n.ts`)।
 - `src/ai/` — `PlayerPort` को लागू करने वाला `LocalAiAdapter`।
 - `src/multiplayer/` — Ably Realtime होस्ट/अतिथि रूम और `RemotePlayerAdapter`।
 - `src/ui/` — React Three Fiber 3D दृश्य, 3D ग्लोब लॉबी, मोबाइल/टैबलेट/डेस्कटॉप के लिए रिस्पॉन्सिव HUD, अदला-बदली/चार्ट/मैनुअल मोडल।

@@ -2,7 +2,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | **Русский** | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md)
 
-Бесплатная некоммерческая **настольная 3D-игра о метро на реальной географии** прямо в браузере — бросайте кубики, ездите по реальным кольцам и пересадочным линиям **18 городов на 6 континентах**, покупайте станции и развивайте свою сеть без установки, регистрации и рекламы.
+Бесплатная некоммерческая **настольная 3D-игра о метро на реальной географии** прямо в браузере — бросайте кубики, ездите по реальным кольцам и пересадочным линиям **19 городов на 6 континентах**, покупайте станции и развивайте свою сеть без установки, регистрации и рекламы.
 
 Создана на **TypeScript, React, Three.js (React Three Fiber) и Ably Realtime**, опубликована как устанавливаемое PWA-приложение.
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **13 языков интерфейса**: полная поддержка **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** — интерфейс, 3D-подписи станций, карты, названия операторов в духе каждого города и встроенное руководство, включая зеркальный интерфейс справа налево (RTL) на арабском.
 
 <details>
-<summary><strong>🗺️ Все 18 городов кратко (нажмите, чтобы раскрыть)</strong></summary>
+<summary><strong>🗺️ Все 19 городов кратко (нажмите, чтобы раскрыть)</strong></summary>
 
 | Город | Кольцо и основные линии | Масштаб (линии · игровые) | Водные пути и география |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **Касабланка** | Составное кольцо Casa Tramway T1·T2·T4 + T2, T3, T4 | 4 линии · 42 *(57 ост.)* | Побережье Атлантики и порт |
 | **Сан-Паулу** | Составное кольцо линий 4·9·5·1 + линии 2, 3, 10 и 17 | 8 линий · 41 *(52 ост.)* | Реки Пиньейрус и Тамандуатеи |
 | **Сидней** | Составное кольцо M1·T9·T3·T6 + T1, T2, L1 и паром F3 | 5 линий · 48 *(82 ост.)* | Порт-Джексон · Мидл-Харбор · о. Какаду |
+| **Сантьяго** | Кольцо L1·L4·L4A·L2 + L2N, L3, L5, L6 | 6 линий · 42 *(64 остановки)* | Река Мапочо |
 
 *В каждом городе от 11 до 15 цветовых зон и 32 карты событий; числа в скобках включают пропущенные промежуточные остановки (точки).*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble построен на **гексагональной архитектуре** (см. [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — чистый детерминированный игровой движок на TypeScript **без зависимостей от UI и ввода-вывода** (границы `PlayerPort` / `PresentationPort`). Работает одинаково в браузере и в симуляциях Vitest на Node.js.
-- `src/maps/` — data-driven описания городов `CityMapSpec` (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` — в каждом `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — data-driven описания городов `CityMapSpec` (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — в каждом `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter`, реализующий `PlayerPort`.
 - `src/multiplayer/` — хост- и гостевые комнаты Ably Realtime и `RemotePlayerAdapter`.
 - `src/ui/` — 3D-сцена на React Three Fiber, лобби с 3D-глобусом, адаптивный HUD для мобильных устройств, планшетов и десктопа, окна обмена, графиков и руководства.

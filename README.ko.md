@@ -2,7 +2,7 @@
 
 [English](./README.md) | **한국어** | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md)
 
-**전 세계 6대륙 18개 도시의 실제 지하철 노선망** 위에서 주사위를 굴려 역을 소유하고 노선망을 넓히는 **비영리 3D 웹 보드게임**입니다. 설치·로그인·광고 없이 모바일·태블릿·데스크톱 브라우저에서 바로 플레이할 수 있습니다.
+**전 세계 6대륙 19개 도시의 실제 지하철 노선망** 위에서 주사위를 굴려 역을 소유하고 노선망을 넓히는 **비영리 3D 웹 보드게임**입니다. 설치·로그인·광고 없이 모바일·태블릿·데스크톱 브라우저에서 바로 플레이할 수 있습니다.
 
 **TypeScript · React · Three.js (React Three Fiber) · Ably Realtime**으로 제작되어 설치형 PWA로 배포됩니다.
 
@@ -15,7 +15,7 @@ https://github.com/user-attachments/assets/0fca0ecc-a00b-4d92-879f-a9bb740d3d5f
 
 ## ✨ 주요 기능
 
-- **6대륙 18개 도시 실지리 3D 지하철 보드**: 실제 위경도·순환선·지선·환승역·하천/매립지, 3D 미니어처 랜드마크, 게임 진행에 따라 바뀌는 **낮 → 노을 → 야경** 3막 조명을 제공합니다.
+- **6대륙 19개 도시 실지리 3D 지하철 보드**: 실제 위경도·순환선·지선·환승역·하천/매립지, 3D 미니어처 랜드마크, 게임 진행에 따라 바뀌는 **낮 → 노을 → 야경** 3막 조명을 제공합니다.
 - **인터랙티브 3D 지구본 맵 선택기**: Natural Earth 110m 대륙 데이터 기반 3D 지구본 + 위치 권한 요청 없는 타임존·언어 기반 기본 도시 선택(타이베이 등 확장 예정).
 - **도시별 3막 BGM & 도착 차임**: 게임 흐름에 따라 전통 → 현대 → 퓨전으로 전개되는 Web Audio 3막 도시 BGM(실악기 파일 드롭인 지원)과 도시별 도착 차임·제로 레이턴시 SFX를 제공합니다.
 - **풍부한 규칙 프리셋 & 세부 옵션**: **클래식 / 스피드 / 하이퍼** 프리셋과 진행 방향(정/역), 환승 모드(강제/선택/랜덤), 시세 변동(고정 0% / 표준 ±20% / 급변 ±40%), 초기 자금, 건설 조건(독점 필수/자유 건설) & 턴당 건설 제한, 정산 주기, **적대적 인수**, **1:1 역 거래 협상**을 지원합니다.
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/0fca0ecc-a00b-4d92-879f-a9bb740d3d5f
 - **13개 언어 완벽 지원**: **한국어 · English · 日本語 · 简体中文 · 繁體中文 · Русский · Deutsch · हिन्दी · Español · ไทย · Français · العربية · Português** (UI, 3D 역 라벨, 32장 카드, 도시별 운영사 이름, 인게임 매뉴얼; 아랍어는 우→좌 RTL UI 지원).
 
 <details>
-<summary><strong>🗺️ 수록 18개 도시 한눈에 보기 (클릭해서 펼치기)</strong></summary>
+<summary><strong>🗺️ 수록 19개 도시 한눈에 보기 (클릭해서 펼치기)</strong></summary>
 
 | 도시 | 순환선 · 핵심 노선 | 규모 (노선 · 플레이 역) | 지형 · 수계 |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/0fca0ecc-a00b-4d92-879f-a9bb740d3d5f
 | **카사블랑카** | 카사 트램 T1·T2·T4 조합 링 + 내부 T2·T3·T4 | 4노선 · 42역 *(총 57)* | 대서양 해안 · 항구 |
 | **상파울루** | 4·9·5·1호선 조합 링 + 2·3·10호선 · 17호선 모노레일 | 8노선 · 41역 *(총 52)* | 피녜이루스강 · 타만두아테이강 |
 | **시드니** | M1·T9·T3·T6 조합 링 + T1·T2·L1 · F3 페리 | 5노선 · 48역 *(총 82)* | 포트 잭슨 · 미들 하버 · 코카투섬 |
+| **산티아고** | 1·4·4A·2호선 순환 링 + 2호선(구도심)·3·5·6호선 | 6개 노선 · 42개 *(64개 정차역)* | 마포초강 |
 
 *모든 도시는 11~15개 구역과 32장 이벤트 카드로 구성되며, 괄호 안 숫자는 중간 통과역(도트)을 포함한 전체 정차역 수입니다.*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/0fca0ecc-a00b-4d92-879f-a9bb740d3d5f
 Metro Marble은 **헥사고날 아키텍처**를 따릅니다 ([docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — UI/IO 의존성 0%의 순수 결정론적 TypeScript 게임 엔진 (`PlayerPort` / `PresentationPort`). 브라우저와 Node.js 테스트 환경에서 동일하게 실행.
-- `src/maps/` — 데이터 드리븐 `CityMapSpec` 도시 모듈 (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` — 각 `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` — 데이터 드리븐 `CityMapSpec` 도시 모듈 (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` — 각 `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` — `PlayerPort`를 구현한 `LocalAiAdapter`.
 - `src/multiplayer/` — Ably Realtime 호스트/게스트 룸 및 `RemotePlayerAdapter`.
 - `src/ui/` — Three.js 3D 보드, 3D 지구본 로비, 반응형 HUD, 거래·차트·매뉴얼 모달.

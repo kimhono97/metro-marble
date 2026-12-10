@@ -4,7 +4,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | [Deutsch](./README.de.md) | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | **العربية** | [Português](./README.pt.md)
 
-**لعبة لوحية ثلاثية الأبعاد لشبكات المترو على جغرافيا حقيقية**، مجانية وغير تجارية وتُلعَب مباشرةً في المتصفح — ارمِ النرد، واستقلّ الخطوط الدائرية وخطوط التبادل الحقيقية عبر **18 مدينة في 6 قارات**، واشترِ المحطات ووسّع شبكتك دون تثبيت أو تسجيل دخول أو إعلانات.
+**لعبة لوحية ثلاثية الأبعاد لشبكات المترو على جغرافيا حقيقية**، مجانية وغير تجارية وتُلعَب مباشرةً في المتصفح — ارمِ النرد، واستقلّ الخطوط الدائرية وخطوط التبادل الحقيقية عبر **19 مدينة في 6 قارات**، واشترِ المحطات ووسّع شبكتك دون تثبيت أو تسجيل دخول أو إعلانات.
 
 مبنية بـ **TypeScript وReact وThree.js (React Three Fiber) وAbly Realtime**، ومنشورة تطبيقَ ويب تقدّميًا (PWA) قابلًا للتثبيت.
 
@@ -49,6 +49,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **الدار البيضاء** | حلقة الترامواي T1·T2·T4 + T2 وT3 وT4 | 4 خطوط · 42 *(57 توقفًا)* | ساحل المحيط الأطلسي والميناء |
 | **ساو باولو** | حلقة الخطوط 4·9·5·1 + الخطوط 2 و3 و10 و17 | 8 خطوط · 41 *(52 توقفًا)* | نهرا بينييروس وتاماندواتي |
 | **سيدني** | حلقة M1·T9·T3·T6 + T1 وT2 وL1 وعبّارة F3 | 5 خطوط · 48 *(82 توقفًا)* | بورت جاكسون · ميدل هاربر · جزيرة كوكاتو |
+| **سانتياغو** | حلقة L1·L4·L4A·L2 + L2N وL3 وL5 وL6 | 6 خطوط · 42 *(64 محطة)* | نهر مابوتشو |
 
 *تضم كل مدينة بين 11 و15 منطقة لونية و32 بطاقة أحداث؛ وتشمل الأرقام بين قوسين محطات التوقف البينية المختصرة (النقاط).*
 
@@ -61,7 +62,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 تتبع Metro Marble **البنية السداسية** (انظر [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` — محرك لعبة TypeScript نقي وحتمي **بلا أي اعتماد على الواجهة أو الإدخال والإخراج** (حدود `PlayerPort` / `PresentationPort`). يعمل بالطريقة نفسها في المتصفح وفي محاكاة Vitest على Node.js.
-- `src/maps/` — تعريفات مدن `CityMapSpec` قائمة على البيانات (`seoul/`، `tokyo/`، `beijing/`، `moscow/`، `singapore/`، `london/`، `berlin/`، `delhi/`، `madrid/`، `newyork/`، `mexicocity/`، `bangkok/`، `paris/`، `riyadh/`، `cairo/`، `casablanca/`، `saopaulo/`، `sydney/` — لكلٍّ منها `<city>Map.ts` و`<city>I18n.ts`).
+- `src/maps/` — تعريفات مدن `CityMapSpec` قائمة على البيانات (`seoul/`، `tokyo/`، `beijing/`، `moscow/`، `singapore/`، `london/`، `berlin/`، `delhi/`، `madrid/`، `newyork/`، `mexicocity/`، `bangkok/`، `paris/`، `riyadh/`، `cairo/`، `casablanca/`، `saopaulo/`، `sydney/`, `santiago/` — لكلٍّ منها `<city>Map.ts` و`<city>I18n.ts`).
 - `src/ai/` — `LocalAiAdapter` الذي ينفّذ `PlayerPort`.
 - `src/multiplayer/` — غرف المضيف والضيف عبر Ably Realtime و`RemotePlayerAdapter`.
 - `src/ui/` — مشهد ثلاثي الأبعاد بـ React Three Fiber، وردهة بكرة أرضية ثلاثية الأبعاد، وواجهة HUD متجاوبة للهاتف والجهاز اللوحي والحاسوب، ونوافذ المبادلة والمخططات والدليل.

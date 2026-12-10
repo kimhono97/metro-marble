@@ -2,7 +2,7 @@
 
 [English](./README.md) | [한국어](./README.ko.md) | [日本語](./README.ja.md) | [简体中文](./README.zh-CN.md) | [繁體中文](./README.zh-TW.md) | [Русский](./README.ru.md) | **Deutsch** | [हिन्दी](./README.hi.md) | [Español](./README.es.md) | [ไทย](./README.th.md) | [Français](./README.fr.md) | [العربية](./README.ar.md) | [Português](./README.pt.md)
 
-Ein kostenloses, nicht-kommerzielles **3D-U-Bahn-Brettspiel auf realer Geografie**, direkt im Browser spielbar — würfeln, echte Ring- und Umsteigelinien in **18 Städten auf 6 Kontinenten** befahren, Stationen kaufen und das eigene Netz ausbauen — ohne Installation, ohne Anmeldung und ohne Werbung.
+Ein kostenloses, nicht-kommerzielles **3D-U-Bahn-Brettspiel auf realer Geografie**, direkt im Browser spielbar — würfeln, echte Ring- und Umsteigelinien in **19 Städten auf 6 Kontinenten** befahren, Stationen kaufen und das eigene Netz ausbauen — ohne Installation, ohne Anmeldung und ohne Werbung.
 
 Entwickelt mit **TypeScript, React, Three.js (React Three Fiber) und Ably Realtime**, bereitgestellt als installierbare PWA.
 
@@ -25,7 +25,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 - **i18n in 13 Sprachen**: Vollständige Unterstützung für **English, 한국어, 日本語, 简体中文, 繁體中文, Русский, Deutsch, हिन्दी, Español, ไทย, Français, العربية, Português** für Oberfläche, 3D-Stationsbeschriftungen, Karten, stadtbezogene Betreibernamen und Spielanleitung, inklusive gespiegelter RTL-Oberfläche auf Arabisch.
 
 <details>
-<summary><strong>🗺️ Alle 18 Städte auf einen Blick (zum Aufklappen klicken)</strong></summary>
+<summary><strong>🗺️ Alle 19 Städte auf einen Blick (zum Aufklappen klicken)</strong></summary>
 
 | Stadt | Ring & Kernlinien | Umfang (Linien · Spielbar) | Gewässer & Geografie |
 |---|---|---|---|
@@ -47,6 +47,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 | **Casablanca** | Verknüpfter Ring Casa Tramway T1·T2·T4 + T2, T3, T4 | 4 Linien · 42 *(57 Halte)* | Atlantikküste & Hafen |
 | **São Paulo** | Verknüpfter Ring Linhas 4·9·5·1 + Linhas 2, 3, 10 & 17 | 8 Linien · 41 *(52 Halte)* | Rio Pinheiros & Rio Tamanduateí |
 | **Sydney** | Verknüpfter Ring M1·T9·T3·T6 + T1, T2, L1 & Fähre F3 | 5 Linien · 48 *(82 Halte)* | Port Jackson · Middle Harbour · Cockatoo Island |
+| **Santiago** | Ring L1·L4·L4A·L2 + L2N, L3, L5, L6 | 6 Linien · 42 *(64 Halte)* | Mapocho |
 
 *Jede Stadt umfasst 11–15 Farbzonen und 32 Ereigniskarten; Zahlen in Klammern schließen ausgelassene Zwischenhalte (Punkte) ein.*
 
@@ -59,7 +60,7 @@ https://github.com/user-attachments/assets/ee486033-1c1d-46ea-993f-5eb2a49b32f5
 Metro Marble folgt einer **hexagonalen Architektur** (siehe [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)):
 
 - `src/core/` – Reine, deterministische TypeScript-Spiel-Engine **ohne UI-/IO-Abhängigkeiten** (Grenzen `PlayerPort` / `PresentationPort`). Läuft identisch im Browser und in Vitest-Simulationen unter Node.js.
-- `src/maps/` – Datengetriebene `CityMapSpec`-Stadtdefinitionen (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/` – jeweils `<city>Map.ts` + `<city>I18n.ts`).
+- `src/maps/` – Datengetriebene `CityMapSpec`-Stadtdefinitionen (`seoul/`, `tokyo/`, `beijing/`, `moscow/`, `singapore/`, `london/`, `berlin/`, `delhi/`, `madrid/`, `newyork/`, `mexicocity/`, `bangkok/`, `paris/`, `riyadh/`, `cairo/`, `casablanca/`, `saopaulo/`, `sydney/`, `santiago/` – jeweils `<city>Map.ts` + `<city>I18n.ts`).
 - `src/ai/` – `LocalAiAdapter` als Implementierung von `PlayerPort`.
 - `src/multiplayer/` – Host- und Gasträume über Ably Realtime & `RemotePlayerAdapter`.
 - `src/ui/` – 3D-Szene mit React Three Fiber, 3D-Globus-Lobby, responsives HUD für Smartphone/Tablet/Desktop, Dialoge für Tausch, Charts und Spielanleitung.
