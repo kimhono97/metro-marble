@@ -17,6 +17,7 @@ import { CASABLANCA_THEME } from './tracks/casablancaActs';
 import { SAOPAULO_THEME } from './tracks/saopauloActs';
 import { SYDNEY_THEME } from './tracks/sydneyActs';
 import { SANTIAGO_THEME } from './tracks/santiagoActs';
+import { TAIPEI_THEME } from './tracks/taipeiActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -522,6 +523,8 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   sydney: SYDNEY_THEME,
   // Santiago: Andean charango & zampoña huayno-cueca in D minor
   santiago: SANTIAGO_THEME,
+  // Taipei: erhu-style lead over guzheng arpeggios in G major pentatonic with temple percussion
+  taipei: TAIPEI_THEME,
 
   default: {
     tempoMs: 185,

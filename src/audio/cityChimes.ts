@@ -183,6 +183,16 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 1174.66, offset: 0.31, duration: 0.34, gain: 0.16 },
     { wave: 'triangle', freq: 293.66, offset: 0.31, duration: 0.3, gain: 0.05 },
   ],
+  // Taipei: a muyu woodblock tick, then a guzheng G-major pentatonic rise — G5, A5, D6 — settling
+  // on a held B5 over a low B3
+  taipei: [
+    { wave: 'square', freq: 1318.51, offset: 0.0, duration: 0.02, gain: 0.03 },
+    { wave: 'triangle', freq: 783.99, offset: 0.05, duration: 0.1, gain: 0.13 },
+    { wave: 'triangle', freq: 880.0, offset: 0.15, duration: 0.1, gain: 0.14 },
+    { wave: 'sine', freq: 1174.66, offset: 0.25, duration: 0.12, gain: 0.14 },
+    { wave: 'sine', freq: 987.77, offset: 0.36, duration: 0.34, gain: 0.16 },
+    { wave: 'triangle', freq: 246.94, offset: 0.05, duration: 0.6, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
