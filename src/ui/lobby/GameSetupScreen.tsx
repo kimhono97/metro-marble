@@ -629,14 +629,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         lng: 101.6869,
         available: false,
       },
-      {
-        id: 'milan',
-        name: t('city.milan'),
-        subtitle: t('city.milanSub'),
-        lat: 45.4642,
-        lng: 9.19,
-        available: false,
-      },
       // Tier-2 roadmap candidates (lower priority: tram, ferry, monorail & coastal rail hybrids)
       {
         id: 'istanbul',

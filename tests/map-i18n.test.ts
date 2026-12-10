@@ -57,7 +57,7 @@ describe('City map i18n covers every active locale', () => {
 
   // The per-entry check above skips entries with no i18n at all, so maps that are known to
   // be fully localized also assert that every node (cells and dots alike) carries i18n.
-  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney', 'santiago']) {
+  for (const mapId of ['moscow', 'seoul', 'singapore', 'london', 'berlin', 'delhi', 'madrid', 'newyork', 'mexicocity', 'bangkok', 'paris', 'riyadh', 'cairo', 'casablanca', 'saopaulo', 'sydney', 'santiago', 'milan']) {
     it(`the ${mapId} map is localized in full (cells and dots alike)`, () => {
       const map = CITY_MAPS.find((m) => m.id === mapId)!;
       for (const st of Object.values(map.stations)) {
@@ -187,6 +187,24 @@ describe('Portuguese currency formatting', () => {
   });
 });
 
+describe('Italian currency formatting', () => {
+  const milan = CITY_MAPS.find((m) => m.id === 'milan')!;
+  const seoul = CITY_MAPS.find((m) => m.id === 'seoul')!;
+  const nb = '\u00a0';
+
+  it('uses a decimal comma, mln / mld and the symbol after the number', () => {
+    // EUR 60,000 per core unit
+    expect(formatCurrency(1500, milan, 'it')).toBe(`90${nb}mln${nb}€`);
+    expect(formatCurrency(25, milan, 'it')).toBe(`1,5${nb}mln${nb}€`);
+    expect(formatCurrency(1, milan, 'it')).toBe(`60.000${nb}€`);
+    expect(formatCurrency(20000, milan, 'it')).toBe(`1,2${nb}mld${nb}€`);
+    expect(formatCurrency(-50, milan, 'it')).toBe(`-3${nb}mln${nb}€`);
+    expect(formatCurrency(0, milan, 'it')).toBe(`0${nb}€`);
+    expect(formatCurrency(1500, seoul, 'it')).toBe(`150${nb}mld${nb}₩`);
+    expect(milan.cards.find((c) => c.id === 'mi-news-7')!.i18n!.it!.text).toBe(`Ricevi 3${nb}mln${nb}€.`);
+  });
+});
+
 describe('Spanish currency formatting', () => {
   const madrid = CITY_MAPS.find((m) => m.id === 'madrid')!;
   const nb = ' ';
@@ -261,6 +279,10 @@ const REAL_OPERATOR_BRANDS = [
   // Santiago / Chile
   'Metro de Santiago', 'EFE', 'Red Movilidad', 'Transantiago', 'TurBus', '산티아고 메트로', 'サンティアゴ地下鉄',
   '圣地亚哥地铁', '聖地牙哥地鐵', 'Метро Сантьяго',
+  // Milan / Italy
+  'ATM', 'Azienda Trasporti Milanesi', 'Metropolitana Milanese', 'Metropolitana di Milano', 'Trenord', 'FNM',
+  'Ferrovienord', 'Trenitalia', 'Italo', 'Frecciarossa', 'Milano Serravalle', '밀라노 메트로', 'ミラノ地下鉄', '米兰地铁',
+  '米蘭地鐵', 'Миланский метрополитен',
 ];
 
 describe('Generated operator names avoid real operator brands', () => {

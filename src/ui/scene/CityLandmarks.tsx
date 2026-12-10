@@ -50,7 +50,9 @@ export type LandmarkKind =
   | 'harbour_bridge'
   | 'opera_house'
   | 'costanera_center'
-  | 'palacio_la_moneda';
+  | 'palacio_la_moneda'
+  | 'duomo_milano'
+  | 'bosco_verticale';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -159,6 +161,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'costanera_center', x: 5.8, z: -18.8, rotationY: 0.25 },
     // Palacio de La Moneda in central Santiago just south of La Moneda station
     { id: 'palacio_la_moneda', x: -8.8, z: -5.4, rotationY: 0.08 },
+  ],
+  milan: [
+    // Duomo di Milano just south-east of the Duomo cell, its facade turned west to the piazza
+    { id: 'duomo_milano', x: 3.9, z: 4.4, rotationY: Math.PI },
+    // Bosco Verticale in Porta Nuova, north of the M2 between Garibaldi and Gioia
+    { id: 'bosco_verticale', x: 2.7, z: -19.6, rotationY: 0.3 },
   ],
 };
 
@@ -1388,6 +1396,74 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+    case 'duomo_milano':
+      return (
+        <group>
+          {/* Candoglia-marble nave and aisles, the facade facing the piazza (+x) */}
+          <mesh position={[0, 0.26, 0]} castShadow>
+            <boxGeometry args={[1.5, 0.52, 0.66]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.6} emissive="#fbcfe8" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          {/* Transept */}
+          <mesh position={[-0.2, 0.24, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.48, 0.92]} />
+            <meshStandardMaterial color="#fce7f3" roughness={0.6} emissive="#fbcfe8" emissiveIntensity={lamp * 0.25} />
+          </mesh>
+          {/* Gabled facade */}
+          <mesh position={[0.74, 0.58, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+            <coneGeometry args={[0.4, 0.26, 3]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.6} />
+          </mesh>
+          {/* Forest of pinnacles along both flanks */}
+          {[-0.6, -0.3, 0, 0.3, 0.6].flatMap((x) =>
+            [-0.3, 0.3].map((z) => (
+              <mesh key={`${x}:${z}`} position={[x, 0.66, z]}>
+                <coneGeometry args={[0.035, 0.28, 5]} />
+                <meshStandardMaterial color="#fdf2f8" roughness={0.55} />
+              </mesh>
+            ))
+          )}
+          {/* Crossing spire */}
+          <mesh position={[-0.2, 0.86, 0]} castShadow>
+            <coneGeometry args={[0.09, 0.68, 8]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.55} />
+          </mesh>
+          {/* The gilded Madonnina on top */}
+          <mesh position={[-0.2, 1.24, 0]}>
+            <sphereGeometry args={[0.05, 10, 8]} />
+            <meshStandardMaterial color="#facc15" metalness={0.8} roughness={0.25} emissive="#fbbf24" emissiveIntensity={beacon * 0.9} />
+          </mesh>
+        </group>
+      );
+    case 'bosco_verticale':
+      return (
+        <group>
+          {/* Tower E (taller) and tower D */}
+          {([
+            [-0.28, 1.9],
+            [0.32, 1.4],
+          ] as const).map(([x, h]) => (
+            <group key={x} position={[x, 0, 0]}>
+              <mesh position={[0, h / 2, 0]} castShadow>
+                <boxGeometry args={[0.38, h, 0.38]} />
+                <meshStandardMaterial color="#cbd5e1" roughness={0.55} emissive="#fde68a" emissiveIntensity={lamp * 0.35} />
+              </mesh>
+              {/* Staggered planted balconies */}
+              {Array.from({ length: Math.round(h / 0.22) }, (_, i) => (
+                <mesh key={i} position={[i % 2 ? 0.1 : -0.1, 0.18 + i * 0.22, i % 2 ? 0.2 : -0.2]}>
+                  <boxGeometry args={[0.34, 0.1, 0.12]} />
+                  <meshStandardMaterial color={i % 3 ? '#16a34a' : '#4d7c0f'} roughness={0.9} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {/* Aviation beacon */}
+          <mesh position={[-0.28, 1.95, 0]}>
+            <sphereGeometry args={[0.04, 8, 6]} />
+            <meshStandardMaterial color="#fecaca" emissive="#ef4444" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -2063,6 +2139,38 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     ar: 'قصر لا مونيدا',
     pt: 'Palácio de La Moneda',
     it: 'Palazzo della Moneda',
+  },
+  duomo_milano: {
+    ko: '밀라노 대성당',
+    en: 'Milan Cathedral',
+    ja: 'ミラノ大聖堂',
+    'zh-CN': '米兰大教堂',
+    'zh-TW': '米蘭大教堂',
+    ru: 'Миланский собор',
+    de: 'Mailänder Dom',
+    hi: 'मिलान कैथेड्रल',
+    es: 'Catedral de Milán',
+    th: 'มหาวิหารมิลาน',
+    fr: 'Cathédrale de Milan',
+    ar: 'كاتدرائية ميلانو',
+    pt: 'Catedral de Milão',
+    it: 'Duomo di Milano',
+  },
+  bosco_verticale: {
+    ko: '보스코 베르티칼레',
+    en: 'Bosco Verticale',
+    ja: 'ボスコ・ヴェルティカーレ',
+    'zh-CN': '垂直森林',
+    'zh-TW': '垂直森林',
+    ru: 'Вертикальный лес',
+    de: 'Bosco Verticale',
+    hi: 'बोस्को वर्टिकाले',
+    es: 'Bosco Verticale',
+    th: 'บอสโก แวร์ติกาเล',
+    fr: 'Bosco Verticale',
+    ar: 'الغابة العمودية',
+    pt: 'Bosco Verticale',
+    it: 'Bosco Verticale',
   },
 };
 
