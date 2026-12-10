@@ -55,6 +55,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   saopaulo: '#fde047',   // Ipê-amarelo lemon over the grey garoa
   sydney: '#c084fc',     // Jacaranda lilac over the harbour lights
   santiago: '#fb923c',   // Andean copper dusk against the Cordillera snowline
+  taipei: '#ef4444',     // Temple-lantern red over the night markets
 };
 
 const DEFAULT_ACCENT = '#60a5fa';
