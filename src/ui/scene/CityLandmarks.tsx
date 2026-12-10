@@ -6,6 +6,7 @@
  */
 import React from 'react';
 import { Html } from '@react-three/drei';
+import { DoubleSide, Vector2 } from 'three';
 import type { LocaleCode } from '../../core/types';
 
 export type LandmarkKind =
@@ -184,6 +185,18 @@ const BRIDGE_ARCH: [number, number][] = Array.from({ length: 9 }, (_, i) => {
   const x = -0.82 + 1.64 * t;
   return [x, 0.36 + 0.7 * (1 - ((x / 0.82) ** 2))];
 });
+
+// Eiffel Tower silhouette above the first platform: a square (4-sided) lathe whose corner radius
+// narrows along the tower's concave curve to the third platform and the spire.
+const EIFFEL_UPPER_PROFILE: Vector2[] = [
+  [0.3, 0.47],
+  [0.17, 0.92],
+  [0.11, 1.3],
+  [0.075, 1.75],
+  [0.05, 2.18],
+  [0.022, 2.4],
+  [0.001, 2.47],
+].map(([r, y]) => new Vector2(r, y));
 
 const LandmarkMesh: React.FC<{
   kind: LandmarkKind;
@@ -880,35 +893,51 @@ const LandmarkMesh: React.FC<{
     case 'eiffel_tower':
       return (
         <group>
-          {/* Four splayed lattice legs meeting under the first platform */}
+          {/* Four lattice legs: feet spread wide on the ground, leaning in to meet the first platform */}
           {[0, 1, 2, 3].map((i) => (
-            <group key={i} rotation={[0, (i * Math.PI) / 2 + Math.PI / 4, 0]}>
-              <mesh position={[0, 0.3, 0.3]} rotation={[0.62, 0, 0]} castShadow>
-                <boxGeometry args={[0.12, 0.74, 0.12]} />
+            <group key={`leg-${i}`} rotation={[0, (i * Math.PI) / 2 + Math.PI / 4, 0]}>
+              <mesh position={[0, 0.21, 0.43]} rotation={[-0.554, 0, 0]} castShadow>
+                <boxGeometry args={[0.13, 0.5, 0.13]} />
                 <meshStandardMaterial color="#8b6b43" emissive="#fbbf24" emissiveIntensity={lamp * 0.35} />
               </mesh>
             </group>
           ))}
-          {/* First and second platforms */}
-          <mesh position={[0, 0.6, 0]} castShadow>
-            <boxGeometry args={[0.5, 0.07, 0.5]} />
+          {/* The open arch on each face between two legs */}
+          {[0, 1, 2, 3].map((i) => (
+            <group key={`arch-${i}`} rotation={[0, (i * Math.PI) / 2, 0]}>
+              <mesh position={[0, 0, 0.32]} scale={[1, 1.35, 1]}>
+                <torusGeometry args={[0.24, 0.018, 6, 16, Math.PI]} />
+                <meshStandardMaterial color="#7c5f3b" emissive="#fbbf24" emissiveIntensity={lamp * 0.35} />
+              </mesh>
+            </group>
+          ))}
+          {/* First platform, where the legs meet */}
+          <mesh position={[0, 0.45, 0]} castShadow>
+            <boxGeometry args={[0.62, 0.07, 0.62]} />
             <meshStandardMaterial color="#7c5f3b" emissive="#fbbf24" emissiveIntensity={lamp * 0.45} />
           </mesh>
-          <mesh position={[0, 0.98, 0]} castShadow>
-            <cylinderGeometry args={[0.1, 0.2, 0.74, 4]} />
-            <meshStandardMaterial color="#8b6b43" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
+          {/* Curved upper body, from the first platform to the spire */}
+          <mesh castShadow>
+            <latheGeometry args={[EIFFEL_UPPER_PROFILE, 4, Math.PI / 4]} />
+            <meshStandardMaterial
+              color="#8b6b43"
+              emissive="#fde68a"
+              emissiveIntensity={lamp * 0.45}
+              side={DoubleSide}
+            />
           </mesh>
-          <mesh position={[0, 1.37, 0]} castShadow>
-            <boxGeometry args={[0.26, 0.05, 0.26]} />
+          {/* Second and third platforms */}
+          <mesh position={[0, 0.92, 0]} castShadow>
+            <boxGeometry args={[0.32, 0.05, 0.32]} />
             <meshStandardMaterial color="#7c5f3b" emissive="#fbbf24" emissiveIntensity={lamp * 0.45} />
           </mesh>
-          {/* Tapering upper shaft and the beacon */}
-          <mesh position={[0, 1.95, 0]} castShadow>
-            <cylinderGeometry args={[0.025, 0.1, 1.15, 4]} />
-            <meshStandardMaterial color="#8b6b43" emissive="#fde68a" emissiveIntensity={lamp * 0.55} />
+          <mesh position={[0, 2.18, 0]}>
+            <boxGeometry args={[0.1, 0.04, 0.1]} />
+            <meshStandardMaterial color="#7c5f3b" emissive="#fbbf24" emissiveIntensity={lamp * 0.45} />
           </mesh>
-          <mesh position={[0, 2.58, 0]}>
-            <sphereGeometry args={[0.045, 8, 8]} />
+          {/* Beacon on the spire */}
+          <mesh position={[0, 2.5, 0]}>
+            <sphereGeometry args={[0.04, 8, 8]} />
             <meshStandardMaterial color="#fef3c7" emissive="#fde68a" emissiveIntensity={beacon} />
           </mesh>
         </group>
