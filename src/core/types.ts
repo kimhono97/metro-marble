@@ -222,7 +222,11 @@ export type BgmThemeId =
   | 'santiago'
   | 'santiagoA'
   | 'santiagoB'
-  | 'santiagoC';
+  | 'santiagoC'
+  | 'milan'
+  | 'milanA'
+  | 'milanB'
+  | 'milanC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';
