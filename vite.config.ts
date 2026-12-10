@@ -60,7 +60,10 @@ function vendorChunk(id: string): string | undefined {
   if (idx < 0) {
     const city = /\/src\/maps\/([^/]+)\//.exec(normalized);
     if (city) return `maps-${city[1]}`;
-    return normalized.includes('/src/maps/') ? 'maps' : undefined;
+    if (normalized.includes('/src/maps/')) return 'maps';
+    if (normalized.includes('/src/audio/tracks/')) return 'audio-tracks';
+    if (normalized.includes('/src/ui/scene/CityLandmarks.tsx')) return 'scene-landmarks';
+    return undefined;
   }
   const parts = normalized.slice(idx + '/node_modules/'.length).split('/');
   const pkg = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
