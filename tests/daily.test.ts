@@ -287,7 +287,7 @@ describe('daily challenge share text', () => {
   });
 
   it('practice runs say so instead of a streak, in every locale without Korean leaking', () => {
-    for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr', 'ar', 'pt'] as const) {
+    for (const locale of ['en', 'ja', 'zh-CN', 'zh-TW', 'ru', 'de', 'hi', 'es', 'th', 'fr', 'ar', 'pt', 'it'] as const) {
       const practice = { ...record, daily: { ...record.daily!, practice: true } };
       const params = { mapName: 'Tokyo', currencyUnit: '¥', locale, appVersion: '1.0.0' };
       const text = formatDailyShareSummary(practice, { ...params, streak: 5 });

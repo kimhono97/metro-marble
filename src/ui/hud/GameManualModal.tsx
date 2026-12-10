@@ -1264,6 +1264,101 @@ const MANUAL_CONTENT: Record<LocaleCode, ManualLocaleContent> = {
       ],
     },
   },
+  it: {
+    modalTitle: 'Manuale di Metro Marble',
+    modalSubtitle: 'Gioco da tavolo strategico 3D sulla metropolitana con geografia reale',
+    closeLabel: 'Chiudi',
+    tabs: {
+      basics: 'Nozioni di base',
+      economy: 'Economia',
+      options: 'Opzioni di regole',
+      controls: 'Comandi e online',
+    },
+    sections: {
+      basics: [
+        {
+          title: '1. Fondazione della sede e partenza',
+          items: [
+            'All\'inizio della partita, gli operatori scelgono in ordine di turno inverso 1 delle {hqCount} stazioni candidate a sede, a prezzo fisso ({hqPrice}).',
+            'Con il bonus per ordine di partenza attivo (predefinito nel Classico), chi parte dopo riceve contanti extra: 2° +{startBonus2}, 3° +{startBonus3}, 4° +{startBonus4}.',
+            'I treni partono dalla propria sede e percorrono la linea circolare ({loops}) e le diramazioni interne per la somma di 2 dadi.',
+          ],
+        },
+        {
+          title: '2. Interscambi e fermate',
+          items: [
+            'Sia le {cells} stazioni di interscambio giocabili sia i puntini intermedi contano come 1 passo. Chi si ferma su un puntino prosegue fino alla stazione giocabile successiva.',
+            'Con la regola predefinita (interscambio obbligatorio), ai nodi di interscambio i treni cambiano linea in senso orario (svoltando a destra).',
+          ],
+        },
+        {
+          title: '3. Giorno dell\'incasso e vittoria',
+          items: [
+            'Ogni 5 turni (o all\'intervallo impostato), ricevi un incasso tariffario di {settlement} e pesca una carta Notizia/Avviso. Se restano stazioni senza operatore, puoi acquistarne 1 tramite l\'Offerta pubblica.',
+            'La partita finisce al termine dei round previsti o quando resta un solo operatore. Vince chi ha il patrimonio netto più alto (contanti + valore delle stazioni + impianti).',
+          ],
+        },
+      ],
+      economy: [
+        {
+          title: 'Tipi di stazione e canone d\'uso',
+          items: [
+            'Zone di colore: possedere tutte le stazioni di una zona raddoppia il canone d\'uso base e sblocca gli impianti Lv1–4 fino al complesso (Lv5 ★).',
+            'Nodi di interscambio ({hubCount}): il canone d\'uso cresce molto con il numero di nodi posseduti: {hubRents}.',
+            'Attrazioni ({landmarkCount}): il canone d\'uso è la somma dei dadi × {landmarkOne} (1 posseduta) o × {landmarkTwo} (entrambe possedute).',
+          ],
+        },
+        {
+          title: 'Mercato dinamico e aste',
+          items: [
+            'Le stazioni più frequentate ottengono moltiplicatori di mercato più alti, mentre quelle poco visitate scendono (Standard ±20%, Dinamico ±40%, Fisso 0%).',
+            'Se rinunci ad acquistare una stazione senza operatore, si apre subito un\'asta pubblica tra tutti gli operatori in gioco.',
+          ],
+        },
+        {
+          title: 'Ipoteca, liquidazione e bancarotta',
+          items: [
+            'Se sei a corto di contanti, vendi impianti con un rimborso del 50% o ipoteca stazioni senza impianti per il 50% del prezzo base.',
+            'Le stazioni ipotecate non riscuotono canone d\'uso e puoi riscattare l\'ipoteca pagando il 110% del suo valore. Chi non riesce a coprire il debito va in bancarotta.',
+          ],
+        },
+      ],
+      options: [
+        {
+          title: 'Opzioni di circolazione e interscambio',
+          items: [
+            'Senso della linea circolare: orario (svolta a destra) o antiorario (svolta a sinistra).',
+            'Modalità di interscambio: obbligatorio (predefinito), a scelta (scegli la linea di partenza prima di tirare i dadi) o casuale (diramazione estratta in modo deterministico).',
+          ],
+        },
+        {
+          title: 'Opzioni di costruzione e trattativa',
+          items: [
+            'Regola e limite di costruzione: solo con monopolio o costruzione libera, più un limite per turno (illimitato o 1–3 per turno).',
+            'Acquisizione ostile: dopo aver pagato il canone d\'uso in una stazione ordinaria di un avversario (sotto il complesso Lv5, non ipotecata), acquistala per 2 × (prezzo di mercato + costo degli impianti).',
+            'Scambio di stazioni: nel tuo turno, proponi scambi 1:1 combinando stazioni senza impianti e contanti (una volta per avversario a turno).',
+          ],
+        },
+      ],
+      controls: [
+        {
+          title: 'Telecamera 3D e scorciatoie',
+          items: [
+            'Mouse: trascina con il tasto sinistro (ruota) · rotellina (zoom) · trascina con il tasto destro (sposta) · clic su una stazione (dettagli e messa a fuoco).',
+            'Tocco: trascina con 1 dito (ruota) · pizzica (zoom) · tocca una stazione (apri la scheda dei dettagli).',
+            'Tastiera: Spazio (tira i dadi / termina il turno) · M (mappa strategica completa) · Esc (chiudi la finestra).',
+          ],
+        },
+        {
+          title: 'Guarda l\'IA e multigiocatore online',
+          items: [
+            'Imposta P1 su [IA locale] nella configurazione a giocatore singolo per guardare una partita tra 4 IA.',
+            'Crea una stanza online per condividere un codice di 6 caratteri o un link d\'invito con gli amici, oppure invita agenti LLM esterni con il prompt d\'invito per agenti.',
+          ],
+        },
+      ],
+    },
+  },
 };
 
 /**

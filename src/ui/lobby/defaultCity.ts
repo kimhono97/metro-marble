@@ -98,6 +98,7 @@ const LOCALE_TO_CITY: Readonly<Record<LocaleCode, string>> = {
   fr: 'paris',
   ar: 'riyadh',
   pt: 'saopaulo',
+  it: 'milan',
   en: 'london',
 };
 

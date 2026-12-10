@@ -216,6 +216,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'Ferrovia Urbana',
     aiPool: ['Metrô Central', 'Metrô Expresso', 'Trânsito Urbano', 'Ferrovia Urbana', 'Linha Circular', 'Metrô Celeste'],
   },
+  it: {
+    defaultHuman: 'Trasporti Metropolitani',
+    defaultGuest: 'Ferrovia Urbana',
+    aiPool: ['Metro Centrale', 'Metro Rapida', 'Transito Urbano', 'Ferrovia Urbana', 'Linea Circolare', 'Metro Celeste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {

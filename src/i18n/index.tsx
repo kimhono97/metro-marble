@@ -22,10 +22,11 @@ import { TH_MESSAGES } from './messages/th';
 import { FR_MESSAGES } from './messages/fr';
 import { AR_MESSAGES } from './messages/ar';
 import { PT_MESSAGES } from './messages/pt';
+import { IT_MESSAGES } from './messages/it';
 
 export type { LocaleCode, MessageKey };
 
-/** All 13 supported locales enabled in the UI selector */
+/** All 14 supported locales enabled in the UI selector */
 export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'ko', label: '한국어' },
   { code: 'en', label: 'English' },
@@ -40,6 +41,7 @@ export const AVAILABLE_LOCALES: { code: LocaleCode; label: string }[] = [
   { code: 'fr', label: 'Français' },
   { code: 'ar', label: 'العربية' },
   { code: 'pt', label: 'Português' },
+  { code: 'it', label: 'Italiano' },
 ];
 
 const DICTIONARIES: Record<LocaleCode, MessageDict> = {
@@ -56,6 +58,7 @@ const DICTIONARIES: Record<LocaleCode, MessageDict> = {
   fr: FR_MESSAGES,
   ar: AR_MESSAGES,
   pt: PT_MESSAGES,
+  it: IT_MESSAGES,
 };
 
 /** Locales written right to left: the UI mirrors (`<html dir="rtl">`); maps and the globe do not */
@@ -131,7 +134,7 @@ export function formatCurrency(
   if (absVal === 0) {
     if (locale === 'ar') return `0 ${arabicCurrencySymbol(map)}`;
     if (locale === 'pt') return `${symbol}\u00a00`;
-    return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' ? `0 ${symbol}` : `${sign}${prefix}0`;
+    return locale === 'ru' || locale === 'de' || locale === 'es' || locale === 'fr' || locale === 'it' ? `0 ${symbol}` : `${sign}${prefix}0`;
   }
 
   if (locale === 'ar') {
@@ -166,6 +169,22 @@ export function formatCurrency(
       return `${sign}${symbol}${nbsp}${fmt(m)}${nbsp}mi`;
     }
     return `${sign}${symbol}${nbsp}${fmt(Math.round(absVal))}`;
+  }
+
+  if (locale === 'it') {
+    // Italian convention: decimal comma, abbreviated scale word, symbol last ("4,5 mln €",
+    // "150 mld ₩"); below a million the full grouped amount ("60.000 €")
+    const nbsp = '\u00a0';
+    const fmt = (n: number) => n.toLocaleString('it-IT');
+    if (absVal >= 1_000_000_000) {
+      const b = Number((absVal / 1_000_000_000).toFixed(2));
+      return `${sign}${fmt(b)}${nbsp}mld${nbsp}${symbol}`;
+    }
+    if (absVal >= 1_000_000) {
+      const m = Number((absVal / 1_000_000).toFixed(2));
+      return `${sign}${fmt(m)}${nbsp}mln${nbsp}${symbol}`;
+    }
+    return `${sign}${fmt(Math.round(absVal))}${nbsp}${symbol}`;
   }
 
   if (locale === 'en') {
@@ -412,6 +431,7 @@ function normalizeLocaleTag(tag: string): LocaleCode | null {
   if (lower.startsWith('fr')) return 'fr';
   if (lower.startsWith('ar')) return 'ar';
   if (lower.startsWith('pt')) return 'pt';
+  if (lower.startsWith('it')) return 'it';
   if (
     lower.startsWith('zh-tw') ||
     lower.startsWith('zh-hk') ||
