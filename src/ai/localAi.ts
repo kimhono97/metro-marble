@@ -32,15 +32,17 @@ export interface LocalAiConfig {
  * Local AI Adapter implementing the hexagonal PlayerPort.
  * Difficulty ladder (validated per map with scripts/balance-benchmark.ts):
  * - beginner: skips public offering & building, bids up to 50% of price
- * - weak: public offering only to complete a zone, builds when able (free build: level 1, level 2
- *   in rich-start games with a large cushion), bids up to 90% in big raises (80% under the
- *   monopoly build rule or tight cash)
+ * - weak: public offering only to complete a zone (rich-start games: also any deed that leaves a
+ *   large cushion), builds when able (free build: level 1, level 2 with a large cushion — on one
+ *   station only outside rich-start games), bids up to 90% in big raises (80% under the monopoly
+ *   build rule or tight cash)
  * - medium: uses public offering, builds with reserve (free build: up to level 2, level 3 with a
- *   large cushion), bids in small raises counting half the won deed's mortgage value as liquidity,
+ *   large cushion — 1000 left in 1500-start games, 1600 otherwise), bids in small raises counting half the won deed's mortgage value as liquidity,
  *   mortgages spare stations to develop a monopoly when cash runs low, takes over only to
  *   complete a monopoly
  * - strong: as medium but with leaner reserves, full mortgage liquidity in auctions, free-build
- *   depth up to level 3, rent-aware takeovers and a final-turn net-worth tune-up. Under the
+ *   depth up to level 3 (in 1500-start games only with 400 left), takeovers only to complete a
+ *   monopoly with rounds left to collect, and a final-turn net-worth tune-up. Under the
  *   monopoly build rule it treats development cash as the scarce resource: it mortgages its
  *   least useful station whenever that unlocks the next build, builds to level 3 on a thin
  *   reserve, and while a monopoly is still developable it passes on (or only bargain-bids for)
@@ -103,7 +105,16 @@ export class LocalAiAdapter implements PlayerPort {
             this.completesZone(view, me.index, a.stationId) &&
             me.cash - this.estimatePrice(view, a.stationId) >= 600
         );
-        return completing ?? { type: 'PUBLIC_OFFERING_SKIP' };
+        if (completing) return completing;
+        // Rich-start games (Hyper): with a large cushion left it also takes an offered deed, or it
+        // ends with too few stations to ever finish first against medium and strong
+        if (view.rules.startingCash >= 2000) {
+          const flush = legalActions.find(
+            (a) => a.type === 'PUBLIC_OFFERING_BUY' && me.cash - this.estimatePrice(view, a.stationId) >= 1000
+          );
+          if (flush) return flush;
+        }
+        return { type: 'PUBLIC_OFFERING_SKIP' };
       }
       const buys = legalActions.filter(
         (a): a is Extract<PlayerAction, { type: 'PUBLIC_OFFERING_BUY' }> =>
@@ -187,7 +198,6 @@ export class LocalAiAdapter implements PlayerPort {
       }
       const stId = view.pendingTakeoverStationId;
       const cost = getTakeoverCost(view as never, this.map, stId);
-      const valScore = this.scoreStationValue(view, me.index, stId);
       const safeReserve = this.getSafeReserve(view, me.index);
 
       if (this.difficulty === 'weak') {
@@ -208,12 +218,10 @@ export class LocalAiAdapter implements PlayerPort {
       }
       // Strong AI: a takeover pays the victim twice the station's value, i.e. hands them as much
       // net worth as it costs us, so it only pays off through future rent. Take over to complete
-      // a monopoly while there are rounds left to collect, and block only early with surplus cash.
+      // a monopoly while there are rounds left to collect. Blocking takeovers (to stop an opponent's
+      // zone) were measured to cost strong ~5 win points in Takeover: the victim keeps the money.
       const roundsLeft = view.rules.maxRounds - view.round;
       if (completes && me.cash - cost >= safeReserve && roundsLeft >= 3) {
-        return takeover;
-      }
-      if (valScore >= 1.6 && me.cash - cost >= safeReserve + 320 && roundsLeft >= view.rules.maxRounds / 3) {
         return takeover;
       }
       return { type: 'SKIP_TAKEOVER' };
@@ -312,19 +320,33 @@ export class LocalAiAdapter implements PlayerPort {
         if (!cell || !deed?.houseCost) return false;
         // Differentiate free-build depth cleanly by difficulty tier
         if (view.rules.buildRule === 'free') {
-          // Weak stops at level 1, except in rich-start games (Hyper) where it adds level 2 when it
-          // keeps a large cushion; otherwise strong's deeper builds leave weak no better than beginner
+          // Weak stops at level 1 but adds level 2 when it keeps a 1000 cushion: on any station in
+          // rich-start games (Hyper), on a single station otherwise (Speed). Without it strong's
+          // deeper builds leave weak no better than beginner; on more stations it catches medium
           if (this.difficulty === 'weak' && cell.level >= 1) {
-            const richStart = view.rules.startingCash >= 2000;
-            if (!richStart || cell.level >= 2 || me.cash - deed.houseCost < 1000) return false;
+            if (cell.level >= 2 || me.cash - deed.houseCost < 1000) return false;
+            if (view.rules.startingCash < 2000 && this.countMyCellsAtLevel(view, me.index, 2) >= 1) return false;
           }
           // Opponents steer around expensive cells under route choice, so stacking a single
           // station to level 4-5 rarely pays back; spread the cash over more stations instead.
-          // Medium adds level 3 only with a large cushion left.
+          // Medium adds level 3 only with a large cushion left: 1600 in rich-start games, 1000 in a
+          // 1500-start game (Speed), where 1600 was almost never reached and left medium no
+          // deeper than weak's level-2 station
           if (this.difficulty === 'medium' && cell.level >= 2) {
-            if (cell.level >= 3 || me.cash - deed.houseCost < 1600) return false;
+            const cushion = view.rules.startingCash < 2000 ? 1000 : 1600;
+            if (cell.level >= 3 || me.cash - deed.houseCost < cushion) return false;
           }
           if (this.difficulty === 'strong' && cell.level >= 3) return false;
+          // In a 1500-start game (Speed) strong's level 3 everywhere took 75% of wins on some maps
+          // and squeezed the lower tiers together; it adds level 3 only with 400 left
+          if (
+            this.difficulty === 'strong' &&
+            cell.level === 2 &&
+            view.rules.startingCash < 2000 &&
+            me.cash - deed.houseCost < 400
+          ) {
+            return false;
+          }
         }
         const minCashAfter =
           this.difficulty === 'strong'
@@ -512,6 +534,15 @@ export class LocalAiAdapter implements PlayerPort {
       return owner !== null && owner !== undefined && owner !== playerIndex;
     });
     return (contested ? 0 : 500) + (deed.rent[0] ?? 0) * 4;
+  }
+
+  /** Number of my stations developed to at least `level` */
+  private countMyCellsAtLevel(view: PlayerView, playerIndex: number, level: number): number {
+    let n = 0;
+    for (const cell of Object.values(view.cells)) {
+      if (cell.ownerIndex === playerIndex && cell.level >= level) n += 1;
+    }
+    return n;
   }
 
   /** Cash raisable by mortgaging undeveloped stations outside my monopolies */
