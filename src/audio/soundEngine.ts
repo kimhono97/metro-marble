@@ -16,6 +16,7 @@ import { CAIRO_THEME } from './tracks/cairoActs';
 import { CASABLANCA_THEME } from './tracks/casablancaActs';
 import { SAOPAULO_THEME } from './tracks/saopauloActs';
 import { SYDNEY_THEME } from './tracks/sydneyActs';
+import { SANTIAGO_THEME } from './tracks/santiagoActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -519,6 +520,8 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   // Sydney: the bush band jig in G major on the accordion over the banjo vamp, the double bass and
   // the bodhran (the opening of the three-act score's Act A)
   sydney: SYDNEY_THEME,
+  // Santiago: Andean charango & zampoña huayno-cueca in D minor
+  santiago: SANTIAGO_THEME,
 
   default: {
     tempoMs: 185,

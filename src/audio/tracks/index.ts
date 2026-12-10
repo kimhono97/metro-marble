@@ -18,12 +18,13 @@ import { CAIRO_ACT_A, CAIRO_ACT_B, CAIRO_ACT_C } from './cairoActs';
 import { CASABLANCA_ACT_A, CASABLANCA_ACT_B, CASABLANCA_ACT_C } from './casablancaActs';
 import { SAOPAULO_ACT_A, SAOPAULO_ACT_B, SAOPAULO_ACT_C } from './saopauloActs';
 import { SYDNEY_ACT_A, SYDNEY_ACT_B, SYDNEY_ACT_C } from './sydneyActs';
+import { SANTIAGO_ACT_A, SANTIAGO_ACT_B, SANTIAGO_ACT_C } from './santiagoActs';
 import { MOSCOW_ACT_A, MOSCOW_ACT_B, MOSCOW_ACT_C } from './moscowActs';
 import { SEOUL_ACT_A, SEOUL_ACT_B, SEOUL_ACT_C } from './seoulActs';
 import { SINGAPORE_ACT_A, SINGAPORE_ACT_B, SINGAPORE_ACT_C } from './singaporeActs';
 import { TOKYO_ACT_A, TOKYO_ACT_A_V1, TOKYO_ACT_B, TOKYO_ACT_C } from './tokyoActs';
 
-export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'berlin' | 'delhi' | 'madrid' | 'newyork' | 'mexicocity' | 'bangkok' | 'paris' | 'riyadh' | 'cairo' | 'casablanca' | 'saopaulo' | 'sydney' | 'default'>;
+export type CityActTheme = Exclude<BgmThemeId, 'seoul' | 'tokyo' | 'beijing' | 'moscow' | 'singapore' | 'london' | 'berlin' | 'delhi' | 'madrid' | 'newyork' | 'mexicocity' | 'bangkok' | 'paris' | 'riyadh' | 'cairo' | 'casablanca' | 'saopaulo' | 'sydney' | 'santiago' | 'default'>;
 
 export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   tokyoA: TOKYO_ACT_A,
@@ -80,6 +81,9 @@ export const CITY_ACT_PATTERNS: Record<CityActTheme, ThemePattern> = {
   sydneyA: SYDNEY_ACT_A,
   sydneyB: SYDNEY_ACT_B,
   sydneyC: SYDNEY_ACT_C,
+  santiagoA: SANTIAGO_ACT_A,
+  santiagoB: SANTIAGO_ACT_B,
+  santiagoC: SANTIAGO_ACT_C,
 };
 
 /** Earlier versions kept only for side-by-side listening in the development BGM lab */

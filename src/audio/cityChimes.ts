@@ -175,6 +175,14 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 783.99, offset: 0.3, duration: 0.38, gain: 0.16 },
     { wave: 'triangle', freq: 246.94, offset: 0.06, duration: 0.6, gain: 0.05 },
   ],
+  // Santiago: Andean charango & zampoña rising D-minor pentatonic chime (D5-F5-A5-D6 over D4)
+  santiago: [
+    { wave: 'triangle', freq: 587.33, offset: 0.0, duration: 0.12, gain: 0.13 },
+    { wave: 'sine', freq: 698.46, offset: 0.1, duration: 0.12, gain: 0.14 },
+    { wave: 'sine', freq: 880.0, offset: 0.2, duration: 0.14, gain: 0.15 },
+    { wave: 'sine', freq: 1174.66, offset: 0.31, duration: 0.34, gain: 0.16 },
+    { wave: 'triangle', freq: 293.66, offset: 0.31, duration: 0.3, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
