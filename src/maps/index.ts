@@ -17,6 +17,7 @@ import { CAIRO_MAP } from './cairo/cairoMap';
 import { CASABLANCA_MAP } from './casablanca/casablancaMap';
 import { SAOPAULO_MAP } from './saopaulo/saopauloMap';
 import { SYDNEY_MAP } from './sydney/sydneyMap';
+import { SANTIAGO_MAP } from './santiago/santiagoMap';
 
 export const CITY_MAPS: CityMapSpec[] = [
   SEOUL_MAP,
@@ -37,6 +38,7 @@ export const CITY_MAPS: CityMapSpec[] = [
   CASABLANCA_MAP,
   SAOPAULO_MAP,
   SYDNEY_MAP,
+  SANTIAGO_MAP,
 ];
 
 export function getCityMapById(id: string): CityMapSpec {

@@ -48,7 +48,9 @@ export type LandmarkKind =
   | 'ponte_estaiada'
   | 'masp'
   | 'harbour_bridge'
-  | 'opera_house';
+  | 'opera_house'
+  | 'costanera_center'
+  | 'palacio_la_moneda';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -151,6 +153,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'harbour_bridge', x: 19.46, z: 0.19, rotationY: 1.34 },
     // On Bennelong Point across Circular Quay, its sails facing the harbour
     { id: 'opera_house', x: 20.6, z: 1.35, rotationY: -0.4 },
+  ],
+  santiago: [
+    // Gran Torre Santiago (Costanera Center) just north-west of Tobalaba beside the Mapocho
+    { id: 'costanera_center', x: 5.8, z: -18.8, rotationY: 0.25 },
+    // Palacio de La Moneda in central Santiago just south of La Moneda station
+    { id: 'palacio_la_moneda', x: -8.8, z: -5.4, rotationY: 0.08 },
   ],
 };
 
@@ -1334,6 +1342,52 @@ const LandmarkMesh: React.FC<{
           )}
         </group>
       );
+    case 'costanera_center':
+      return (
+        <group>
+          {/* Base retail podium */}
+          <mesh position={[0, 0.16, 0]} castShadow>
+            <boxGeometry args={[0.92, 0.32, 0.72]} />
+            <meshStandardMaterial color="#334155" roughness={0.65} />
+          </mesh>
+          {/* Tapered glass-curtain Gran Torre Santiago shaft */}
+          <mesh position={[0, 1.35, 0]} castShadow>
+            <cylinderGeometry args={[0.17, 0.34, 2.25, 4]} />
+            <meshStandardMaterial
+              color="#7dd3fc"
+              metalness={0.55}
+              roughness={0.25}
+              emissive="#38bdf8"
+              emissiveIntensity={lamp * 0.45}
+            />
+          </mesh>
+          {/* Illuminated crown and aviation beacon */}
+          <mesh position={[0, 2.54, 0]}>
+            <cylinderGeometry args={[0.09, 0.17, 0.18, 4]} />
+            <meshStandardMaterial color="#e0f2fe" emissive="#fb923c" emissiveIntensity={beacon * 0.9} />
+          </mesh>
+        </group>
+      );
+    case 'palacio_la_moneda':
+      return (
+        <group>
+          {/* Neoclassical courtyard palace */}
+          <mesh position={[0, 0.22, 0]} castShadow>
+            <boxGeometry args={[1.32, 0.44, 0.76]} />
+            <meshStandardMaterial color="#f8fafc" roughness={0.7} emissive="#fef3c7" emissiveIntensity={lamp * 0.28} />
+          </mesh>
+          {/* Central entrance portico & pediment */}
+          <mesh position={[0, 0.3, 0.4]} castShadow>
+            <boxGeometry args={[0.42, 0.56, 0.1]} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.6} emissive="#fde68a" emissiveIntensity={lamp * 0.35} />
+          </mesh>
+          {/* Warm terracotta roofline */}
+          <mesh position={[0, 0.46, 0]}>
+            <boxGeometry args={[1.36, 0.05, 0.8]} />
+            <meshStandardMaterial color="#9a3412" roughness={0.8} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -1937,6 +1991,36 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Opéra de Sydney',
     ar: 'دار أوبرا سيدني',
     pt: 'Ópera de Sydney',
+  },
+  costanera_center: {
+    ko: '코스타네라 센터',
+    en: 'Costanera Center',
+    ja: 'コスタネラ・センター',
+    'zh-CN': '科斯塔内拉中心',
+    'zh-TW': '科斯塔內拉中心',
+    ru: 'Костанера-Центр',
+    de: 'Costanera Center',
+    hi: 'कोस्तानेरा सेंटर',
+    es: 'Costanera Center',
+    th: 'กอสตาเนราเซนเตอร์',
+    fr: 'Costanera Center',
+    ar: 'كوستانيرا سنتر',
+    pt: 'Costanera Center',
+  },
+  palacio_la_moneda: {
+    ko: '라 모네다 궁전',
+    en: 'Palacio de La Moneda',
+    ja: 'ラ・モネダ宮殿',
+    'zh-CN': '拉莫内达宫',
+    'zh-TW': '拉莫內達宮',
+    ru: 'Дворец Ла-Монеда',
+    de: 'Palacio de La Moneda',
+    hi: 'ला मोनेदा पैलेस',
+    es: 'Palacio de La Moneda',
+    th: 'ทำเนียบลาโมเนดา',
+    fr: 'Palais de La Moneda',
+    ar: 'قصر لا مونيدا',
+    pt: 'Palácio de La Moneda',
   },
 };
 

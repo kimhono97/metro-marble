@@ -33,6 +33,7 @@ import { CAIRO_MAP, CAIRO_READABILITY_NUDGES } from '../src/maps/cairo/cairoMap'
 import { CASABLANCA_MAP, CASABLANCA_READABILITY_NUDGES } from '../src/maps/casablanca/casablancaMap';
 import { SAOPAULO_MAP, SAOPAULO_READABILITY_NUDGES } from '../src/maps/saopaulo/saopauloMap';
 import { SYDNEY_MAP, SYDNEY_READABILITY_NUDGES } from '../src/maps/sydney/sydneyMap';
+import { SANTIAGO_MAP, SANTIAGO_READABILITY_NUDGES } from '../src/maps/santiago/santiagoMap';
 
 const TEST_PLAYERS = [
   { id: 'p0', name: '서울교통', color: '#E74C3C' },
@@ -3437,6 +3438,155 @@ describe('Sydney Map (Metro M1 · T9 · T3 · T6 stitched ring + T2, L1, T1 & F3
       actions: session.getActionLog(),
     });
     const rebuilt = reconstructReplayState(replay, SYDNEY_MAP);
+    expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
+    expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
+  });
+});
+
+describe('Santiago Map (L1·L4·L4A·L2 Ring + L3·L5·L6) Invariants & Simulation', () => {
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+
+  it('has 42 playable cells, 22 dots, 12 zones, 32 cards, and the stitched ring with HQs on it', () => {
+    const graph = new MapGraph(SANTIAGO_MAP);
+    expect(graph.cellIds).toHaveLength(42);
+    expect(Object.values(SANTIAGO_MAP.stations).filter((s) => !s.isCell)).toHaveLength(22);
+    expect(SANTIAGO_MAP.zones).toHaveLength(12);
+    expect(SANTIAGO_MAP.cards).toHaveLength(32);
+    expect(SANTIAGO_MAP.cards.filter((c) => c.deck === 'news')).toHaveLength(16);
+    expect(SANTIAGO_MAP.lines.filter((l) => l.isLoop).map((l) => l.id)).toEqual(['RING']);
+    expect(SANTIAGO_MAP.loopLineId).toBe('RING');
+
+    const ring = SANTIAGO_MAP.lines.find((l) => l.id === 'RING')!;
+    expect(ring.stations).toHaveLength(39);
+    expect(SANTIAGO_MAP.hqCandidates).toHaveLength(6);
+    for (const hq of SANTIAGO_MAP.hqCandidates) {
+      expect(ring.stations, `HQ ${hq} sits on the Santiago Ring`).toContain(hq);
+      expect(SANTIAGO_MAP.stations[hq]?.isCell).toBe(true);
+    }
+
+    for (const zone of SANTIAGO_MAP.zones) {
+      expect(zone.stations).toHaveLength(3);
+      for (const stId of zone.stations) {
+        const st = SANTIAGO_MAP.stations[stId];
+        expect(st?.isCell, `Santiago zone ${zone.id} station ${stId} must be a cell`).toBe(true);
+        expect(st?.deed?.kind).toBe('street');
+        expect(st?.deed?.groupId).toBe(zone.id);
+      }
+    }
+    for (const id of graph.cellIds) expect(SANTIAGO_MAP.stations[id].deed, `${id} has a deed`).toBeDefined();
+
+    for (const line of SANTIAGO_MAP.lines.filter((l) => !l.isLoop)) {
+      for (const end of [line.stations[0], line.stations[line.stations.length - 1]]) {
+        const servedBy = SANTIAGO_MAP.lines.filter((l) => l.stations.includes(end));
+        expect(servedBy.length, `${line.id} terminus ${end} is an interchange`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('keeps every Santiago station outside Río Mapocho', () => {
+    for (const river of SANTIAGO_MAP.waterways) {
+      for (const st of Object.values(SANTIAGO_MAP.stations)) {
+        let minDist = Infinity;
+        for (let i = 0; i < river.points.length - 1; i++) {
+          const [ax, az] = river.points[i];
+          const [bx, bz] = river.points[i + 1];
+          minDist = Math.min(minDist, segDist(st.x, st.z, ax, az, bx, bz));
+        }
+        expect(minDist, `Santiago station ${st.id} sits on ${river.id} (dist=${minDist.toFixed(2)})`).toBeGreaterThan(
+          river.width * 0.5
+        );
+      }
+    }
+  });
+
+  it('keeps every Santiago node clear of other nodes and of foreign tracks', () => {
+    const st = SANTIAGO_MAP.stations;
+    for (const [id, [dx, dz]] of Object.entries(SANTIAGO_READABILITY_NUDGES)) {
+      const limit = st[id].isCell ? 0.5 : 1.0;
+      expect(Math.hypot(dx, dz), `${id} nudge stays within limit`).toBeLessThanOrEqual(limit + 1e-9);
+    }
+    const linesOf = new Map<string, Set<string>>();
+    for (const line of SANTIAGO_MAP.lines) {
+      for (const id of line.stations) {
+        if (!linesOf.has(id)) linesOf.set(id, new Set());
+        linesOf.get(id)!.add(line.id);
+      }
+    }
+    const all = Object.values(st);
+    for (const [i, a] of all.entries()) {
+      for (const b of all.slice(i + 1)) {
+        if (a.isCell && b.isCell) continue;
+        const min = a.isCell || b.isCell ? 1.15 : 0.95;
+        const d = Math.hypot(a.x - b.x, a.z - b.z);
+        expect(d, `${a.id} overlaps ${b.id} (dist=${d.toFixed(2)})`).toBeGreaterThanOrEqual(min);
+      }
+      for (const line of SANTIAGO_MAP.lines) {
+        if (linesOf.get(a.id)?.has(line.id)) continue;
+        const pts = line.stations.map((s) => st[s]);
+        if (line.isLoop) pts.push(pts[0]);
+        let min = Infinity;
+        for (let k = 0; k < pts.length - 1; k++) {
+          min = Math.min(min, segDist(a.x, a.z, pts[k].x, pts[k].z, pts[k + 1].x, pts[k + 1].z));
+        }
+        const clearance = a.isCell ? 0.55 : 0.33;
+        expect(min, `${a.id} sits on the ${line.id} track (dist=${min.toFixed(2)})`).toBeGreaterThanOrEqual(clearance);
+      }
+    }
+  });
+
+  it('walks exhaustively across all 42 Santiago cells (CW & CCW) without dead-ends', () => {
+    for (const dir of ['cw', 'ccw'] as const) {
+      const graph = new MapGraph(SANTIAGO_MAP, dir);
+      for (const cellId of graph.cellIds) {
+        const arms = graph.getValidOutgoingArms(cellId);
+        expect(arms.length, `Santiago ${cellId} (${dir}) must have outgoing arms`).toBeGreaterThan(0);
+        for (const arm of arms) {
+          for (let steps = 2; steps <= 12; steps++) {
+            const w = graph.walk(cellId, arm.lineId, arm.dir, steps);
+            expect(w.path.length).toBeLessThan(100);
+            expect(SANTIAGO_MAP.stations[w.stopStationId]?.isCell).toBe(true);
+            const nextStep = graph.stepOne(w.stopStationId, w.nextLineId, w.nextDir);
+            expect(SANTIAGO_MAP.stations[nextStep.stationId]).toBeDefined();
+          }
+        }
+      }
+    }
+  });
+
+  it('completes a full 4-AI Santiago match with option rules and deterministic replay', async () => {
+    const ports = [
+      new LocalAiAdapter({ id: 'p0', name: 'P0', difficulty: 'beginner', map: SANTIAGO_MAP }),
+      new LocalAiAdapter({ id: 'p1', name: 'P1', difficulty: 'weak', map: SANTIAGO_MAP }),
+      new LocalAiAdapter({ id: 'p2', name: 'P2', difficulty: 'medium', map: SANTIAGO_MAP }),
+      new LocalAiAdapter({ id: 'p3', name: 'P3', difficulty: 'strong', map: SANTIAGO_MAP }),
+    ];
+    const session = new GameSession({
+      map: SANTIAGO_MAP,
+      players: TEST_PLAYERS,
+      ports,
+      seed: 19750915,
+      rules: { enableTrade: true, enableTakeover: true, maxRounds: 25 },
+    });
+    const finalState = await session.runToEnd(5000);
+    expect(finalState.phase).toBe('GAME_OVER');
+    expect(finalState.winnerOrder).toHaveLength(4);
+
+    const replay = buildReplayRecord({
+      map: SANTIAGO_MAP,
+      state: finalState,
+      actions: session.getActionLog(),
+    });
+    for (const entry of replay.ranking) {
+      const hq = finalState.players[entry.playerIndex!].hqStationId;
+      expect(entry.hqStationId).toBe(hq ?? undefined);
+    }
+    const rebuilt = reconstructReplayState(replay, SANTIAGO_MAP);
     expect(rebuilt.winnerOrder).toEqual(finalState.winnerOrder);
     expect(rebuilt.players.map((p) => p.cash)).toEqual(finalState.players.map((p) => p.cash));
   });
