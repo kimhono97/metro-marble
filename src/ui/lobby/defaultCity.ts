@@ -42,6 +42,9 @@ const EXACT_TZ_TO_CITY: Readonly<Record<string, string>> = {
   'Europe/Berlin': 'berlin',
   'Europe/Vienna': 'berlin',
   'Europe/Zurich': 'berlin',
+  'Europe/Rome': 'milan',
+  'Europe/Vatican': 'milan',
+  'Europe/San_Marino': 'milan',
   'Europe/Paris': 'paris',
   'Europe/Brussels': 'paris',
   'Europe/Luxembourg': 'paris',
@@ -98,6 +101,7 @@ const LOCALE_TO_CITY: Readonly<Record<LocaleCode, string>> = {
   fr: 'paris',
   ar: 'riyadh',
   pt: 'saopaulo',
+  it: 'milan',
   en: 'london',
 };
 

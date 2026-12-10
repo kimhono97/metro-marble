@@ -1,4 +1,5 @@
 import { BgmAct, CityOperatorNames, LocalizedText } from '../../core/types';
+import { addLocaleCards, addLocaleStationNames, addLocaleText } from '../localeOverlay';
 
 export const TAIPEI_MAP_I18N: LocalizedText<{
   name: string;
@@ -18,6 +19,7 @@ export const TAIPEI_MAP_I18N: LocalizedText<{
   fr: { name: 'Taipei', subtitle: 'Boucle Y·A·O·G + BL·R·G·BR · 44 stations', currencyUnit: 'Md' },
   ar: { name: 'تايبيه', subtitle: 'حلقة Y·A·O·G + BL·R·G·BR · 44 محطة', currencyUnit: 'مليار' },
   pt: { name: 'Taipé', subtitle: 'Anel Y·A·O·G + BL·R·G·BR · 44 estações', currencyUnit: 'bi' },
+  it: { name: 'Taipei', subtitle: 'Anello Y·A·O·G + BL·R·G·BR · 44 stazioni', currencyUnit: 'mld' },
 };
 
 export const TAIPEI_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -34,6 +36,7 @@ export const TAIPEI_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
   fr: { A: 'Erhu et folklore taïwanais', B: 'City pop du marché de nuit', C: 'Final feu d’artifice du Taipei 101' },
   ar: { A: 'إرهو والفلكلور التايواني', B: 'سيتي بوب سوق الليل', C: 'خاتمة ألعاب تايبيه 101 النارية' },
   pt: { A: 'Erhu e folclore taiwanês', B: 'City pop do mercado noturno', C: 'Final com fogos do Taipei 101' },
+  it: { A: 'Erhu e musica popolare taiwanese', B: 'City pop del mercato notturno', C: 'Finale con i fuochi del Taipei 101' },
 };
 
 export const TAIPEI_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
@@ -101,6 +104,11 @@ export const TAIPEI_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
     defaultHuman: 'Ferrovia Formosa',
     defaultGuest: 'Trânsito Tamsui',
     aiPool: ['Yangmingshan Rail', 'Linha Keelung', 'Expresso Xinyi', 'Bonde Dadaocheng', 'Trânsito Bacia de Taipé', 'Urso Negro Rail', 'Linhas Pega-Azul', 'Monte de Jade Rail', 'Expresso Lanterna', 'Trânsito Bitan', 'Ferrovia Colinas de Chá', 'Linhas Pacífico'],
+  },
+  it: {
+    defaultHuman: 'Ferrovia Formosa',
+    defaultGuest: 'Tamsui Trasporti',
+    aiPool: ['Yangmingshan Rail', 'Linea Keelung', 'Xinyi Express', 'Tranvia Dadaocheng', 'Trasporti Conca di Taipei', 'Orso Nero Rail', 'Linee Gazza Azzurra', 'Monte di Giada Rail', 'Lanterna Express', 'Bitan Trasporti', 'Ferrovia Colline del Tè', 'Linee del Pacifico'],
   },
 };
 
@@ -665,3 +673,159 @@ export const TAIPEI_CARD_I18N: Record<string, LocalizedText<{ title: string; tex
     cashEff(100)
   ),
 };
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+// Added after the 13-locale positional helpers above, through id-keyed tables (see localeOverlay)
+const IT_LINES: Record<string, string> = {
+  RING: 'Anello di Taipei (Y·A·O·G)',
+  OXZ: 'Linea Zhonghe–Xinlu (diramazione Xinzhuang)',
+  APT: 'MRT dell’Aeroporto',
+  BL: 'Linea Bannan',
+  R: 'Linea Tamsui–Xinyi',
+  G: 'Linea Songshan–Xindian',
+  OS: 'Linea Zhonghe–Xinlu (diramazione Zhonghe)',
+  BR: 'Linea Wenhu',
+};
+
+const IT_SEGMENTS: Record<string, string> = {
+  SEG_Y: 'Linea Circolare',
+  SEG_A: 'MRT dell’Aeroporto',
+  SEG_O: 'Linea Zhonghe–Xinlu',
+  SEG_G: 'Linea Songshan–Xindian',
+};
+
+const IT_ZONES: Record<string, string> = {
+  A: 'Wenshan e Xindian',
+  B: 'Xiulang e Jing’an',
+  C: 'Zhonghe e Banqiao',
+  D: 'Xinzhuang e Xinpu',
+  E: 'Sanchong',
+  F: 'Dadaocheng e Songjiang',
+  G: 'Guting e Gongguan',
+  H: 'Wanhua e Ximen',
+  I: 'Zhongshan e Chengzhong',
+  J: 'Neihu',
+  K: 'Da’an e Fuxing',
+  L: 'Xinyi e Nangang',
+};
+
+const IT_WATER: Record<string, string> = {
+  tamsui: 'Fiume Tamsui',
+  xindian: 'Fiume Xindian',
+  keelung: 'Fiume Keelung',
+  dahan: 'Fiume Dahan',
+};
+
+/** The official romanized names, with Italian for bridges, temples, halls and other descriptive names */
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  dapinglin: 'Dapinglin',
+  xiulang_bridge: 'Ponte Xiulang',
+  jingping: 'Jingping',
+  jingan: 'Jing’an',
+  zhonghe: 'Zhonghe',
+  zhongyuan: 'Zhongyuan',
+  banxin: 'Banxin',
+  banqiao: 'Banqiao',
+  xinpu_minsheng: ['Xinpu Minsheng', 'Xinpu · Xinpu Minsheng'],
+  touqianzhuang: 'Touqianzhuang',
+  new_taipei_industrial_park: ['Parco ind. Nuova Taipei', 'Parco industriale di Nuova Taipei'],
+  sanchong: 'Sanchong',
+  cailiao: 'Cailiao',
+  taipei_bridge: 'Ponte di Taipei',
+  daqiaotou: 'Daqiaotou',
+  minquan_west_road: ['Minquan W. Rd.', 'Minquan West Road'],
+  xingtian_temple: 'Tempio Xingtian',
+  songjiang_nanjing: 'Songjiang Nanjing',
+  zhongxiao_xinsheng: 'Zhongxiao Xinsheng',
+  dongmen: 'Dongmen',
+  guting: 'Guting',
+  taipower_building: 'Palazzo Taipower',
+  gongguan: 'Gongguan',
+  wanlong: 'Wanlong',
+  jingmei: 'Jingmei',
+  taipei_main_station: 'Stazione centrale di Taipei',
+  longshan_temple: 'Tempio Longshan',
+  ximen: 'Ximen',
+  beimen: 'Beimen',
+  zhongshan: 'Zhongshan',
+  ntu_hospital: ['Ospedale NTU', 'Ospedale dell’Università nazionale di Taiwan'],
+  chiang_kai_shek_memorial_hall: 'Memoriale Chiang Kai-shek',
+  daan: 'Daan',
+  zhongxiao_fuxing: 'Zhongxiao Fuxing',
+  nanjing_fuxing: 'Nanjing Fuxing',
+  sun_yat_sen_memorial_hall: 'Memoriale Sun Yat-sen',
+  taipei_city_hall: 'Municipio di Taipei',
+  nangang: 'Nangang',
+  nangang_exhibition_center: ['Expo Nangang', 'Centro esposizioni Nangang di Taipei'],
+  songshan_airport: 'Aeroporto di Songshan',
+  dazhi: 'Dazhi',
+  xihu: 'Xihu',
+  neihu: 'Neihu',
+  donghu: 'Donghu',
+  shisizhang: 'Shisizhang',
+  qiaohe: 'Qiaohe',
+  xingfu: 'Xingfu',
+  zhongshan_elementary_school: 'Scuola elementare Zhongshan',
+  xianse_temple: 'Tempio Xianse',
+  jiangzicui: 'Jiangzicui',
+  shandao_temple: 'Tempio Shandao',
+  shuanglian: 'Shuanglian',
+  xiaonanmen: 'Xiaonanmen',
+  dingxi: 'Dingxi',
+  yongan_market: 'Mercato Yongan',
+  daan_park: 'Parco Daan',
+  zhongxiao_dunhua: 'Zhongxiao Dunhua',
+  yongchun: 'Yongchun',
+  houshanpi: 'Houshanpi',
+  kunyang: 'Kunyang',
+  zhongshan_junior_high_school: 'Scuola media Zhongshan',
+  jiannan_road: 'Jiannan Rd.',
+  gangqian: 'Gangqian',
+  wende: 'Wende',
+  dahu_park: 'Parco Dahu',
+  huzhou: 'Huzhou',
+  nangang_software_park: 'Parco del software di Nangang',
+};
+
+/** Amounts in the map's currency-unit style (en "50B", it "50 mld") */
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'tp-news-1': ['Servizio notturno per la Festa delle Lanterne', 'Ricevi subito un incasso tariffario extra.'],
+  'tp-news-2': ['Esodo per il Capodanno lunare', "Vai alla Stazione centrale di Taipei. Se ha un operatore, paga il canone d'uso."],
+  'tp-news-3': ['Spettacoli di strada nel fine settimana a Ximending', "Vai a Ximen. Se ha un operatore, paga il canone d'uso."],
+  'tp-news-4': ['Allerta tifone', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'tp-news-5': ['Rallentamenti per le piogge della stagione delle prugne', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'tp-news-6': ['Processione della festa del tempio', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'tp-news-7': ['Concessioni commerciali a Xinyi', 'Ricevi 50 mld.'],
+  'tp-news-8': ['Permesso temporaneo di ripresa', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'tp-news-9': ['Inversione di marcia per un controllo dei segnali a Guting', 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'tp-news-10': ["Ispezione sismica d'emergenza dei binari", 'Servizio sospeso.'],
+  'tp-news-11': ['Adeguamento sismico su tutta la rete', 'Paga 25 mld per livello di impianto e 100 mld per complesso.'],
+  'tp-news-12': ['Multa per sovraffollamento nei corridoi di interscambio', 'Paga 15 mld.'],
+  'tp-news-13': ['Treno speciale per i fuochi di Dadaocheng', "Vai a Daqiaotou. Se ha un operatore, paga il canone d'uso."],
+  'tp-news-14': ['Villaggio di Natale di Banqiao', "Vai a Banqiao. Se ha un operatore, paga il canone d'uso."],
+  'tp-news-15': ['Quote del Consiglio ferroviario di Taipei', 'Paga 50 mld a ciascun altro operatore.'],
+  'tp-news-16': ['Premio energetico per la frenata rigenerativa', 'Ricevi 150 mld.'],
+  'tp-notice-1': ['Contributo agli abbonamenti dei pendolari', 'Ricevi subito un incasso tariffario extra.'],
+  'tp-notice-2': ['Rimborso dalla compensazione della smartcard', 'Ricevi 200 mld.'],
+  'tp-notice-3': ['Riparazione urgente delle scale mobili', 'Paga 50 mld.'],
+  'tp-notice-4': ['Proventi degli affitti delle gallerie commerciali in stazione', 'Ricevi 50 mld.'],
+  'tp-notice-5': ['Avviso di ripresa immediata del servizio', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'tp-notice-6': ["Ordine correttivo dell'autorità di sicurezza", 'Servizio sospeso.'],
+  'tp-notice-7': ['Servizio congiunto per la maratona di Taipei', 'Ricevi 50 mld da ciascun altro operatore.'],
+  'tp-notice-8': ['Sgravio fiscale per la ferrovia a energia solare', 'Ricevi 20 mld.'],
+  'tp-notice-9': ["Anniversario dell'inaugurazione della metropolitana", 'Ricevi 10 mld da ciascun altro operatore.'],
+  'tp-notice-10': ['Scadenza della polizza assicurativa ferroviaria', 'Ricevi 100 mld.'],
+  'tp-notice-11': ['Revisione della ventilazione delle gallerie', 'Paga 100 mld.'],
+  'tp-notice-12': ['Corso di sicurezza per i conducenti', 'Paga 50 mld.'],
+  'tp-notice-13': ["Contributo per l'arte pubblica nelle stazioni", 'Ricevi 25 mld.'],
+  'tp-notice-14': ["Ordine di miglioramento dell'accessibilità", 'Paga 40 mld per livello di impianto e 115 mld per complesso.'],
+  'tp-notice-15': ['Secondo posto al premio di design delle stazioni', 'Ricevi 10 mld.'],
+  'tp-notice-16': ['Rimborso dal fondo per il trasporto pubblico', 'Ricevi 100 mld.'],
+};
+
+addLocaleText(TAIPEI_LINE_I18N, 'it', IT_LINES, 'taipei');
+addLocaleText(TAIPEI_SEGMENT_I18N, 'it', IT_SEGMENTS, 'taipei');
+addLocaleText(TAIPEI_ZONE_I18N, 'it', IT_ZONES, 'taipei');
+addLocaleText(TAIPEI_WATER_I18N, 'it', IT_WATER, 'taipei');
+addLocaleStationNames(TAIPEI_STATION_I18N, 'it', IT_STATIONS, 'taipei');
+addLocaleCards(TAIPEI_CARD_I18N, 'it', IT_CARDS, 'taipei');

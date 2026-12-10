@@ -1,4 +1,4 @@
-export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'de' | 'hi' | 'es' | 'th' | 'fr' | 'ar' | 'pt';
+export type LocaleCode = 'ko' | 'ja' | 'en' | 'zh-CN' | 'zh-TW' | 'ru' | 'de' | 'hi' | 'es' | 'th' | 'fr' | 'ar' | 'pt' | 'it';
 
 export type LocalizedText<T = string> = Partial<Record<LocaleCode, T>>;
 
@@ -226,7 +226,11 @@ export type BgmThemeId =
   | 'taipei'
   | 'taipeiA'
   | 'taipeiB'
-  | 'taipeiC';
+  | 'taipeiC'
+  | 'milan'
+  | 'milanA'
+  | 'milanB'
+  | 'milanC';
 
 /** Acts of a city's three-act BGM (P-009): A traditional, B modern, C finale */
 export type BgmAct = 'A' | 'B' | 'C';

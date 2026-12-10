@@ -18,6 +18,7 @@ import { SAOPAULO_THEME } from './tracks/saopauloActs';
 import { SYDNEY_THEME } from './tracks/sydneyActs';
 import { SANTIAGO_THEME } from './tracks/santiagoActs';
 import { TAIPEI_THEME } from './tracks/taipeiActs';
+import { MILAN_THEME } from './tracks/milanActs';
 import { getCityArriveChime } from './cityChimes';
 import { encodeWav } from './wav';
 
@@ -525,6 +526,8 @@ const THEME_PHRASES: Record<BgmTheme, ThemePattern> = {
   santiago: SANTIAGO_THEME,
   // Taipei: erhu-style lead over guzheng arpeggios in G major pentatonic with temple percussion
   taipei: TAIPEI_THEME,
+  // Milan: an opera-house overture cantabile in A minor on a mandolin-like pluck over harp ripples
+  milan: MILAN_THEME,
 
   default: {
     tempoMs: 185,

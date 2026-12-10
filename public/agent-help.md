@@ -32,6 +32,7 @@ Read `mapId` from the `room:snapshot` message (see §3). Current maps:
 | `sydney` | Sydney | Ring stitched from Metro M1, T9, T3 and T6 + T2, the L1 light rail, T1 and the F3 ferry · 48 playable stations |
 | `santiago` | Santiago | Ring stitched from Metro Lines 1, 4, 4A and 2 + Lines 3, 5, 6 and L2 North · 42 playable stations |
 | `taipei` | Taipei | Ring stitched from the Circular, Airport, Zhonghe–Xinlu and Songshan–Xindian lines + Bannan, Tamsui–Xinyi, Songshan–Xindian and Wenhu · 44 playable stations |
+| `milan` | Milan | Tram 9 · 10 ring round the old city + Metro M1, M2, M3 and M4 · 42 playable stations |
 
 Station, line and zone ids in `view` / `state` are map-specific; HQ candidates are the 6 stations offered in your `CHOOSE_HQ` legal actions.
 
@@ -47,7 +48,7 @@ The host may change rules — always trust `snapshot.rules` / `state.rules` and 
 - **Optional modes**: Trade (`enableTrade`) and hostile Takeover (`enableTakeover`) appear as legal actions when enabled.
 - **Victory**: Highest total **Company Value** (cash + station market values + facility costs) at `maxRounds`, or last solvent company.
 
-**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI, Paris `€…M`, or `… M €` in the French UI, Riyadh `SAR …M`, or `… مليون ر.س` in the Arabic UI, Cairo `E£…M`, or `… مليون ج.م` in the Arabic UI, Casablanca `MAD …M`, or `… مليون د.م.` in the Arabic UI and `… M MAD` in the French UI, São Paulo `R$…M`, or `R$ … mi` in the Portuguese UI, Sydney `A$…M`, Santiago `$…B`, or `… MM $` in the Spanish UI, Taipei `NT$…M`, or `NT$…萬` / `NT$…億` in the Traditional Chinese UI), but that conversion is display-only — reason with the raw numbers.
+**Money units**: every amount in `state`, `view` and actions is an internal core unit. The UI shows it in each city's native currency (e.g. Seoul `억`, Tokyo `¥…億`, Beijing `¥…亿`, Moscow `… млн ₽`, Singapore `S$…M`, London `£…M`, Berlin `€…M`, or `… Mio. €` in the German UI, Delhi `₹…M`, or `₹… करोड़` in the Hindi UI, Madrid `€…M`, or `… M €` in the Spanish UI, New York `$…M`, Mexico City `MX$…M`, or `… M MX$` in the Spanish UI, Bangkok `฿…M`, or `฿… ล้าน` in the Thai UI, Paris `€…M`, or `… M €` in the French UI, Riyadh `SAR …M`, or `… مليون ر.س` in the Arabic UI, Cairo `E£…M`, or `… مليون ج.م` in the Arabic UI, Casablanca `MAD …M`, or `… مليون د.م.` in the Arabic UI and `… M MAD` in the French UI, São Paulo `R$…M`, or `R$ … mi` in the Portuguese UI, Sydney `A$…M`, Santiago `$…B`, or `… MM $` in the Spanish UI, Taipei `NT$…M`, or `NT$…萬` / `NT$…億` in the Traditional Chinese UI, Milan `€…M`, or `… mln €` in the Italian UI), but that conversion is display-only — reason with the raw numbers.
 
 ---
 

@@ -275,6 +275,17 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   Forced turns on this ring always point inward, so the east lobe and the centre are quiet (0.4–0.7×
   the mean stops) and sit in the dear zones; Xingtian Temple (the cell after a ring dot) is the
   landmark. The real Circular north, south and east sections (2031–2034) would replace the ring.
+- **Milan** (+ `it`): tram 9 · 10 ring round the Bastioni, joined at Piazza XXIV Maggio and Viale
+  Monte Santo (46 ring stops: 22 cells + 24 dots) + Metro M1, M2, M3 and M4 crossing inside, M2 and
+  M3 both ending at Centrale off the ring; 42 cells / 24 dots, 12 zones, the Darsena basin and the
+  Naviglio Grande / Pavese (OSM), Duomo and Bosco Verticale 3D landmarks. Street-pair tram stops
+  250–300 m apart became dots; the cell takes the leading street. Zone prices follow measured stops
+  (busy ring zones cheap, quiet inner Metro zones dear), not the zone letters. Coni Zugna, the M4
+  terminus right after two ring dots, drew 3.3× the mean stops and won ~53% as an HQ: it became a
+  hub (San Babila a street), which brought the 20-street HQ scan spread from 34 to 10 pp. HQs on
+  Metro interchanges ran away under choice transfers (Repubblica 82% in Hyper), so the six HQs are
+  plain ring streets. Open: tram 10 colour (ISS-096), Italian review (ISS-097), AI ladder gaps
+  and Hyper HQs (ISS-098).
 - **Santiago** (no new locale, `es`): L1 · L4 · L4A · L2 ring stitched at Los Héroes, Tobalaba,
   Vicuña Mackenna and La Cisterna (39 ring stops: 23 cells + 16 dots) + L2 North (historic centre),
   L3, L5, L4 South connector and L6 crossing inside; 42 cells / 22 dots, 12 zones, Río Mapocho
@@ -343,7 +354,7 @@ length of the shipped maps) are in [CITY_CANDIDATES.md](CITY_CANDIDATES.md).
   earlier L2 + L4 + L10 ring has only 16 stops.
 
 **Globe pins: possible now** (since 2026-12-02 the `upcoming` pins are São Paulo, Sydney, Taipei,
-Istanbul, Santiago, Kuala Lumpur and Milan)
+Istanbul, Santiago, Kuala Lumpur and Milan; São Paulo, Sydney, Santiago, Taipei and Milan have shipped)
 - **Istanbul**: M2 · M7 · M3 · Marmaray ring on the European side (32 stops) with M1, T1, T4 and
   T5 crossing inside (≈ 97 stops). Blocked on details, not size: Haliç station stands on the Golden
   Horn bridge (waterway test), repeated station names, no official colours, and the Bosphorus lies
@@ -351,8 +362,6 @@ Istanbul, Santiago, Kuala Lumpur and Milan)
 - **Kuala Lumpur**: MRT Putrajaya + Kajang ring joined at Kwasa Damansara and TRX (~35) with Kelana
   Jaya, Ampang, the Monorail and KTM inside (~60 stops). Needs `ms`. The real MRT3 Circle Line
   (~2030) could replace it.
-- **Milan**: trams 9 + 10 around the Bastioni, joined at Centrale and Porta Genova (~51), with M1–M4
-  inside (~70 stops). Needs `it`; closely spaced tram stops make cell choice the work.
 
 **Removed from the globe (2026-12-02)**
 - **San Francisco**: Powell–Hyde cable car + F line ring (44 stops) with Powell–Mason and California

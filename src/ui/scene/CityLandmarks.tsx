@@ -52,7 +52,9 @@ export type LandmarkKind =
   | 'costanera_center'
   | 'palacio_la_moneda'
   | 'taipei_101'
-  | 'presidential_office_building';
+  | 'presidential_office_building'
+  | 'duomo_milano'
+  | 'bosco_verticale';
 
 export interface CityLandmarkSpec {
   id: LandmarkKind;
@@ -167,6 +169,12 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'taipei_101', x: 8.4, z: 0.6, rotationY: 0.12 },
     // Presidential Office Building between Ximen and Xiaonanmen, its tower facing east to Ketagalan Blvd
     { id: 'presidential_office_building', x: -8.1, z: -0.7, rotationY: 0 },
+  ],
+  milan: [
+    // Duomo di Milano just south-east of the Duomo cell, its facade turned west to the piazza
+    { id: 'duomo_milano', x: 3.9, z: 4.4, rotationY: Math.PI },
+    // Bosco Verticale in Porta Nuova, north of the M2 between Garibaldi and Gioia
+    { id: 'bosco_verticale', x: 2.7, z: -19.6, rotationY: 0.3 },
   ],
 };
 
@@ -1456,6 +1464,74 @@ const LandmarkMesh: React.FC<{
           </mesh>
         </group>
       );
+    case 'duomo_milano':
+      return (
+        <group>
+          {/* Candoglia-marble nave and aisles, the facade facing the piazza (+x) */}
+          <mesh position={[0, 0.26, 0]} castShadow>
+            <boxGeometry args={[1.5, 0.52, 0.66]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.6} emissive="#fbcfe8" emissiveIntensity={lamp * 0.3} />
+          </mesh>
+          {/* Transept */}
+          <mesh position={[-0.2, 0.24, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.48, 0.92]} />
+            <meshStandardMaterial color="#fce7f3" roughness={0.6} emissive="#fbcfe8" emissiveIntensity={lamp * 0.25} />
+          </mesh>
+          {/* Gabled facade */}
+          <mesh position={[0.74, 0.58, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
+            <coneGeometry args={[0.4, 0.26, 3]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.6} />
+          </mesh>
+          {/* Forest of pinnacles along both flanks */}
+          {[-0.6, -0.3, 0, 0.3, 0.6].flatMap((x) =>
+            [-0.3, 0.3].map((z) => (
+              <mesh key={`${x}:${z}`} position={[x, 0.66, z]}>
+                <coneGeometry args={[0.035, 0.28, 5]} />
+                <meshStandardMaterial color="#fdf2f8" roughness={0.55} />
+              </mesh>
+            ))
+          )}
+          {/* Crossing spire */}
+          <mesh position={[-0.2, 0.86, 0]} castShadow>
+            <coneGeometry args={[0.09, 0.68, 8]} />
+            <meshStandardMaterial color="#fdf2f8" roughness={0.55} />
+          </mesh>
+          {/* The gilded Madonnina on top */}
+          <mesh position={[-0.2, 1.24, 0]}>
+            <sphereGeometry args={[0.05, 10, 8]} />
+            <meshStandardMaterial color="#facc15" metalness={0.8} roughness={0.25} emissive="#fbbf24" emissiveIntensity={beacon * 0.9} />
+          </mesh>
+        </group>
+      );
+    case 'bosco_verticale':
+      return (
+        <group>
+          {/* Tower E (taller) and tower D */}
+          {([
+            [-0.28, 1.9],
+            [0.32, 1.4],
+          ] as const).map(([x, h]) => (
+            <group key={x} position={[x, 0, 0]}>
+              <mesh position={[0, h / 2, 0]} castShadow>
+                <boxGeometry args={[0.38, h, 0.38]} />
+                <meshStandardMaterial color="#cbd5e1" roughness={0.55} emissive="#fde68a" emissiveIntensity={lamp * 0.35} />
+              </mesh>
+              {/* Staggered planted balconies */}
+              {Array.from({ length: Math.round(h / 0.22) }, (_, i) => (
+                <mesh key={i} position={[i % 2 ? 0.1 : -0.1, 0.18 + i * 0.22, i % 2 ? 0.2 : -0.2]}>
+                  <boxGeometry args={[0.34, 0.1, 0.12]} />
+                  <meshStandardMaterial color={i % 3 ? '#16a34a' : '#4d7c0f'} roughness={0.9} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+          {/* Aviation beacon */}
+          <mesh position={[-0.28, 1.95, 0]}>
+            <sphereGeometry args={[0.04, 8, 6]} />
+            <meshStandardMaterial color="#fecaca" emissive="#ef4444" emissiveIntensity={beacon} />
+          </mesh>
+        </group>
+      );
   }
 };
 
@@ -1474,6 +1550,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tour N Séoul',
     ar: 'برج إن سيول',
     pt: 'Torre N Seoul',
+    it: 'N Seoul Tower',
   },
   lotte_tower: {
     ko: '롯데월드타워',
@@ -1489,6 +1566,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Lotte World Tower',
     ar: 'برج لوتي وورلد',
     pt: 'Lotte World Tower',
+    it: 'Lotte World Tower',
   },
   gwanghwamun: {
     ko: '광화문',
@@ -1504,6 +1582,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Gwanghwamun',
     ar: 'بوابة غوانغهوامون',
     pt: 'Gwanghwamun',
+    it: 'Gwanghwamun',
   },
   kokyo: {
     ko: '고쿄(황거)',
@@ -1519,6 +1598,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Palais impérial de Tokyo',
     ar: 'القصر الإمبراطوري',
     pt: 'Palácio Imperial de Tóquio',
+    it: 'Palazzo imperiale di Tokyo',
   },
   tokyo_tower: {
     ko: '도쿄타워',
@@ -1534,6 +1614,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tour de Tokyo',
     ar: 'برج طوكيو',
     pt: 'Torre de Tóquio',
+    it: 'Torre di Tokyo',
   },
   skytree: {
     ko: '도쿄 스카이트리',
@@ -1549,6 +1630,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tokyo Skytree',
     ar: 'برج طوكيو سكاي تري',
     pt: 'Tokyo Skytree',
+    it: 'Tokyo Skytree',
   },
   forbidden_city: {
     ko: '자금성',
@@ -1564,6 +1646,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Cité interdite',
     ar: 'المدينة المحرمة',
     pt: 'Cidade Proibida',
+    it: 'Città Proibita',
   },
   temple_of_heaven: {
     ko: '천단(기년전)',
@@ -1579,6 +1662,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Temple du Ciel',
     ar: 'معبد السماء',
     pt: 'Templo do Céu',
+    it: 'Tempio del Cielo',
   },
   st_basils: {
     ko: '성 바실리 대성당',
@@ -1594,6 +1678,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Cathédrale Saint-Basile',
     ar: 'كاتدرائية القديس باسيل',
     pt: 'Catedral de São Basílio',
+    it: 'Cattedrale di San Basilio',
   },
   msu_tower: {
     ko: '모스크바 국립대',
@@ -1609,6 +1694,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Université d’État de Moscou',
     ar: 'جامعة موسكو الحكومية',
     pt: 'Universidade de Moscou',
+    it: 'Università statale di Mosca',
   },
   marina_bay_sands: {
     ko: '마리나 베이 샌즈',
@@ -1624,6 +1710,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Marina Bay Sands',
     ar: 'مارينا باي ساندز',
     pt: 'Marina Bay Sands',
+    it: 'Marina Bay Sands',
   },
   supertrees: {
     ko: '슈퍼트리 그로브',
@@ -1639,6 +1726,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Supertrees de Gardens by the Bay',
     ar: 'بستان سوبرتري',
     pt: 'Supertree Grove',
+    it: 'Supertree Grove',
   },
   big_ben: {
     ko: '빅벤',
@@ -1654,6 +1742,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Big Ben',
     ar: 'بيغ بن',
     pt: 'Big Ben',
+    it: 'Big Ben',
   },
   london_eye: {
     ko: '런던아이',
@@ -1669,6 +1758,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'London Eye',
     ar: 'عين لندن',
     pt: 'London Eye',
+    it: 'London Eye',
   },
   brandenburg_gate: {
     ko: '브란덴부르크 문',
@@ -1684,6 +1774,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Porte de Brandebourg',
     ar: 'بوابة براندنبورغ',
     pt: 'Portão de Brandemburgo',
+    it: 'Porta di Brandeburgo',
   },
   fernsehturm: {
     ko: '베를린 TV탑',
@@ -1699,6 +1790,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tour de télévision de Berlin',
     ar: 'برج تلفزيون برلين',
     pt: 'Torre de TV de Berlim',
+    it: 'Torre della TV di Berlino',
   },
   india_gate: {
     ko: '인디아 게이트',
@@ -1714,6 +1806,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'India Gate',
     ar: 'بوابة الهند',
     pt: 'Portão da Índia',
+    it: 'India Gate',
   },
   red_fort: {
     ko: '붉은 요새',
@@ -1729,6 +1822,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Fort Rouge',
     ar: 'القلعة الحمراء',
     pt: 'Forte Vermelho',
+    it: 'Forte Rosso',
   },
   palacio_real: {
     ko: '마드리드 왕궁',
@@ -1744,6 +1838,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Palais royal de Madrid',
     ar: 'القصر الملكي في مدريد',
     pt: 'Palácio Real de Madri',
+    it: 'Palazzo Reale di Madrid',
   },
   puerta_de_alcala: {
     ko: '알칼라 문',
@@ -1759,6 +1854,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Puerta de Alcalá',
     ar: 'بوابة ألكالا',
     pt: 'Puerta de Alcalá',
+    it: 'Puerta de Alcalá',
   },
   empire_state: {
     ko: '엠파이어 스테이트 빌딩',
@@ -1774,6 +1870,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Empire State Building',
     ar: 'مبنى إمباير ستيت',
     pt: 'Empire State Building',
+    it: 'Empire State Building',
   },
   brooklyn_bridge: {
     ko: '브루클린 다리',
@@ -1789,6 +1886,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Pont de Brooklyn',
     ar: 'جسر بروكلين',
     pt: 'Ponte do Brooklyn',
+    it: 'Ponte di Brooklyn',
   },
   wat_arun: {
     ko: '왓아룬',
@@ -1804,6 +1902,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Wat Arun',
     ar: 'معبد وات أرون',
     pt: 'Wat Arun',
+    it: 'Wat Arun',
   },
   democracy_monument: {
     ko: '민주기념탑',
@@ -1819,6 +1918,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Monument de la Démocratie',
     ar: 'نصب الديمقراطية',
     pt: 'Monumento à Democracia',
+    it: 'Monumento alla Democrazia',
   },
   angel_independencia: {
     ko: '독립기념탑(엘 앙헬)',
@@ -1834,6 +1934,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Ange de l’Indépendance',
     ar: 'ملاك الاستقلال',
     pt: 'Anjo da Independência',
+    it: "Angelo dell'Indipendenza",
   },
   torre_latinoamericana: {
     ko: '라틴아메리카 타워',
@@ -1849,6 +1950,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Torre Latinoamericana',
     ar: 'برج أمريكا اللاتينية',
     pt: 'Torre Latino-Americana',
+    it: 'Torre Latinoamericana',
   },
   eiffel_tower: {
     ko: '에펠탑',
@@ -1864,6 +1966,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tour Eiffel',
     ar: 'برج إيفل',
     pt: 'Torre Eiffel',
+    it: 'Torre Eiffel',
   },
   sacre_coeur: {
     ko: '사크레쾨르 대성당',
@@ -1879,6 +1982,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Sacré-Cœur',
     ar: 'بازيليكا القلب الأقدس',
     pt: 'Sacré-Cœur',
+    it: 'Sacré-Cœur',
   },
   kingdom_centre: {
     ko: '킹덤 센터',
@@ -1894,6 +1998,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Kingdom Centre',
     ar: 'برج المملكة',
     pt: 'Kingdom Centre',
+    it: 'Kingdom Centre',
   },
   masmak: {
     ko: '마스막 요새',
@@ -1909,6 +2014,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Fort de Masmak',
     ar: 'قصر المصمك',
     pt: 'Forte de Masmak',
+    it: 'Forte Masmak',
   },
   cairo_tower: {
     ko: '카이로 타워',
@@ -1924,6 +2030,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Tour du Caire',
     ar: 'برج القاهرة',
     pt: 'Torre do Cairo',
+    it: 'Torre del Cairo',
   },
   felucca: {
     ko: '나일강 펠루카',
@@ -1939,6 +2046,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Felouque sur le Nil',
     ar: 'فلوكة في النيل',
     pt: 'Faluca no Nilo',
+    it: 'Feluca sul Nilo',
   },
   pyramids: {
     ko: '기자 피라미드',
@@ -1954,6 +2062,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Pyramides de Gizeh',
     ar: 'أهرامات الجيزة',
     pt: 'Pirâmides de Gizé',
+    it: 'Piramidi di Giza',
   },
   iconic_tower: {
     ko: '아이코닉 타워',
@@ -1969,6 +2078,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Iconic Tower',
     ar: 'البرج الأيقوني',
     pt: 'Iconic Tower',
+    it: 'Iconic Tower',
   },
   hassan_ii_mosque: {
     ko: '하산 2세 모스크',
@@ -1984,6 +2094,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Mosquée Hassan II',
     ar: 'مسجد الحسن الثاني',
     pt: 'Mesquita Hassan II',
+    it: 'Moschea di Hassan II',
   },
   twin_center: {
     ko: '트윈 센터',
@@ -1999,6 +2110,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Twin Center',
     ar: 'توين سنتر',
     pt: 'Twin Center',
+    it: 'Twin Center',
   },
   ponte_estaiada: {
     ko: '옥타비우 프리아스 지 올리베이라 다리',
@@ -2014,6 +2126,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Pont Octávio Frias de Oliveira',
     ar: 'جسر أوكتافيو فرياس دي أوليفيرا',
     pt: 'Ponte Estaiada',
+    it: 'Ponte Octávio Frias de Oliveira',
   },
   masp: {
     ko: '상파울루 미술관 (MASP)',
@@ -2029,6 +2142,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: "Musée d'art de São Paulo (MASP)",
     ar: 'متحف ساو باولو للفنون (MASP)',
     pt: 'MASP',
+    it: 'MASP',
   },
   harbour_bridge: {
     ko: '시드니 하버 브리지',
@@ -2044,6 +2158,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Sydney Harbour Bridge',
     ar: 'جسر ميناء سيدني',
     pt: 'Ponte da Baía de Sydney',
+    it: 'Sydney Harbour Bridge',
   },
   opera_house: {
     ko: '시드니 오페라 하우스',
@@ -2059,6 +2174,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Opéra de Sydney',
     ar: 'دار أوبرا سيدني',
     pt: 'Ópera de Sydney',
+    it: "Teatro dell'Opera di Sydney",
   },
   costanera_center: {
     ko: '코스타네라 센터',
@@ -2074,6 +2190,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Costanera Center',
     ar: 'كوستانيرا سنتر',
     pt: 'Costanera Center',
+    it: 'Costanera Center',
   },
   palacio_la_moneda: {
     ko: '라 모네다 궁전',
@@ -2089,6 +2206,39 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Palais de La Moneda',
     ar: 'قصر لا مونيدا',
     pt: 'Palácio de La Moneda',
+    it: 'Palazzo della Moneda',
+  },
+  duomo_milano: {
+    ko: '밀라노 대성당',
+    en: 'Milan Cathedral',
+    ja: 'ミラノ大聖堂',
+    'zh-CN': '米兰大教堂',
+    'zh-TW': '米蘭大教堂',
+    ru: 'Миланский собор',
+    de: 'Mailänder Dom',
+    hi: 'मिलान कैथेड्रल',
+    es: 'Catedral de Milán',
+    th: 'มหาวิหารมิลาน',
+    fr: 'Cathédrale de Milan',
+    ar: 'كاتدرائية ميلانو',
+    pt: 'Catedral de Milão',
+    it: 'Duomo di Milano',
+  },
+  bosco_verticale: {
+    ko: '보스코 베르티칼레',
+    en: 'Bosco Verticale',
+    ja: 'ボスコ・ヴェルティカーレ',
+    'zh-CN': '垂直森林',
+    'zh-TW': '垂直森林',
+    ru: 'Вертикальный лес',
+    de: 'Bosco Verticale',
+    hi: 'बोस्को वर्टिकाले',
+    es: 'Bosco Verticale',
+    th: 'บอสโก แวร์ติกาเล',
+    fr: 'Bosco Verticale',
+    ar: 'الغابة العمودية',
+    pt: 'Bosco Verticale',
+    it: 'Bosco Verticale',
   },
   taipei_101: {
     ko: '타이베이 101',
@@ -2104,6 +2254,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Taipei 101',
     ar: 'تايبيه 101',
     pt: 'Taipei 101',
+    it: 'Taipei 101',
   },
   presidential_office_building: {
     ko: '중화민국 총통부',
@@ -2119,6 +2270,7 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
     fr: 'Bâtiment du Bureau présidentiel',
     ar: 'مبنى المكتب الرئاسي',
     pt: 'Edifício do Gabinete Presidencial',
+    it: 'Palazzo presidenziale',
   },
 };
 

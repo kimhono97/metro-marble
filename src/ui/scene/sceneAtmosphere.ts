@@ -56,6 +56,7 @@ export const CITY_NIGHT_ACCENT: Readonly<Record<string, string>> = {
   sydney: '#c084fc',     // Jacaranda lilac over the harbour lights
   santiago: '#fb923c',   // Andean copper dusk against the Cordillera snowline
   taipei: '#ef4444',     // Temple-lantern red over the night markets
+  milan: '#f9a8d4',      // Candoglia-marble rose: the Duomo's pink-veined stone under floodlights
 };
 
 const DEFAULT_ACCENT = '#60a5fa';

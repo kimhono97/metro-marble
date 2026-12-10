@@ -216,6 +216,11 @@ const FALLBACK_OPERATOR_NAMES: Record<
     defaultGuest: 'Ferrovia Urbana',
     aiPool: ['Metrô Central', 'Metrô Expresso', 'Trânsito Urbano', 'Ferrovia Urbana', 'Linha Circular', 'Metrô Celeste'],
   },
+  it: {
+    defaultHuman: 'Trasporti Metropolitani',
+    defaultGuest: 'Ferrovia Urbana',
+    aiPool: ['Metro Centrale', 'Metro Rapida', 'Transito Urbano', 'Ferrovia Urbana', 'Linea Circolare', 'Metro Celeste'],
+  },
 };
 
 function getMapOperatorNames(map: CityMapSpec, locale: LocaleCode) {
@@ -614,14 +619,6 @@ export const GameSetupScreen: React.FC<GameSetupScreenProps> = ({
         subtitle: t('city.kualalumpurSub'),
         lat: 3.139,
         lng: 101.6869,
-        available: false,
-      },
-      {
-        id: 'milan',
-        name: t('city.milan'),
-        subtitle: t('city.milanSub'),
-        lat: 45.4642,
-        lng: 9.19,
         available: false,
       },
       // Tier-2 roadmap candidates (lower priority: tram, ferry, monorail & coastal rail hybrids)

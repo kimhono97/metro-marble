@@ -25,6 +25,7 @@ export const CASABLANCA_MAP_I18N: LocalizedText<{
   fr: { name: 'Casablanca', subtitle: 'Anneau du tramway T1 · T2 · T4 + T3 · 42 stations', currencyUnit: 'M' },
   ar: { name: 'الدار البيضاء', subtitle: 'حلقة الترامواي T1 · T2 · T4 + T3 · 42 محطة', currencyUnit: 'مليون' },
   pt: { name: 'Casablanca', subtitle: 'Anel do tramway T1 · T2 · T4 + T3 · 42 estações', currencyUnit: 'mi' },
+  it: { name: 'Casablanca', subtitle: 'Anello tranviario T1 · T2 · T4 + T3 · 42 stazioni', currencyUnit: 'mln' },
 };
 
 // Strictly fictional operators (never Casa Tramway / Casatramway, Casabusway, Casa Transports, RATP
@@ -147,6 +148,15 @@ export const CASABLANCA_OPERATOR_NAMES: LocalizedText<CityOperatorNames> = {
       'Linha El Hank', 'Ferrovia Chá de Hortelã', 'Riad Transportes', 'Chergui Expresso',
     ],
   },
+  it: {
+    defaultHuman: 'Ferrovia Atlas',
+    defaultGuest: 'Anfa Trasporti',
+    aiPool: [
+      'Anfa Trasporti', 'Tram Atlantico', 'Medina Express', 'Linea Zellige',
+      'Ferrovia Argan', 'Corniche Elettrica', 'Gnawa Express', 'Kasbah Mobilità',
+      'Linea El Hank', 'Ferrovia Tè alla Menta', 'Riad Trasporti', 'Chergui Express',
+    ],
+  },
 };
 
 export const CASABLANCA_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = {
@@ -163,6 +173,7 @@ export const CASABLANCA_BGM_ACT_STYLES: LocalizedText<Record<BgmAct, string>> = 
   fr: { A: 'Gnaoua · guembri et qraqeb', B: 'Chaâbi · oud et violon', C: 'Gnaoua × chaâbi' },
   ar: { A: 'كناوة · الكمبري والقراقب', B: 'الشعبي · العود والكمان', C: 'كناوة × الشعبي' },
   pt: { A: 'Gnawa · guembri e qraqeb', B: 'Chaabi · oud e violino', C: 'Gnawa × chaabi' },
+  it: { A: 'Gnawa · guembri e qraqeb', B: 'Chaabi · oud e violino', C: 'Gnawa × chaabi' },
 };
 
 /** `values` in `LOCALES` order (ko … ar) */
@@ -1337,3 +1348,139 @@ addLocaleText(CASABLANCA_ZONE_I18N, 'pt', PT_ZONES, 'casablanca');
 addLocaleText(CASABLANCA_WATER_I18N, 'pt', PT_WATER, 'casablanca');
 addLocaleStationNames(CASABLANCA_STATION_I18N, 'pt', PT_STATIONS, 'casablanca');
 addLocaleCards(CASABLANCA_CARD_I18N, 'pt', PT_CARDS, 'casablanca');
+
+// ---- Italian (it) ---------------------------------------------------------------------------
+const IT_LINES: Record<string, string> = {
+  RING: 'Anello tranviario (T1 · T2 · T4)',
+  T2: 'Tram T2',
+  T3: 'Tram T3',
+  T4: 'Tram T4',
+};
+
+const IT_SEGMENTS: Record<string, string> = {
+  t1: 'Tram T1',
+  t2: 'Tram T2',
+  t4: 'Tram T4',
+};
+
+const IT_ZONES: Record<string, string> = {
+  A: 'Moulay Rachid',
+  B: "Ben M'Sick",
+  C: 'Hay Mohammadi',
+  D: 'Belvédère',
+  E: 'Sidi Othmane',
+  F: 'Sbata',
+  G: 'Centro',
+  H: 'Hermitage',
+  I: 'El Fida',
+  J: 'Hay El Farah',
+  K: 'Hay Adil',
+  L: 'Mers Sultan',
+};
+
+const IT_WATER: Record<string, string> = {
+  atlantic: 'Oceano Atlantico',
+};
+
+/** The French names as signed, with Italian for the descriptive parts */
+const IT_STATIONS: Record<string, string | readonly [string, string]> = {
+  okba: ['Okba Ibn Nafii', 'Okba Ibn Nafii · Moulay Rachid'],
+  forces_aux: 'Forces Auxiliaires',
+  hay_raja: 'Hay Raja',
+  ibn_tachfine: ['Ibn Tachfine', 'Ibn Tachfine · Mdakra'],
+  hay_mohammadi: 'Hay Mohammadi',
+  ali_yaata: ['Ali Yaata', 'Ali Yaata · Carrières Centrales'],
+  abattoirs: 'Anciens Abattoirs',
+  bahmad: 'Bahmad',
+  casa_voyageurs: ['Casa-Voyageurs', 'Stazione di Casa-Voyageurs'],
+  al_yassir: 'Place Al Yassir',
+  diouri: ['Mohamed Diouri', 'Mohamed Diouri · Mohammed Smiha'],
+  marche_central: 'Marché Central',
+  nations_unies: ['Place des Nations Unies', 'Place des Nations Unies · Antica Medina'],
+  mohammed_v: ['Place Mohammed V', 'Place Mohammed V · Parc de la Ligue Arabe'],
+  hassan_ii: 'Avenue Hassan II',
+  hopitaux: 'Les Hôpitaux',
+  abdelmoumen: ['Abdelmoumen', 'Abdelmoumen · Anoual'],
+  hermitage: 'Hermitage',
+  el_fida: 'El Fida',
+  sraghna: 'Place Sraghna',
+  derb_sultan: ['Derb Sultan', 'Derb Sultan · Derb Tolba'],
+  hay_el_farah: 'Hay El Farah',
+  derb_milan: ['Derb Milan', 'Derb Milan · Hay Tissir'],
+  chtaiba: 'Jardin Chtaiba',
+  assalama: 'Hay Assalama',
+  bouziane: 'Mohammed Bouziane',
+  driss_el_harti: ['Driss El Harti', 'Driss El Harti · Idriss El Allam'],
+  hay_el_falah: 'Hay El Falah',
+  joudar: 'Mohammed Joudar',
+  victoire: ['Place de la Victoire', 'Place de la Victoire · Jaber Ibn Hayane'],
+  habous: ['Habous', 'Habous (Nuova Medina)'],
+  garage_allal: 'Garage Allal',
+  ifni: 'Ifni',
+  ain_borja: 'Aïn Borja',
+  oulad_ziane: ['Gare Oulad Ziane', 'Autostazione Oulad Ziane'],
+  cim_achouhada: 'Cimetière Achouhada',
+  hay_adil: 'Hay Adil',
+  derb_chorfa: 'Derb Chorfa',
+  dar_touzani: 'Dar Attouzani',
+  bd_mohammed_vi: ['Bd Mohammed VI', 'Boulevard Mohammed VI'],
+  ennaciri: 'Abdessalam Ennaciri',
+  lalla_meriem: 'Hay Lalla Meriem',
+  achouhada: 'Achouhada',
+  grande_ceinture: 'Grande Ceinture',
+  resistance: 'La Résistance',
+  fac_medecine: 'Faculté de Médecine',
+  deux_mars: '2 Mars',
+  bd_nil: 'Boulevard Nil',
+  ben_msick: "Faculté Ben M'Sick",
+  zerktouni: 'Mohammed Zerktouni',
+  doukkali: 'Abou Chouaib Doukali',
+  afriquia: 'Afriquia',
+  six_novembre: '6 Novembre',
+  jardin_alesco: 'Jardin Alesco',
+  mers_sultan: 'Mers Sultan',
+  gironde: 'La Gironde',
+  kissariat: 'Kissariat Hay Mohammadi',
+};
+
+const IT_CARDS: Record<string, readonly [string, string]> = {
+  'cas-news-1': ['Servizio notturno prolungato per il festival jazz', 'Ricevi subito un incasso tariffario extra.'],
+  'cas-news-2': ["Fiera dell'artigianato degli Habous", "Vai a Habous. Se ha un operatore, paga il canone d'uso."],
+  'cas-news-3': ["Restaurate le mura dell'Antica Medina", "Vai a Place des Nations Unies. Se ha un operatore, paga il canone d'uso."],
+  'cas-news-4': ["L'allerta tempesta sull'Atlantico ferma gli autobus", "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'cas-news-5': ['Un acquazzone invernale allaga le strade', "Vai al nodo di interscambio più vicino. Se ha un operatore, paga il doppio del canone d'uso."],
+  'cas-news-6': ['La moschea Hassan II illuminata di notte', "Vai all'attrazione più vicina. Se ha un operatore, paga la somma dei dadi × 10."],
+  'cas-news-7': ['Contratto pubblicitario del festival estivo della Corniche', 'Ricevi 25 mln MAD.'],
+  'cas-news-8': ['Premio per la campagna di sicurezza sulle banchine', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'cas-news-9': ['Strade chiuse per la maratona di Casablanca', 'Torna indietro di 3 stazioni lungo il percorso fatto.'],
+  'cas-news-10': ['Un blackout in una sottostazione blocca il servizio', 'Servizio sospeso.'],
+  'cas-news-11': ['Riparazione dei binari corrosi dalla salsedine', 'Paga 12,5 mln MAD per livello di impianto e 50 mln MAD per complesso.'],
+  'cas-news-12': ['Più treni ad alta velocità per Tangeri', "Vai a Casa-Voyageurs. Se ha un operatore, paga il canone d'uso."],
+  'cas-news-13': ['Il parco della Lega Araba apre di notte', "Vai a Place Mohammed V. Se ha un operatore, paga il canone d'uso."],
+  'cas-news-14': ['Fondo trasporti per i Mondiali 2030', 'Ricevi 75 mln MAD.'],
+  'cas-news-15': ['Eletto presidente del Consiglio africano dei trasporti urbani', 'Paga 25 mln MAD a ciascun altro operatore.'],
+  'cas-news-16': ['Multa per evasione tariffaria', 'Paga 7,5 mln MAD.'],
+  'cas-notice-1': ['Incasso della carta trasporti integrata', 'Ricevi subito un incasso tariffario extra.'],
+  'cas-notice-2': ['Rimborso tariffe della carta trasporti', 'Ricevi 100 mln MAD.'],
+  'cas-notice-3': ['Ispezione di sicurezza su tutta la rete', 'Paga 25 mln MAD.'],
+  'cas-notice-4': ['Vendita delle concessioni commerciali alle fermate', 'Ricevi 25 mln MAD.'],
+  'cas-notice-5': ['Premio sicurezza zero incidenti', 'Pass di ripresa. Conservalo per uscire da una sospensione del servizio.'],
+  'cas-notice-6': ['Ispezione straordinaria di sicurezza', 'Servizio sospeso.'],
+  'cas-notice-7': ['Quota dei ricavi del turismo crocieristico', 'Ricevi 50 mln MAD.'],
+  'cas-notice-8': ['Risparmio con il fotovoltaico al deposito', 'Ricevi 10 mln MAD.'],
+  'cas-notice-9': ["Anniversario dell'inaugurazione, 12 dicembre 2012", 'Ricevi 5 mln MAD da ciascun altro operatore.'],
+  'cas-notice-10': ['Scadenza della polizza assicurativa ferroviaria', 'Ricevi 50 mln MAD.'],
+  'cas-notice-11': ["Contributo per il restauro delle facciate dell'Antica Medina", 'Paga 50 mln MAD.'],
+  'cas-notice-12': ['Formazione dei conducenti del tram', 'Paga 25 mln MAD.'],
+  'cas-notice-13': ['Compenso di consulenza per il servizio notturno', 'Ricevi 12,5 mln MAD.'],
+  'cas-notice-14': ['Manutenzione dei segnali contro la nebbia atlantica', 'Paga 20 mln MAD per livello di impianto e 57,5 mln MAD per complesso.'],
+  'cas-notice-15': ['Secondo posto al premio di design delle fermate', 'Ricevi 5 mln MAD.'],
+  'cas-notice-16': ['Rimborso dal fondo trasporti', 'Ricevi 50 mln MAD.'],
+};
+
+addLocaleText(CASABLANCA_LINE_I18N, 'it', IT_LINES, 'casablanca');
+addLocaleText(CASABLANCA_SEGMENT_I18N, 'it', IT_SEGMENTS, 'casablanca');
+addLocaleText(CASABLANCA_ZONE_I18N, 'it', IT_ZONES, 'casablanca');
+addLocaleText(CASABLANCA_WATER_I18N, 'it', IT_WATER, 'casablanca');
+addLocaleStationNames(CASABLANCA_STATION_I18N, 'it', IT_STATIONS, 'casablanca');
+addLocaleCards(CASABLANCA_CARD_I18N, 'it', IT_CARDS, 'casablanca');

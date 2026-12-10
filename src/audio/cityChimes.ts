@@ -193,6 +193,15 @@ export const CITY_ARRIVE_CHIMES: Readonly<Record<string, readonly CityChimeNote[
     { wave: 'sine', freq: 987.77, offset: 0.36, duration: 0.34, gain: 0.16 },
     { wave: 'triangle', freq: 246.94, offset: 0.05, duration: 0.6, gain: 0.05 },
   ],
+  // Milan: the double ding of a tram bell (E6 twice) answered by a short A-minor arpeggio (A5-C6-E6 over A4)
+  milan: [
+    { wave: 'triangle', freq: 1318.51, offset: 0.0, duration: 0.09, gain: 0.12 },
+    { wave: 'triangle', freq: 1318.51, offset: 0.12, duration: 0.09, gain: 0.12 },
+    { wave: 'sine', freq: 880.0, offset: 0.3, duration: 0.12, gain: 0.14 },
+    { wave: 'sine', freq: 1046.5, offset: 0.4, duration: 0.12, gain: 0.15 },
+    { wave: 'sine', freq: 1318.51, offset: 0.5, duration: 0.3, gain: 0.16 },
+    { wave: 'triangle', freq: 440.0, offset: 0.5, duration: 0.3, gain: 0.05 },
+  ],
 };
 
 export function getCityArriveChime(cityId?: string): readonly CityChimeNote[] {
