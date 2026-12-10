@@ -249,9 +249,8 @@ const ZONES: ZoneSpec[] = [
   { id: 'L', name: '콰드릴라테로', color: '#3F51B5', stations: ['turati', 'montenapoleone', 'cordusio'] },
 ];
 
-// All-3-station zones start developed rents at 80% per NEW_CITY_GUIDE §7; levels 4–5 (reached
-// under Classic's monopoly build) at HIGH_LEVEL_RENT, which moves Classic without touching Speed/Hyper
-const HIGH_LEVEL_RENT = 0.65;
+// All-3-station zones start developed rents at 80% per NEW_CITY_GUIDE §7 (levels 4–5 at 65% were
+// tried: Classic bankruptcy 16.6 → 14.0% and no change to the AI ladder, so the standard stays)
 const street = (groupId: string, price: number, baseRent: number, houseCost: number): DeedSpec => ({
   kind: 'street',
   groupId,
@@ -262,8 +261,8 @@ const street = (groupId: string, price: number, baseRent: number, houseCost: num
     Math.round(baseRent * 5 * 0.8),
     Math.round(baseRent * 15 * 0.8),
     Math.round(baseRent * 40 * 0.8),
-    Math.round(baseRent * 60 * HIGH_LEVEL_RENT),
-    Math.round(baseRent * 85 * HIGH_LEVEL_RENT),
+    Math.round(baseRent * 60 * 0.8),
+    Math.round(baseRent * 85 * 0.8),
   ],
 });
 
