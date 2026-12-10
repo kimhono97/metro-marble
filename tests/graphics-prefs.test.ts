@@ -3,6 +3,7 @@ import {
   classifyDeviceProfile,
   estimateDemandTier,
   GRAPHICS_PRESETS,
+  LABEL_SIZE_SCALE,
   parseGraphicsPrefs,
   resolveGraphicsSettings,
 } from '../src/ui/scene/graphicsPrefs';
@@ -83,5 +84,19 @@ describe('Graphics presets, device classification, and demand estimator (P-015)'
         true
       ).extraLabels
     ).toBe(true);
+  });
+
+  it('keeps the station label size across presets, defaulting to normal (ISS-101)', () => {
+    expect(resolveGraphicsSettings(parseGraphicsPrefs(null), 'high').labelSize).toBe('normal');
+    expect(parseGraphicsPrefs(JSON.stringify({ custom: { labelSize: 'huge' } })).custom.labelSize).toBe('normal');
+
+    const prefs = parseGraphicsPrefs(JSON.stringify({ preset: 'low', custom: { labelSize: 'large' } }));
+    expect(resolveGraphicsSettings(prefs, 'high').labelSize).toBe('large');
+    expect(resolveGraphicsSettings({ ...prefs, preset: 'auto' }, 'medium').labelSize).toBe('large');
+
+    // `large` is the original size; the default is smaller and `small` smaller still
+    expect(LABEL_SIZE_SCALE.large).toBe(1);
+    expect(LABEL_SIZE_SCALE.normal).toBeLessThan(1);
+    expect(LABEL_SIZE_SCALE.small).toBeLessThan(LABEL_SIZE_SCALE.normal);
   });
 });

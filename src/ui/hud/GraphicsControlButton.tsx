@@ -7,6 +7,7 @@ import {
   GRAPHICS_TIER_RANK,
   GraphicsPrefs,
   graphicsStore,
+  LABEL_SIZE_LIST,
   LightingMode,
   resolveGraphicsSettings,
   ShadowQuality,
@@ -100,6 +101,25 @@ export const GraphicsSettingsContent: React.FC<{
               onClick={() => graphicsStore.setPreset(p)}
             >
               {t(`graphics.preset.${p}` as MessageKey)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Station name plate size: a reading preference, kept across presets (ISS-101) */}
+      <div className="gfx-adv-row gfx-label-size-row" role="radiogroup" aria-label={t('graphics.labelSize')}>
+        <span className="audio-row-label">{t('graphics.labelSize')}</span>
+        <div className="gfx-seg-group">
+          {LABEL_SIZE_LIST.map((size) => (
+            <button
+              key={size}
+              type="button"
+              role="radio"
+              aria-checked={resolved.labelSize === size}
+              className={`btn gfx-seg-btn ${resolved.labelSize === size ? 'btn-primary' : ''}`}
+              onClick={() => graphicsStore.updateCustom({ labelSize: size })}
+            >
+              {t(`graphics.labelSize.${size}` as MessageKey)}
             </button>
           ))}
         </div>

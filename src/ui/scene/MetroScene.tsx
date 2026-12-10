@@ -16,6 +16,7 @@ import {
   graphicsStore,
   resolveGraphicsSettings,
   ShadowQuality,
+  LABEL_SIZE_SCALE,
 } from './graphicsPrefs';
 
 export type CameraMode = 'focus' | 'overview';
@@ -699,6 +700,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
   const showExtraLabels = gfx.extraLabels;
+  // Station name plates and dot labels scale with the player's label-size preference (ISS-101)
+  const labelScale = LABEL_SIZE_SCALE[gfx.labelSize];
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100%' }}>
@@ -774,7 +777,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               <Html
                 position={[0, 0.16, 0.36]}
                 center
-                distanceFactor={24}
+                distanceFactor={24 * labelScale}
                 zIndexRange={[3, 0]}
                 style={{ pointerEvents: 'none' }}
               >
@@ -885,7 +888,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
             <Html
               position={[0, 0.32, 0.74]}
               center
-              distanceFactor={26}
+              distanceFactor={26 * labelScale}
               zIndexRange={[4, 0]}
               style={{ pointerEvents: 'none' }}
             >

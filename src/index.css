@@ -2332,6 +2332,10 @@ body,
   gap: 5px;
 }
 
+.gfx-label-size-row {
+  margin-top: 8px;
+}
+
 .gfx-adv-toggle {
   width: 100%;
   justify-content: space-between;
@@ -3966,6 +3970,7 @@ html:lang(ko) .keep-words {
   .sound-room .btn,
   .hub-daily-today,
   .audio-style-btn,
+  .gfx-seg-btn,
   .report-issue-link,
   .roster-input,
   .setup-step-tab,

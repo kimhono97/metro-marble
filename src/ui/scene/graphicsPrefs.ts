@@ -9,6 +9,17 @@ export type GraphicsTier = 'low' | 'medium' | 'high';
 export type GraphicsPreset = 'auto' | GraphicsTier | 'custom';
 export type ShadowQuality = 'off' | '1024' | '2048';
 export type LightingMode = 'flow' | 'A' | 'B' | 'C';
+/** On-screen size of the 3D station name plates (ISS-101); `large` is the original size */
+export type LabelSize = 'small' | 'normal' | 'large';
+
+export const LABEL_SIZE_LIST: readonly LabelSize[] = ['small', 'normal', 'large'];
+
+/** Scale applied to the 3D station labels' `distanceFactor`, relative to the original (`large`) size */
+export const LABEL_SIZE_SCALE: Record<LabelSize, number> = {
+  small: 0.6,
+  normal: 0.75,
+  large: 1,
+};
 
 export interface GraphicsSettings {
   dprCap: 1 | 1.5 | 2;
@@ -19,6 +30,8 @@ export interface GraphicsSettings {
   /** `flow` follows P-012 3-act progression; A/B/C locks Day/Dusk/Night */
   lightingMode: LightingMode;
   showFps: boolean;
+  /** Station name plate size; a reading preference, so it is kept across presets like showFps */
+  labelSize: LabelSize;
 }
 
 export interface GraphicsPrefs {
@@ -48,6 +61,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     extraLabels: false,
     lightingMode: 'A',
     showFps: false,
+    labelSize: 'normal',
   },
   medium: {
     dprCap: 1.5,
@@ -56,6 +70,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     extraLabels: true,
     lightingMode: 'flow',
     showFps: false,
+    labelSize: 'normal',
   },
   high: {
     dprCap: 2,
@@ -64,6 +79,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     extraLabels: true,
     lightingMode: 'flow',
     showFps: false,
+    labelSize: 'normal',
   },
 };
 
@@ -151,6 +167,7 @@ export function resolveGraphicsSettings(
     extraLabels: isMobile ? tier === 'high' : base.extraLabels,
     // Preserve FPS counter toggle across presets for dev/QA convenience
     showFps: prefs.custom.showFps,
+    labelSize: prefs.custom.labelSize,
   };
 }
 
@@ -164,6 +181,7 @@ const DEFAULT_PREFS: GraphicsPrefs = {
 const VALID_PRESETS: ReadonlySet<string> = new Set(['auto', 'low', 'medium', 'high', 'custom']);
 const VALID_SHADOWS: ReadonlySet<string> = new Set(['off', '1024', '2048']);
 const VALID_LIGHTING: ReadonlySet<string> = new Set(['flow', 'A', 'B', 'C']);
+const VALID_LABEL_SIZES: ReadonlySet<string> = new Set(LABEL_SIZE_LIST);
 
 export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
   try {
@@ -189,6 +207,7 @@ export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
         extraLabels: typeof c.extraLabels === 'boolean' ? c.extraLabels : true,
         lightingMode,
         showFps: typeof c.showFps === 'boolean' ? c.showFps : false,
+        labelSize: VALID_LABEL_SIZES.has(c.labelSize as string) ? (c.labelSize as LabelSize) : 'normal',
       },
     };
   } catch {
@@ -249,6 +268,8 @@ export function detectDeviceGraphicsProfile(): DeviceGraphicsProfile {
   return cachedProfile;
 }
 
+const PRESET_NEUTRAL_KEYS: ReadonlySet<string> = new Set(['showFps', 'labelSize']);
+
 class GraphicsStore {
   private prefs: GraphicsPrefs;
   private listeners = new Set<(prefs: GraphicsPrefs) => void>();
@@ -289,11 +310,10 @@ class GraphicsStore {
   updateCustom(patch: Partial<GraphicsSettings>): void {
     const base = this.getResolvedSettings();
     const nextCustom: GraphicsSettings = { ...base, ...patch };
-    // Toggling FPS counter alone doesn't force preset into 'custom'
-    const onlyFps =
-      Object.keys(patch).length === 1 && Object.prototype.hasOwnProperty.call(patch, 'showFps');
+    // FPS counter and label size are preferences, not quality: changing only those keeps the preset
+    const onlyPreferences = Object.keys(patch).every((k) => PRESET_NEUTRAL_KEYS.has(k));
     this.prefs = {
-      preset: onlyFps ? this.prefs.preset : 'custom',
+      preset: onlyPreferences ? this.prefs.preset : 'custom',
       custom: nextCustom,
     };
     this.persistAndEmit();
