@@ -683,5 +683,6 @@ export const TAIPEI_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
+  dailySince: '2026-12-11',
   cards: CARDS.map((c) => ({ ...c, i18n: TAIPEI_CARD_I18N[c.id] })),
 };

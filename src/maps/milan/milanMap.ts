@@ -609,5 +609,6 @@ export const MILAN_MAP: CityMapSpec = {
       license: 'ODbL',
     },
   ],
+  dailySince: '2026-12-11',
   cards: CARDS_RAW.map((c) => ({ ...c, i18n: buildMilanCardI18n(c) })),
 };
