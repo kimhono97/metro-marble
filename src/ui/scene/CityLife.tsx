@@ -105,20 +105,41 @@ export const ServiceTrains: React.FC<{
   );
 };
 
-/** Soft round spot, white in the middle and clear at the rim, for additive glows */
+/** Glow alpha at a distance from the centre (0 = centre, 1 = rim): 1 → 0.55 at 35% → 0 */
+export function glowAlpha(r: number): number {
+  if (r <= 0.35) return 1 - 0.45 * (r / 0.35);
+  if (r < 1) return 0.55 * (1 - (r - 0.35) / 0.65);
+  return 0;
+}
+
+/**
+ * Soft round spot, white in the middle and clear at the rim, for additive glows.
+ * Built as raw pixels rather than a canvas gradient: Safari dithers canvas gradients and
+ * the canvas keeps colours premultiplied, so un-premultiplying its near-transparent rim
+ * for WebGL turned the dither into pure red/green/blue/yellow/magenta specks on iPad.
+ * Every texel here is exactly white, so only the alpha varies.
+ */
+export function buildGlowPixels(size = 64): Uint8Array<ArrayBuffer> {
+  const data = new Uint8Array(size * size * 4);
+  const half = size / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const r = Math.hypot(x + 0.5 - half, y + 0.5 - half) / half;
+      const i = (y * size + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = 255;
+      data[i + 3] = Math.round(glowAlpha(r) * 255);
+    }
+  }
+  return data;
+}
+
 function makeGlowTexture(): THREE.Texture {
   const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.55)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
+  const tex = new THREE.DataTexture(buildGlowPixels(size), size, size, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.needsUpdate = true;
   return tex;
 }
 
