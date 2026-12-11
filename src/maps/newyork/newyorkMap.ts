@@ -178,7 +178,9 @@ const LINES_RAW: SubwayLineSpec[] = [
   {
     id: 'FERRY',
     name: '이스트강 페리',
-    // NYC Ferry publishes no line colour for the East River route; a harbour cyan stands in
+    // Landings in the order of the all-stop East River Local (NYC Ferry, winter 2026), Manhattan
+    // landings left off. NYC Ferry publishes no line colour for the route; a harbour cyan stands in
+    // (ISS-062).
     color: '#38BDF8',
     isLoop: false,
     mode: 'ferry',
