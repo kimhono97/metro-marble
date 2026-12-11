@@ -61,6 +61,9 @@ function vendorChunk(id: string): string | undefined {
   const normalized = id.replace(/\\/g, '/');
   const idx = normalized.lastIndexOf('/node_modules/');
   if (idx < 0) {
+    // P-020 service & ridership data loads on demand, apart from the city's board data
+    const service = /\/src\/maps\/([^/]+)\/[^/]*Service[^/]*\.ts$/.exec(normalized);
+    if (service) return `service-${service[1]}`;
     const city = /\/src\/maps\/([^/]+)\//.exec(normalized);
     if (city) return `maps-${city[1]}`;
     if (normalized.endsWith('/src/maps/localeOverlay.ts')) return 'maps-locale';

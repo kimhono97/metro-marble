@@ -773,6 +773,17 @@ export const TOKYO_MAP: CityMapSpec = {
       url: 'https://www.openstreetmap.org/copyright',
       license: 'ODbL',
     },
+    // P-020 city life: Toei timetable (ghost trains) and station ridership (station glow)
+    {
+      text: '東京都交通局・公共交通オープンデータ協議会',
+      url: 'https://ckan.odpt.org/dataset/train-toei',
+      license: 'CC BY 4.0',
+    },
+    {
+      text: '国土数値情報（駅別乗降客数データ）（国土交通省）を加工して作成',
+      url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html',
+      license: 'CC BY 4.0',
+    },
   ],
   cards: CARDS.map((c) => ({ ...c, i18n: TOKYO_CARD_I18N[c.id] })),
 };

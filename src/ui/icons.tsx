@@ -25,6 +25,7 @@ import {
   Circle,
   CircleHelp,
   Clapperboard,
+  Clock,
   ClipboardList,
   Coins,
   Copy,
@@ -175,6 +176,8 @@ export const UI_ICONS = {
   modeFerry: Ship,
   zoomIn: ZoomIn,
   zoomOut: ZoomOut,
+  /** P-020 city clock of the ghost trains */
+  clock: Clock,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

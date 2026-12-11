@@ -10,6 +10,9 @@ import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosp
 import { CityLandmarks } from './CityLandmarks';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
+import { ServiceTrains, StationGlow, type CityClock } from './CityLife';
+import { useCityService } from '../useCityService';
+import { ACT_CLOCK, formatClock, gameClockHour, localServiceClock } from './serviceSim';
 import {
   detectDeviceGraphicsProfile,
   estimateDemandTier,
@@ -699,6 +702,25 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
+
+  // P-020 city life: ghost trains and ridership glow on maps with service data
+  const service = useCityService(map.id);
+  const cityLifeOn = gfx.cityLife && service !== null;
+  const [nowTick, setNowTick] = useState(0);
+  useEffect(() => {
+    if (!cityLifeOn || gfx.cityClock !== 'now') return;
+    const id = window.setInterval(() => setNowTick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, [cityLifeOn, gfx.cityClock]);
+  const gameHour = gfx.lightingMode === 'flow' ? gameClockHour(state) : ACT_CLOCK[gfx.lightingMode];
+  const cityClock: CityClock = useMemo(() => {
+    if (service && gfx.cityClock === 'now') return localServiceClock(service.timeZone);
+    return { hour: gameHour, day: 'weekday' };
+    // nowTick re-reads the local clock every 30 s
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service, gfx.cityClock, gameHour, nowTick]);
+  const trainGlow = sceneAct === 'C' ? 1.35 : sceneAct === 'B' ? 1.05 : 0.9;
+  const stationGlow = sceneAct === 'C' ? 0.95 : sceneAct === 'B' ? 0.55 : 0.3;
   const showExtraLabels = gfx.extraLabels;
   // Station name plates and dot labels scale with the player's label-size preference (ISS-101)
   const labelScale = LABEL_SIZE_SCALE[gfx.labelSize];
@@ -759,6 +781,19 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           structures={gfx.landmarks}
         />
       ))}
+
+      {cityLifeOn && service && (
+        <>
+          <StationGlow map={map} data={service} clock={cityClock} strength={stationGlow} />
+          <ServiceTrains
+            map={map}
+            data={service}
+            clock={cityClock}
+            dimmed={activeMove !== null}
+            glow={trainGlow}
+          />
+        </>
+      )}
 
       {/* Omitted Intermediate Station Dots + Subtle Labels */}
       {dotStations.map((st) => {
@@ -961,6 +996,15 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         );
       })}
       </Canvas>
+      {cityLifeOn && (
+        <div
+          className={`city-clock-pill ${gfx.showFps && liveFps !== null ? 'city-clock-pill-raised' : ''}`.trim()}
+          title={t(gfx.cityClock === 'now' ? 'cityLife.clockNowHint' : 'cityLife.clockGameHint')}
+        >
+          <UiIcon name="clock" />
+          <span>{formatClock(cityClock.hour)}</span>
+        </div>
+      )}
       {gfx.showFps && liveFps !== null && (
         <div className="gfx-fps-pill" aria-live="off">
           {liveFps} FPS · {gfx.shadowQuality === 'off' ? 'NoSh' : gfx.shadowQuality} · {gfx.dprCap}×

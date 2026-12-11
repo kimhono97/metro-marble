@@ -45,7 +45,7 @@ Read the relevant document before making architectural or UI changes:
 
 7. **Initial Bundle Budget**:
    - The Ably SDK is loaded only when a player hosts or joins an online room: `src/multiplayer/ablyRoom.ts` may be reached **only via dynamic `import()`** (`loadAblyRoomModule()` in `App.tsx`; `import type` is fine). A static import silently puts ~60 kB gzip back into every first load. To cut online-room latency, prefetch with the same dynamic import (e.g. when the online tab opens) instead.
-   - Keep `vite.config.ts` `manualChunks` (`vendor-three`, `vendor`, one `maps-<city>` chunk per `src/maps/<city>/`, `maps-locale` for the shared `localeOverlay.ts` and `maps` for the registry) so redeploys only invalidate the chunk that changed for returning PWA users. Content that is only shown on demand (e.g. `GameManualModal`, `SoundRoom`) is a `React.lazy` chunk. `chunkSizeWarningLimit` stays at 800 kB only because `vendor-three` (~700 kB) is needed on the first globe screen; a new warning is a signal to split, not to raise the limit.
+   - Keep `vite.config.ts` `manualChunks` (`vendor-three`, `vendor`, one `maps-<city>` chunk per `src/maps/<city>/`, one `service-<city>` chunk per city's P-020 service & ridership data (`src/maps/<city>/*Service*.ts`, loaded on demand by `loadCityService`), `maps-locale` for the shared `localeOverlay.ts` and `maps` for the registry) so redeploys only invalidate the chunk that changed for returning PWA users. Content that is only shown on demand (e.g. `GameManualModal`, `SoundRoom`) is a `React.lazy` chunk. `chunkSizeWarningLimit` stays at 800 kB only because `vendor-three` (~700 kB) is needed on the first globe screen; a new warning is a signal to split, not to raise the limit.
 
 ---
 
