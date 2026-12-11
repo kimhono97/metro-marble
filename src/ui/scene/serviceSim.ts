@@ -325,7 +325,11 @@ export function gameClockHour(state: Pick<GameState, 'phase' | 'round' | 'rules'
 export const ACT_CLOCK: Record<'A' | 'B' | 'C', number> = { A: 8.5, B: 18, C: 22 };
 
 /** Service-day hour and day type of the current moment in a time zone */
-export function localServiceClock(timeZone: string, now: Date = new Date()): { hour: number; day: ServiceDayType } {
+export function localServiceClock(
+  timeZone: string,
+  now: Date = new Date(),
+  weekendDays: readonly string[] = ['Sat', 'Sun'],
+): { hour: number; day: ServiceDayType } {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hour: 'numeric',
@@ -342,7 +346,7 @@ export function localServiceClock(timeZone: string, now: Date = new Date()): { h
     const order = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     weekday = order[(order.indexOf(weekday) + 6) % 7];
   }
-  return { hour, day: weekday === 'Sat' || weekday === 'Sun' ? 'holiday' : 'weekday' };
+  return { hour, day: weekendDays.includes(weekday) ? 'holiday' : 'weekday' };
 }
 
 /** `HH:MM` of a service-day hour (24.5 → 00:30) */

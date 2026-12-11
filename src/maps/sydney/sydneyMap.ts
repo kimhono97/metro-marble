@@ -864,6 +864,12 @@ export const SYDNEY_MAP: CityMapSpec = {
       url: 'https://www.openstreetmap.org/copyright',
       license: 'ODbL',
     },
+    // P-020 city life: station glow from Opal station and wharf entries and exits
+    {
+      text: 'Transport for NSW · Station and Wharves Entries and Exits',
+      url: 'https://opendata.transport.nsw.gov.au/',
+      license: 'CC BY 4.0',
+    },
   ],
   // Placeholder: the first UTC day after the release, set when the push date is known
   dailySince: '2026-12-03',

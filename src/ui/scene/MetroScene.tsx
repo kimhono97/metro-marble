@@ -714,7 +714,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   }, [cityLifeOn, gfx.cityClock]);
   const gameHour = gfx.lightingMode === 'flow' ? gameClockHour(state) : ACT_CLOCK[gfx.lightingMode];
   const cityClock: CityClock = useMemo(() => {
-    if (service && gfx.cityClock === 'now') return localServiceClock(service.timeZone);
+    if (service && gfx.cityClock === 'now') return localServiceClock(service.timeZone, new Date(), service.weekendDays);
     return { hour: gameHour, day: 'weekday' };
     // nowTick re-reads the local clock every 30 s
     // eslint-disable-next-line react-hooks/exhaustive-deps

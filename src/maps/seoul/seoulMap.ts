@@ -617,5 +617,13 @@ export const SEOUL_MAP: CityMapSpec = {
       polygon: SEOKCHON_LAKE_GEO.map(([lat, lng]) => projectGeo(lat, lng)),
     },
   ],
+  attributions: [
+    // P-020 city life: station glow from daily boardings and alightings
+    {
+      text: '서울 열린데이터광장 · 서울시 지하철호선별 역별 승하차 인원 정보',
+      url: 'https://data.seoul.go.kr/dataList/OA-12914/S/1/datasetView.do',
+      license: '공공누리 · 이용 제한 없음',
+    },
+  ],
   cards: CARDS.map((c) => ({ ...c, i18n: SEOUL_CARD_I18N[c.id] })),
 };

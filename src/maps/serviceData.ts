@@ -41,6 +41,8 @@ export interface CityServiceData {
   mapId: string;
   /** IANA time zone of the city, for the "local time now" clock */
   timeZone: string;
+  /** Weekend days for the "local time now" clock (`Intl` short English names); defaults to Sat and Sun */
+  weekendDays?: string[];
   /** Per line id; lines without an entry run no ghost trains */
   lines: Record<string, LineServiceProfile>;
   ridership?: CityRidership;
@@ -48,6 +50,26 @@ export interface CityServiceData {
 
 const LOADERS: Record<string, () => Promise<CityServiceData>> = {
   tokyo: () => import('./tokyo/tokyoService').then((m) => m.TOKYO_SERVICE),
+  moscow: () => import('./moscow/moscowService').then((m) => m.MOSCOW_SERVICE),
+  delhi: () => import('./delhi/delhiService').then((m) => m.DELHI_SERVICE),
+  riyadh: () => import('./riyadh/riyadhService').then((m) => m.RIYADH_SERVICE),
+  cairo: () => import('./cairo/cairoService').then((m) => m.CAIRO_SERVICE),
+  casablanca: () => import('./casablanca/casablancaService').then((m) => m.CASABLANCA_SERVICE),
+  london: () => import('./london/londonService').then((m) => m.LONDON_SERVICE),
+  berlin: () => import('./berlin/berlinService').then((m) => m.BERLIN_SERVICE),
+  madrid: () => import('./madrid/madridService').then((m) => m.MADRID_SERVICE),
+  paris: () => import('./paris/parisService').then((m) => m.PARIS_SERVICE),
+  milan: () => import('./milan/milanService').then((m) => m.MILAN_SERVICE),
+  seoul: () => import('./seoul/seoulService').then((m) => m.SEOUL_SERVICE),
+  beijing: () => import('./beijing/beijingService').then((m) => m.BEIJING_SERVICE),
+  singapore: () => import('./singapore/singaporeService').then((m) => m.SINGAPORE_SERVICE),
+  bangkok: () => import('./bangkok/bangkokService').then((m) => m.BANGKOK_SERVICE),
+  taipei: () => import('./taipei/taipeiService').then((m) => m.TAIPEI_SERVICE),
+  newyork: () => import('./newyork/newyorkService').then((m) => m.NEWYORK_SERVICE),
+  mexicocity: () => import('./mexicocity/mexicocityService').then((m) => m.MEXICOCITY_SERVICE),
+  saopaulo: () => import('./saopaulo/saopauloService').then((m) => m.SAOPAULO_SERVICE),
+  santiago: () => import('./santiago/santiagoService').then((m) => m.SANTIAGO_SERVICE),
+  sydney: () => import('./sydney/sydneyService').then((m) => m.SYDNEY_SERVICE),
 };
 
 /** True when the city has service data to load */
