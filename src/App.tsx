@@ -2390,7 +2390,7 @@ export function App() {
       </div>
 
       {!hideDesktopSidebars && (
-      <aside className="left-hud">
+      <aside className={`left-hud ${gameState.phase !== 'CHOOSE_HQ' ? 'has-active' : ''}`}>
         {gameState.players.map((p) => {
           const worth = getPlayerNetWorth(gameState, map, p.index);
           const isActive = gameState.activePlayerIndex === p.index && gameState.phase !== 'CHOOSE_HQ';

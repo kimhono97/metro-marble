@@ -10,6 +10,10 @@ import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosp
 import { CityLandmarks } from './CityLandmarks';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
+import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
+import { ServiceTrains, StationGlow, type CityClock } from './CityLife';
+import { useCityService } from '../useCityService';
+import { ACT_CLOCK, formatClock, gameClockHour, localServiceClock } from './serviceSim';
 import {
   detectDeviceGraphicsProfile,
   estimateDemandTier,
@@ -475,12 +479,15 @@ const TrainToken: React.FC<{
   const animRef = useRef<{
     key: number;
     waypoints: THREE.Vector3[];
+    /** Sailing path of each step that is a ferry hop on a river, else null (straight) */
+    legs: ([number, number][] | null)[];
     segIndex: number;
     segProgress: number;
     active: boolean;
   }>({
     key: -1,
     waypoints: [],
+    legs: [],
     segIndex: 0,
     segProgress: 0,
     active: false,
@@ -504,9 +511,18 @@ const TrainToken: React.FC<{
           .filter((v): v is THREE.Vector3 => v !== null);
 
         if (pts.length >= 2) {
+          const sailing = ferryEdgePaths(map);
+          const legs = pts.slice(1).map((to, i) => {
+            const path = sailing.get(`${activeMove.path[i]}>${activeMove.path[i + 1]}`);
+            if (!path) return null;
+            // Start and end exactly where the straight step would (the last stop has a slot offset)
+            const from = pts[i];
+            return [[from.x, from.z], ...path.slice(1, -1), [to.x, to.z]] as [number, number][];
+          });
           animRef.current = {
             key: activeMove.key,
             waypoints: pts,
+            legs: pts.length - 1 === legs.length ? legs : [],
             segIndex: 0,
             segProgress: 0,
             active: true,
@@ -539,11 +555,18 @@ const TrainToken: React.FC<{
         const t = Math.min(1, anim.segProgress);
         // Smooth ease per segment + slight hop bounce
         const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        currentPos.current.lerpVectors(from, to, eased);
-        const dx = to.x - from.x;
-        const dz = to.z - from.z;
-        if (Math.hypot(dx, dz) > 0.01) {
-          g.rotation.y = Math.atan2(dx, dz);
+        const leg = anim.legs[anim.segIndex];
+        if (leg) {
+          const pose = pointAlong(leg, eased);
+          currentPos.current.set(pose.x, from.y + (to.y - from.y) * eased, pose.z);
+          g.rotation.y = pose.angle;
+        } else {
+          currentPos.current.lerpVectors(from, to, eased);
+          const dx = to.x - from.x;
+          const dz = to.z - from.z;
+          if (Math.hypot(dx, dz) > 0.01) {
+            g.rotation.y = Math.atan2(dx, dz);
+          }
         }
         const hop = Math.sin(t * Math.PI) * 0.24;
         g.position.set(currentPos.current.x, 0.62 + hop, currentPos.current.z);
@@ -650,7 +673,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           color: run.color,
           mode: run.mode,
           isLoop: line.isLoop,
-          points: run.stations.map((id) => [map.stations[id].x, map.stations[id].z] as [number, number]),
+          // Ferry hops follow the river instead of cutting across land (render-only)
+          points: routedRunPoints(map, run.stations),
         }))
       ),
     [map]
@@ -699,6 +723,25 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
   const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
+
+  // P-020 city life: ghost trains and ridership glow on maps with service data
+  const service = useCityService(map.id);
+  const cityLifeOn = gfx.cityLife && service !== null;
+  const [nowTick, setNowTick] = useState(0);
+  useEffect(() => {
+    if (!cityLifeOn || gfx.cityClock !== 'now') return;
+    const id = window.setInterval(() => setNowTick((n) => n + 1), 30_000);
+    return () => window.clearInterval(id);
+  }, [cityLifeOn, gfx.cityClock]);
+  const gameHour = gfx.lightingMode === 'flow' ? gameClockHour(state) : ACT_CLOCK[gfx.lightingMode];
+  const cityClock: CityClock = useMemo(() => {
+    if (service && gfx.cityClock === 'now') return localServiceClock(service.timeZone, new Date(), service.weekendDays);
+    return { hour: gameHour, day: 'weekday' };
+    // nowTick re-reads the local clock every 30 s
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service, gfx.cityClock, gameHour, nowTick]);
+  const trainGlow = sceneAct === 'C' ? 1.35 : sceneAct === 'B' ? 1.05 : 0.9;
+  const stationGlow = sceneAct === 'C' ? 0.95 : sceneAct === 'B' ? 0.55 : 0.3;
   const showExtraLabels = gfx.extraLabels;
   // Station name plates and dot labels scale with the player's label-size preference (ISS-101)
   const labelScale = LABEL_SIZE_SCALE[gfx.labelSize];
@@ -759,6 +802,19 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           structures={gfx.landmarks}
         />
       ))}
+
+      {cityLifeOn && service && (
+        <>
+          <StationGlow map={map} data={service} clock={cityClock} strength={stationGlow} />
+          <ServiceTrains
+            map={map}
+            data={service}
+            clock={cityClock}
+            dimmed={activeMove !== null}
+            glow={trainGlow}
+          />
+        </>
+      )}
 
       {/* Omitted Intermediate Station Dots + Subtle Labels */}
       {dotStations.map((st) => {
@@ -961,6 +1017,15 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         );
       })}
       </Canvas>
+      {cityLifeOn && (
+        <div
+          className={`city-clock-pill ${gfx.showFps && liveFps !== null ? 'city-clock-pill-raised' : ''}`.trim()}
+          title={t(gfx.cityClock === 'now' ? 'cityLife.clockNowHint' : 'cityLife.clockGameHint')}
+        >
+          <UiIcon name="clock" />
+          <span>{formatClock(cityClock.hour)}</span>
+        </div>
+      )}
       {gfx.showFps && liveFps !== null && (
         <div className="gfx-fps-pill" aria-live="off">
           {liveFps} FPS · {gfx.shadowQuality === 'off' ? 'NoSh' : gfx.shadowQuality} · {gfx.dprCap}×

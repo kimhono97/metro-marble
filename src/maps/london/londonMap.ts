@@ -743,6 +743,12 @@ export const LONDON_MAP: CityMapSpec = {
       url: 'https://www.openstreetmap.org/copyright',
       license: 'ODbL',
     },
+    // P-020 city life: station glow from TfL's annual station counts
+    {
+      text: 'Powered by TfL Open Data',
+      url: 'https://tfl.gov.uk/info-for/open-data-users/',
+      license: 'OGL v2.0',
+    },
   ],
   cards: CARDS.map((c) => ({ ...c, i18n: LONDON_CARD_I18N[c.id] })),
 };

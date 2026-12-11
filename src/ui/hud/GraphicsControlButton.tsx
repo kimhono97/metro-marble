@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  CityClockMode,
   detectDeviceGraphicsProfile,
   estimateDemandTier,
   GRAPHICS_PRESET_LIST,
@@ -25,6 +26,7 @@ const TIER_KEY: Record<'low' | 'medium' | 'high', MessageKey> = {
 const DPR_OPTIONS: readonly (1 | 1.5 | 2)[] = [1, 1.5, 2];
 const SHADOW_OPTIONS: readonly ShadowQuality[] = ['off', '1024', '2048'];
 const LIGHTING_OPTIONS: readonly LightingMode[] = ['flow', 'A', 'B', 'C'];
+const CITY_CLOCK_OPTIONS: readonly CityClockMode[] = ['game', 'now'];
 
 export const GraphicsSettingsContent: React.FC<{
   hideTitle?: boolean;
@@ -206,6 +208,37 @@ export const GraphicsSettingsContent: React.FC<{
             />
             <span>{t('graphics.extraLabels')}</span>
           </label>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
+              checked={resolved.cityLife}
+              onChange={(e) => graphicsStore.updateCustom({ cityLife: e.target.checked })}
+            />
+            <span>{t('graphics.cityLife')}</span>
+          </label>
+          {resolved.cityLife && (
+            <>
+              <div className="gfx-adv-row" role="radiogroup" aria-label={t('graphics.cityClock')}>
+                <span className="audio-row-label">{t('graphics.cityClock')}</span>
+                <div className="gfx-seg-group gfx-seg-2">
+                  {CITY_CLOCK_OPTIONS.map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={resolved.cityClock === mode}
+                      className={`btn gfx-seg-btn ${resolved.cityClock === mode ? 'btn-primary' : ''}`}
+                      onClick={() => graphicsStore.updateCustom({ cityClock: mode })}
+                    >
+                      {t(`graphics.cityClock.${mode}` as MessageKey)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <p className="gfx-city-life-note muted">{t('graphics.cityLifeNote')}</p>
+            </>
+          )}
 
           <label className="gfx-check-row">
             <input

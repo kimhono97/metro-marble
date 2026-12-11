@@ -11,6 +11,8 @@ export type ShadowQuality = 'off' | '1024' | '2048';
 export type LightingMode = 'flow' | 'A' | 'B' | 'C';
 /** On-screen size of the 3D station name plates (ISS-101); `large` is the original size */
 export type LabelSize = 'small' | 'normal' | 'large';
+/** Clock of the P-020 city life: the game's 3-act clock or the city's local time now */
+export type CityClockMode = 'game' | 'now';
 
 export const LABEL_SIZE_LIST: readonly LabelSize[] = ['small', 'normal', 'large'];
 
@@ -32,6 +34,10 @@ export interface GraphicsSettings {
   showFps: boolean;
   /** Station name plate size; a reading preference, so it is kept across presets like showFps */
   labelSize: LabelSize;
+  /** P-020 ghost trains and station ridership glow, on maps with service data */
+  cityLife: boolean;
+  /** Clock the city life follows; a preference kept across presets */
+  cityClock: CityClockMode;
 }
 
 export interface GraphicsPrefs {
@@ -62,6 +68,8 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     lightingMode: 'A',
     showFps: false,
     labelSize: 'normal',
+    cityLife: false,
+    cityClock: 'game',
   },
   medium: {
     dprCap: 1.5,
@@ -71,6 +79,8 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     lightingMode: 'flow',
     showFps: false,
     labelSize: 'normal',
+    cityLife: true,
+    cityClock: 'game',
   },
   high: {
     dprCap: 2,
@@ -80,6 +90,8 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     lightingMode: 'flow',
     showFps: false,
     labelSize: 'normal',
+    cityLife: true,
+    cityClock: 'game',
   },
 };
 
@@ -168,6 +180,7 @@ export function resolveGraphicsSettings(
     // Preserve FPS counter toggle across presets for dev/QA convenience
     showFps: prefs.custom.showFps,
     labelSize: prefs.custom.labelSize,
+    cityClock: prefs.custom.cityClock,
   };
 }
 
@@ -208,6 +221,8 @@ export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
         lightingMode,
         showFps: typeof c.showFps === 'boolean' ? c.showFps : false,
         labelSize: VALID_LABEL_SIZES.has(c.labelSize as string) ? (c.labelSize as LabelSize) : 'normal',
+        cityLife: typeof c.cityLife === 'boolean' ? c.cityLife : true,
+        cityClock: c.cityClock === 'now' ? 'now' : 'game',
       },
     };
   } catch {
@@ -268,7 +283,7 @@ export function detectDeviceGraphicsProfile(): DeviceGraphicsProfile {
   return cachedProfile;
 }
 
-const PRESET_NEUTRAL_KEYS: ReadonlySet<string> = new Set(['showFps', 'labelSize']);
+const PRESET_NEUTRAL_KEYS: ReadonlySet<string> = new Set(['showFps', 'labelSize', 'cityClock']);
 
 class GraphicsStore {
   private prefs: GraphicsPrefs;
