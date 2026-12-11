@@ -10,6 +10,7 @@ import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosp
 import { CityLandmarks } from './CityLandmarks';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
+import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
 import { ServiceTrains, StationGlow, type CityClock } from './CityLife';
 import { useCityService } from '../useCityService';
 import { ACT_CLOCK, formatClock, gameClockHour, localServiceClock } from './serviceSim';
@@ -478,12 +479,15 @@ const TrainToken: React.FC<{
   const animRef = useRef<{
     key: number;
     waypoints: THREE.Vector3[];
+    /** Sailing path of each step that is a ferry hop on a river, else null (straight) */
+    legs: ([number, number][] | null)[];
     segIndex: number;
     segProgress: number;
     active: boolean;
   }>({
     key: -1,
     waypoints: [],
+    legs: [],
     segIndex: 0,
     segProgress: 0,
     active: false,
@@ -507,9 +511,18 @@ const TrainToken: React.FC<{
           .filter((v): v is THREE.Vector3 => v !== null);
 
         if (pts.length >= 2) {
+          const sailing = ferryEdgePaths(map);
+          const legs = pts.slice(1).map((to, i) => {
+            const path = sailing.get(`${activeMove.path[i]}>${activeMove.path[i + 1]}`);
+            if (!path) return null;
+            // Start and end exactly where the straight step would (the last stop has a slot offset)
+            const from = pts[i];
+            return [[from.x, from.z], ...path.slice(1, -1), [to.x, to.z]] as [number, number][];
+          });
           animRef.current = {
             key: activeMove.key,
             waypoints: pts,
+            legs: pts.length - 1 === legs.length ? legs : [],
             segIndex: 0,
             segProgress: 0,
             active: true,
@@ -542,11 +555,18 @@ const TrainToken: React.FC<{
         const t = Math.min(1, anim.segProgress);
         // Smooth ease per segment + slight hop bounce
         const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-        currentPos.current.lerpVectors(from, to, eased);
-        const dx = to.x - from.x;
-        const dz = to.z - from.z;
-        if (Math.hypot(dx, dz) > 0.01) {
-          g.rotation.y = Math.atan2(dx, dz);
+        const leg = anim.legs[anim.segIndex];
+        if (leg) {
+          const pose = pointAlong(leg, eased);
+          currentPos.current.set(pose.x, from.y + (to.y - from.y) * eased, pose.z);
+          g.rotation.y = pose.angle;
+        } else {
+          currentPos.current.lerpVectors(from, to, eased);
+          const dx = to.x - from.x;
+          const dz = to.z - from.z;
+          if (Math.hypot(dx, dz) > 0.01) {
+            g.rotation.y = Math.atan2(dx, dz);
+          }
         }
         const hop = Math.sin(t * Math.PI) * 0.24;
         g.position.set(currentPos.current.x, 0.62 + hop, currentPos.current.z);
@@ -653,7 +673,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           color: run.color,
           mode: run.mode,
           isLoop: line.isLoop,
-          points: run.stations.map((id) => [map.stations[id].x, map.stations[id].z] as [number, number]),
+          // Ferry hops follow the river instead of cutting across land (render-only)
+          points: routedRunPoints(map, run.stations),
         }))
       ),
     [map]

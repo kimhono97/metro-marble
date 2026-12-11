@@ -11,6 +11,7 @@
  */
 import type { CityMapSpec, GameState, TransitMode } from '../../core/types';
 import { SERVICE_HOURS, type CityServiceData, type LineServiceProfile } from '../../maps/serviceData';
+import { ferryEdgePaths, pathLength, pointAlong, type XZ } from '../riverRoute';
 
 /** Seconds a ghost train stands at each station */
 export const DWELL_SEC = 10;
@@ -38,6 +39,8 @@ export interface SimLine {
   points: [number, number][];
   /** Running seconds per edge of `points` */
   runSec: number[];
+  /** Sailing path per edge in direction +1 (ferry hops on a river, see `riverRoute.ts`), else straight */
+  paths?: (XZ[] | undefined)[];
   profile: LineServiceProfile;
 }
 
@@ -77,6 +80,8 @@ export function buildSimLines(map: CityMapSpec, data: CityServiceData): SimLine[
     const stations = ids.map((id) => map.stations[id]);
     if (stations.some((s) => !s)) continue;
     const edges = ids.length - 1;
+    const sailing = ferryEdgePaths(map);
+    const paths = ids.slice(1).map((id, i) => sailing.get(`${ids[i]}>${id}`));
     let runSec: number[];
     if (profile.runSec && profile.runSec.length === edges) {
       runSec = profile.runSec.map((s) => Math.max(MIN_RUN_SEC, s));
@@ -85,7 +90,10 @@ export function buildSimLines(map: CityMapSpec, data: CityServiceData): SimLine[
       for (let i = 0; i < edges; i++) {
         const a = stations[i];
         const b = stations[i + 1];
-        const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
+        // A boat sailing round a bend covers more water than the straight line between piers
+        const path = paths[i];
+        const detour = path ? pathLength(path) / (Math.hypot(b.x - a.x, b.z - a.z) || 1) : 1;
+        const km = haversineKm(a.lat, a.lng, b.lat, b.lng) * Math.max(1, detour);
         runSec.push(Math.max(MIN_RUN_SEC, Math.round((km / ESTIMATE_KMH) * 3600)));
       }
     }
@@ -95,6 +103,7 @@ export function buildSimLines(map: CityMapSpec, data: CityServiceData): SimLine[
       mode: line.mode ?? 'metro',
       points: stations.map((s) => [s.x, s.z] as [number, number]),
       runSec,
+      ...(paths.some(Boolean) ? { paths } : {}),
       profile,
     });
   }
@@ -153,6 +162,41 @@ function laneNormals(line: SimLine): [number, number][] {
   return out;
 }
 
+const sailCache = new WeakMap<SimLine, Map<string, XZ[]>>();
+
+/**
+ * The sailing path of `edge` in lane `side` (direction × LANE_OFFSET), in travel order. Its ends use
+ * the station lane offsets so a boat does not jump when it leaves a pier; the water in between
+ * keeps its own offset.
+ */
+function sailingLane(line: SimLine, edge: number, dir: 1 | -1): XZ[] | null {
+  const path = line.paths?.[edge];
+  if (!path) return null;
+  let byKey = sailCache.get(line);
+  if (!byKey) sailCache.set(line, (byKey = new Map()));
+  const key = `${edge}:${dir}`;
+  const hit = byKey.get(key);
+  if (hit) return hit;
+  const side = dir * LANE_OFFSET;
+  const ends = laneNormals(line);
+  const n = path.length;
+  const normal = (i: number): XZ => {
+    const a = path[Math.max(0, i - 1)];
+    const b = path[Math.min(n - 1, i + 1)];
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz) || 1;
+    return [dz / len, -dx / len];
+  };
+  const lane = path.map((p, i): XZ => {
+    const nrm = i === 0 ? ends[edge] : i === n - 1 ? ends[edge + 1] : normal(i);
+    return [p[0] + nrm[0] * side, p[1] + nrm[1] * side];
+  });
+  if (dir === -1) lane.reverse();
+  byKey.set(key, lane);
+  return lane;
+}
+
 /** Simulated seconds from leaving the first station to arriving at the last */
 export function runDuration(line: SimLine): number {
   let total = 0;
@@ -185,10 +229,16 @@ export function trainPose(line: SimLine, train: SimTrain): TrainPose | null {
     const z0 = line.points[fromIdx][1] + lanes[fromIdx][1] * side;
     const x1 = line.points[toIdx][0] + lanes[toIdx][0] * side;
     const z1 = line.points[toIdx][1] + lanes[toIdx][1] * side;
-    const angle = Math.atan2(x1 - x0, z1 - z0);
+    let angle = Math.atan2(x1 - x0, z1 - z0);
     let x: number;
     let z: number;
-    if (remaining <= run) {
+    const sailing = sailingLane(line, edge, train.dir);
+    if (sailing && remaining <= run + DWELL_SEC) {
+      const pose = pointAlong(sailing, remaining <= run ? runProgress(remaining / run) : 1);
+      x = pose.x;
+      z = pose.z;
+      angle = pose.angle;
+    } else if (remaining <= run) {
       // Speed up out of and slow down into stations only near them, cruising in between
       const e = runProgress(remaining / run);
       x = x0 + (x1 - x0) * e;
