@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { Html } from '@react-three/drei';
-import { DoubleSide, Vector2 } from 'three';
+import { DoubleSide, QuadraticBezierCurve3, Vector2, Vector3 } from 'three';
 import type { LocaleCode } from '../../core/types';
 
 export type LandmarkKind =
@@ -80,20 +80,24 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
     { id: 'temple_of_heaven', x: 4.5, z: 7.8 },
   ],
   moscow: [
-    { id: 'st_basils', x: -0.45, z: 3.45 },
-    { id: 'msu_tower', x: -10.9, z: 12.2 },
+    // Red Square, north of the Moskva as the scene draws the river
+    { id: 'st_basils', x: -0.45, z: 2.6 },
+    // Sparrow Hills on the south bank across the Moskva bend from Luzhniki
+    { id: 'msu_tower', x: -11.3, z: 13.0 },
   ],
   singapore: [
     { id: 'marina_bay_sands', x: -2.95, z: 6.55, rotationY: 0.35 },
     { id: 'supertrees', x: 0.9, z: 9.65 },
   ],
   london: [
-    { id: 'big_ben', x: -3.4, z: 6.45 },
+    // Palace of Westminster on the west bank of the Thames, clear of the river ribbon
+    { id: 'big_ben', x: -4.3, z: 6.45 },
     { id: 'london_eye', x: -1.85, z: 5.75, rotationY: 0.3 },
   ],
   berlin: [
     { id: 'brandenburg_gate', x: -1.85, z: -3.1 },
-    { id: 'fernsehturm', x: 6.1, z: -3.35 },
+    // Alexanderplatz, east of the Spree
+    { id: 'fernsehturm', x: 7.6, z: -3.4 },
   ],
   delhi: [
     { id: 'india_gate', x: 1.65, z: 8.25 },
@@ -105,7 +109,8 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   ],
   newyork: [
     { id: 'empire_state', x: -3.5, z: -14.3 },
-    { id: 'brooklyn_bridge', x: -8.3, z: 7.95, rotationY: -0.55 },
+    // Square across the East River with a tower near each bank
+    { id: 'brooklyn_bridge', x: -7.75, z: 8.3, rotationY: -0.85 },
   ],
   mexicocity: [
     // Glorieta del Ángel on Paseo de la Reforma, between Sevilla and Insurgentes
@@ -134,10 +139,10 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   cairo: [
     // On Gezira island, a short walk north of the Opera cell
     { id: 'cairo_tower', x: -4.6, z: 0.6 },
-    // Under sail on the Nile's east channel off Garden City, south of Tahrir
-    { id: 'felucca', x: -3.0, z: 4.7, rotationY: 0.4 },
+    // Under sail on the open Nile between Gezira and Roda, bow south (upstream) on the north wind
+    { id: 'felucca', x: -3.6, z: 4.0, rotationY: -Math.PI / 2 },
     // The Giza plateau south-west of the Nile ring, on its true bearing but pulled in to stay in view
-    { id: 'pyramids', x: -11.6, z: 8.6, rotationY: -0.3 },
+    { id: 'pyramids', x: -11.6, z: 8.6, rotationY: 0 },
     // The New Capital's business district, south of the monorail between CBD and Arts & Culture City
     { id: 'iconic_tower', x: 30.3, z: 4.5 },
   ],
@@ -155,21 +160,21 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
   ],
   sydney: [
     // The arch over the harbour from Dawes Point to Milsons Point, turned to its north–south line
-    { id: 'harbour_bridge', x: 19.46, z: 0.19, rotationY: 1.34 },
-    // On Bennelong Point across Circular Quay, its sails facing the harbour
-    { id: 'opera_house', x: 20.6, z: 1.35, rotationY: -0.4 },
+    { id: 'harbour_bridge', x: 19.37, z: 0.58, rotationY: 1.34 },
+    // On Bennelong Point across Circular Quay, its shells in a north–south row, tallest at the harbour end
+    { id: 'opera_house', x: 20.6, z: 1.35, rotationY: 1.3 },
   ],
   santiago: [
     // Gran Torre Santiago (Costanera Center) just north-west of Tobalaba beside the Mapocho
     { id: 'costanera_center', x: 5.8, z: -18.8, rotationY: 0.25 },
-    // Palacio de La Moneda in central Santiago just south of La Moneda station
-    { id: 'palacio_la_moneda', x: -8.8, z: -5.4, rotationY: 0.08 },
+    // Palacio de La Moneda just north of La Moneda station (north of the Alameda), clear of the ring track
+    { id: 'palacio_la_moneda', x: -8.1, z: -9.0, rotationY: 0.08 },
   ],
   taipei: [
     // Taipei 101 in Xinyi, south of Taipei City Hall and Sun Yat-sen Memorial Hall
     { id: 'taipei_101', x: 8.4, z: 0.6, rotationY: 0.12 },
     // Presidential Office Building between Ximen and Xiaonanmen, its tower facing east to Ketagalan Blvd
-    { id: 'presidential_office_building', x: -8.1, z: -0.7, rotationY: 0 },
+    { id: 'presidential_office_building', x: -8.1, z: -0.7, rotationY: Math.PI / 2 },
   ],
   milan: [
     // Duomo di Milano just south-east of the Duomo cell, its facade turned west to the piazza
@@ -183,7 +188,7 @@ export const CITY_LANDMARKS: Readonly<Record<string, readonly CityLandmarkSpec[]
 const BRIDGE_ARCH: [number, number][] = Array.from({ length: 9 }, (_, i) => {
   const t = i / 8;
   const x = -0.82 + 1.64 * t;
-  return [x, 0.36 + 0.7 * (1 - ((x / 0.82) ** 2))];
+  return [x, 0.06 + 1.0 * (1 - ((x / 0.82) ** 2))];
 });
 
 // Eiffel Tower silhouette above the first platform: a square (4-sided) lathe whose corner radius
@@ -197,6 +202,13 @@ const EIFFEL_UPPER_PROFILE: Vector2[] = [
   [0.022, 2.4],
   [0.001, 2.47],
 ].map(([r, y]) => new Vector2(r, y));
+
+// Brooklyn Bridge main cable: sags from tower top to tower top, its low point just above the deck.
+const BROOKLYN_MAIN_CABLE = new QuadraticBezierCurve3(
+  new Vector3(-0.72, 1.2, 0),
+  new Vector3(0, 0.1, 0),
+  new Vector3(0.72, 1.2, 0)
+);
 
 const LandmarkMesh: React.FC<{
   kind: LandmarkKind;
@@ -256,21 +268,38 @@ const LandmarkMesh: React.FC<{
     case 'gwanghwamun':
       return (
         <group>
-          {/* Stone wall base */}
+          {/* Stone wall base with its three arched gateways on the south face */}
           <mesh position={[0, 0.22, 0]} castShadow>
             <boxGeometry args={[1.25, 0.44, 0.48]} />
             <meshStandardMaterial color="#cbd5e1" roughness={0.75} />
           </mesh>
-          {/* Crimson pavilion */}
-          <mesh position={[0, 0.6, 0]} castShadow>
-            <boxGeometry args={[0.88, 0.32, 0.36]} />
+          {[-0.32, 0, 0.32].map((x) => (
+            <mesh key={x} position={[x, 0.13, 0.245]}>
+              <boxGeometry args={[x === 0 ? 0.18 : 0.15, 0.26, 0.02]} />
+              <meshStandardMaterial color="#1e293b" />
+            </mesh>
+          ))}
+          {/* Two-storey crimson pavilion under a double hipped roof */}
+          <mesh position={[0, 0.53, 0]} castShadow>
+            <boxGeometry args={[0.88, 0.18, 0.36]} />
             <meshStandardMaterial color="#b91c1c" emissive="#f59e0b" emissiveIntensity={lamp * 0.35} />
           </mesh>
-          {/* Double traditional roof */}
-          <mesh position={[0, 0.88, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[0.76, 0.3, 4]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
+          <group position={[0, 0.66, 0]} scale={[1.12, 1, 0.52]}>
+            <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[0.76, 0.1, 4]} />
+              <meshStandardMaterial color="#334155" roughness={0.5} />
+            </mesh>
+          </group>
+          <mesh position={[0, 0.76, 0]} castShadow>
+            <boxGeometry args={[0.7, 0.16, 0.28]} />
+            <meshStandardMaterial color="#b91c1c" emissive="#f59e0b" emissiveIntensity={lamp * 0.35} />
           </mesh>
+          <group position={[0, 0.92, 0]} scale={[1.05, 1, 0.5]}>
+            <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[0.7, 0.2, 4]} />
+              <meshStandardMaterial color="#334155" roughness={0.5} />
+            </mesh>
+          </group>
         </group>
       );
 
@@ -307,17 +336,22 @@ const LandmarkMesh: React.FC<{
     case 'tokyo_tower':
       return (
         <group>
-          <mesh position={[0, 0.75, 0]} castShadow>
-            <coneGeometry args={[0.45, 1.5, 4]} />
+          {/* One continuous four-sided taper: lattice body, main deck, upper tower and top deck */}
+          <mesh position={[0, 0.65, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <cylinderGeometry args={[0.14, 0.5, 1.3, 4]} />
             <meshStandardMaterial color="#ef4444" emissive="#f97316" emissiveIntensity={lamp * 0.55} />
           </mesh>
-          <mesh position={[0, 1.35, 0]} castShadow>
-            <boxGeometry args={[0.34, 0.16, 0.34]} />
+          <mesh position={[0, 1.36, 0]} castShadow>
+            <boxGeometry args={[0.36, 0.16, 0.36]} />
             <meshStandardMaterial color="#f8fafc" emissive="#fef08a" emissiveIntensity={beacon * 0.7} />
           </mesh>
-          <mesh position={[0, 2.0, 0]} castShadow>
-            <coneGeometry args={[0.16, 1.25, 4]} />
+          <mesh position={[0, 2.04, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.12, 1.2, 4]} />
             <meshStandardMaterial color="#f97316" emissive="#f97316" emissiveIntensity={lamp * 0.65} />
+          </mesh>
+          <mesh position={[0, 2.05, 0]}>
+            <boxGeometry args={[0.14, 0.06, 0.14]} />
+            <meshStandardMaterial color="#f8fafc" emissive="#fef08a" emissiveIntensity={beacon * 0.6} />
           </mesh>
         </group>
       );
@@ -343,6 +377,7 @@ const LandmarkMesh: React.FC<{
     case 'forbidden_city':
       return (
         <group>
+          {/* Marble terrace, red hall and a long double-eaved hipped roof */}
           <mesh position={[0, 0.14, 0]} castShadow>
             <boxGeometry args={[1.35, 0.28, 0.78]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.7} />
@@ -351,10 +386,22 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[1.05, 0.36, 0.54]} />
             <meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={lamp * 0.35} />
           </mesh>
-          <mesh position={[0, 0.82, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[0.88, 0.38, 4]} />
-            <meshStandardMaterial color="#eab308" emissive="#f59e0b" emissiveIntensity={lamp * 0.55} />
+          <group position={[0, 0.67, 0]} scale={[1, 1, 0.6]}>
+            <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[0.9, 0.12, 4]} />
+              <meshStandardMaterial color="#eab308" emissive="#f59e0b" emissiveIntensity={lamp * 0.55} />
+            </mesh>
+          </group>
+          <mesh position={[0, 0.76, 0]} castShadow>
+            <boxGeometry args={[0.8, 0.12, 0.36]} />
+            <meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={lamp * 0.35} />
           </mesh>
+          <group position={[0, 0.92, 0]} scale={[1, 1, 0.55]}>
+            <mesh rotation={[0, Math.PI / 4, 0]} castShadow>
+              <coneGeometry args={[0.72, 0.22, 4]} />
+              <meshStandardMaterial color="#eab308" emissive="#f59e0b" emissiveIntensity={lamp * 0.55} />
+            </mesh>
+          </group>
         </group>
       );
 
@@ -396,33 +443,41 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[0.82, 0.56, 0.82]} />
             <meshStandardMaterial color="#b91c1c" roughness={0.6} />
           </mesh>
-          {/* Central gold spire */}
-          <mesh position={[0, 0.92, 0]} castShadow>
-            <coneGeometry args={[0.2, 0.78, 8]} />
+          {/* Central tower: drum, tent roof and a small gold dome, the tallest of the cluster */}
+          <mesh position={[0, 0.76, 0]} castShadow>
+            <cylinderGeometry args={[0.16, 0.18, 0.4, 8]} />
+            <meshStandardMaterial color="#b91c1c" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 1.31, 0]} castShadow>
+            <coneGeometry args={[0.2, 0.7, 8]} />
             <meshStandardMaterial color="#f8fafc" />
           </mesh>
-          <mesh position={[0, 1.38, 0]}>
-            <sphereGeometry args={[0.11, 10, 10]} />
+          <mesh position={[0, 1.72, 0]}>
+            <sphereGeometry args={[0.08, 10, 10]} />
             <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={beacon} />
           </mesh>
-          {/* Four colorful onion domes */}
+          {/* Four colourful onion domes on drums of different heights */}
           {[
-            [-0.32, -0.32, '#ef4444'],
-            [0.32, -0.32, '#22c55e'],
-            [-0.32, 0.32, '#3b82f6'],
-            [0.32, 0.32, '#f59e0b'],
-          ].map(([ox, oz, col], idx) => (
-            <group key={idx} position={[ox as number, 0.68, oz as number]}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.18, 10, 10]} />
+            [-0.26, -0.26, '#ef4444', 0.3],
+            [0.26, -0.26, '#22c55e', 0.4],
+            [-0.26, 0.26, '#3b82f6', 0.35],
+            [0.26, 0.26, '#f59e0b', 0.45],
+          ].map(([ox, oz, col, h], idx) => (
+            <group key={idx} position={[ox as number, 0.56, oz as number]}>
+              <mesh position={[0, (h as number) / 2, 0]} castShadow>
+                <cylinderGeometry args={[0.1, 0.11, h as number, 8]} />
+                <meshStandardMaterial color="#b91c1c" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, (h as number) + 0.1, 0]} scale={[1, 1.15, 1]} castShadow>
+                <sphereGeometry args={[0.15, 10, 10]} />
                 <meshStandardMaterial
                   color={col as string}
                   emissive={col as string}
                   emissiveIntensity={lamp * 0.45}
                 />
               </mesh>
-              <mesh position={[0, 0.2, 0]}>
-                <coneGeometry args={[0.08, 0.16, 8]} />
+              <mesh position={[0, (h as number) + 0.3, 0]}>
+                <coneGeometry args={[0.05, 0.14, 8]} />
                 <meshStandardMaterial color="#facc15" />
               </mesh>
             </group>
@@ -513,9 +568,9 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[0.46, 0.28, 0.46]} />
             <meshStandardMaterial color="#fef9c3" emissive="#facc15" emissiveIntensity={beacon} />
           </mesh>
-          {/* Spire roof */}
-          <mesh position={[0, 2.05, 0]} castShadow>
-            <coneGeometry args={[0.28, 0.72, 4]} />
+          {/* Spire roof, turned square to the shaft */}
+          <mesh position={[0, 2.05, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.31, 0.72, 4]} />
             <meshStandardMaterial color="#334155" roughness={0.45} />
           </mesh>
         </group>
@@ -528,12 +583,16 @@ const LandmarkMesh: React.FC<{
             <torusGeometry args={[0.78, 0.07, 10, 24]} />
             <meshStandardMaterial color="#f8fafc" emissive="#60a5fa" emissiveIntensity={beacon * 0.75} />
           </mesh>
-          {/* Support A-frame legs */}
-          <mesh position={[-0.25, 0.52, 0]} rotation={[0, 0, -0.25]} castShadow>
+          {/* Hub, held by an A-frame that stands behind the wheel and leans in to it */}
+          <mesh position={[0, 1.05, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.06, 0.06, 0.3, 8]} />
+            <meshStandardMaterial color="#cbd5e1" />
+          </mesh>
+          <mesh position={[-0.25, 0.52, 0.16]} rotation={[-0.25, 0, -0.25]} castShadow>
             <cylinderGeometry args={[0.04, 0.05, 1.1, 6]} />
             <meshStandardMaterial color="#cbd5e1" />
           </mesh>
-          <mesh position={[0.25, 0.52, 0]} rotation={[0, 0, 0.25]} castShadow>
+          <mesh position={[0.25, 0.52, 0.16]} rotation={[-0.25, 0, 0.25]} castShadow>
             <cylinderGeometry args={[0.04, 0.05, 1.1, 6]} />
             <meshStandardMaterial color="#cbd5e1" />
           </mesh>
@@ -548,9 +607,9 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[1.3, 0.16, 0.46]} />
             <meshStandardMaterial color="#d6c7ae" roughness={0.75} />
           </mesh>
-          {/* 5 sandstone columns */}
-          {[-0.48, -0.24, 0, 0.24, 0.48].map((ox, i) => (
-            <mesh key={i} position={[ox, 0.46, 0]} castShadow>
+          {/* Two rows of six Doric columns: five passages, the middle one widest */}
+          {[-0.53, -0.33, -0.12, 0.12, 0.33, 0.53].flatMap((ox) => [-0.12, 0.12].map((oz) => [ox, oz])).map(([ox, oz], i) => (
+            <mesh key={i} position={[ox, 0.46, oz]} castShadow>
               <cylinderGeometry args={[0.055, 0.06, 0.62, 8]} />
               <meshStandardMaterial color="#e5d5b7" emissive="#fde68a" emissiveIntensity={lamp * 0.28} />
             </mesh>
@@ -595,18 +654,24 @@ const LandmarkMesh: React.FC<{
     case 'india_gate':
       return (
         <group>
-          {/* Two sandstone piers */}
-          <mesh position={[-0.36, 0.52, 0]} castShadow>
-            <boxGeometry args={[0.28, 1.04, 0.36]} />
+          {/* Two sandstone piers framing an arch about half the gate's height */}
+          {[-0.36, 0.36].map((x) => (
+            <mesh key={x} position={[x, 0.36, 0]} castShadow>
+              <boxGeometry args={[0.28, 0.72, 0.36]} />
+              <meshStandardMaterial color="#d97706" emissive="#fb923c" emissiveIntensity={lamp * 0.35} />
+            </mesh>
+          ))}
+          {/* Heavy inscribed attic, stepped cornice and the shallow bowl on top */}
+          <mesh position={[0, 1.0, 0]} castShadow>
+            <boxGeometry args={[1.08, 0.56, 0.42]} />
+            <meshStandardMaterial color="#f59e0b" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
+          </mesh>
+          <mesh position={[0, 1.33, 0]} castShadow>
+            <boxGeometry args={[0.86, 0.1, 0.34]} />
             <meshStandardMaterial color="#d97706" emissive="#fb923c" emissiveIntensity={lamp * 0.35} />
           </mesh>
-          <mesh position={[0.36, 0.52, 0]} castShadow>
-            <boxGeometry args={[0.28, 1.04, 0.36]} />
-            <meshStandardMaterial color="#d97706" emissive="#fb923c" emissiveIntensity={lamp * 0.35} />
-          </mesh>
-          {/* Arch crown */}
-          <mesh position={[0, 1.12, 0]} castShadow>
-            <boxGeometry args={[1.08, 0.28, 0.42]} />
+          <mesh position={[0, 1.38, 0]} scale={[1, 0.5, 1]}>
+            <sphereGeometry args={[0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
             <meshStandardMaterial color="#f59e0b" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
           </mesh>
         </group>
@@ -671,10 +736,10 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[1.34, 0.16, 0.44]} />
             <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
           </mesh>
-          {/* Four granite piers forming three arches */}
-          {[-0.48, -0.16, 0.16, 0.48].map((ox, i) => (
+          {/* Six granite piers: three central arches and two outer doorways */}
+          {[-0.6, -0.36, -0.12, 0.12, 0.36, 0.6].map((ox, i) => (
             <mesh key={i} position={[ox, 0.48, 0]} castShadow>
-              <boxGeometry args={[0.16, 0.66, 0.34]} />
+              <boxGeometry args={[0.12, 0.66, 0.34]} />
               <meshStandardMaterial color="#f1f5f9" emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
             </mesh>
           ))}
@@ -683,8 +748,9 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[1.28, 0.18, 0.38]} />
             <meshStandardMaterial color="#cbd5e1" />
           </mesh>
-          <mesh position={[0, 1.1, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
-            <coneGeometry args={[0.42, 0.3, 4]} />
+          {/* Triangular pediment: a prism standing in the facade plane */}
+          <mesh position={[0, 1.05, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.45]} castShadow>
+            <cylinderGeometry args={[0.34, 0.34, 0.36, 3]} />
             <meshStandardMaterial color="#e2e8f0" emissive="#fbbf24" emissiveIntensity={lamp * 0.4} />
           </mesh>
         </group>
@@ -733,20 +799,25 @@ const LandmarkMesh: React.FC<{
                 <boxGeometry args={[0.24, 1.24, 0.42]} />
                 <meshStandardMaterial color="#d6c7ae" emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
               </mesh>
-              <mesh position={[0, 0.82, 0]}>
-                <boxGeometry args={[0.26, 0.3, 0.12]} />
-                <meshStandardMaterial color="#1e293b" />
-              </mesh>
+              {/* Twin Gothic arches the deck runs through */}
+              {[-0.1, 0.1].map((oz) => (
+                <mesh key={oz} position={[0, 0.62, oz]}>
+                  <boxGeometry args={[0.26, 0.5, 0.1]} />
+                  <meshStandardMaterial color="#1e293b" />
+                </mesh>
+              ))}
             </group>
           ))}
-          {/* Main cables: tower to tower and down to each anchorage */}
-          <mesh position={[0, 1.08, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.018, 0.018, 1.44, 6]} />
-            <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={lamp * 0.6} />
-          </mesh>
-          {[-1, 1].map((side) => (
-            <mesh key={side} position={[side * 1.0, 0.76, 0]} rotation={[0, 0, side * 1.0]}>
-              <cylinderGeometry args={[0.018, 0.018, 0.76, 6]} />
+          {/* Main cables: sagging between the towers, then down to the anchorage at each deck end */}
+          {[-0.12, 0.12].map((oz) => (
+            <mesh key={oz} position={[0, 0, oz]}>
+              <tubeGeometry args={[BROOKLYN_MAIN_CABLE, 20, 0.016, 6, false]} />
+              <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={lamp * 0.6} />
+            </mesh>
+          ))}
+          {[-1, 1].flatMap((side) => [-0.12, 0.12].map((oz) => [side, oz])).map(([side, oz]) => (
+            <mesh key={`${side}${oz}`} position={[side * 1.0, 0.79, oz]} rotation={[0, 0, side * 0.6]}>
+              <cylinderGeometry args={[0.018, 0.018, 0.99, 6]} />
               <meshStandardMaterial color="#e2e8f0" emissive="#f8fafc" emissiveIntensity={lamp * 0.6} />
             </mesh>
           ))}
@@ -783,8 +854,9 @@ const LandmarkMesh: React.FC<{
             <coneGeometry args={[0.09, 0.32, 8]} />
             <meshStandardMaterial color="#facc15" emissive="#fbbf24" emissiveIntensity={beacon * 0.8} metalness={0.7} roughness={0.25} />
           </mesh>
+          {/* Wings rise from her shoulders */}
           {[-1, 1].map((side) => (
-            <mesh key={side} position={[side * 0.13, 2.52, 0]} rotation={[0, 0, side * -0.6]}>
+            <mesh key={side} position={[side * 0.1, 2.5, -0.02]} rotation={[0, 0, side * 0.6]}>
               <boxGeometry args={[0.2, 0.05, 0.03]} />
               <meshStandardMaterial color="#facc15" emissive="#fbbf24" emissiveIntensity={beacon * 0.8} metalness={0.7} roughness={0.25} />
             </mesh>
@@ -993,8 +1065,8 @@ const LandmarkMesh: React.FC<{
           </mesh>
           {/* Two glass shoulders leaning together, leaving the parabolic opening at the top */}
           {[-1, 1].map((side) => (
-            <mesh key={side} position={[side * 0.16, 1.05, 0]} rotation={[0, 0, side * -0.09]} castShadow>
-              <boxGeometry args={[0.16, 1.9, 0.34]} />
+            <mesh key={side} position={[side * 0.25, 1.05, 0]} rotation={[0, 0, side * 0.06]} castShadow>
+              <boxGeometry args={[0.14, 1.9, 0.34]} />
               <meshStandardMaterial
                 color="#a5b4c3"
                 metalness={0.6}
@@ -1006,7 +1078,7 @@ const LandmarkMesh: React.FC<{
           ))}
           {/* The lower tower body filling the gap below the opening */}
           <mesh position={[0, 0.7, 0]} castShadow>
-            <boxGeometry args={[0.36, 1.2, 0.3]} />
+            <boxGeometry args={[0.5, 1.2, 0.3]} />
             <meshStandardMaterial color="#94a3b8" metalness={0.6} roughness={0.25} />
           </mesh>
           {/* The skybridge across the opening, lit at night */}
@@ -1082,16 +1154,16 @@ const LandmarkMesh: React.FC<{
       return (
         <group>
           {/* Wooden hull */}
-          <mesh position={[0, 0.06, 0]} castShadow>
+          <mesh position={[0, 0.045, 0]} castShadow>
             <boxGeometry args={[0.56, 0.08, 0.16]} />
             <meshStandardMaterial color="#7c4a24" roughness={0.85} />
           </mesh>
           {/* Mast and the slanted lateen sail */}
-          <mesh position={[0.04, 0.38, 0]} castShadow>
-            <cylinderGeometry args={[0.012, 0.016, 0.62, 6]} />
+          <mesh position={[0.04, 0.32, 0]} castShadow>
+            <cylinderGeometry args={[0.012, 0.016, 0.5, 6]} />
             <meshStandardMaterial color="#5b3a1e" roughness={0.9} />
           </mesh>
-          <mesh position={[-0.04, 0.42, 0]} rotation={[0, 0, 0.35]} scale={[1, 1, 0.06]} castShadow>
+          <mesh position={[-0.04, 0.47, 0]} rotation={[0, 0, 0.35]} scale={[1, 1, 0.06]} castShadow>
             <coneGeometry args={[0.24, 0.62, 3]} />
             <meshStandardMaterial color="#f5efe0" roughness={0.7} emissive="#fde68a" emissiveIntensity={lamp * 0.12} />
           </mesh>
@@ -1106,11 +1178,12 @@ const LandmarkMesh: React.FC<{
     case 'pyramids':
       return (
         <group>
-          {/* Khufu, Khafre and Menkaure in their diagonal line, floodlit for the evening show */}
+          {/* Khufu, Khafre and Menkaure in their south-west diagonal, square to the compass with ~52° faces,
+              floodlit for the evening show */}
           {[
-            [0.0, 0.0, 0.62, 0.86],
-            [-0.72, 0.5, 0.56, 0.8],
-            [-1.24, 0.98, 0.3, 0.42],
+            [0.0, 0.0, 0.66, 0.6],
+            [-0.95, 0.95, 0.62, 0.58],
+            [-1.6, 2.0, 0.32, 0.29],
           ].map(([ox, oz, r, h], i) => (
             <mesh key={i} position={[ox, h / 2, oz]} rotation={[0, Math.PI / 4, 0]} castShadow>
               <coneGeometry args={[r, h, 4]} />
@@ -1229,17 +1302,20 @@ const LandmarkMesh: React.FC<{
     case 'ponte_estaiada':
       return (
         <group>
-          {/* The X-shaped mast on the Pinheiros bank, its two legs crossing at deck height */}
+          {/* The X-shaped mast on the Pinheiros bank: each arm leans out over its own deck, the two
+              crossing at deck height, with a lit cap on each tip */}
           {[-1, 1].map((s) => (
-            <mesh key={s} position={[0, 1.1, 0]} rotation={[0, 0, s * 0.2]} castShadow>
-              <boxGeometry args={[0.1, 2.25, 0.12]} />
-              <meshStandardMaterial color="#e2e8f0" roughness={0.4} emissive="#f8fafc" emissiveIntensity={lamp * 0.25} />
-            </mesh>
+            <group key={s} rotation={[0, s * 0.35, 0]}>
+              <mesh position={[0, 1.1, s * 0.149]} rotation={[s * 0.189, 0, 0]} castShadow>
+                <boxGeometry args={[0.12, 2.24, 0.1]} />
+                <meshStandardMaterial color="#e2e8f0" roughness={0.4} emissive="#f8fafc" emissiveIntensity={lamp * 0.25} />
+              </mesh>
+              <mesh position={[0, 2.26, s * 0.37]}>
+                <boxGeometry args={[0.12, 0.12, 0.12]} />
+                <meshStandardMaterial color="#f8fafc" emissive="#fde047" emissiveIntensity={beacon * 0.7} />
+              </mesh>
+            </group>
           ))}
-          <mesh position={[0, 2.3, 0]}>
-            <boxGeometry args={[0.14, 0.16, 0.14]} />
-            <meshStandardMaterial color="#f8fafc" emissive="#fde047" emissiveIntensity={beacon * 0.7} />
-          </mesh>
           {/* Two curved decks leaving the mast towards both banks, low over the water */}
           {[-1, 1].map((s) => (
             <group key={s} rotation={[0, s * 0.35, 0]}>
@@ -1251,14 +1327,15 @@ const LandmarkMesh: React.FC<{
           ))}
           {/* Stay cables fanning down to both decks, lit gold at night */}
           {[-1, 1].flatMap((s) =>
-            [0.25, 0.45, 0.68].map((d) => {
+            [0.4, 0.58, 0.76].map((d) => {
               const topY = 2.1;
+              const topZ = 0.34; // where this side's arm passes topY
               const deckY = 0.34;
-              const len = Math.hypot(d, topY - deckY);
-              const tilt = Math.atan2(d, topY - deckY);
+              const len = Math.hypot(d - topZ, topY - deckY);
+              const tilt = Math.atan2(d - topZ, topY - deckY);
               return (
                 <group key={`${s}-${d}`} rotation={[0, s * 0.35, 0]}>
-                  <mesh position={[0, (topY + deckY) / 2, (s * d) / 2]} rotation={[-s * tilt, 0, 0]}>
+                  <mesh position={[0, (topY + deckY) / 2, (s * (d + topZ)) / 2]} rotation={[-s * tilt, 0, 0]}>
                     <cylinderGeometry args={[0.008, 0.008, len, 4]} />
                     <meshStandardMaterial color="#e2e8f0" emissive="#facc15" emissiveIntensity={lamp * 0.9} />
                   </mesh>
@@ -1323,7 +1400,7 @@ const LandmarkMesh: React.FC<{
               </mesh>
             ))
           )}
-          {/* The two steel arch ribs, lit along their length at night, and the hangers to the deck */}
+          {/* The two steel arch ribs springing from the pylon bases, lit at night, and the hangers to the deck */}
           {[-0.13, 0.13].map((oz) => (
             <group key={oz} position={[0, 0, oz]}>
               {BRIDGE_ARCH.slice(1).map(([x2, y2], i) => {
@@ -1341,7 +1418,7 @@ const LandmarkMesh: React.FC<{
                   </mesh>
                 );
               })}
-              {BRIDGE_ARCH.slice(2, -2).map(([x, y], i) => (
+              {BRIDGE_ARCH.slice(1, -1).map(([x, y], i) => (
                 <mesh key={`h${i}`} position={[x, (y + 0.36) / 2, 0]}>
                   <cylinderGeometry args={[0.01, 0.01, y - 0.36, 4]} />
                   <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
@@ -1380,8 +1457,14 @@ const LandmarkMesh: React.FC<{
                 scale={[0.2, h * (row === 0 ? 1 : 0.8), 0.14]}
                 castShadow
               >
-                <sphereGeometry args={[1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
-                <meshStandardMaterial color="#f8fafc" roughness={0.35} emissive="#fef9c3" emissiveIntensity={lamp * 0.4} />
+                <sphereGeometry args={[1, 12, 8, Math.PI / 2, Math.PI, 0, Math.PI / 2]} />
+                <meshStandardMaterial
+                  color="#f8fafc"
+                  roughness={0.35}
+                  emissive="#fef9c3"
+                  emissiveIntensity={lamp * 0.4}
+                  side={DoubleSide}
+                />
               </mesh>
             ))
           )}
@@ -1483,12 +1566,12 @@ const LandmarkMesh: React.FC<{
             <meshStandardMaterial color="#f8fafc" roughness={0.7} />
           </mesh>
           {/* Central clock tower facing the boulevard */}
-          <mesh position={[0, 0.7, 0.12]} castShadow>
+          <mesh position={[0, 0.7, 0.2]} castShadow>
             <boxGeometry args={[0.24, 0.62, 0.24]} />
             <meshStandardMaterial color="#c2410c" roughness={0.7} emissive="#fde68a" emissiveIntensity={lamp * 0.3} />
           </mesh>
-          <mesh position={[0, 1.08, 0.12]}>
-            <cylinderGeometry args={[0.02, 0.14, 0.16, 4]} />
+          <mesh position={[0, 1.08, 0.2]} rotation={[0, Math.PI / 4, 0]}>
+            <cylinderGeometry args={[0.02, 0.17, 0.16, 4]} />
             <meshStandardMaterial color="#f8fafc" emissive="#fde68a" emissiveIntensity={beacon * 0.5} />
           </mesh>
         </group>
@@ -1506,11 +1589,13 @@ const LandmarkMesh: React.FC<{
             <boxGeometry args={[0.36, 0.48, 0.92]} />
             <meshStandardMaterial color="#fce7f3" roughness={0.6} emissive="#fbcfe8" emissiveIntensity={lamp * 0.25} />
           </mesh>
-          {/* Gabled facade */}
-          <mesh position={[0.74, 0.58, 0]} rotation={[0, Math.PI / 2, 0]} castShadow>
-            <coneGeometry args={[0.4, 0.26, 3]} />
-            <meshStandardMaterial color="#fdf2f8" roughness={0.6} />
-          </mesh>
+          {/* Gabled facade: a triangle standing in the facade plane above the roofline */}
+          <group position={[0.72, 0.52, 0]} scale={[1, 0.6, 1]}>
+            <mesh rotation={[Math.PI / 4, 0, 0]} castShadow>
+              <boxGeometry args={[0.06, 0.47, 0.47]} />
+              <meshStandardMaterial color="#fdf2f8" roughness={0.6} />
+            </mesh>
+          </group>
           {/* Forest of pinnacles along both flanks */}
           {[-0.6, -0.3, 0, 0.3, 0.6].flatMap((x) =>
             [-0.3, 0.3].map((z) => (
@@ -1545,13 +1630,21 @@ const LandmarkMesh: React.FC<{
                 <boxGeometry args={[0.38, h, 0.38]} />
                 <meshStandardMaterial color="#cbd5e1" roughness={0.55} emissive="#fde68a" emissiveIntensity={lamp * 0.35} />
               </mesh>
-              {/* Staggered planted balconies */}
-              {Array.from({ length: Math.round(h / 0.22) }, (_, i) => (
+              {/* Staggered planted balconies on all four faces, all below the roof */}
+              {Array.from({ length: Math.round((h - 0.12) / 0.22) }, (_, i) => (
                 <mesh key={i} position={[i % 2 ? 0.1 : -0.1, 0.18 + i * 0.22, i % 2 ? 0.2 : -0.2]}>
                   <boxGeometry args={[0.34, 0.1, 0.12]} />
                   <meshStandardMaterial color={i % 3 ? '#16a34a' : '#4d7c0f'} roughness={0.9} />
                 </mesh>
               ))}
+              {Array.from({ length: Math.round((h - 0.12) / 0.22) }, (_, i) => 0.29 + i * 0.22)
+                .filter((y) => y + 0.05 <= h - 0.04)
+                .map((y, i) => (
+                  <mesh key={`x${i}`} position={[i % 2 ? -0.2 : 0.2, y, i % 2 ? 0.1 : -0.1]}>
+                    <boxGeometry args={[0.12, 0.1, 0.34]} />
+                    <meshStandardMaterial color={i % 3 ? '#15803d' : '#4d7c0f'} roughness={0.9} />
+                  </mesh>
+                ))}
             </group>
           ))}
           {/* Aviation beacon */}
