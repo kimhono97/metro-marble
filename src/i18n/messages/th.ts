@@ -271,6 +271,7 @@ export const TH_MESSAGES: MessageDict = {
   'feedback.rentPaid': 'จ่ายค่าใช้สถานี',
   'feedback.stationBought': 'ได้สถานีแล้ว',
   'feedback.auctionWon': 'ชนะการประมูล!',
+  'feedback.auctionSummary': 'เสนอราคา {bids} ครั้ง · ผู้ประมูล {bidders} คน',
   'feedback.publicOffering': 'ได้สถานีจากการเสนอขาย',
   'feedback.facilityBuilt': 'พัฒนาสถานีแล้ว!',
   'feedback.suspended': 'ระงับการเดินรถ!',

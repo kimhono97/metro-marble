@@ -266,6 +266,7 @@ export const KO_MESSAGES = {
   'feedback.rentPaid': '역 사용료 납부',
   'feedback.stationBought': '역 운영권 인수',
   'feedback.auctionWon': '경매 낙찰!',
+  'feedback.auctionSummary': '호가 {bids}회 · 참여 {bidders}명',
   'feedback.publicOffering': '공모 매입 완료',
   'feedback.facilityBuilt': '역세권 개발!',
   'feedback.suspended': '운행 정지!',

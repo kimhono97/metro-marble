@@ -7,6 +7,7 @@ import {
   PlayerAction,
   PlayerInit,
   PlayerPort,
+  PlayerView,
   ReplayActionEntry,
   ReplayAwardId,
   ReplayRecord,
@@ -78,6 +79,7 @@ import {
 } from './i18n';
 import { RoomSeat, RoomSnapshot, generateClientId, generateRoomCode } from './multiplayer/protocol';
 import { lineViewAt } from './ui/lineSegments';
+import { isAiOnlyAuction, shouldCollapseAuctionBid, summarizeAuction } from './ui/auctionPacing';
 import { RouteModeIcon } from './ui/transitModes';
 
 // The manual holds every locale's full text; load it only when it is opened (initial bundle budget)
@@ -685,6 +687,15 @@ export function App() {
   const feedbackSeqRef = useRef(0);
   const feedbackTimerRef = useRef<number | null>(null);
   const moveSeqRef = useRef(0);
+  /** Seat indices played by a local AI (single play slots, or online `local_ai` seats) */
+  const aiSeatsRef = useRef<ReadonlySet<number>>(new Set());
+  /** ISS-106: bids of the current auction played without showing them, and the last amount shown */
+  const auctionPaceRef = useRef({ collapsedBids: 0, shownBid: 0 });
+  /** Local AIs answer at once in an auction only local AIs are still in (ISS-106) */
+  const skipAiThinkDelay = useCallback(
+    (view: PlayerView) => view.phase === 'AUCTION' && isAiOnlyAuction(view.auction, aiSeatsRef.current),
+    []
+  );
 
   const showFeedback = useCallback((item: CenterFeedbackItem, durationMs = 1250) => {
     setCenterFeedback(item);
@@ -705,6 +716,17 @@ export function App() {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
       for (const ev of events) {
         hintEventRef.current?.(ev);
+        if (ev.type === 'AUCTION_STARTED') {
+          auctionPaceRef.current = { collapsedBids: 0, shownBid: 0 };
+        } else if (ev.type === 'AUCTION_BID') {
+          // ISS-106: nobody watching is still in the bidding, so play the AI raises instantly
+          // and summarise them at the hammer instead of showing each one
+          if (shouldCollapseAuctionBid(ev.playerIndex, nextState.auction, aiSeatsRef.current)) {
+            auctionPaceRef.current.collapsedBids += 1;
+            continue;
+          }
+          auctionPaceRef.current.shownBid = ev.amount;
+        }
         const curLoc = localeRef.current;
         const line = formatEventLine(ev, nextState, map, curLoc);
         if (line) {
@@ -814,8 +836,30 @@ export function App() {
         }
 
         const fb = buildFeedbackForEvent(ev, nextState, map, ++feedbackSeqRef.current, curLoc);
+        let collapsedSummary = false;
+        if (ev.type === 'AUCTION_ENDED') {
+          const pace = auctionPaceRef.current;
+          const result = nextState.lastAuctionResult;
+          if (fb && pace.collapsedBids > 0 && result?.stationId === ev.stationId) {
+            const { bids, bidders } = summarizeAuction(result.history);
+            fb.subtitle = translate(curLoc, 'feedback.auctionSummary', { bids, bidders });
+            if (fb.auctionVisual && ev.winnerIndex !== null) {
+              // Count up from the last bid shown, or from the opening bid when none was shown
+              const opening = result.history.find((h) => h.type === 'bid')?.amount ?? 0;
+              fb.auctionVisual.countFrom = pace.shownBid > 0 ? pace.shownBid : opening;
+              fb.auctionVisual.formatAmount = (n) => formatCurrency(n, map, curLoc);
+            }
+            collapsedSummary = true;
+          }
+          auctionPaceRef.current = { collapsedBids: 0, shownBid: 0 };
+        }
         if (fb) {
           setGameState(nextState);
+          if (collapsedSummary) {
+            showFeedback(fb, 2000);
+            await delay(1450);
+            continue;
+          }
           const isFast =
             ev.type === 'AUCTION_BID' || ev.type === 'TRADE_PROPOSED' || ev.type === 'TRADE_REJECTED';
           const isHighlight =
@@ -1013,9 +1057,11 @@ export function App() {
           difficulty: slot.difficulty,
           map,
           thinkDelayMs: config.isTutorial ? 80 : 320,
+          skipThinkDelay: skipAiThinkDelay,
         });
       });
       humanAdaptersRef.current = humanAdapters;
+      aiSeatsRef.current = new Set(config.slots.flatMap((s, i) => (s.kind === 'human' ? [] : [i])));
 
       const session = new GameSession({
         map,
@@ -1063,7 +1109,7 @@ export function App() {
         })
         .catch(() => {});
     },
-    [teardownAll, resetBoardUi, playEventsSequentially]
+    [teardownAll, resetBoardUi, playEventsSequentially, skipAiThinkDelay]
   );
 
   // ================= ONLINE ROOMS (host and guests share one controller, P-006) =================
@@ -1089,7 +1135,14 @@ export function App() {
           return human;
         },
         makeAiPort: (seat, map, difficulty) =>
-          new LocalAiAdapter({ id: seat.id, name: seat.name, difficulty, map, thinkDelayMs: 320 }),
+          new LocalAiAdapter({
+            id: seat.id,
+            name: seat.name,
+            difficulty,
+            map,
+            thinkDelayMs: 320,
+            skipThinkDelay: skipAiThinkDelay,
+          }),
         presentEvents: (events, state, map) => playEventsSequentially(events, state, map),
         formatRemoteName: (seatIndex) =>
           translate(localeRef.current, 'lobby.seat.remoteFallback', { n: seatIndex + 1 }),
@@ -1101,6 +1154,7 @@ export function App() {
             }
             const prev = onlineSnapshotRef.current;
             onlineSnapshotRef.current = snap;
+            aiSeatsRef.current = new Set(snap.seats.flatMap((s, i) => (s.kind === 'local_ai' ? [i] : [])));
             setOnlineSnapshot(snap);
             for (const change of diffRoomSnapshots(prev, snap)) {
               // Our own takeover is announced by the becameHost notice instead
@@ -1173,7 +1227,7 @@ export function App() {
         },
       };
     },
-    [announceOnline, playEventsSequentially, resetBoardUi]
+    [announceOnline, playEventsSequentially, resetBoardUi, skipAiThinkDelay]
   );
 
   const handleCreateHostRoom = useCallback(

@@ -264,6 +264,7 @@ export const RU_MESSAGES: MessageDict = {
   'feedback.rentPaid': 'Аренда оплачена',
   'feedback.stationBought': 'Станция куплена',
   'feedback.auctionWon': 'Аукцион выигран!',
+  'feedback.auctionSummary': 'Ставок: {bids} · Участников: {bidders}',
   'feedback.publicOffering': 'Куплено по размещению',
   'feedback.facilityBuilt': 'Станция улучшена!',
   'feedback.suspended': 'Движение приостановлено!',

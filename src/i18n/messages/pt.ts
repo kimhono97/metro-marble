@@ -264,6 +264,7 @@ export const PT_MESSAGES: MessageDict = {
   'feedback.rentPaid': 'Taxa de uso paga',
   'feedback.stationBought': 'Estação adquirida',
   'feedback.auctionWon': 'Leilão arrematado!',
+  'feedback.auctionSummary': 'Lances: {bids} · Licitantes: {bidders}',
   'feedback.publicOffering': 'Oferta adquirida',
   'feedback.facilityBuilt': 'Estação melhorada!',
   'feedback.suspended': 'Serviço suspenso!',

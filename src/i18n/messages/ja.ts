@@ -264,6 +264,7 @@ export const JA_MESSAGES: MessageDict = {
   'feedback.rentPaid': '駅使用料の支払い',
   'feedback.stationBought': '駅運営権を買収',
   'feedback.auctionWon': '競売落札!',
+  'feedback.auctionSummary': '入札 {bids}回 · 参加 {bidders}人',
   'feedback.publicOffering': '公募買収完了',
   'feedback.facilityBuilt': '駅勢圏開発!',
   'feedback.suspended': '運行停止!',

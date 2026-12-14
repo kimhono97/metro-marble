@@ -7,7 +7,42 @@ export interface AuctionVisualData {
   bidAmount?: number;
   bidText?: string;
   currencyUnit?: string;
+  /**
+   * Collapsed AI-only auction (ISS-106): count the amount up from this value to `bidAmount`,
+   * formatting each frame with `formatAmount`, so the skipped raises still read as a rise.
+   */
+  countFrom?: number;
+  formatAmount?: (n: number) => string;
 }
+
+const COUNT_UP_MS = 700;
+
+const CountUpAmount: React.FC<{ from: number; to: number; format: (n: number) => string }> = ({
+  from,
+  to,
+  format,
+}) => {
+  const [value, setValue] = React.useState(from);
+  React.useEffect(() => {
+    const reduce =
+      typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || from >= to) {
+      setValue(to);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / COUNT_UP_MS);
+      const eased = 1 - (1 - t) ** 3;
+      setValue(t >= 1 ? to : Math.round(from + (to - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from, to]);
+  return <>{format(value)}</>;
+};
 
 export interface TradeVisualData {
   stage: 'proposed' | 'accepted' | 'rejected';
@@ -133,7 +168,11 @@ const AuctionGavelGraphic: React.FC<{ data: AuctionVisualData; accentColor: stri
         <span className="cf-station-pill">{data.stationName}</span>
         {((data.bidAmount !== undefined && data.bidAmount > 0) || data.bidText) && (
           <span className="cf-bid-amount" style={{ color: isWon ? '#fde047' : '#38bdf8' }}>
-            {data.bidText ?? `${(data.bidAmount ?? 0).toLocaleString()}${data.currencyUnit ?? ''}`}
+            {data.countFrom !== undefined && data.formatAmount && data.bidAmount !== undefined ? (
+              <CountUpAmount from={data.countFrom} to={data.bidAmount} format={data.formatAmount} />
+            ) : (
+              data.bidText ?? `${(data.bidAmount ?? 0).toLocaleString()}${data.currencyUnit ?? ''}`
+            )}
           </span>
         )}
       </div>

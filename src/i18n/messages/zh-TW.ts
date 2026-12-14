@@ -264,6 +264,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'feedback.rentPaid': '支付車站使用費',
   'feedback.stationBought': '收購營運權',
   'feedback.auctionWon': '拍賣成交!',
+  'feedback.auctionSummary': '出價 {bids} 次 · {bidders} 人競標',
   'feedback.publicOffering': '公募收購完成',
   'feedback.facilityBuilt': '站區開發完成!',
   'feedback.suspended': '停止營運!',

@@ -270,6 +270,7 @@ export const HI_MESSAGES: MessageDict = {
   'feedback.rentPaid': 'स्टेशन किराया चुकाया',
   'feedback.stationBought': 'स्टेशन ख़रीदा',
   'feedback.auctionWon': 'नीलामी जीती!',
+  'feedback.auctionSummary': 'बोलियाँ: {bids} · बोलीदाता: {bidders}',
   'feedback.publicOffering': 'पेशकश से ख़रीदा',
   'feedback.facilityBuilt': 'स्टेशन उन्नत हुआ!',
   'feedback.suspended': 'सेवा निलंबित!',

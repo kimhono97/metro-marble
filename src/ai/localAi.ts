@@ -26,6 +26,11 @@ export interface LocalAiConfig {
   map: CityMapSpec;
   /** Optional delay in ms for UI pacing (0 for headless simulation) */
   thinkDelayMs?: number;
+  /**
+   * Optional UI pacing hook: return true to answer `view` without the think delay (e.g. an
+   * auction only local AIs are still in, which nobody is waiting to act in). Decisions are unchanged.
+   */
+  skipThinkDelay?: (view: PlayerView) => boolean;
 }
 
 /**
@@ -55,6 +60,7 @@ export class LocalAiAdapter implements PlayerPort {
   readonly difficulty: AiDifficulty;
   private readonly map: CityMapSpec;
   private readonly thinkDelayMs: number;
+  private readonly skipThinkDelay?: (view: PlayerView) => boolean;
 
   constructor(config: LocalAiConfig) {
     this.id = config.id;
@@ -62,10 +68,11 @@ export class LocalAiAdapter implements PlayerPort {
     this.difficulty = config.difficulty;
     this.map = config.map;
     this.thinkDelayMs = config.thinkDelayMs ?? 0;
+    this.skipThinkDelay = config.skipThinkDelay;
   }
 
   async requestAction(view: PlayerView, legalActions: PlayerAction[]): Promise<PlayerAction> {
-    if (this.thinkDelayMs > 0) {
+    if (this.thinkDelayMs > 0 && !this.skipThinkDelay?.(view)) {
       await new Promise((resolve) => setTimeout(resolve, this.thinkDelayMs));
     }
     return this.chooseAction(view, legalActions);

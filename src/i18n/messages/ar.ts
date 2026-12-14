@@ -274,6 +274,7 @@ export const AR_MESSAGES: MessageDict = {
   'feedback.rentPaid': 'دُفعت رسوم الاستخدام',
   'feedback.stationBought': 'تم شراء المحطة',
   'feedback.auctionWon': 'الفوز بالمزاد!',
+  'feedback.auctionSummary': 'العروض: {bids} · المزايدون: {bidders}',
   'feedback.publicOffering': 'تم الشراء من الطرح العام',
   'feedback.facilityBuilt': 'تم تطوير المحطة!',
   'feedback.suspended': 'إيقاف الخدمة!',
