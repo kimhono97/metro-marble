@@ -628,6 +628,7 @@ export const HI_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'रात्रि',
   'graphics.landmarks': '3D शहर लैंडमार्क',
   'graphics.extraLabels': 'अतिरिक्त व लैंडमार्क लेबल',
+  'graphics.boardMotion': 'बोर्ड एनिमेशन (उभरती इमारतें, स्वामित्व बदलाव)',
   'graphics.showFps': 'FPS दिखाएँ',
   'graphics.labelSize': 'स्टेशन नाम का आकार',
   'graphics.labelSize.small': 'छोटा',

@@ -624,6 +624,7 @@ export const KO_MESSAGES = {
   'graphics.lighting.C': '야경',
   'graphics.landmarks': '3D 도시 랜드마크',
   'graphics.extraLabels': '통과역 · 랜드마크 라벨',
+  'graphics.boardMotion': '보드 애니메이션 (건물 등장, 소유 변화 효과)',
   'graphics.showFps': 'FPS 표시 (개발/테스트)',
   'graphics.labelSize': '역 이름 크기',
   'graphics.labelSize.small': '작게',

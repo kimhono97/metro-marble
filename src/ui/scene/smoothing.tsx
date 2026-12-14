@@ -11,6 +11,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useBoardMotion } from './boardMotion';
 
 /**
  * Easing rates (1/s) for exponential approach: about 95% of the way after 3 / rate seconds.
@@ -118,7 +119,12 @@ export const FadingRing: React.FC<{
   rate: number;
   position?: [number, number, number];
   segments?: number;
-}> = ({ inner, outer, color, opacity, rate, position = [0, 0, 0], segments = 24 }) => {
+  /** With board animations on (ISS-108), the ring also grows from 72% as it fades in */
+  grow?: boolean;
+}> = ({ inner, outer, color, opacity, rate, position = [0, 0, 0], segments = 24, grow = false }) => {
+  const motion = useBoardMotion();
+  const peak = useRef(opacity > 0 ? opacity : 1);
+  if (opacity > 0) peak.current = opacity;
   const meshRef = useRef<THREE.Mesh>(null);
   const matRef = useRef<THREE.MeshBasicMaterial>(null);
   const initial = useRef({ color, opacity }).current;
@@ -134,6 +140,8 @@ export const FadingRing: React.FC<{
     if (m.opacity <= 0.01) m.color.copy(target);
     else if (!m.color.equals(target)) m.color.lerp(target, approach(rate, delta));
     mesh.visible = m.opacity > 0.01;
+    const scale = grow && motion ? 0.72 + 0.28 * Math.min(1, m.opacity / peak.current) : 1;
+    if (mesh.scale.x !== scale) mesh.scale.setScalar(scale);
   });
 
   return (

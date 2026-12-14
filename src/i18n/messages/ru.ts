@@ -622,6 +622,7 @@ export const RU_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'Ночь',
   'graphics.landmarks': '3D-достопримечательности',
   'graphics.extraLabels': 'Подписи станций и мест',
+  'graphics.boardMotion': 'Анимации на поле (рост зданий, смена владельца)',
   'graphics.showFps': 'Показать FPS',
   'graphics.labelSize': 'Размер названий станций',
   'graphics.labelSize.small': 'Мелкий',

@@ -622,6 +622,7 @@ export const EN_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'Night',
   'graphics.landmarks': '3D City Landmarks',
   'graphics.extraLabels': 'Pass-through & Landmark Labels',
+  'graphics.boardMotion': 'Board animations (rising buildings, ownership effects)',
   'graphics.showFps': 'Show FPS Counter',
   'graphics.labelSize': 'Station name size',
   'graphics.labelSize.small': 'Small',

@@ -38,6 +38,12 @@ export interface GraphicsSettings {
   cityLife: boolean;
   /** Clock the city life follows; a preference kept across presets */
   cityClock: CityClockMode;
+  /**
+   * Board animations (ISS-108): buildings rising and sinking, the complex swap, a retiring train,
+   * the ownership pulse and growing rings. Colour and glow easing (ISS-107) is always on.
+   * Also off while the OS asks for reduced motion.
+   */
+  boardMotion: boolean;
 }
 
 export interface GraphicsPrefs {
@@ -70,6 +76,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     labelSize: 'normal',
     cityLife: false,
     cityClock: 'game',
+    boardMotion: false,
   },
   medium: {
     dprCap: 1.5,
@@ -81,6 +88,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     labelSize: 'normal',
     cityLife: true,
     cityClock: 'game',
+    boardMotion: true,
   },
   high: {
     dprCap: 2,
@@ -92,6 +100,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     labelSize: 'normal',
     cityLife: true,
     cityClock: 'game',
+    boardMotion: true,
   },
 };
 
@@ -223,6 +232,7 @@ export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
         labelSize: VALID_LABEL_SIZES.has(c.labelSize as string) ? (c.labelSize as LabelSize) : 'normal',
         cityLife: typeof c.cityLife === 'boolean' ? c.cityLife : true,
         cityClock: c.cityClock === 'now' ? 'now' : 'game',
+        boardMotion: typeof c.boardMotion === 'boolean' ? c.boardMotion : true,
       },
     };
   } catch {

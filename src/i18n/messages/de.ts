@@ -622,6 +622,7 @@ export const DE_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'Nacht',
   'graphics.landmarks': '3D-Wahrzeichen',
   'graphics.extraLabels': 'Zusatz- & Wahrzeichen-Labels',
+  'graphics.boardMotion': 'Brett-Animationen (wachsende Gebäude, Besitzwechsel)',
   'graphics.showFps': 'FPS anzeigen',
   'graphics.labelSize': 'Größe der Stationsnamen',
   'graphics.labelSize.small': 'Klein',

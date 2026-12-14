@@ -9,6 +9,7 @@ import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
 import { approach, FADE_RATE, FadingRing, SmoothStandardMaterial } from './smoothing';
+import { BoardMotionContext, MotionGroup, prefersReducedMotion, PulseRing, stepProgress, easeInCubic, useBoardMotion } from './boardMotion';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
 import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
@@ -387,69 +388,80 @@ const AtmosphereRig: React.FC<{
   );
 };
 
-/** Procedural 3D buildings representing Facility tiers 1..4 and Complex tier 5 */
+const FACILITY_SLOTS: [number, number][] = [
+  [-0.36, -0.32],
+  [0.36, -0.32],
+  [-0.36, 0.32],
+  [0.36, 0.32],
+];
+
+/**
+ * Procedural 3D buildings representing Facility tiers 1..4 and Complex tier 5.
+ * All five shapes stay mounted and rise or sink as the level changes (ISS-108), so selling a
+ * facility, the complex swap and losing the station animate too; hidden ones are not drawn.
+ */
 const StationBuildings: React.FC<{
   level: number;
-  ownerColor: string;
+  /** null once nobody owns the station (the buildings sink in the last owner's colour) */
+  ownerColor: string | null;
   buildingGlow: number;
   crownGlow: number;
 }> = ({ level, ownerColor, buildingGlow, crownGlow }) => {
-  if (level <= 0) return null;
+  const lastColor = useRef(ownerColor ?? '#64748b');
+  if (ownerColor) lastColor.current = ownerColor;
+  const color = lastColor.current;
+  const owned = ownerColor !== null;
+  const facilities = owned && level >= 1 && level <= 4 ? level : 0;
+  const complex = owned && level === 5;
 
-  if (level === 5) {
-    return (
-      <group position={[0, 0.25, 0]}>
+  return (
+    <>
+      <group position={[0, 0.22, 0]}>
+        {FACILITY_SLOTS.map(([ox, oz], i) => {
+          const h = 0.44 + i * 0.14;
+          return (
+            <MotionGroup key={i} show={i < facilities} position={[ox, 0, oz]}>
+              <mesh position={[0, h / 2, 0]} castShadow>
+                <boxGeometry args={[0.28, h, 0.28]} />
+                <SmoothStandardMaterial
+                  color={color}
+                  emissive={color}
+                  emissiveIntensity={buildingGlow}
+                  roughness={0.4}
+                  metalness={0.2}
+                  intensityRate={FADE_RATE.act}
+                />
+              </mesh>
+            </MotionGroup>
+          );
+        })}
+      </group>
+      {/* The tower waits for the four facilities to sink, then its crown drops on top */}
+      <MotionGroup show={complex} position={[0, 0.25, 0]} inSec={0.55} inDelay={0.2}>
         <mesh position={[0, 0.78, 0]} castShadow>
           <boxGeometry args={[0.74, 1.56, 0.74]} />
           <SmoothStandardMaterial
-            color={ownerColor}
-            emissive={ownerColor}
+            color={color}
+            emissive={color}
             emissiveIntensity={buildingGlow * 0.85}
             roughness={0.3}
             metalness={0.35}
             intensityRate={FADE_RATE.act}
           />
         </mesh>
-        <mesh position={[0, 1.72, 0]} castShadow>
-          <cylinderGeometry args={[0.16, 0.36, 0.48, 6]} />
-          <SmoothStandardMaterial
-            color="#ffd54f"
-            emissive="#ffb300"
-            emissiveIntensity={crownGlow}
-            intensityRate={FADE_RATE.act}
-          />
-        </mesh>
-      </group>
-    );
-  }
-
-  const offsets: [number, number][] = [
-    [-0.36, -0.32],
-    [0.36, -0.32],
-    [-0.36, 0.32],
-    [0.36, 0.32],
-  ];
-
-  return (
-    <group position={[0, 0.22, 0]}>
-      {Array.from({ length: level }).map((_, i) => {
-        const [ox, oz] = offsets[i];
-        const h = 0.44 + i * 0.14;
-        return (
-          <mesh key={i} position={[ox, h / 2, oz]} castShadow>
-            <boxGeometry args={[0.28, h, 0.28]} />
+        <MotionGroup show={complex} mode="drop" position={[0, 1.72, 0]} inSec={0.4} inDelay={0.55}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.16, 0.36, 0.48, 6]} />
             <SmoothStandardMaterial
-              color={ownerColor}
-              emissive={ownerColor}
-              emissiveIntensity={buildingGlow}
-              roughness={0.4}
-              metalness={0.2}
+              color="#ffd54f"
+              emissive="#ffb300"
+              emissiveIntensity={crownGlow}
               intensityRate={FADE_RATE.act}
             />
           </mesh>
-        );
-      })}
-    </group>
+        </MotionGroup>
+      </MotionGroup>
+    </>
   );
 };
 
@@ -467,6 +479,8 @@ const TrainToken: React.FC<{
   playerIndex: number;
   liveTrainPosRef: React.MutableRefObject<THREE.Vector3 | null>;
   headlightGlow: number;
+  /** Bankrupt: the train sinks away (ISS-108) and stays hidden */
+  retired: boolean;
 }> = ({
   map,
   stationId,
@@ -480,8 +494,13 @@ const TrainToken: React.FC<{
   playerIndex,
   liveTrainPosRef,
   headlightGlow,
+  retired,
 }) => {
+  const motion = useBoardMotion();
   const groupRef = useRef<THREE.Group>(null);
+  const retireP = useRef(retired ? 1 : 0);
+  // Mount-time value only: a changing `visible` prop would hide the train before it can sink
+  const mountedVisible = useRef(!retired).current;
   const destSt = map.stations[stationId];
   const currentPos = useRef(new THREE.Vector3(destSt.x + slotOffset[0], 0.55, destSt.z + slotOffset[1]));
 
@@ -546,6 +565,16 @@ const TrainToken: React.FC<{
     const g = groupRef.current;
     if (!g) return;
 
+    if (retired || retireP.current > 0) {
+      // Sink where it stands and shrink away (or vanish at once without board motion)
+      retireP.current = motion ? stepProgress(retireP.current, retired, 0.7, 0.3, delta) : retired ? 1 : 0;
+      const k = easeInCubic(retireP.current);
+      g.visible = retireP.current < 1;
+      g.scale.setScalar(Math.max(0.001, 1 - k));
+      g.position.y = 0.62 - 0.6 * k;
+      if (retired) return;
+    }
+
     const anim = animRef.current;
     if (anim.active && anim.waypoints.length >= 2) {
       anim.segProgress += delta / STEP_DURATION_SEC;
@@ -595,7 +624,11 @@ const TrainToken: React.FC<{
   });
 
   return (
-    <group ref={groupRef} position={[destSt.x + slotOffset[0], 0.62, destSt.z + slotOffset[1]]}>
+    <group
+      ref={groupRef}
+      position={[destSt.x + slotOffset[0], 0.62, destSt.z + slotOffset[1]]}
+      visible={mountedVisible}
+    >
       <mesh castShadow>
         <boxGeometry args={[0.44, 0.36, 0.82]} />
         <SmoothStandardMaterial
@@ -627,6 +660,7 @@ const TrainToken: React.FC<{
         opacity={isActive ? 0.85 : 0}
         rate={FADE_RATE.turn}
         position={[0, -0.22, 0]}
+        grow
       />
       <Html position={[0, 0.92, 0]} center distanceFactor={24} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
         <div
@@ -640,7 +674,8 @@ const TrainToken: React.FC<{
             border: '1.5px solid #fff',
             boxShadow: '0 2px 6px rgba(0,0,0,0.55)',
             whiteSpace: 'nowrap',
-            transition: 'background-color 0.4s ease',
+            opacity: retired ? 0 : 1,
+            transition: motion ? 'background-color 0.4s ease, opacity 0.5s ease' : 'background-color 0.4s ease',
           }}
         >
           {suspended ? `P${playerNumber} ${suspendedLabel}` : `P${playerNumber}`}
@@ -758,6 +793,9 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     // nowTick re-reads the local clock every 30 s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, gfx.cityClock, gameHour, nowTick]);
+  // ISS-108: board animations follow the graphics setting and the OS reduced-motion preference
+  const reducedMotion = useMemo(prefersReducedMotion, []);
+  const boardMotion = gfx.boardMotion && !reducedMotion;
   const trainGlow = sceneAct === 'C' ? 1.35 : sceneAct === 'B' ? 1.05 : 0.9;
   const stationGlow = sceneAct === 'C' ? 0.95 : sceneAct === 'B' ? 0.55 : 0.3;
   const showExtraLabels = gfx.extraLabels;
@@ -772,6 +810,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         camera={{ position: [0.5, isMobile ? 42 : 44, isMobile ? 30 : 30], fov: isMobile ? 48 : 44, near: 0.5, far: 240 }}
         style={{ width: '100%', height: '100%', background: atmosphere.bg, touchAction: 'none' }}
       >
+        <BoardMotionContext.Provider value={boardMotion}>
         <FpsMeter onSample={handleFpsSample} />
         <AtmosphereRig atmosphere={atmosphere} shadowQuality={gfx.shadowQuality} />
 
@@ -942,6 +981,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               opacity={isSelected || isHighlighted ? 0.9 : 0}
               rate={FADE_RATE.focus}
               position={[0, 0.05, 0]}
+              grow
             />
             <FadingRing
               inner={0.94}
@@ -950,16 +990,23 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               opacity={!isHighlighted && inSelectedZone ? 0.85 : 0}
               rate={FADE_RATE.focus}
               position={[0, 0.05, 0]}
+              grow
+            />
+            {/* ISS-108: a ring in the new owner's colour spreads out when the station changes hands */}
+            <PulseRing
+              trigger={cell?.ownerIndex ?? null}
+              color={owner?.color ?? '#ffffff'}
+              inner={0.86}
+              outer={1.06}
+              position={[0, 0.06, 0]}
             />
 
-            {owner && cell && cell.level > 0 && (
-              <StationBuildings
-                level={cell.level}
-                ownerColor={owner.color}
-                buildingGlow={atmosphere.buildingGlow}
-                crownGlow={atmosphere.crownGlow}
-              />
-            )}
+            <StationBuildings
+              level={cell?.level ?? 0}
+              ownerColor={owner ? owner.color : null}
+              buildingGlow={atmosphere.buildingGlow}
+              crownGlow={atmosphere.crownGlow}
+            />
 
             <Html
               position={[0, 0.32, 0.74]}
@@ -1012,10 +1059,11 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
       {/* 3D Trains */}
       {state.players.map((p) => {
-        if (p.bankrupt || !p.stationId) return null;
+        // A bankrupt player's train stays mounted so it can sink away (ISS-108)
+        if (!p.stationId) return null;
         if (!map.stations[p.stationId]) return null;
         const peers = playersByStation[p.stationId] ?? [p.index];
-        const posInPeers = peers.indexOf(p.index);
+        const posInPeers = Math.max(0, peers.indexOf(p.index));
         const angle = (posInPeers / Math.max(1, peers.length)) * Math.PI * 2;
         const radius = peers.length > 1 ? 0.45 : 0;
         const offset: [number, number] = [Math.cos(angle) * radius, Math.sin(angle) * radius];
@@ -1035,9 +1083,11 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
             playerIndex={p.index}
             liveTrainPosRef={liveTrainPosRef}
             headlightGlow={atmosphere.headlightGlow}
+            retired={p.bankrupt}
           />
         );
       })}
+      </BoardMotionContext.Provider>
       </Canvas>
       {cityLifeOn && (
         <div

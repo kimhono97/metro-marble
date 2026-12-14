@@ -622,6 +622,7 @@ export const ES_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'Noche',
   'graphics.landmarks': 'Monumentos 3D',
   'graphics.extraLabels': 'Etiquetas de paso y monumentos',
+  'graphics.boardMotion': 'Animaciones del tablero (edificios que se alzan, cambios de dueño)',
   'graphics.showFps': 'Mostrar FPS',
   'graphics.labelSize': 'Tamaño de los nombres de estación',
   'graphics.labelSize.small': 'Pequeño',

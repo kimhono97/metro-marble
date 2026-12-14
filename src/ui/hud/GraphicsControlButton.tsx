@@ -212,6 +212,15 @@ export const GraphicsSettingsContent: React.FC<{
           <label className="gfx-check-row">
             <input
               type="checkbox"
+              checked={resolved.boardMotion}
+              onChange={(e) => graphicsStore.updateCustom({ boardMotion: e.target.checked })}
+            />
+            <span>{t('graphics.boardMotion')}</span>
+          </label>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
               checked={resolved.cityLife}
               onChange={(e) => graphicsStore.updateCustom({ cityLife: e.target.checked })}
             />

@@ -622,6 +622,7 @@ export const JA_MESSAGES: MessageDict = {
   'graphics.lighting.C': '夜景',
   'graphics.landmarks': '3Dランドマーク',
   'graphics.extraLabels': '通過駅・ランドマーク名',
+  'graphics.boardMotion': 'ボードアニメーション（建物の出現・所有変化の演出）',
   'graphics.showFps': 'FPS表示',
   'graphics.labelSize': '駅名の大きさ',
   'graphics.labelSize.small': '小',
