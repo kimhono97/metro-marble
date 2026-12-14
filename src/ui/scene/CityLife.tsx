@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { FADE_RATE, stepToward } from './smoothing';
 import * as THREE from 'three';
 import type { CityMapSpec, TransitMode } from '../../core/types';
 import { latestRidership, type CityServiceData } from '../../maps/serviceData';
@@ -60,6 +61,8 @@ export const ServiceTrains: React.FC<{
   const frozen = useMemo(prefersReducedMotion, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tint = useMemo(() => new THREE.Color(), []);
+  // Day → night brightness eases with the scene lights (ISS-107)
+  const liveGlow = useRef(glow);
 
   useLayoutEffect(() => {
     // Create the per-instance colour buffer before the first frame
@@ -73,6 +76,7 @@ export const ServiceTrains: React.FC<{
     const mesh = meshRef.current;
     if (!mesh) return;
     if (!frozen) sim.step(Math.min(delta, 0.1) * DEFAULT_TIME_SCALE, clockRef.current.hour, clockRef.current.day);
+    liveGlow.current = stepToward(liveGlow.current, glow, FADE_RATE.act, delta);
     let n = 0;
     for (const train of sim.trains) {
       if (n >= MAX_TRAINS) break;
@@ -84,7 +88,7 @@ export const ServiceTrains: React.FC<{
       dummy.updateMatrix();
       mesh.setMatrixAt(n, dummy.matrix);
       // Lightened toward white so a train stands out from its own line colour
-      mesh.setColorAt(n, tint.copy(colors[train.line]).lerp(WHITE, 0.4).multiplyScalar(glow));
+      mesh.setColorAt(n, tint.copy(colors[train.line]).lerp(WHITE, 0.4).multiplyScalar(liveGlow.current));
       n++;
     }
     mesh.count = n;
@@ -177,6 +181,7 @@ export const StationGlow: React.FC<{
   const clockRef = useRef(clock);
   clockRef.current = clock;
   const level = useRef(0);
+  const liveStrength = useRef(strength);
   const frozen = useMemo(prefersReducedMotion, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tint = useMemo(() => new THREE.Color(), []);
@@ -202,11 +207,12 @@ export const StationGlow: React.FC<{
     // Rush hours swell the glow, the small hours calm it; eased so a clock jump fades in
     const target = networkIntensity(data, clockRef.current.hour, clockRef.current.day);
     level.current += (target - level.current) * Math.min(1, delta * 1.5);
+    liveStrength.current = stepToward(liveStrength.current, strength, FADE_RATE.act, delta);
     const time = frozen ? 0 : frameClock.elapsedTime;
     spots.forEach((s, i) => {
       // The busiest stations breathe slowly at rush hour
       const pulse = 1 + (frozen ? 0 : 0.12 * s.norm * level.current * Math.sin(time * 2.2 + i * 0.7));
-      const brightness = strength * (0.18 + 0.82 * s.norm) * (0.35 + 0.65 * level.current) * pulse;
+      const brightness = liveStrength.current * (0.18 + 0.82 * s.norm) * (0.35 + 0.65 * level.current) * pulse;
       mesh.setColorAt(i, tint.copy(GLOW_COLOR).multiplyScalar(brightness));
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

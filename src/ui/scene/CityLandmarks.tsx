@@ -8,6 +8,7 @@ import React from 'react';
 import { Html } from '@react-three/drei';
 import { DoubleSide, QuadraticBezierCurve3, Vector2, Vector3 } from 'three';
 import type { LocaleCode } from '../../core/types';
+import { FADE_RATE, useEasedNumber } from './smoothing';
 
 export type LandmarkKind =
   | 'namsan_tower'
@@ -2396,13 +2397,22 @@ export const LANDMARK_NAMES: Readonly<Record<LandmarkKind, Readonly<Record<Local
   },
 };
 
-export const CityLandmarks: React.FC<{
+// Memoised so the eased glow (ISS-107) re-renders only the landmarks while day turns to night
+export const CityLandmarks = React.memo(function CityLandmarks({
+  mapId,
+  locale,
+  isMobile = false,
+  nightGlow: nightGlowTarget,
+  crownGlow: crownGlowTarget,
+}: {
   mapId: string;
   locale: LocaleCode;
   isMobile?: boolean;
   nightGlow: number;
   crownGlow: number;
-}> = ({ mapId, locale, isMobile = false, nightGlow, crownGlow }) => {
+}) {
+  const nightGlow = useEasedNumber(nightGlowTarget, FADE_RATE.act);
+  const crownGlow = useEasedNumber(crownGlowTarget, FADE_RATE.act);
   const landmarks = CITY_LANDMARKS[mapId];
   if (!landmarks || landmarks.length === 0) return null;
 
@@ -2442,4 +2452,4 @@ export const CityLandmarks: React.FC<{
       ))}
     </group>
   );
-};
+});

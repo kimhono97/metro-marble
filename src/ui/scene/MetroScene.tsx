@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
+import { approach, FADE_RATE, FadingRing, SmoothStandardMaterial } from './smoothing';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
 import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
@@ -321,7 +322,8 @@ const AtmosphereRig: React.FC<{
   }, [scene, atmosphere.bg]);
 
   useFrame((_, delta) => {
-    const t = Math.min(1, delta * 2.2);
+    // Same ~2 s ease as the board glows (ISS-107), so lights and glow change together
+    const t = approach(FADE_RATE.act, delta);
     if (scene.background instanceof THREE.Color) {
       scene.background.lerp(targets.bg, t);
     }
@@ -399,17 +401,23 @@ const StationBuildings: React.FC<{
       <group position={[0, 0.25, 0]}>
         <mesh position={[0, 0.78, 0]} castShadow>
           <boxGeometry args={[0.74, 1.56, 0.74]} />
-          <meshStandardMaterial
+          <SmoothStandardMaterial
             color={ownerColor}
             emissive={ownerColor}
             emissiveIntensity={buildingGlow * 0.85}
             roughness={0.3}
             metalness={0.35}
+            intensityRate={FADE_RATE.act}
           />
         </mesh>
         <mesh position={[0, 1.72, 0]} castShadow>
           <cylinderGeometry args={[0.16, 0.36, 0.48, 6]} />
-          <meshStandardMaterial color="#ffd54f" emissive="#ffb300" emissiveIntensity={crownGlow} />
+          <SmoothStandardMaterial
+            color="#ffd54f"
+            emissive="#ffb300"
+            emissiveIntensity={crownGlow}
+            intensityRate={FADE_RATE.act}
+          />
         </mesh>
       </group>
     );
@@ -430,12 +438,13 @@ const StationBuildings: React.FC<{
         return (
           <mesh key={i} position={[ox, h / 2, oz]} castShadow>
             <boxGeometry args={[0.28, h, 0.28]} />
-            <meshStandardMaterial
+            <SmoothStandardMaterial
               color={ownerColor}
               emissive={ownerColor}
               emissiveIntensity={buildingGlow}
               roughness={0.4}
               metalness={0.2}
+              intensityRate={FADE_RATE.act}
             />
           </mesh>
         );
@@ -589,12 +598,13 @@ const TrainToken: React.FC<{
     <group ref={groupRef} position={[destSt.x + slotOffset[0], 0.62, destSt.z + slotOffset[1]]}>
       <mesh castShadow>
         <boxGeometry args={[0.44, 0.36, 0.82]} />
-        <meshStandardMaterial
+        <SmoothStandardMaterial
           color={color}
           emissive={color}
           emissiveIntensity={isActive ? 0.42 : 0.18}
           roughness={0.3}
           metalness={0.25}
+          colorRate={FADE_RATE.turn}
         />
       </mesh>
       <mesh position={[0, 0.21, 0]}>
@@ -603,14 +613,21 @@ const TrainToken: React.FC<{
       </mesh>
       <mesh position={[0, 0.02, 0.42]}>
         <boxGeometry args={[0.26, 0.1, 0.04]} />
-        <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={headlightGlow} />
+        <SmoothStandardMaterial
+          color="#fef08a"
+          emissive="#fef08a"
+          emissiveIntensity={headlightGlow}
+          colorRate={FADE_RATE.act}
+        />
       </mesh>
-      {isActive && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.22, 0]}>
-          <ringGeometry args={[0.56, 0.72, 24]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
-        </mesh>
-      )}
+      <FadingRing
+        inner={0.56}
+        outer={0.72}
+        color="#ffffff"
+        opacity={isActive ? 0.85 : 0}
+        rate={FADE_RATE.turn}
+        position={[0, -0.22, 0]}
+      />
       <Html position={[0, 0.92, 0]} center distanceFactor={24} zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
         <div
           style={{
@@ -623,6 +640,7 @@ const TrainToken: React.FC<{
             border: '1.5px solid #fff',
             boxShadow: '0 2px 6px rgba(0,0,0,0.55)',
             whiteSpace: 'nowrap',
+            transition: 'background-color 0.4s ease',
           }}
         >
           {suspended ? `P${playerNumber} ${suspendedLabel}` : `P${playerNumber}`}
@@ -893,7 +911,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
           >
             <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
               <boxGeometry args={[1.38, 0.22, 1.08]} />
-              <meshStandardMaterial
+              <SmoothStandardMaterial
                 color={
                   cell?.mortgaged
                     ? '#475569'
@@ -907,6 +925,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 emissiveIntensity={isHighlighted ? 0.45 : isSelected ? 0.35 : 0}
                 roughness={0.45}
                 metalness={0.2}
+                colorRate={FADE_RATE.owner}
+                intensityRate={FADE_RATE.focus}
               />
             </mesh>
 
@@ -915,22 +935,22 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               <meshStandardMaterial color={zoneColor} roughness={0.3} />
             </mesh>
 
-            {(isSelected || isHighlighted) && (
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-                <ringGeometry args={[0.92, 1.14, 24]} />
-                <meshBasicMaterial
-                  color={isHighlighted ? '#fb923c' : '#38bdf8'}
-                  transparent
-                  opacity={0.9}
-                />
-              </mesh>
-            )}
-            {!isHighlighted && inSelectedZone && (
-              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-                <ringGeometry args={[0.94, 1.1, 24]} />
-                <meshBasicMaterial color={zoneColor} transparent opacity={0.85} />
-              </mesh>
-            )}
+            <FadingRing
+              inner={0.92}
+              outer={1.14}
+              color={isHighlighted ? '#fb923c' : '#38bdf8'}
+              opacity={isSelected || isHighlighted ? 0.9 : 0}
+              rate={FADE_RATE.focus}
+              position={[0, 0.05, 0]}
+            />
+            <FadingRing
+              inner={0.94}
+              outer={1.1}
+              color={zoneColor}
+              opacity={!isHighlighted && inSelectedZone ? 0.85 : 0}
+              rate={FADE_RATE.focus}
+              position={[0, 0.05, 0]}
+            />
 
             {owner && cell && cell.level > 0 && (
               <StationBuildings
@@ -967,6 +987,8 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                   textAlign: 'center',
                   whiteSpace: 'nowrap',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.55)',
+                  // ISS-107: owner colour and highlight/selection ease like the platform below
+                  transition: 'background-color 0.2s ease, border-color 0.5s ease',
                 }}
               >
                 <div style={{ fontWeight: 700 }}>{stationName(map, st.id)}</div>
