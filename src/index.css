@@ -1165,6 +1165,22 @@ body,
   padding: 12px 16px;
 }
 
+/* ISS-110: the game dock's width cap reserves room for the side panels, but the replay screen has
+   only the player cards on the inline-start side. On desktop the replay dock keeps the game dock's
+   centre while it clears the cards (262px + 12px inset + 16px gap) and otherwise slides toward the
+   free side, instead of shrinking until its transport buttons wrap. */
+@media (min-width: 901px) {
+  .action-dock.replay-dock {
+    --replay-dock-w: min(620px, calc(100vw - 306px - var(--safe-left) - var(--safe-right)));
+    left: auto;
+    transform: none;
+    inset-inline-start: max(calc(290px + var(--safe-left)), calc(50% - 27px - var(--replay-dock-w) / 2));
+    width: var(--replay-dock-w);
+    min-width: 0;
+    max-width: none;
+  }
+}
+
 .replay-console {
   display: flex;
   flex-direction: column;
@@ -1343,6 +1359,8 @@ body,
   display: flex;
   gap: 6px;
   align-items: center;
+  /* The five transport buttons stay one group; only the speed group may move to the next line */
+  flex-wrap: nowrap;
 }
 
 .replay-controls-row .btn {
