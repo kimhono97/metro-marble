@@ -625,6 +625,8 @@ export const KO_MESSAGES = {
   'graphics.landmarks': '3D 도시 랜드마크',
   'graphics.extraLabels': '통과역 · 랜드마크 라벨',
   'graphics.boardMotion': '보드 애니메이션 (건물, 소유 변화, 이동 경로, 가격 변동 효과)',
+  'graphics.eventCamera': '이벤트 위치 보여 주기 (화면 밖에서 짓거나 거래하면 카메라를 넓힘)',
+  'scene.eventPing': '{station} 위치 보기',
   'graphics.showFps': 'FPS 표시 (개발/테스트)',
   'graphics.labelSize': '역 이름 크기',
   'graphics.labelSize.small': '작게',

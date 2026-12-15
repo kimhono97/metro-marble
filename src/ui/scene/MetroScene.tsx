@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { CityMapSpec, GameState, getCurrentPrice, getMarketFactor } from '../../core';
 import { useI18n } from '../../i18n';
-import { UiIcon } from '../icons';
+import { UiIcon, type UiIconName } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
 import { approach, FADE_RATE, FadingRing, SmoothStandardMaterial } from './smoothing';
@@ -21,6 +21,20 @@ import {
   useBoardMotion,
 } from './boardMotion';
 import { PriceFlash } from './labelFlash';
+import {
+  canvasFitView,
+  edgeAnchor,
+  EVENT_FRAME_SETTLE_MS,
+  fitGroundPoints,
+  insideFree,
+  projectGround,
+  type BoardPing,
+  type BoardPingKind,
+  type EventFrameApi,
+  type FitView,
+} from './eventFraming';
+
+const NO_PINGS: readonly BoardPing[] = [];
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
 import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
@@ -57,7 +71,63 @@ interface MetroSceneProps {
   highlightStationIds: Set<string>;
   onSelectStation: (stationId: string) => void;
   isMobile?: boolean;
+  /** ISS-111: App asks the camera to frame an off-screen event through this */
+  frameApiRef?: React.MutableRefObject<EventFrameApi | null>;
+  /** ISS-111: board events to point at from the screen edge while they are off screen */
+  boardPings?: readonly BoardPing[];
 }
+
+const PING_ICON: Record<BoardPingKind, UiIconName> = {
+  build: 'build',
+  complex: 'complex',
+  offering: 'publicOffering',
+  hq: 'hq',
+  takeover: 'takeover',
+  trade: 'trade',
+  bankrupt: 'bankrupt',
+  sell: 'sellFacility',
+  mortgage: 'mortgage',
+  redeem: 'redeem',
+};
+
+/** Places the edge markers of off-screen board events every frame (writes styles, no re-render) */
+const EdgePingTracker: React.FC<{
+  pings: readonly BoardPing[];
+  map: CityMapSpec;
+  elsRef: React.MutableRefObject<Map<number, HTMLElement>>;
+}> = ({ pings, map, elsRef }) => {
+  const { camera, gl } = useThree();
+  const viewRef = useRef<{ at: number; view: FitView | null }>({ at: -10, view: null });
+  const v = useMemo(() => new THREE.Vector3(), []);
+  useFrame((st) => {
+    if (pings.length === 0) return;
+    const now = st.clock.elapsedTime;
+    if (now - viewRef.current.at > 0.5) {
+      viewRef.current = { at: now, view: canvasFitView(gl.domElement, (camera as THREE.PerspectiveCamera).fov) };
+    }
+    const view = viewRef.current.view;
+    if (!view) return;
+    // Several stations off the same edge (a bankruptcy) show one marker, not a pile
+    const placed: { x: number; y: number; kind: BoardPingKind }[] = [];
+    for (const p of pings) {
+      const el = elsRef.current.get(p.key);
+      const station = map.stations[p.stationId];
+      if (!el || !station) continue;
+      v.set(station.x, 0.4, station.z).project(camera);
+      const q = { x: ((v.x + 1) / 2) * view.width, y: ((1 - v.y) / 2) * view.height, behind: v.z > 1 };
+      const at = edgeAnchor(view, q, 30);
+      if (!at || placed.some((q) => q.kind === p.kind && Math.hypot(q.x - at.x, q.y - at.y) < 56)) {
+        el.dataset.show = 'false';
+        continue;
+      }
+      placed.push({ x: at.x, y: at.y, kind: p.kind });
+      el.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      el.style.setProperty('--ping-angle', `${at.angle.toFixed(3)}rad`);
+      el.dataset.show = 'true';
+    }
+  });
+  return null;
+};
 
 /**
  * Camera controller that smoothly transitions on mode/focus changes
@@ -68,17 +138,29 @@ const CameraRig: React.FC<{
   focusTarget: [number, number] | null;
   focusTrigger: number;
   liveTrainPosRef: React.MutableRefObject<THREE.Vector3 | null>;
-}> = ({ cameraMode, focusTarget, focusTrigger, liveTrainPosRef }) => {
+  frameApiRef?: React.MutableRefObject<EventFrameApi | null>;
+  framingEnabled: boolean;
+}> = ({ cameraMode, focusTarget, focusTrigger, liveTrainPosRef, frameApiRef, framingEnabled }) => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const desiredTarget = useRef(new THREE.Vector3(1.0, 0, 0.5));
   const desiredPos = useRef<THREE.Vector3 | null>(null);
   const isAnimating = useRef(false);
   const userInteracting = useRef(false);
+  /** ISS-111: the player's camera offset while the view is pulled back to frame an event */
+  const preFrameOffset = useRef<THREE.Vector3 | null>(null);
+  const lastFocusKey = useRef('');
 
   // Trigger one-shot transition when cameraMode or explicit focusTarget changes
   useEffect(() => {
     const ctrl = controlsRef.current;
+    const focusKey = `${cameraMode}|${focusTarget?.join(',') ?? '-'}|${focusTrigger}`;
+    const sameFocus = focusKey === lastFocusKey.current;
+    lastFocusKey.current = focusKey;
+    // A framed event view stays up through state updates until the focus itself moves on
+    if (sameFocus && preFrameOffset.current) return;
+    const restoreOffset = preFrameOffset.current;
+    preFrameOffset.current = null;
     if (cameraMode === 'overview') {
       desiredTarget.current.set(0.5, 0, 0.4);
       desiredPos.current = new THREE.Vector3(0.5, 45, 31);
@@ -88,7 +170,7 @@ const CameraRig: React.FC<{
       if (ctrl) {
         // Preserve user's current zoom offset direction/distance when panning to next turn,
         // clamping only if zoomed super far out
-        const curOffset = camera.position.clone().sub(ctrl.target);
+        const curOffset = restoreOffset ?? camera.position.clone().sub(ctrl.target);
         const curDist = curOffset.length();
         if (curDist > 34 || curDist < 4) {
           curOffset.set(0, 14.5, 12.5);
@@ -101,6 +183,39 @@ const CameraRig: React.FC<{
     }
   }, [cameraMode, focusTarget, focusTrigger, camera]);
 
+  // ISS-111: pull the view back just enough to show an off-screen event with the focused player
+  const framing = useRef({ cameraMode, focusTarget, framingEnabled });
+  framing.current = { cameraMode, focusTarget, framingEnabled };
+  useEffect(() => {
+    if (!frameApiRef) return;
+    frameApiRef.current = {
+      frame: (points) => {
+        const ctrl = controlsRef.current;
+        const cur = framing.current;
+        if (!ctrl || !cur.framingEnabled || cur.cameraMode !== 'focus' || !cur.focusTarget) return 0;
+        if (userInteracting.current || liveTrainPosRef.current || points.length === 0) return 0;
+        const view = canvasFitView(gl.domElement, (camera as THREE.PerspectiveCamera).fov);
+        if (!view) return 0;
+        const target = isAnimating.current ? desiredTarget.current : ctrl.target;
+        const offset = (isAnimating.current && desiredPos.current ? desiredPos.current : camera.position).clone().sub(target);
+        const groundTarget = { x: target.x, z: target.z };
+        if (points.every((p) => insideFree(view, projectGround(view, groundTarget, offset, p), 16))) return 0;
+        const base = preFrameOffset.current ?? offset;
+        const focus = { x: cur.focusTarget[0], z: cur.focusTarget[1] };
+        const fit = fitGroundPoints(view, base, focus, points);
+        if (!fit) return 0;
+        preFrameOffset.current = base.clone();
+        desiredTarget.current.set(fit.target.x, 0, fit.target.z);
+        desiredPos.current = desiredTarget.current.clone().add(base.clone().multiplyScalar(fit.scale));
+        isAnimating.current = true;
+        return EVENT_FRAME_SETTLE_MS;
+      },
+    };
+    return () => {
+      frameApiRef.current = null;
+    };
+  }, [frameApiRef, camera, gl, liveTrainPosRef]);
+
   useFrame((_, delta) => {
     const ctrl = controlsRef.current;
     if (!ctrl || userInteracting.current) return;
@@ -110,6 +225,8 @@ const CameraRig: React.FC<{
       const live = liveTrainPosRef.current;
       const offset = camera.position.clone().sub(ctrl.target);
       const t = Math.min(1, delta * 6.5);
+      // Ease back to the player's zoom on the way when the view was pulled back for an event
+      if (desiredPos.current) offset.lerp(desiredPos.current.clone().sub(desiredTarget.current), Math.min(1, delta * 3));
       ctrl.target.lerp(new THREE.Vector3(live.x, 0, live.z), t);
       camera.position.copy(ctrl.target).add(offset);
       ctrl.update();
@@ -147,6 +264,8 @@ const CameraRig: React.FC<{
         userInteracting.current = true;
         isAnimating.current = false;
         desiredPos.current = null;
+        // The player took the camera: their own zoom stands, nothing to restore
+        preFrameOffset.current = null;
       }}
       onEnd={() => {
         userInteracting.current = false;
@@ -707,8 +826,11 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   highlightStationIds,
   onSelectStation,
   isMobile = false,
+  frameApiRef,
+  boardPings = NO_PINGS,
 }) => {
   const liveTrainPosRef = useRef<THREE.Vector3 | null>(null);
+  const pingElsRef = useRef<Map<number, HTMLElement>>(new Map());
 
   const zoneColorById = useMemo(() => {
     const m: Record<string, string> = {};
@@ -837,7 +959,10 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         focusTarget={focusTarget}
         focusTrigger={focusTrigger}
         liveTrainPosRef={liveTrainPosRef}
+        frameApiRef={frameApiRef}
+        framingEnabled={gfx.eventCamera && !reducedMotion}
       />
+      <EdgePingTracker pings={boardPings} map={map} elsRef={pingElsRef} />
 
       {/* Grid */}
       <gridHelper args={[68, 34, '#1e293b', '#162033']} position={[0, -0.02, 0]} />
@@ -1113,6 +1238,29 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       })}
       </BoardMotionContext.Provider>
       </Canvas>
+      {boardPings.length > 0 && (
+        <div className="edge-pings">
+          {boardPings.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              ref={(el) => {
+                if (el) pingElsRef.current.set(p.key, el);
+                else pingElsRef.current.delete(p.key);
+              }}
+              className={`edge-ping edge-ping--${p.kind}`}
+              data-show="false"
+              style={{ '--ping-color': p.color } as React.CSSProperties}
+              aria-label={t('scene.eventPing', { station: stationName(map, p.stationId) })}
+              title={t('scene.eventPing', { station: stationName(map, p.stationId) })}
+              onClick={() => onSelectStation(p.stationId)}
+            >
+              <span className="edge-ping-arrow" aria-hidden="true" />
+              <UiIcon name={PING_ICON[p.kind]} pos="solo" />
+            </button>
+          ))}
+        </div>
+      )}
       {cityLifeOn && (
         <div
           className={`city-clock-pill ${gfx.showFps && liveFps !== null ? 'city-clock-pill-raised' : ''}`.trim()}

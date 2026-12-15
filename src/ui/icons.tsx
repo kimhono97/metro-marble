@@ -41,6 +41,7 @@ import {
   Info,
   Handshake,
   History,
+  Hammer,
   Hourglass,
   Landmark,
   Languages,
@@ -82,6 +83,8 @@ import {
   Zap,
   ZoomIn,
   ZoomOut,
+  CircleOff,
+  LockOpen,
   type LucideIcon,
   WifiOff,
 } from 'lucide-react';
@@ -178,6 +181,9 @@ export const UI_ICONS = {
   zoomOut: ZoomOut,
   /** P-020 city clock of the ghost trains */
   clock: Clock,
+  build: Hammer,
+  bankrupt: CircleOff,
+  redeem: LockOpen,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

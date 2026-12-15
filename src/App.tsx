@@ -32,6 +32,7 @@ import {
   MetroScene,
   STEP_DURATION_SEC,
 } from './ui/scene/MetroScene';
+import { boardPingKind, eventFocusStations, type BoardPing, type EventFrameApi } from './ui/scene/eventFraming';
 import { CornerMinimap, FullMapOverlay } from './ui/overview/FullMapOverlay';
 import { StationInspector } from './ui/hud/StationInspector';
 import { ValueChartModal } from './ui/hud/ValueChartModal';
@@ -680,6 +681,14 @@ export function App() {
   /** Assigned each render once the viewer's seat is known; called for every played event */
   const hintEventRef = useRef<((ev: DomainEvent) => void) | null>(null);
   const [gameState, setGameState] = useState<GameState | null>(null);
+  const gameStateRef = useRef<GameState | null>(null);
+  gameStateRef.current = gameState;
+  /** ISS-111: the camera's event framing, and markers for board events off screen */
+  const frameApiRef = useRef<EventFrameApi | null>(null);
+  const [boardPings, setBoardPings] = useState<BoardPing[]>([]);
+  const boardPingSeqRef = useRef(0);
+  /** Assigned each render: did a person on this device make this seat's decisions (no framing for their own moves) */
+  const isLocalDeciderRef = useRef<(seat: number) => boolean>(() => false);
 
   const sessionRef = useRef<GameSession | null>(null);
   const humanAdaptersRef = useRef<HumanUiAdapter[]>([]);
@@ -714,6 +723,9 @@ export function App() {
       setIsPlayingEvents(true);
       try {
       const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      // Who owned what before this batch, to find the stations a bankruptcy gives back (ISS-111)
+      const ownersBefore: Record<string, number | null> = {};
+      for (const [id, cell] of Object.entries((gameStateRef.current ?? nextState).cells)) ownersBefore[id] = cell.ownerIndex;
       for (const ev of events) {
         hintEventRef.current?.(ev);
         if (ev.type === 'AUCTION_STARTED') {
@@ -777,6 +789,28 @@ export function App() {
           );
           await delay(animDuration);
           continue;
+        }
+
+        // ISS-111: an event off screen (someone else's build, offering, trade, bankruptcy) pulls the
+        // camera back to show it next to the focused player before the board changes, and gets
+        // a marker on the minimap and at the screen edge
+        const located = eventFocusStations(ev, ownersBefore);
+        if (located && !(located.actor >= 0 && isLocalDeciderRef.current(located.actor))) {
+          const kind = boardPingKind(ev);
+          const colorSeat =
+            ev.type === 'PLAYER_BANKRUPT' ? ev.playerIndex : ev.type === 'TRADE_ACCEPTED' ? ev.proposerIndex : located.actor;
+          const color = nextState.players[colorSeat]?.color ?? '#facc15';
+          if (kind) {
+            const added = located.stations.map((stationId) => ({ key: ++boardPingSeqRef.current, stationId, color, kind }));
+            const keys = new Set(added.map((p) => p.key));
+            setBoardPings((prev) => [...prev, ...added].slice(-12));
+            window.setTimeout(() => setBoardPings((prev) => prev.filter((p) => !keys.has(p.key))), 3400);
+          }
+          if (located.mode === 'frame') {
+            const points = located.stations.flatMap((id) => (map.stations[id] ? [{ x: map.stations[id].x, z: map.stations[id].z }] : []));
+            const wait = frameApiRef.current?.frame(points) ?? 0;
+            if (wait > 0) await delay(wait);
+          }
         }
 
         // Play event-matched SFX for post-arrival & interactive events
@@ -1510,6 +1544,9 @@ export function App() {
     );
   };
 
+  isLocalDeciderRef.current = (seat: number) =>
+    sessionMode === 'single' ? localHumanIndices.includes(seat) : seat === myPlayerIndex;
+
   // First-time hints: events that involve the viewer (any seat while spectating)...
   const isViewerSeat = (p: number) =>
     isSpectatingSingle || p === myPlayerIndex || localHumanIndices.includes(p);
@@ -2197,6 +2234,8 @@ export function App() {
           highlightStationIds={highlightStationIds}
           onSelectStation={handleSelectStation}
           isMobile={isMobile}
+          frameApiRef={frameApiRef}
+          boardPings={boardPings}
         />
       </div>
 
@@ -2519,6 +2558,7 @@ export function App() {
           highlightStationIds={highlightStationIds}
           onSelectStation={handleSelectStation}
           onExpand={() => setShowFullMap(true)}
+          pings={boardPings}
         />
         <StationInspector
           map={map}

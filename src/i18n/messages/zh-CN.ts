@@ -623,6 +623,8 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'graphics.landmarks': '3D城市地标',
   'graphics.extraLabels': '过站与地标标签',
   'graphics.boardMotion': '棋盘动画（建筑、所有权变化、移动路线、价格变动效果）',
+  'graphics.eventCamera': '显示事件位置（在画面外建设或交易时拉远镜头）',
+  'scene.eventPing': '查看{station}',
   'graphics.showFps': '显示 FPS',
   'graphics.labelSize': '站名大小',
   'graphics.labelSize.small': '小',

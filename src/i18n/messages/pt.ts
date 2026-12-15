@@ -623,6 +623,8 @@ export const PT_MESSAGES: MessageDict = {
   'graphics.landmarks': 'Pontos turísticos 3D',
   'graphics.extraLabels': 'Rótulos de passagem e de pontos turísticos',
   'graphics.boardMotion': 'Animações do tabuleiro (prédios, troca de dono, trajeto, variação de preço)',
+  'graphics.eventCamera': 'Mostrar onde ocorrem os eventos (a câmera se afasta se houver construção ou troca fora da tela)',
+  'scene.eventPing': 'Ver {station}',
   'graphics.showFps': 'Mostrar contador de FPS',
   'graphics.labelSize': 'Tamanho dos nomes das estações',
   'graphics.labelSize.small': 'Pequeno',

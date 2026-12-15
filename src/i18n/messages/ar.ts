@@ -633,6 +633,8 @@ export const AR_MESSAGES: MessageDict = {
   'graphics.landmarks': 'معالم المدينة ثلاثية الأبعاد',
   'graphics.extraLabels': 'تسميات المحطات العابرة والمعالم',
   'graphics.boardMotion': 'حركات اللوحة (المباني، تغيير الملكية، مسار الحركة، تغيّر الأسعار)',
+  'graphics.eventCamera': 'إظهار مواقع الأحداث (تبتعد الكاميرا عند البناء أو التبادل خارج الشاشة)',
+  'scene.eventPing': 'عرض {station}',
   'graphics.showFps': 'إظهار عداد FPS',
   'graphics.labelSize': 'حجم أسماء المحطات',
   'graphics.labelSize.small': 'صغير',

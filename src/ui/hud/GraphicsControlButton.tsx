@@ -221,6 +221,15 @@ export const GraphicsSettingsContent: React.FC<{
           <label className="gfx-check-row">
             <input
               type="checkbox"
+              checked={resolved.eventCamera}
+              onChange={(e) => graphicsStore.updateCustom({ eventCamera: e.target.checked })}
+            />
+            <span>{t('graphics.eventCamera')}</span>
+          </label>
+
+          <label className="gfx-check-row">
+            <input
+              type="checkbox"
               checked={resolved.cityLife}
               onChange={(e) => graphicsStore.updateCustom({ cityLife: e.target.checked })}
             />

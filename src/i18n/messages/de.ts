@@ -623,6 +623,8 @@ export const DE_MESSAGES: MessageDict = {
   'graphics.landmarks': '3D-Wahrzeichen',
   'graphics.extraLabels': 'Zusatz- & Wahrzeichen-Labels',
   'graphics.boardMotion': 'Brett-Animationen (Gebäude, Besitzwechsel, Fahrweg, Preisänderungen)',
+  'graphics.eventCamera': 'Ereignisorte zeigen (Kamera zoomt heraus, wenn außerhalb des Bildes gebaut oder gehandelt wird)',
+  'scene.eventPing': '{station} zeigen',
   'graphics.showFps': 'FPS anzeigen',
   'graphics.labelSize': 'Größe der Stationsnamen',
   'graphics.labelSize.small': 'Klein',

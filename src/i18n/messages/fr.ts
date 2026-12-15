@@ -623,6 +623,8 @@ export const FR_MESSAGES: MessageDict = {
   'graphics.landmarks': 'Monuments 3D de la ville',
   'graphics.extraLabels': 'Étiquettes des stations de passage et des sites',
   'graphics.boardMotion': 'Animations du plateau (bâtiments, changements de propriétaire, trajet, variations de prix)',
+  'graphics.eventCamera': 'Montrer le lieu des événements (la caméra recule si une construction ou un échange a lieu hors écran)',
+  'scene.eventPing': 'Voir {station}',
   'graphics.showFps': 'Afficher les FPS',
   'graphics.labelSize': 'Taille des noms de station',
   'graphics.labelSize.small': 'Petite',

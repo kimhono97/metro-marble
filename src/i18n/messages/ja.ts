@@ -623,6 +623,8 @@ export const JA_MESSAGES: MessageDict = {
   'graphics.landmarks': '3Dランドマーク',
   'graphics.extraLabels': '通過駅・ランドマーク名',
   'graphics.boardMotion': 'ボードアニメーション（建物・所有変化・移動経路・価格変動の演出）',
+  'graphics.eventCamera': 'イベントの場所を表示（画面外で建設や取引があるとカメラを引く）',
+  'scene.eventPing': '{station}を表示',
   'graphics.showFps': 'FPS表示',
   'graphics.labelSize': '駅名の大きさ',
   'graphics.labelSize.small': '小',

@@ -623,6 +623,8 @@ export const IT_MESSAGES: MessageDict = {
   'graphics.landmarks': 'Monumenti 3D della città',
   'graphics.extraLabels': 'Etichette di fermate intermedie e attrazioni',
   'graphics.boardMotion': 'Animazioni del tabellone (edifici, cambi di proprietà, percorso, variazioni di prezzo)',
+  'graphics.eventCamera': 'Mostra dove avvengono gli eventi (la telecamera si allontana se si costruisce o si scambia fuori schermo)',
+  'scene.eventPing': 'Mostra {station}',
   'graphics.showFps': 'Mostra il contatore FPS',
   'graphics.labelSize': 'Dimensione dei nomi delle stazioni',
   'graphics.labelSize.small': 'Piccola',

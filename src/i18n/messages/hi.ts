@@ -629,6 +629,8 @@ export const HI_MESSAGES: MessageDict = {
   'graphics.landmarks': '3D शहर लैंडमार्क',
   'graphics.extraLabels': 'अतिरिक्त व लैंडमार्क लेबल',
   'graphics.boardMotion': 'बोर्ड एनिमेशन (इमारतें, स्वामित्व बदलाव, चाल का रास्ता, कीमत बदलाव)',
+  'graphics.eventCamera': 'घटना का स्थान दिखाएँ (स्क्रीन के बाहर निर्माण या सौदा होने पर कैमरा पीछे हटे)',
+  'scene.eventPing': '{station} दिखाएँ',
   'graphics.showFps': 'FPS दिखाएँ',
   'graphics.labelSize': 'स्टेशन नाम का आकार',
   'graphics.labelSize.small': 'छोटा',

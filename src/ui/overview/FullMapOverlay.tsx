@@ -5,6 +5,7 @@ import { UI_ICONS } from '../icons';
 import { MapAttribution } from '../hud/MapAttribution';
 import { lineRuns } from '../lineSegments';
 import { transitStrokes2D } from '../transitModes';
+import type { BoardPing } from '../scene/eventFraming';
 import {
   Box,
   computeLabelPlacements,
@@ -33,6 +34,8 @@ interface MapSvgProps {
   zoom?: number;
   pan?: [number, number];
   isSmallScreen?: boolean;
+  /** ISS-111: board events pulsing on the map for a moment */
+  pings?: readonly BoardPing[];
 }
 
 const StrategicMapSvg: React.FC<MapSvgProps> = ({
@@ -45,6 +48,7 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
   zoom = 1,
   pan = [0, 0],
   isSmallScreen = false,
+  pings,
 }) => {
   const { stationName, money, locale } = useI18n();
   // The map never mirrors (direction="ltr" on the root); right-to-left labels set their own direction,
@@ -316,6 +320,24 @@ const StrategicMapSvg: React.FC<MapSvgProps> = ({
           );
         })}
 
+      {/* ISS-111: board event pings */}
+      {pings?.map((p) => {
+        const st = map.stations[p.stationId];
+        if (!st) return null;
+        return (
+          <circle
+            key={`ping-${p.key}-${p.stationId}`}
+            className="minimap-ping"
+            cx={st.x}
+            cy={st.z}
+            r={1.1}
+            fill="none"
+            stroke={p.color}
+            strokeWidth={0.32}
+          />
+        );
+      })}
+
       {/* Player markers */}
       {state.players.map((p) => {
         if (p.bankrupt || !p.stationId) return null;
@@ -343,7 +365,8 @@ export const CornerMinimap: React.FC<{
   highlightStationIds: Set<string>;
   onSelectStation: (stationId: string) => void;
   onExpand: () => void;
-}> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onExpand }) => {
+  pings?: readonly BoardPing[];
+}> = ({ map, state, selectedStationId, highlightStationIds, onSelectStation, onExpand, pings }) => {
   const { t } = useI18n();
   return (
     <div className="minimap-card">
@@ -362,6 +385,7 @@ export const CornerMinimap: React.FC<{
           highlightStationIds={highlightStationIds}
           onSelectStation={onSelectStation}
           compact
+          pings={pings}
         />
       </div>
     </div>

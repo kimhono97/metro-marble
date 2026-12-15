@@ -45,6 +45,11 @@ export interface GraphicsSettings {
    * Also off while the OS asks for reduced motion.
    */
   boardMotion: boolean;
+  /**
+   * Event camera (ISS-111): pull the view back to show an off-screen build, offering, trade or
+   * bankruptcy next to the focused player. A viewing preference kept across presets.
+   */
+  eventCamera: boolean;
 }
 
 export interface GraphicsPrefs {
@@ -78,6 +83,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     cityLife: false,
     cityClock: 'game',
     boardMotion: false,
+    eventCamera: true,
   },
   medium: {
     dprCap: 1.5,
@@ -90,6 +96,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     cityLife: true,
     cityClock: 'game',
     boardMotion: true,
+    eventCamera: true,
   },
   high: {
     dprCap: 2,
@@ -102,6 +109,7 @@ export const GRAPHICS_PRESETS: Record<GraphicsTier, GraphicsSettings> = {
     cityLife: true,
     cityClock: 'game',
     boardMotion: true,
+    eventCamera: true,
   },
 };
 
@@ -191,6 +199,7 @@ export function resolveGraphicsSettings(
     showFps: prefs.custom.showFps,
     labelSize: prefs.custom.labelSize,
     cityClock: prefs.custom.cityClock,
+    eventCamera: prefs.custom.eventCamera,
   };
 }
 
@@ -234,6 +243,7 @@ export function parseGraphicsPrefs(raw: string | null): GraphicsPrefs {
         cityLife: typeof c.cityLife === 'boolean' ? c.cityLife : true,
         cityClock: c.cityClock === 'now' ? 'now' : 'game',
         boardMotion: typeof c.boardMotion === 'boolean' ? c.boardMotion : true,
+        eventCamera: typeof c.eventCamera === 'boolean' ? c.eventCamera : true,
       },
     };
   } catch {
@@ -294,7 +304,7 @@ export function detectDeviceGraphicsProfile(): DeviceGraphicsProfile {
   return cachedProfile;
 }
 
-const PRESET_NEUTRAL_KEYS: ReadonlySet<string> = new Set(['showFps', 'labelSize', 'cityClock']);
+const PRESET_NEUTRAL_KEYS: ReadonlySet<string> = new Set(['showFps', 'labelSize', 'cityClock', 'eventCamera']);
 
 class GraphicsStore {
   private prefs: GraphicsPrefs;

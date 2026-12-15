@@ -623,6 +623,8 @@ export const EN_MESSAGES: MessageDict = {
   'graphics.landmarks': '3D City Landmarks',
   'graphics.extraLabels': 'Pass-through & Landmark Labels',
   'graphics.boardMotion': 'Board animations (buildings, ownership changes, move path, price changes)',
+  'graphics.eventCamera': 'Show event locations (widen the camera when a build or trade happens off screen)',
+  'scene.eventPing': 'Show {station}',
   'graphics.showFps': 'Show FPS Counter',
   'graphics.labelSize': 'Station name size',
   'graphics.labelSize.small': 'Small',
