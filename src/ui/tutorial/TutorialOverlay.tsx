@@ -3,6 +3,7 @@ import { TutorialStepId } from '../../core/tutorial';
 import { useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { getTutorialText } from './tutorialMessages';
+import { placeCoachCard, type CoachCardLayout } from './coachCardPlacement';
 
 export type TutorialOverlayMode = 'info' | 'action' | 'waiting' | 'modal_info';
 
@@ -30,6 +31,18 @@ interface RectBox {
 }
 
 const SPOTLIGHT_PAD = 6;
+/** Gap kept between the coach card and the progress/exit bar (ISS-114). */
+const TOPBAR_GAP = 8;
+
+interface LayoutMetrics {
+  /** Natural height of the coach card, including body text that is scrolled out of view. */
+  cardHeight: number;
+  topbarHeight: number;
+  insetTop: number;
+  insetBottom: number;
+}
+
+const EMPTY_METRICS: LayoutMetrics = { cardHeight: 0, topbarHeight: 0, insetTop: 0, insetBottom: 0 };
 
 function findVisibleTarget(targetId: string): HTMLElement | null {
   const nodes = document.querySelectorAll<HTMLElement>(`[data-tutorial-id="${targetId}"]`);
@@ -83,7 +96,40 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     getTutorialText(locale, key);
   const [rect, setRect] = useState<RectBox | null>(null);
   const [vp, setVp] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  const [metrics, setMetrics] = useState<LayoutMetrics>(EMPTY_METRICS);
+  const metricsRef = useRef<LayoutMetrics>(EMPTY_METRICS);
   const scrolledForRef = useRef<string | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const topbarRef = useRef<HTMLDivElement | null>(null);
+  const safeProbeRef = useRef<HTMLDivElement | null>(null);
+
+  // Card height, bar height and safe-area insets drive where the card may go (ISS-114).
+  const measureMetrics = () => {
+    const card = cardRef.current;
+    const body = card?.querySelector<HTMLElement>('.tutorial-card-body');
+    const probe = safeProbeRef.current?.getBoundingClientRect();
+    const topbar = topbarRef.current?.getBoundingClientRect();
+    const prev = metricsRef.current;
+    const next: LayoutMetrics = {
+      cardHeight: card ? card.offsetHeight + (body ? body.scrollHeight - body.clientHeight : 0) : prev.cardHeight,
+      topbarHeight: topbar ? topbar.height : prev.topbarHeight,
+      insetTop: probe ? probe.top : prev.insetTop,
+      insetBottom: probe ? Math.max(0, window.innerHeight - probe.bottom) : prev.insetBottom,
+    };
+    const same =
+      Math.abs(next.cardHeight - prev.cardHeight) < 1 &&
+      Math.abs(next.topbarHeight - prev.topbarHeight) < 1 &&
+      Math.abs(next.insetTop - prev.insetTop) < 1 &&
+      Math.abs(next.insetBottom - prev.insetBottom) < 1;
+    // Only set state on a real change: this runs after every render, and even a no-op state update
+    // from a layout effect re-renders the component, which would loop.
+    if (same) return;
+    metricsRef.current = next;
+    setMetrics(next);
+  };
+
+  // New step text changes the card height: measure before paint so the card never flashes in a stale spot.
+  useLayoutEffect(measureMetrics);
 
   // Scroll target into view once per step/target change
   useEffect(() => {
@@ -106,14 +152,14 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
   // Continuously track target position (handles scroll, resize, animations, lazy mount)
   useLayoutEffect(() => {
-    if (!targetId || mode === 'waiting' || mode === 'modal_info') {
-      setRect(null);
-      return;
-    }
+    const tracksTarget = Boolean(targetId) && mode !== 'waiting' && mode !== 'modal_info';
+    if (!tracksTarget) setRect(null);
 
     let rafId = 0;
     const update = () => {
-      setVp({ w: window.innerWidth, h: window.innerHeight });
+      setVp((prev) => (prev.w === window.innerWidth && prev.h === window.innerHeight ? prev : { w: window.innerWidth, h: window.innerHeight }));
+      measureMetrics();
+      if (!tracksTarget || !targetId) return;
       const next = measureTarget(targetId);
       setRect((prev) => {
         if (!prev && !next) return prev;
@@ -149,62 +195,40 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
 
   const isComplete = stepId === 'complete';
 
-  // Compute coach card placement: above target if target is in lower half, below if upper half,
-  // or bottom/center when there is no target or target fills most of the screen.
-  const cardStyle: React.CSSProperties = (() => {
-    if (mode === 'modal_info') {
-      return {
-        bottom: 'max(16px, env(safe-area-inset-bottom))',
-        left: '50%',
-        transform: 'translateX(-50%)',
-      };
-    }
-    if (!rect || isComplete || !targetId) {
-      return {
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-      };
-    }
-    const targetCenterY = rect.top + rect.height / 2;
-    const cardMaxWidth = Math.min(380, vp.w - 24);
-    const idealLeft = rect.left + rect.width / 2 - cardMaxWidth / 2;
-    const clampedLeft = Math.max(12, Math.min(vp.w - cardMaxWidth - 12, idealLeft));
-
-    // If target is very tall (takes > 65% height), dock card at bottom center
-    if (rect.height > vp.h * 0.65) {
-      return {
-        bottom: 'max(16px, env(safe-area-inset-bottom))',
-        left: '50%',
-        transform: 'translateX(-50%)',
-      };
-    }
-
-    if (targetCenterY > vp.h * 0.5) {
-      // Place above target
-      const bottomOffset = Math.max(16, vp.h - rect.top + 14);
-      return {
-        bottom: Math.min(bottomOffset, vp.h - 140),
-        left: clampedLeft,
-        width: cardMaxWidth,
-      };
-    }
-    // Place below target
-    const topOffset = Math.max(62, rect.top + rect.height + 14);
-    return {
-      top: Math.min(topOffset, vp.h - 190),
-      left: clampedLeft,
-      width: cardMaxWidth,
-    };
-  })();
-
   const hasCutout = Boolean(rect && rect.width > 0 && rect.height > 0 && mode !== 'modal_info' && mode !== 'waiting');
-  const topbarAtBottom = Boolean(hasCutout && rect && rect.top < 76);
+  // The bar moves to the bottom when it would cover a spotlighted control at the top of the screen.
+  const topbarNaturalBottom = Math.max(10, metrics.insetTop) + metrics.topbarHeight;
+  const topbarAtBottom = Boolean(hasCutout && rect && rect.top < Math.max(76, topbarNaturalBottom + TOPBAR_GAP));
+
+  // The card stays inside the band the bar does not cover, sized from its measured height (ISS-114):
+  // above or below the target when it fits, otherwise over the target's edge, never under the bar.
+  const bandTop = topbarAtBottom ? Math.max(12, metrics.insetTop + TOPBAR_GAP) : topbarNaturalBottom + TOPBAR_GAP;
+  const bandBottom = topbarAtBottom
+    ? vp.h - Math.max(12, metrics.insetBottom) - metrics.topbarHeight - TOPBAR_GAP
+    : vp.h - Math.max(16, metrics.insetBottom);
+  const cardLayout: CoachCardLayout =
+    mode === 'modal_info' ? 'docked' : !rect || isComplete || !targetId ? 'center' : 'anchored';
+  const placement = placeCoachCard({
+    layout: cardLayout,
+    target: rect,
+    cardHeight: metrics.cardHeight,
+    viewportWidth: vp.w,
+    viewportHeight: vp.h,
+    bandTop,
+    bandBottom,
+  });
+  const cardStyle: React.CSSProperties = {
+    top: placement.top,
+    left: placement.left,
+    width: placement.width,
+    maxHeight: placement.maxHeight,
+  };
 
   return (
     <div className="tutorial-layer" aria-live="polite">
       {/* Top persistent progress + exit bar (moves to bottom when spotlighting top-bar buttons) */}
-      <div className={`tutorial-topbar ${topbarAtBottom ? 'at-bottom' : ''}`}>
+      <div className="tutorial-safe-probe" ref={safeProbeRef} aria-hidden="true" />
+      <div ref={topbarRef} className={`tutorial-topbar ${topbarAtBottom ? 'at-bottom' : ''}`}>
         <span className="tutorial-progress">
           <UiIcon name="help" />
           {tt('badge')} · {Math.min(stepIndex + 1, totalSteps)} / {totalSteps}
@@ -291,6 +315,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       {/* Coach card */}
       {mode !== 'waiting' && (
         <div
+          ref={cardRef}
           className={`tutorial-card ${isComplete ? 'tutorial-card-complete' : ''}`}
           style={cardStyle}
           role="dialog"

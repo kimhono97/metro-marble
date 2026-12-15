@@ -5518,6 +5518,17 @@ html:lang(ar) * {
   bottom: max(12px, env(safe-area-inset-bottom));
 }
 
+/* ISS-114: lets TutorialOverlay read the safe-area insets so the coach card stays clear of the bar */
+.tutorial-safe-probe {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0;
+  width: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .tutorial-progress {
   display: inline-flex;
   align-items: center;
@@ -5593,6 +5604,8 @@ html:lang(ar) * {
   position: fixed;
   z-index: 83;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: min(380px, calc(100vw - 24px));
   max-width: calc(100vw - 24px);
   padding: 16px 18px;
@@ -5610,6 +5623,7 @@ html:lang(ar) * {
 }
 
 .tutorial-card-title {
+  flex-shrink: 0;
   font-size: 15.5px;
   font-weight: 800;
   color: #7dd3fc;
@@ -5621,7 +5635,12 @@ html:lang(ar) * {
   color: #6ee7b7;
 }
 
+/* ISS-114: on very short screens the card is capped to the free band and its text scrolls */
 .tutorial-card-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   font-size: 13.5px;
   line-height: 1.55;
@@ -5636,6 +5655,7 @@ html:lang(ar) * {
 }
 
 .tutorial-card-footer {
+  flex-shrink: 0;
   margin-top: 14px;
   display: flex;
   align-items: center;
