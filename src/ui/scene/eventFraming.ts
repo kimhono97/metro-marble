@@ -199,15 +199,28 @@ export interface EventFrameApi {
 }
 
 /** Free area of the 3D canvas right now: HUD blocks and the centre feedback card taken out (DOM) */
-export function canvasFitView(canvas: HTMLElement, fov: number): FitView | null {
-  const box = canvas.getBoundingClientRect();
-  if (box.width < 50 || box.height < 50) return null;
+/** HUD block rectangles relative to `box` (DOM) */
+function hudRectsIn(box: DOMRect): ScreenRect[] {
   const rects: ScreenRect[] = [];
   document.querySelectorAll<HTMLElement>(HUD_OBSTACLE_SELECTOR).forEach((el) => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return;
     rects.push({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top });
   });
+  return rects;
+}
+
+/** How far the HUD covers each edge of an element's box, in CSS px (DOM) */
+export function elementHudInsets(el: HTMLElement): ScreenInsets | null {
+  const box = el.getBoundingClientRect();
+  if (box.width < 50 || box.height < 50) return null;
+  return hudInsets(box.width, box.height, hudRectsIn(box));
+}
+
+export function canvasFitView(canvas: HTMLElement, fov: number): FitView | null {
+  const box = canvas.getBoundingClientRect();
+  if (box.width < 50 || box.height < 50) return null;
+  const rects = hudRectsIn(box);
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const card = feedbackCardRect(vw, vh);

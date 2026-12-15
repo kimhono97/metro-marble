@@ -24,6 +24,7 @@ import { PriceFlash } from './labelFlash';
 import {
   canvasFitView,
   edgeAnchor,
+  elementHudInsets,
   EVENT_FRAME_SETTLE_MS,
   fitGroundPoints,
   insideFree,
@@ -34,6 +35,8 @@ import {
   type FitView,
 } from './eventFraming';
 
+/** Lowest the low-FPS banner sits above the canvas bottom, in CSS px */
+const LOW_FPS_BANNER_BOTTOM = 84;
 const NO_PINGS: readonly BoardPing[] = [];
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
@@ -907,6 +910,23 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     demandTier !== 'low' &&
     (lowFpsCount >= 3 || deviceProfile.softwareRenderer);
 
+  // Keep the banner above the bottom HUD: on phones the drawer tabs and action dock sit over the
+  // canvas and grow with the turn, so a fixed offset ends up under them (ISS-112)
+  const lowFpsBannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showLowFpsBanner) return;
+    const place = () => {
+      const el = lowFpsBannerRef.current;
+      const host = el?.offsetParent;
+      if (!el || !(host instanceof HTMLElement)) return;
+      const insets = elementHudInsets(host);
+      el.style.bottom = `${Math.round(Math.max(LOW_FPS_BANNER_BOTTOM, (insets?.bottom ?? 0) + 10))}px`;
+    };
+    place();
+    const id = window.setInterval(place, 500);
+    return () => window.clearInterval(id);
+  }, [showLowFpsBanner]);
+
   const sceneAct = gfx.lightingMode === 'flow' ? pickSceneAct(state) : gfx.lightingMode;
   const atmosphere = useMemo(() => getSceneAtmosphere(sceneAct, map.id), [sceneAct, map.id]);
 
@@ -1276,7 +1296,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         </div>
       )}
       {showLowFpsBanner && (
-        <div className="gfx-low-fps-banner" role="status">
+        <div ref={lowFpsBannerRef} className="gfx-low-fps-banner" role="status">
           <UiIcon name="warning" />
           <span>{t('graphics.lowFpsBanner')}</span>
           <button

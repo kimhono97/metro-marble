@@ -2534,9 +2534,16 @@ body,
   bottom: 84px;
   transform: translateX(-50%);
   z-index: 18;
-  max-width: min(520px, calc(100vw - 24px));
+  /* A centred absolute box only gets half the canvas as its shrink-to-fit room, so size it from
+     its content and cap it instead; otherwise narrow screens squeeze the text to one glyph a
+     line (ISS-112). */
+  width: max-content;
+  max-width: min(520px, calc(100% - 24px));
+  box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   padding: 8px 12px;
   border-radius: 12px;
@@ -2546,6 +2553,24 @@ body,
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* UI chrome inside the always-LTR .viewport-3d: mirror it like the rest of the UI */
+[dir='rtl'] .gfx-low-fps-banner {
+  direction: rtl;
+}
+
+.gfx-low-fps-banner > svg {
+  flex-shrink: 0;
+}
+
+/* The message takes the first row; when the buttons no longer fit beside it they wrap below */
+.gfx-low-fps-banner > span {
+  flex: 1 1 220px;
+  min-width: 0;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .inspector-sub {
@@ -4090,7 +4115,8 @@ html:lang(ko) .keep-words {
   .setup-step-tab,
   .setup-wizard-footer .btn,
   .mode-switch-tab,
-  .role-switch-btn {
+  .role-switch-btn,
+  .gfx-low-fps-banner .btn {
     min-height: 40px;
   }
 
