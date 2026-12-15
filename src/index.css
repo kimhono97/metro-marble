@@ -5635,3 +5635,56 @@ html:lang(ar) * {
   line-height: 1.4;
   pointer-events: none;
 }
+
+/* ISS-109: board label animations (gated by the "Board animations" graphics setting in MetroScene) */
+.mm-price-tag {
+  display: inline-block;
+  padding-inline: 3px;
+  margin-inline: -3px;
+  border-radius: 4px;
+}
+
+.mm-price-tag--up {
+  --mm-flash-tint: rgba(248, 113, 113, 0.6);
+  animation: mmPriceFlash 0.9s ease-out;
+}
+
+.mm-price-tag--down {
+  --mm-flash-tint: rgba(96, 165, 250, 0.6);
+  animation: mmPriceFlash 0.9s ease-out;
+}
+
+.mm-price-tag--mort {
+  --mm-flash-tint: rgba(148, 163, 184, 0.7);
+  animation: mmPriceFlash 0.9s ease-out;
+}
+
+@keyframes mmPriceFlash {
+  0% {
+    background-color: var(--mm-flash-tint);
+    color: #ffffff;
+    transform: scale(1.18);
+  }
+  45% {
+    transform: scale(1);
+  }
+  100% {
+    background-color: transparent;
+    transform: scale(1);
+  }
+}
+
+.mm-dot-label-lit {
+  animation: mmDotLabelLit 0.25s ease-out both;
+}
+
+@keyframes mmDotLabelLit {
+  from {
+    color: rgba(148, 163, 184, 0.58);
+    font-weight: 500;
+  }
+  to {
+    color: rgba(254, 240, 138, 0.92);
+    font-weight: 700;
+  }
+}

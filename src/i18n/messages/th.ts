@@ -629,7 +629,7 @@ export const TH_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'กลางคืน',
   'graphics.landmarks': 'แลนด์มาร์กเมือง 3D',
   'graphics.extraLabels': 'ป้ายสถานีทั่วไปและแลนด์มาร์ก',
-  'graphics.boardMotion': 'แอนิเมชันบนกระดาน (อาคารผุดขึ้น เอฟเฟกต์เปลี่ยนเจ้าของ)',
+  'graphics.boardMotion': 'แอนิเมชันบนกระดาน (อาคาร การเปลี่ยนเจ้าของ เส้นทางเดิน ราคาเปลี่ยน)',
   'graphics.showFps': 'แสดงตัวนับ FPS',
   'graphics.labelSize': 'ขนาดชื่อสถานี',
   'graphics.labelSize.small': 'เล็ก',

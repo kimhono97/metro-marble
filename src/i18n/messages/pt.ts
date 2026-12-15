@@ -622,7 +622,7 @@ export const PT_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'Noite',
   'graphics.landmarks': 'Pontos turísticos 3D',
   'graphics.extraLabels': 'Rótulos de passagem e de pontos turísticos',
-  'graphics.boardMotion': 'Animações do tabuleiro (prédios surgindo, troca de dono)',
+  'graphics.boardMotion': 'Animações do tabuleiro (prédios, troca de dono, trajeto, variação de preço)',
   'graphics.showFps': 'Mostrar contador de FPS',
   'graphics.labelSize': 'Tamanho dos nomes das estações',
   'graphics.labelSize.small': 'Pequeno',

@@ -9,7 +9,18 @@ import { UiIcon } from '../icons';
 import { getSceneAtmosphere, pickSceneAct, SceneAtmosphere } from './sceneAtmosphere';
 import { CityLandmarks } from './CityLandmarks';
 import { approach, FADE_RATE, FadingRing, SmoothStandardMaterial } from './smoothing';
-import { BoardMotionContext, MotionGroup, prefersReducedMotion, PulseRing, stepProgress, easeInCubic, useBoardMotion } from './boardMotion';
+import {
+  BoardMotionContext,
+  MotionGroup,
+  PathDot,
+  pathLightDelays,
+  prefersReducedMotion,
+  PulseRing,
+  stepProgress,
+  easeInCubic,
+  useBoardMotion,
+} from './boardMotion';
+import { PriceFlash } from './labelFlash';
 import { TransitRunMesh } from './TransitLines';
 import { lineRuns } from '../lineSegments';
 import { ferryEdgePaths, pointAlong, routedRunPoints } from '../riverRoute';
@@ -796,6 +807,13 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   // ISS-108: board animations follow the graphics setting and the OS reduced-motion preference
   const reducedMotion = useMemo(prefersReducedMotion, []);
   const boardMotion = gfx.boardMotion && !reducedMotion;
+  // ISS-109: path dots light one by one as the train passes; label flashes reset silently on a new game or language
+  const moveKey = activeMove?.key ?? null;
+  const pathDelays = useMemo(
+    () => (boardMotion && activeMove ? pathLightDelays(activeMove.path, STEP_DURATION_SEC) : null),
+    [boardMotion, activeMove]
+  );
+  const flashResetKey = `${state.seed}|${locale}`;
   const trainGlow = sceneAct === 'C' ? 1.35 : sceneAct === 'B' ? 1.05 : 0.9;
   const stationGlow = sceneAct === 'C' ? 0.95 : sceneAct === 'B' ? 0.55 : 0.3;
   const showExtraLabels = gfx.extraLabels;
@@ -876,16 +894,11 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
       {/* Omitted Intermediate Station Dots + Subtle Labels */}
       {dotStations.map((st) => {
         const onPath = lastPathSet.has(st.id);
+        const lightDelay = onPath ? pathDelays?.get(st.id) ?? 0 : 0;
+        const animateLabel = onPath && boardMotion;
         return (
           <group key={st.id} position={[st.x, 0.16, st.z]}>
-            <mesh>
-              <cylinderGeometry args={[onPath ? 0.25 : 0.15, onPath ? 0.25 : 0.15, 0.08, 12]} />
-              <meshStandardMaterial
-                color={onPath ? '#fde047' : '#cbd5e1'}
-                emissive={onPath ? '#facc15' : '#000000'}
-                emissiveIntensity={onPath ? 0.85 : 0}
-              />
-            </mesh>
+            <PathDot lit={onPath} delay={lightDelay} moveKey={moveKey} />
             {showExtraLabels && (
               <Html
                 position={[0, 0.16, 0.36]}
@@ -895,7 +908,11 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
                 style={{ pointerEvents: 'none' }}
               >
                 <div
+                  // Re-keyed per move so the light-up replays when a new move passes the same dot
+                  key={animateLabel ? `lit-${moveKey}` : 'dot'}
+                  className={animateLabel ? 'mm-dot-label-lit' : undefined}
                   style={{
+                    animationDelay: animateLabel ? `${lightDelay}s` : undefined,
                     color: onPath ? 'rgba(254, 240, 138, 0.92)' : 'rgba(148, 163, 184, 0.58)',
                     fontSize: '9px',
                     fontWeight: onPath ? 700 : 500,
@@ -938,6 +955,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
         const price = getCurrentPrice(state, map, st.id);
         const factor = getMarketFactor(state, st.id);
         const trend: 'up' | 'down' | null = factor >= 1.05 ? 'up' : factor <= 0.95 ? 'down' : null;
+        const priceText = money(price, map);
 
         return (
           <group
@@ -1040,16 +1058,22 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               >
                 <div style={{ fontWeight: 700 }}>{stationName(map, st.id)}</div>
                 <div style={{ fontSize: '10px', color: '#cbd5e1' }}>
-                  {cell?.mortgaged ? t('trade.mortTag') : money(price, map)}
-                  {trend && (
-                    <UiIcon
-                      name={trend === 'up' ? 'trendUp' : 'trendDown'}
-                      pos="trail"
-                      size="1.2em"
-                      strokeWidth={2.75}
-                      color={trend === 'up' ? '#f87171' : '#60a5fa'}
-                    />
-                  )}
+                  <PriceFlash
+                    signal={{ mortgaged: !!cell?.mortgaged, price, trend, text: priceText }}
+                    resetKey={flashResetKey}
+                    enabled={boardMotion}
+                  >
+                    {cell?.mortgaged ? t('trade.mortTag') : priceText}
+                    {trend && (
+                      <UiIcon
+                        name={trend === 'up' ? 'trendUp' : 'trendDown'}
+                        pos="trail"
+                        size="1.2em"
+                        strokeWidth={2.75}
+                        color={trend === 'up' ? '#f87171' : '#60a5fa'}
+                      />
+                    )}
+                  </PriceFlash>
                 </div>
               </div>
             </Html>

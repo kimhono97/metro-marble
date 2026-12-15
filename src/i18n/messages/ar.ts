@@ -632,7 +632,7 @@ export const AR_MESSAGES: MessageDict = {
   'graphics.lighting.C': 'ليل',
   'graphics.landmarks': 'معالم المدينة ثلاثية الأبعاد',
   'graphics.extraLabels': 'تسميات المحطات العابرة والمعالم',
-  'graphics.boardMotion': 'حركات اللوحة (ارتفاع المباني، تأثيرات تغيير الملكية)',
+  'graphics.boardMotion': 'حركات اللوحة (المباني، تغيير الملكية، مسار الحركة، تغيّر الأسعار)',
   'graphics.showFps': 'إظهار عداد FPS',
   'graphics.labelSize': 'حجم أسماء المحطات',
   'graphics.labelSize.small': 'صغير',

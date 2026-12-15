@@ -622,7 +622,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'graphics.lighting.C': '夜景',
   'graphics.landmarks': '3D城市地标',
   'graphics.extraLabels': '过站与地标标签',
-  'graphics.boardMotion': '棋盘动画（建筑升起、所有权变化效果）',
+  'graphics.boardMotion': '棋盘动画（建筑、所有权变化、移动路线、价格变动效果）',
   'graphics.showFps': '显示 FPS',
   'graphics.labelSize': '站名大小',
   'graphics.labelSize.small': '小',

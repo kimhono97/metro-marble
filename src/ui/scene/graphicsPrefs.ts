@@ -40,7 +40,8 @@ export interface GraphicsSettings {
   cityClock: CityClockMode;
   /**
    * Board animations (ISS-108): buildings rising and sinking, the complex swap, a retiring train,
-   * the ownership pulse and growing rings. Colour and glow easing (ISS-107) is always on.
+   * the ownership pulse and growing rings; path dots lighting as the train passes and label
+   * price/mortgage flashes (ISS-109). Colour and glow easing (ISS-107) is always on.
    * Also off while the OS asks for reduced motion.
    */
   boardMotion: boolean;

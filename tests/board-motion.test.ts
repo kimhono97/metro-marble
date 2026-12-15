@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { easeInCubic, easeOutBack, easeOutCubic, stepProgress } from '../src/ui/scene/boardMotion';
+import { easeInCubic, easeOutBack, easeOutCubic, pathLightDelays, stepProgress } from '../src/ui/scene/boardMotion';
+import { priceFlashKind, PriceSignal } from '../src/ui/scene/labelFlash';
 import { GRAPHICS_PRESETS, parseGraphicsPrefs, resolveGraphicsSettings } from '../src/ui/scene/graphicsPrefs';
 
 describe('board motion (ISS-108)', () => {
@@ -45,5 +46,43 @@ describe('board motion (ISS-108)', () => {
     expect(parseGraphicsPrefs(old).custom.boardMotion).toBe(true);
     const off = JSON.stringify({ preset: 'custom', custom: { ...GRAPHICS_PRESETS.high, boardMotion: false } });
     expect(resolveGraphicsSettings(parseGraphicsPrefs(off), 'high').boardMotion).toBe(false);
+  });
+});
+
+describe('path light-up and label flashes (ISS-109)', () => {
+  it('lights each stop as the train reaches it, the first visit counting', () => {
+    const d = pathLightDelays(['a', 'b', 'c', 'b', 'e'], 0.2);
+    expect(d.get('a')).toBe(0);
+    expect(d.get('b')).toBeCloseTo(0.15, 10);
+    expect(d.get('c')).toBeCloseTo(0.35, 10);
+    expect(d.get('b')).toBeLessThan(d.get('c')!);
+    expect(d.get('e')).toBeCloseTo(0.75, 10);
+    expect(d.size).toBe(4);
+  });
+
+  const sig = (over: Partial<PriceSignal> = {}): PriceSignal => ({
+    mortgaged: false,
+    price: 190,
+    trend: null,
+    text: '190',
+    ...over,
+  });
+
+  it('flashes by direction only when the label looks different', () => {
+    expect(priceFlashKind(sig(), sig())).toBeNull();
+    // A price change the formatting hides does not flash
+    expect(priceFlashKind(sig(), sig({ price: 191 }))).toBeNull();
+    expect(priceFlashKind(sig(), sig({ price: 200, text: '200' }))).toBe('up');
+    expect(priceFlashKind(sig(), sig({ price: 180, text: '180' }))).toBe('down');
+    // Arrow only
+    expect(priceFlashKind(sig(), sig({ trend: 'up' }))).toBe('up');
+    expect(priceFlashKind(sig({ trend: 'up' }), sig())).toBe('down');
+    expect(priceFlashKind(sig({ trend: 'down' }), sig())).toBe('up');
+  });
+
+  it('flashes grey for a mortgage set or cleared, and not for price moves under a mortgage', () => {
+    expect(priceFlashKind(sig(), sig({ mortgaged: true }))).toBe('mort');
+    expect(priceFlashKind(sig({ mortgaged: true }), sig())).toBe('mort');
+    expect(priceFlashKind(sig({ mortgaged: true }), sig({ mortgaged: true, price: 250, text: '250' }))).toBeNull();
   });
 });

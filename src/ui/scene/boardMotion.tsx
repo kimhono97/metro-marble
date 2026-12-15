@@ -154,3 +154,75 @@ export const PulseRing: React.FC<{
     </mesh>
   );
 };
+
+/**
+ * Seconds after a move starts at which each stop on its path lights up (ISS-109): the train
+ * reaches `path[i]` after `i` steps, and a dot lights a little before the train settles on it.
+ * The first visit counts when a path passes a stop twice.
+ */
+export function pathLightDelays(path: readonly string[], stepSec: number): Map<string, number> {
+  const out = new Map<string, number>();
+  path.forEach((id, i) => {
+    if (!out.has(id)) out.set(id, Math.max(0, (i - 0.25) * stepSec));
+  });
+  return out;
+}
+
+const DOT_IDLE = new THREE.Color('#cbd5e1');
+const DOT_LIT = new THREE.Color('#fde047');
+const DOT_IDLE_SCALE = 0.6; // 0.15 of the 0.25 lit radius
+
+/**
+ * An intermediate-stop dot that lights up (yellow, wider, glowing) when it is on the last move's
+ * path. With board motion it waits `delay` seconds after each new move (`moveKey`), so the dots
+ * light one by one as the train passes; a dot already lit by the previous move dims first.
+ */
+export const PathDot: React.FC<{ lit: boolean; delay: number; moveKey: number | null }> = ({
+  lit,
+  delay,
+  moveKey,
+}) => {
+  const motion = useBoardMotion();
+  const meshRef = useRef<THREE.Mesh>(null);
+  const matRef = useRef<THREE.MeshStandardMaterial>(null);
+  const s = useRef({ p: lit ? 1 : 0, wait: 0, lastLit: lit, lastKey: moveKey, applied: -1 });
+  // Mount-time look only; later changes are applied in useFrame
+  const initial = useRef(lit).current;
+
+  useFrame((_, delta) => {
+    const mesh = meshRef.current;
+    const mat = matRef.current;
+    if (!mesh || !mat) return;
+    const st = s.current;
+    if (lit !== st.lastLit || moveKey !== st.lastKey) {
+      st.wait = lit ? delay : 0;
+      st.lastLit = lit;
+      st.lastKey = moveKey;
+    }
+    if (!motion) {
+      st.p = lit ? 1 : 0;
+    } else {
+      if (st.wait > 0) st.wait -= Math.min(delta, 0.25);
+      st.p = stepProgress(st.p, lit && st.wait <= 0, 0.14, 0.35, delta);
+    }
+    if (st.p === st.applied) return;
+    st.applied = st.p;
+    const k = DOT_IDLE_SCALE + (1 - DOT_IDLE_SCALE) * easeOutBack(st.p);
+    mesh.scale.set(k, 1, k);
+    mat.color.lerpColors(DOT_IDLE, DOT_LIT, st.p);
+    mat.emissiveIntensity = 0.85 * st.p;
+  });
+
+  const k0 = initial ? 1 : DOT_IDLE_SCALE;
+  return (
+    <mesh ref={meshRef} scale={[k0, 1, k0]}>
+      <cylinderGeometry args={[0.25, 0.25, 0.08, 12]} />
+      <meshStandardMaterial
+        ref={matRef}
+        color={initial ? '#fde047' : '#cbd5e1'}
+        emissive="#facc15"
+        emissiveIntensity={initial ? 0.85 : 0}
+      />
+    </mesh>
+  );
+};
