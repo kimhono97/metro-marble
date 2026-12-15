@@ -7,6 +7,7 @@ import {
   GameSession,
   reconstructReplayState,
   ReplayRecord,
+  replayStepStationId,
   resolveRankingPlayerIndex,
 } from '../src/core';
 import { SEOUL_MAP } from '../src/maps/seoul/seoulMap';
@@ -146,5 +147,28 @@ describe('P-010 replay highlights & awards', () => {
       highlightLine: highlight,
     });
     expect(dailyText).toContain(`✨ ${highlight}`);
+  });
+});
+
+describe('ISS-113 replay camera follow target', () => {
+  it('follows the station each step names, else where its player stands after the step', async () => {
+    const replay = await runSampleSeoulReplay(4242);
+    const n = replay.actions.length;
+    expect(replayStepStationId(replay, reconstructReplayState(replay, SEOUL_MAP, 0), 0)).toBeNull();
+    expect(replayStepStationId(replay, reconstructReplayState(replay, SEOUL_MAP, n), n + 1)).toBeNull();
+
+    const named = replay.actions.findIndex((e) => 'stationId' in e.a);
+    expect(named).toBeGreaterThanOrEqual(0);
+    const namedEntry = replay.actions[named];
+    expect(
+      replayStepStationId(replay, reconstructReplayState(replay, SEOUL_MAP, named + 1), named + 1)
+    ).toBe((namedEntry.a as { stationId: string }).stationId);
+
+    const roll = replay.actions.findIndex((e, i) => i > named && e.a.type === 'ROLL');
+    expect(roll).toBeGreaterThan(0);
+    const after = reconstructReplayState(replay, SEOUL_MAP, roll + 1);
+    const target = replayStepStationId(replay, after, roll + 1);
+    expect(target).toBe(after.players[replay.actions[roll].p].stationId);
+    expect(SEOUL_MAP.stations[target!]).toBeDefined();
   });
 });

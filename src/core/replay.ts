@@ -108,6 +108,17 @@ export function reconstructReplayState(
   return state;
 }
 
+/**
+ * The station a replay step is about, for the viewer's camera: the station the action names, otherwise
+ * where the acting player stands once the action is applied. Null at step 0 or past the end.
+ */
+export function replayStepStationId(replay: ReplayRecord, stateAfter: GameState, step: number): string | null {
+  if (step <= 0 || step > replay.actions.length) return null;
+  const { p, a } = replay.actions[step - 1];
+  if ('stationId' in a && typeof a.stationId === 'string') return a.stationId;
+  return stateAfter.players[p]?.stationId ?? null;
+}
+
 /** Safe, least-regret default action when a player's turn timer expires */
 export function getTimeoutDefaultAction(
   state: GameState,

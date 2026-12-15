@@ -20,6 +20,7 @@ import {
   getPlayerNetWorth,
   getTakeoverCost,
   reconstructReplayState,
+  replayStepStationId,
   toUtcDateKey,
 } from './core';
 import { LocalAiAdapter } from './ai/localAi';
@@ -984,9 +985,14 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [screen, replayPlaying, replayRecord, replayStep, replaySpeed]);
 
+  /** Replay step whose camera a highlight jump set; any other step follows the play (ISS-113) */
+  const replayHeldStepRef = useRef<number | null>(null);
+
   const focusReplayHighlightStep = useCallback(
     (rec: ReplayRecord, map: CityMapSpec, step: number) => {
       const clampedStep = Math.max(0, Math.min(step, rec.actions.length));
+      // This step keeps the highlight's own camera; the next step goes back to following the play
+      replayHeldStepRef.current = clampedStep;
       setReplayStep(clampedStep);
       setReplayPlaying(false);
       setShowReplayResult(false);
@@ -1592,6 +1598,24 @@ export function App() {
     return reconstructReplayState(replayRecord, activeMap, replayStep);
   }, [screen, replayRecord, activeMap, replayStep]);
 
+  /** Where the replay camera follows: the station of the step just played (ISS-113) */
+  const replayFocus = useMemo<[number, number] | null>(() => {
+    if (!replayRecord || !replayState || !activeMap) return null;
+    const id = replayStepStationId(replayRecord, replayState, replayStep);
+    const st = id ? activeMap.stations[id] : undefined;
+    return st ? [st.x, st.z] : null;
+  }, [replayRecord, replayState, activeMap, replayStep]);
+
+  // Each new step (playback, step buttons, scrubbing) drops a highlight or station-click focus and
+  // follows the play again; going back to the start shows the whole board as when the replay opens
+  useEffect(() => {
+    if (screen !== 'replay') return;
+    if (replayHeldStepRef.current === replayStep) return;
+    replayHeldStepRef.current = null;
+    setManualFocus(null);
+    setCameraMode(replayStep > 0 ? 'focus' : 'overview');
+  }, [screen, replayStep]);
+
   const replayHighlights = useMemo(() => {
     if (screen !== 'replay' || !replayRecord || !activeMap) return null;
     return analyzeReplayHighlights(replayRecord, activeMap);
@@ -1888,7 +1912,7 @@ export function App() {
             map={activeMap}
             state={replayState}
             cameraMode={cameraMode}
-            focusTarget={manualFocus}
+            focusTarget={manualFocus ?? replayFocus}
             focusTrigger={focusTrigger}
             activeMove={null}
             selectedStationId={selectedStationId}
