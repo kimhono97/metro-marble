@@ -58,6 +58,29 @@ function findVisibleTarget(targetId: string): HTMLElement | null {
   return null;
 }
 
+/** Space the top HUD and the bottom dock leave free in the viewport for a spotlit target. */
+const REVEAL_TOP = 64;
+const REVEAL_BOTTOM = 110;
+
+/**
+ * True when part of `el` is outside the viewport band or cut off by a scrolling ancestor.
+ * ISS-115: checking the viewport alone missed a button that sat inside the band but below the
+ * visible part of the mobile sheet's scroll area, so the spotlight landed on the tab bar instead.
+ */
+function isClippedFromView(el: HTMLElement): boolean {
+  const r = el.getBoundingClientRect();
+  let top = REVEAL_TOP;
+  let bottom = window.innerHeight - REVEAL_BOTTOM;
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const overflowY = window.getComputedStyle(p).overflowY;
+    if (overflowY === 'visible') continue;
+    const pr = p.getBoundingClientRect();
+    top = Math.max(top, pr.top);
+    bottom = Math.min(bottom, pr.bottom);
+  }
+  return r.top < top - 0.5 || r.bottom > bottom + 0.5;
+}
+
 function measureTarget(targetId: string): RectBox | null {
   const el = findVisibleTarget(targetId);
   if (!el) return null;
@@ -131,24 +154,21 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
   // New step text changes the card height: measure before paint so the card never flashes in a stale spot.
   useLayoutEffect(measureMetrics);
 
-  // Scroll target into view once per step/target change
+  // Scroll the target into view once per step/target, as soon as it is mounted (ISS-115: the check
+  // used to run only when the step changed, so a target that mounted a frame later was never revealed).
+  const revealKey = targetId && mode !== 'waiting' && mode !== 'modal_info' ? `${stepId}:${targetId}:${mode}` : null;
   useEffect(() => {
-    const key = `${stepId}:${targetId ?? ''}:${mode}`;
-    if (!targetId || mode === 'waiting' || mode === 'modal_info') {
-      scrolledForRef.current = null;
-      return;
+    if (!revealKey) scrolledForRef.current = null;
+  }, [revealKey]);
+  const revealTargetOnce = (id: string) => {
+    if (!revealKey || scrolledForRef.current === revealKey) return;
+    const el = findVisibleTarget(id);
+    if (!el) return;
+    scrolledForRef.current = revealKey;
+    if (isClippedFromView(el)) {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
     }
-    if (scrolledForRef.current === key) return;
-    const el = findVisibleTarget(targetId);
-    if (el) {
-      scrolledForRef.current = key;
-      const r = el.getBoundingClientRect();
-      const outOfView = r.top < 64 || r.bottom > window.innerHeight - 110;
-      if (outOfView) {
-        el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
-      }
-    }
-  }, [stepId, targetId, mode]);
+  };
 
   // Continuously track target position (handles scroll, resize, animations, lazy mount)
   useLayoutEffect(() => {
@@ -160,6 +180,7 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       setVp((prev) => (prev.w === window.innerWidth && prev.h === window.innerHeight ? prev : { w: window.innerWidth, h: window.innerHeight }));
       measureMetrics();
       if (!tracksTarget || !targetId) return;
+      revealTargetOnce(targetId);
       const next = measureTarget(targetId);
       setRect((prev) => {
         if (!prev && !next) return prev;
@@ -191,7 +212,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
       window.removeEventListener('resize', update);
       window.removeEventListener('scroll', update, true);
     };
-  }, [targetId, mode]);
+    // revealKey changes with the step, so a new step on the same target is revealed again.
+  }, [targetId, mode, revealKey]);
 
   const isComplete = stepId === 'complete';
 
