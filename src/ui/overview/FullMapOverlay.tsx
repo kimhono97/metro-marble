@@ -404,7 +404,7 @@ export const FullMapOverlay: React.FC<{
   const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 639;
   const [zoom, setZoom] = useState(isSmallScreen ? 1.55 : 1);
   const [pan, setPan] = useState<[number, number]>([0, 0]);
-  const dragRef = useRef<{ x: number; y: number; pan: [number, number]; moved: boolean } | null>(null);
+  const dragRef = useRef<{ x: number; y: number; pan: [number, number]; moved: boolean; unitsPerPx: number } | null>(null);
   const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchStartRef = useRef<{ dist: number; zoom: number } | null>(null);
 
@@ -468,11 +468,15 @@ export const FullMapOverlay: React.FC<{
               };
               dragRef.current = null;
             } else {
+              // Map units under one screen pixel right now, so the map follows the finger 1:1
+              // whatever the screen size, city extent or zoom
+              const ctm = e.currentTarget.querySelector('svg')?.getScreenCTM();
               dragRef.current = {
                 x: e.clientX,
                 y: e.clientY,
                 pan: [...pan] as [number, number],
                 moved: false,
+                unitsPerPx: ctm && ctm.a > 0 ? 1 / ctm.a : 0.045 / zoom,
               };
             }
           }}
@@ -494,8 +498,8 @@ export const FullMapOverlay: React.FC<{
               dragRef.current.moved = true;
             }
             if (dragRef.current.moved) {
-              const scale = 0.045 / zoom;
-              setPan([dragRef.current.pan[0] + rawDx * scale, dragRef.current.pan[1] + rawDy * scale]);
+              const k = dragRef.current.unitsPerPx;
+              setPan([dragRef.current.pan[0] + rawDx * k, dragRef.current.pan[1] + rawDy * k]);
             }
           }}
           onPointerUp={(e) => {
