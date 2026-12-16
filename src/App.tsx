@@ -638,6 +638,8 @@ export function App() {
   );
   const [mobileSheet, setMobileSheet] = useState<'none' | 'stations' | 'inspector' | 'logs'>('none');
   const [hideDesktopSidebars, setHideDesktopSidebars] = useState<boolean>(false);
+  /** Tutorial: board station the coach card currently asks the player to tap */
+  const [tutorialMapStationId, setTutorialMapStationId] = useState<string | null>(null);
   const [logCollapsed, setLogCollapsed] = useState<boolean>(false);
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
 
@@ -1761,11 +1763,9 @@ export function App() {
     setTutorialPrepareSeq((n) => n + 1);
   }, []);
 
-  const handleTutorialFocusInspector = useCallback(
+  /** Tutorial: fly the camera to a station without selecting it, so the player can tap it themselves */
+  const handleTutorialFocusCamera = useCallback(
     (stationId: string) => {
-      setSelectedStationId(stationId);
-      setHideDesktopSidebars(false);
-      if (isMobile) setMobileSheet('inspector');
       const st = map?.stations[stationId];
       if (st) {
         setCameraMode('focus');
@@ -1773,13 +1773,16 @@ export function App() {
         setFocusTrigger((n) => n + 1);
       }
     },
-    [map, isMobile]
+    [map]
   );
 
-  const handleTutorialFocusMyStations = useCallback(() => {
+  const handleTutorialRevealPanels = useCallback(() => {
     setHideDesktopSidebars(false);
-    if (isMobile) setMobileSheet('stations');
-  }, [isMobile]);
+  }, []);
+
+  const handleTutorialClearSelection = useCallback(() => {
+    setSelectedStationId(null);
+  }, []);
 
   const handleTutorialSelectStation = useCallback(
     (stationId: string) => {
@@ -1813,8 +1816,13 @@ export function App() {
         showChart={showChart}
         showFullMap={showFullMap}
         onPrepareSetup={handleTutorialPrepareSetup}
-        onFocusInspector={handleTutorialFocusInspector}
-        onFocusMyStations={handleTutorialFocusMyStations}
+        isMobile={isMobile}
+        mobileSheet={mobileSheet}
+        map={map}
+        onFocusCamera={handleTutorialFocusCamera}
+        onRevealPanels={handleTutorialRevealPanels}
+        onClearSelection={handleTutorialClearSelection}
+        onMapTargetChange={setTutorialMapStationId}
         onSelectStation={handleTutorialSelectStation}
         onCloseMobileSheet={handleTutorialCloseMobileSheet}
         onJumpToCheckpoint={handleJumpToTutorialCheckpoint}
@@ -2260,6 +2268,7 @@ export function App() {
           isMobile={isMobile}
           frameApiRef={frameApiRef}
           boardPings={boardPings}
+          tutorialStationId={tutorialActive ? tutorialMapStationId : null}
         />
       </div>
 
@@ -2706,6 +2715,7 @@ export function App() {
               <button
                 type="button"
                 className={`m-tab ${mobileSheet === 'stations' ? 'active' : ''}`}
+                data-tutorial-id="m-tab-stations"
                 onClick={() => setMobileSheet((s) => (s === 'stations' ? 'none' : 'stations'))}
               >
                 <UiIcon name="myStations" />{t('hud.mobileMyStations')}
@@ -2714,6 +2724,7 @@ export function App() {
             <button
               type="button"
               className={`m-tab ${mobileSheet === 'inspector' ? 'active' : ''}`}
+              data-tutorial-id="m-tab-inspector"
               onClick={() => setMobileSheet((s) => (s === 'inspector' ? 'none' : 'inspector'))}
             >
               <UiIcon name="stationInfo" />

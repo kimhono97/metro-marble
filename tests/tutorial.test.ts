@@ -212,4 +212,15 @@ describe('P-005 Spotlight Tutorial scenarios (Singapore 4P Classic)', () => {
       }
     }
   });
+
+  it('keeps the navigation phase placeholders ({tab}, {station}, {list}) in every locale', () => {
+    const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
+    const navKeys = (Object.keys(TUTORIAL_KO) as (keyof typeof TUTORIAL_KO)[]).filter((k) => k.startsWith('nav.'));
+    expect(navKeys.length).toBeGreaterThanOrEqual(7);
+    for (const [loc, dict] of Object.entries(TUTORIAL_ALL_MESSAGES)) {
+      for (const k of navKeys) {
+        expect(placeholders(dict[k]), `${loc}.${k}`).toBe(placeholders(TUTORIAL_KO[k]));
+      }
+    }
+  });
 });

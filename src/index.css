@@ -5494,6 +5494,16 @@ html:lang(ar) * {
   color: #7dd3fc;
 }
 
+/* Tutorial: invisible tap target laid over a board station (sized for a finger, not the zoom) */
+.tutorial-board-anchor {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 .tutorial-layer {
   position: fixed;
   inset: 0;

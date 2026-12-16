@@ -78,6 +78,8 @@ interface MetroSceneProps {
   frameApiRef?: React.MutableRefObject<EventFrameApi | null>;
   /** ISS-111: board events to point at from the screen edge while they are off screen */
   boardPings?: readonly BoardPing[];
+  /** Tutorial: the station whose board spot the coach card asks the player to tap */
+  tutorialStationId?: string | null;
 }
 
 const PING_ICON: Record<BoardPingKind, UiIconName> = {
@@ -831,6 +833,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
   isMobile = false,
   frameApiRef,
   boardPings = NO_PINGS,
+  tutorialStationId = null,
 }) => {
   const liveTrainPosRef = useRef<THREE.Vector3 | null>(null);
   const pingElsRef = useRef<Map<number, HTMLElement>>(new Map());
@@ -1111,6 +1114,19 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
               onSelectStation(st.id);
             }}
           >
+            {tutorialStationId === st.id && (
+              // A fixed-size, tappable spot over the station so the tutorial can spotlight it
+              <Html position={[0, 0.2, 0]} center zIndexRange={[4, 0]}>
+                <div
+                  className="tutorial-board-anchor"
+                  data-tutorial-id={`map-station-${st.id}`}
+                  // OrbitControls captures the pointer on the canvas container at pointerdown,
+                  // which would retarget the click away from this spot
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => onSelectStation(st.id)}
+                />
+              </Html>
+            )}
             <mesh position={[0, 0.12, 0]} castShadow receiveShadow>
               <boxGeometry args={[1.38, 0.22, 1.08]} />
               <SmoothStandardMaterial

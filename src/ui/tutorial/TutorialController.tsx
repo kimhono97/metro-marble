@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { GameState, ReplayActionEntry } from '../../core';
+import { CityMapSpec, GameState, ReplayActionEntry } from '../../core';
 import {
   TUTORIAL_CHECKPOINT_INDICES,
   TUTORIAL_DEF_AUCTION_LOG,
@@ -17,6 +17,35 @@ import { LobbyView } from '../lobby/GameSetupScreen';
 import { getTutorialText, TutorialStepKey } from './tutorialMessages';
 import { TutorialOverlay, TutorialOverlayMode } from './TutorialOverlay';
 
+/** What a step needs on screen before its own explanation or action makes sense */
+type NavGoal =
+  | { kind: 'myStations' }
+  | { kind: 'inspector'; stationId: string; via: 'map' | 'myStations' | 'zone'; first?: boolean };
+
+interface NavPhase {
+  targetId: string;
+  body: string;
+  mapStationId?: string;
+}
+
+const NAV_GOALS: Partial<Record<TutorialStepId, NavGoal>> = {
+  inspectStation: { kind: 'inspector', stationId: TUTORIAL_TARGETS.turn1BuyStationId, via: 'map', first: true },
+  inspectHub: { kind: 'inspector', stationId: TUTORIAL_TARGETS.hubStationId, via: 'map' },
+  myStations: { kind: 'myStations' },
+  pubCheckBlocked: { kind: 'myStations' },
+  pubCheckBlockedInfo: { kind: 'inspector', stationId: TUTORIAL_TARGETS.blockedZoneStationId, via: 'myStations' },
+  pubCheckCompletable: { kind: 'myStations' },
+  pubPickMissing: { kind: 'inspector', stationId: TUTORIAL_TARGETS.completableZoneStationId, via: 'myStations' },
+  monopolyConfirm: { kind: 'inspector', stationId: TUTORIAL_TARGETS.build1StationId, via: 'zone', first: true },
+  buildFacility1: { kind: 'inspector', stationId: TUTORIAL_TARGETS.build1StationId, via: 'zone' },
+  afterBuildCheck: { kind: 'inspector', stationId: TUTORIAL_TARGETS.build1StationId, via: 'zone' },
+  mortgageStation: { kind: 'inspector', stationId: TUTORIAL_TARGETS.mortgageStationId, via: 'myStations' },
+  buildFacility2: { kind: 'inspector', stationId: TUTORIAL_TARGETS.build2StationId, via: 'myStations' },
+  rentTableCheck: { kind: 'inspector', stationId: TUTORIAL_TARGETS.rentStationId, via: 'map' },
+  defAuctionInspect: { kind: 'inspector', stationId: TUTORIAL_TARGETS.defAuctionStationId, via: 'map' },
+  climaxBankruptcy: { kind: 'myStations' },
+};
+
 export interface TutorialControllerProps {
   stepIndex: number;
   onStepIndexChange: (nextIndex: number) => void;
@@ -30,9 +59,17 @@ export interface TutorialControllerProps {
   isPlayingEvents: boolean;
   showChart: boolean;
   showFullMap: boolean;
+  isMobile: boolean;
+  mobileSheet: 'none' | 'stations' | 'inspector' | 'logs';
+  map: CityMapSpec | null | undefined;
   onPrepareSetup: () => void;
-  onFocusInspector: (stationId: string) => void;
-  onFocusMyStations: () => void;
+  /** Fly the camera to a station without selecting it (the player taps it themselves) */
+  onFocusCamera: (stationId: string) => void;
+  /** Desktop: show the side panels if the player hid them */
+  onRevealPanels: () => void;
+  onClearSelection: () => void;
+  /** Board station the coach card currently asks the player to tap (null when none) */
+  onMapTargetChange: (stationId: string | null) => void;
   onSelectStation: (stationId: string) => void;
   onCloseMobileSheet: () => void;
   onJumpToCheckpoint: (seed: number, checkpoint: readonly ReplayActionEntry[]) => void;
@@ -54,9 +91,14 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
   isPlayingEvents,
   showChart,
   showFullMap,
+  isMobile,
+  mobileSheet,
+  map,
   onPrepareSetup,
-  onFocusInspector,
-  onFocusMyStations,
+  onFocusCamera,
+  onRevealPanels,
+  onClearSelection,
+  onMapTargetChange,
   onSelectStation,
   onCloseMobileSheet,
   onJumpToCheckpoint,
@@ -65,7 +107,7 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
   onExit,
   onStartClassic,
 }) => {
-  const { locale } = useI18n();
+  const { locale, t, stationName } = useI18n();
   const tt = (key: TutorialStepKey) => getTutorialText(locale, key);
   const stepId: TutorialStepId = TUTORIAL_STEPS[stepIndex] ?? 'complete';
 
@@ -126,13 +168,21 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
     }
 
     // Round 5: Public Offering (blocked zone -> completable zone -> pick missing -> buy)
-    if (stepId === 'pubCheckBlocked' && selectedStationId === TUTORIAL_TARGETS.blockedZoneStationId) {
-      onFocusInspector(TUTORIAL_TARGETS.blockedZoneStationId);
+    // A row tap in the station list selects the station and (on mobile) opens its details sheet.
+    const detailsOpen = !isMobile || mobileSheet === 'inspector';
+    if (
+      stepId === 'pubCheckBlocked' &&
+      selectedStationId === TUTORIAL_TARGETS.blockedZoneStationId &&
+      detailsOpen
+    ) {
       advance();
       return;
     }
-    if (stepId === 'pubCheckCompletable' && selectedStationId === TUTORIAL_TARGETS.completableZoneStationId) {
-      onFocusInspector(TUTORIAL_TARGETS.completableZoneStationId);
+    if (
+      stepId === 'pubCheckCompletable' &&
+      selectedStationId === TUTORIAL_TARGETS.completableZoneStationId &&
+      detailsOpen
+    ) {
       advance();
       return;
     }
@@ -147,7 +197,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       gameState.cells[TUTORIAL_TARGETS.publicOfferingStationId]?.ownerIndex === 0 &&
       gameState.phase === 'PRE_ROLL'
     ) {
-      onFocusInspector(TUTORIAL_TARGETS.build1StationId);
       advance();
       return;
     }
@@ -157,7 +206,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       stepId === 'buildFacility1' &&
       (gameState.cells[TUTORIAL_TARGETS.build1StationId]?.level ?? 0) >= 1
     ) {
-      onFocusInspector(TUTORIAL_TARGETS.build1StationId);
       advance();
       return;
     }
@@ -165,7 +213,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       stepId === 'mortgageStation' &&
       gameState.cells[TUTORIAL_TARGETS.mortgageStationId]?.mortgaged === true
     ) {
-      onFocusInspector(TUTORIAL_TARGETS.build2StationId);
       advance();
       return;
     }
@@ -213,7 +260,8 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       gameState.players[0]?.stationId === TUTORIAL_TARGETS.rentStationId &&
       gameState.phase === 'POST_ROLL'
     ) {
-      onFocusInspector(TUTORIAL_TARGETS.rentStationId);
+      // The next step asks the player to tap the station on the board themselves
+      onClearSelection();
       advance();
       return;
     }
@@ -236,38 +284,24 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
     selectedStationId,
     hasPendingDecision,
     isShowingFeedback,
+    isMobile,
+    mobileSheet,
     onPrepareSetup,
-    onFocusInspector,
+    onClearSelection,
     onSelectStation,
     onCloseMobileSheet,
   ]);
 
   const isBusy = isShowingFeedback || isPlayingEvents;
 
-  // Keep expected panels/stations open on steps that spotlight specific HUD pieces
+  // The offering purchase is made from the action dock: keep the board clear and the bought station selected
   useEffect(() => {
     if (screen !== 'game' || isBusy) return;
-    if (stepId === 'pubCheckBlocked' || stepId === 'pubCheckCompletable') {
-      onFocusMyStations();
-    } else if (stepId === 'pubCheckBlockedInfo') {
-      onFocusInspector(TUTORIAL_TARGETS.blockedZoneStationId);
-    } else if (stepId === 'pubPickMissing') {
-      onFocusInspector(TUTORIAL_TARGETS.completableZoneStationId);
-    } else if (stepId === 'publicOfferingBuy') {
+    if (stepId === 'publicOfferingBuy') {
       onCloseMobileSheet();
       onSelectStation(TUTORIAL_TARGETS.publicOfferingStationId);
-    } else if (stepId === 'buildFacility1') {
-      onFocusInspector(TUTORIAL_TARGETS.build1StationId);
-    } else if (stepId === 'mortgageStation') {
-      onFocusInspector(TUTORIAL_TARGETS.mortgageStationId);
-    } else if (stepId === 'buildFacility2') {
-      onFocusInspector(TUTORIAL_TARGETS.build2StationId);
-    } else if (stepId === 'defAuctionInspect' && gameState?.phase === 'AUCTION') {
-      onFocusInspector(TUTORIAL_TARGETS.defAuctionStationId);
-    } else if (stepId === 'climaxBankruptcy' && gameState?.players[3]?.bankrupt) {
-      onFocusMyStations();
     }
-  }, [stepId, screen, isBusy, gameState?.phase, gameState?.players, onFocusMyStations, onFocusInspector, onSelectStation, onCloseMobileSheet]);
+  }, [stepId, screen, isBusy, onSelectStation, onCloseMobileSheet]);
 
   let mode: TutorialOverlayMode = 'info';
   let targetId: string | null = null;
@@ -326,25 +360,15 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       mode = 'info';
       targetId = 'player-card-0';
       onNext = () => {
-        onFocusInspector(TUTORIAL_TARGETS.turn1BuyStationId);
+        // The next step teaches opening station details by tapping the station on the board
+        onClearSelection();
         advance();
       };
       break;
     case 'inspectStation':
-      mode = 'info';
-      targetId = 'station-inspector';
-      onNext = () => {
-        onFocusInspector(TUTORIAL_TARGETS.hubStationId);
-        advance();
-      };
-      break;
     case 'inspectHub':
       mode = 'info';
       targetId = 'station-inspector';
-      onNext = () => {
-        onFocusMyStations();
-        advance();
-      };
       break;
     case 'myStations':
       mode = 'info';
@@ -391,10 +415,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
         onNext = undefined;
       } else {
         mode = 'info';
-        onNext = () => {
-          onFocusMyStations();
-          advance();
-        };
       }
       break;
     case 'pubCheckBlocked':
@@ -409,10 +429,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
     case 'pubCheckBlockedInfo':
       mode = 'info';
       targetId = 'inspector-zone-members';
-      onNext = () => {
-        onFocusMyStations();
-        advance();
-      };
       break;
     case 'pubCheckCompletable':
       if (!hasPendingDecision || gameState?.phase !== 'PUBLIC_OFFERING') {
@@ -457,10 +473,6 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
     case 'afterBuildCheck':
       mode = 'info';
       targetId = 'inspector-rent-table';
-      onNext = () => {
-        onFocusInspector(TUTORIAL_TARGETS.mortgageStationId);
-        advance();
-      };
       break;
     case 'mortgageStation':
       if (!hasPendingDecision || gameState?.phase !== 'PRE_ROLL') {
@@ -665,6 +677,78 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       ? 'waiting'
       : mode;
 
+  // Navigation phase: before a step explains or uses a panel, the player opens it with the real UI
+  // (board tap, mobile tab, station-list row, same-zone link). Derived from UI state each render,
+  // so closing a panel mid-step simply brings the opening instruction back.
+  const goal = screen === 'game' ? NAV_GOALS[stepId] : undefined;
+  let phase: NavPhase | null = null;
+  if (goal && (effectiveMode === 'info' || effectiveMode === 'action')) {
+    const fill = (key: TutorialStepKey, vars: Record<string, string>) =>
+      tt(key).replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+    const openStations: NavPhase = {
+      targetId: 'm-tab-stations',
+      body: fill('nav.openMyStations', { tab: t('hud.mobileMyStations') }),
+    };
+    const openDetails: NavPhase = {
+      targetId: 'm-tab-inspector',
+      body: fill('nav.openInspector', { tab: t('hud.mobileDetail') }),
+    };
+    if (goal.kind === 'myStations') {
+      if (isMobile && mobileSheet !== 'stations') phase = openStations;
+    } else if (selectedStationId === goal.stationId) {
+      if (isMobile && mobileSheet !== 'inspector') phase = openDetails;
+    } else {
+      const id = goal.stationId;
+      const station = map ? stationName(map, id) : id;
+      const zoneOf = (sid: string | null) => {
+        const deed = sid && map ? map.stations[sid]?.deed : undefined;
+        return deed?.kind === 'street' ? deed.groupId ?? null : null;
+      };
+      // The same-zone list only links stations of the selected station's zone; fall back to the station list
+      const via = goal.via === 'zone' && (!zoneOf(selectedStationId) || zoneOf(selectedStationId) !== zoneOf(id))
+        ? 'myStations'
+        : goal.via;
+      if (via === 'map') {
+        phase = {
+          targetId: `map-station-${id}`,
+          body: fill(goal.first ? 'nav.tapMapFirst' : 'nav.tapMap', { station }),
+          mapStationId: id,
+        };
+      } else if (via === 'myStations') {
+        phase = isMobile && mobileSheet !== 'stations'
+          ? openStations
+          : { targetId: `my-station-${id}`, body: fill('nav.pickMyStation', { station }) };
+      } else {
+        phase = isMobile && mobileSheet !== 'inspector'
+          ? openDetails
+          : {
+              targetId: `zone-member-${id}`,
+              body: fill(goal.first ? 'nav.pickZoneFirst' : 'nav.pickZone', { station, list: t('inspector.sameZone') }),
+            };
+      }
+    }
+  }
+  const mapStationId = phase?.mapStationId ?? null;
+  const needsPanels = goal !== undefined && !isMobile;
+
+  // Desktop: the panels a step talks about must be on screen
+  useEffect(() => {
+    if (needsPanels) onRevealPanels();
+  }, [needsPanels, stepId, onRevealPanels]);
+
+  // Board tap: fly the camera to the station and mark it as the tap target
+  useEffect(() => {
+    onMapTargetChange(mapStationId);
+    if (!mapStationId) return;
+    onFocusCamera(mapStationId);
+    return () => onMapTargetChange(null);
+  }, [mapStationId, onMapTargetChange, onFocusCamera]);
+
+  // A mobile sheet would cover the station the player has to tap
+  useEffect(() => {
+    if (mapStationId && isMobile && mobileSheet !== 'none') onCloseMobileSheet();
+  }, [mapStationId, isMobile, mobileSheet, onCloseMobileSheet]);
+
   const activePlayer = gameState ? gameState.players[gameState.activePlayerIndex] : null;
   const aiRolledDouble =
     screen === 'game' &&
@@ -678,14 +762,14 @@ export const TutorialController: React.FC<TutorialControllerProps> = ({
       stepId={stepId}
       stepIndex={stepIndex}
       totalSteps={TUTORIAL_STEPS.length}
-      targetId={targetId}
-      mode={effectiveMode}
+      targetId={phase ? phase.targetId : targetId}
+      mode={phase ? 'action' : effectiveMode}
       hideWaitingPill={(isShowingFeedback || isPlayingEvents) && !aiRolledDouble}
       waitingText={aiRolledDouble ? tt('waitingDouble') : undefined}
       title={title}
-      body={body}
-      nextLabel={nextLabel}
-      onNext={onNext}
+      body={phase ? phase.body : body}
+      nextLabel={phase ? undefined : nextLabel}
+      onNext={phase ? undefined : onNext}
       onExit={onExit}
       onStartClassic={onStartClassic}
     />

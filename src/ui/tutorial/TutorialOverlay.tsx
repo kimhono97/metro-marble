@@ -165,6 +165,8 @@ export const TutorialOverlay: React.FC<TutorialOverlayProps> = ({
     const el = findVisibleTarget(id);
     if (!el) return;
     scrolledForRef.current = revealKey;
+    // Board spots follow the 3D camera, which the controller moves; scrolling would shift the page instead
+    if (id.startsWith('map-station-')) return;
     if (isClippedFromView(el)) {
       el.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior });
     }
