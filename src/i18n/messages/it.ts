@@ -635,6 +635,7 @@ export const IT_MESSAGES: MessageDict = {
   'graphics.cityClock.game': 'Partita',
   'graphics.cityClock.now': 'Ora locale',
   'graphics.cityLifeNote': 'I punti dei treni seguono l\'orario aperto dove la linea ne ha uno e frequenze stimate altrove; non sono posizioni reali dei treni. La luce delle stazioni mostra i passeggeri giornalieri reali.',
+  'graphics.reducedMotionNote': 'Sul dispositivo è attiva la riduzione del movimento, quindi le animazioni del tabellone, la posizione degli eventi e i punti dei treni sono disattivati. Per vederli, disattiva l’opzione nelle impostazioni di accessibilità del dispositivo.',
   'cityLife.clockGameHint': 'Orologio della città: avanza con la partita dal primo all\'ultimo treno. I punti dei treni sono una ricostruzione da orario o stima, non posizioni in tempo reale.',
   'cityLife.clockNowHint': 'Orologio della città: l\'ora locale attuale della città. I punti dei treni sono una ricostruzione da orario o stima, non posizioni in tempo reale.',
   'graphics.warnNoWebgl': 'L\'accelerazione hardware WebGL non è disponibile; il rendering 3D potrebbe non funzionare correttamente.',

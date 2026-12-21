@@ -635,6 +635,7 @@ export const JA_MESSAGES: MessageDict = {
   'graphics.cityClock.game': 'ゲーム進行',
   'graphics.cityClock.now': '現地の今',
   'graphics.cityLifeNote': '列車の光点は、公開時刻表のある路線は時刻表、その他の路線は推定の運行間隔に基づきます。実際の列車位置ではありません。駅の灯りは実際の1日の乗降客数です。',
+  'graphics.reducedMotionNote': '端末の「動きを減らす」設定がオンのため、ボードアニメーション、イベントの場所の表示、列車の光点をオフにしています。表示するには、端末のアクセシビリティ設定でこの設定をオフにしてください。',
   'cityLife.clockGameHint': '街の時計：ゲームの進行に合わせて始発から終電まで進みます。列車の光点は時刻表・推定に基づく再現で、実際の位置ではありません。',
   'cityLife.clockNowHint': '街の時計：この街の現在の現地時刻です。列車の光点は時刻表・推定に基づく再現で、実際の位置ではありません。',
   'graphics.warnNoWebgl': 'WebGLハードウェアアクセラレーションが利用できません。',

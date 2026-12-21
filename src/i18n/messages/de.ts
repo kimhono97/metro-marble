@@ -635,6 +635,7 @@ export const DE_MESSAGES: MessageDict = {
   'graphics.cityClock.game': 'Spielverlauf',
   'graphics.cityClock.now': 'Ortszeit jetzt',
   'graphics.cityLifeNote': 'Die Zugpunkte folgen dem offenen Fahrplan, wo eine Linie einen hat, sonst geschätzten Takten; es sind keine Live-Zugpositionen. Das Bahnhofslicht zeigt echte tägliche Fahrgastzahlen.',
+  'graphics.reducedMotionNote': 'Auf deinem Gerät ist „Bewegung reduzieren“ aktiv, daher sind Brett-Animationen, das Zeigen von Ereignisorten und die Zugpunkte aus. Schalte die Einstellung in den Bedienungshilfen deines Geräts aus, um sie zu sehen.',
   'cityLife.clockGameHint': 'Stadtuhr: läuft mit dem Spiel vom ersten bis zum letzten Zug. Die Zugpunkte sind eine Rekonstruktion aus Fahrplan oder Schätzung, keine Live-Positionen.',
   'cityLife.clockNowHint': 'Stadtuhr: die aktuelle Ortszeit der Stadt. Die Zugpunkte sind eine Rekonstruktion aus Fahrplan oder Schätzung, keine Live-Positionen.',
   'graphics.warnNoWebgl': 'WebGL-Hardwarebeschleunigung nicht verfügbar.',

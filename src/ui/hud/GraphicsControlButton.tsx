@@ -13,6 +13,7 @@ import {
   resolveGraphicsSettings,
   ShadowQuality,
 } from '../scene/graphicsPrefs';
+import { usePrefersReducedMotion } from '../scene/boardMotion';
 import { MessageKey, useI18n } from '../../i18n';
 import { UiIcon } from '../icons';
 import { usePopoverPosition } from './usePopoverPosition';
@@ -45,6 +46,7 @@ export const GraphicsSettingsContent: React.FC<{
   const exceedsRecommended =
     GRAPHICS_TIER_RANK[demand] > GRAPHICS_TIER_RANK[profile.recommended];
   const hasHardwareWarning = !profile.webglSupported || profile.softwareRenderer;
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => graphicsStore.subscribe(setPrefs), []);
 
@@ -81,6 +83,14 @@ export const GraphicsSettingsContent: React.FC<{
         <div className="gfx-alert gfx-alert-warn" role="status">
           <UiIcon name="warning" />
           <span>{t('graphics.warnAboveRec')}</span>
+        </div>
+      )}
+
+      {/* ISS-117: say why the board holds still, so a frozen board does not read as a slow device */}
+      {reducedMotion && (
+        <div className="gfx-alert gfx-alert-info" role="status" data-qa="gfx-reduced-motion">
+          <UiIcon name="reducedMotion" />
+          <span>{t('graphics.reducedMotionNote')}</span>
         </div>
       )}
 

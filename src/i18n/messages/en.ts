@@ -635,6 +635,7 @@ export const EN_MESSAGES: MessageDict = {
   'graphics.cityClock.game': 'Game',
   'graphics.cityClock.now': 'Local now',
   'graphics.cityLifeNote': 'Train dots follow the open timetable where a line has one and estimated headways elsewhere; they are not live train positions. Station glow shows real daily passengers.',
+  'graphics.reducedMotionNote': 'Your device’s reduce motion setting is on, so board animations, event locations and train dots are off. Turn it off in your device’s accessibility settings to see them.',
   'cityLife.clockGameHint': 'City clock: runs with the game from the first train to the last. Train dots are a reconstruction from timetables or estimates, not live positions.',
   'cityLife.clockNowHint': 'City clock: the city\'s local time now. Train dots are a reconstruction from timetables or estimates, not live positions.',
   'graphics.warnNoWebgl': 'WebGL hardware acceleration is unavailable; 3D rendering may not work properly.',

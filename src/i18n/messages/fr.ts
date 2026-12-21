@@ -635,6 +635,7 @@ export const FR_MESSAGES: MessageDict = {
   'graphics.cityClock.game': 'Partie',
   'graphics.cityClock.now': 'Heure locale',
   'graphics.cityLifeNote': 'Les points des trains suivent l\'horaire ouvert quand la ligne en a un, et des fréquences estimées ailleurs ; ce ne sont pas les positions réelles des trains. La lueur des gares montre la fréquentation quotidienne réelle.',
+  'graphics.reducedMotionNote': 'La réduction des animations est activée sur votre appareil : les animations du plateau, le lieu des événements et les points des trains sont désactivés. Désactivez-la dans les réglages d’accessibilité de l’appareil pour les voir.',
   'cityLife.clockGameHint': 'Horloge de la ville : avance avec la partie, du premier au dernier train. Les points des trains sont une reconstitution d\'après l\'horaire ou une estimation, pas des positions en direct.',
   'cityLife.clockNowHint': 'Horloge de la ville : l\'heure locale actuelle de la ville. Les points des trains sont une reconstitution d\'après l\'horaire ou une estimation, pas des positions en direct.',
   'graphics.warnNoWebgl': 'L’accélération matérielle WebGL est indisponible ; le rendu 3D risque de ne pas fonctionner correctement.',

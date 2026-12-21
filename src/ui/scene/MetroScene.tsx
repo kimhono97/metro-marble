@@ -14,9 +14,9 @@ import {
   MotionGroup,
   PathDot,
   pathLightDelays,
-  prefersReducedMotion,
   PulseRing,
   stepProgress,
+  usePrefersReducedMotion,
   easeInCubic,
   useBoardMotion,
 } from './boardMotion';
@@ -950,7 +950,7 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, gfx.cityClock, gameHour, nowTick]);
   // ISS-108: board animations follow the graphics setting and the OS reduced-motion preference
-  const reducedMotion = useMemo(prefersReducedMotion, []);
+  const reducedMotion = usePrefersReducedMotion();
   const boardMotion = gfx.boardMotion && !reducedMotion;
   // ISS-109: path dots light one by one as the train passes; label flashes reset silently on a new game or language
   const moveKey = activeMove?.key ?? null;
@@ -1028,14 +1028,17 @@ export const MetroScene: React.FC<MetroSceneProps> = ({
 
       {cityLifeOn && service && (
         <>
-          <StationGlow map={map} data={service} clock={cityClock} strength={stationGlow} />
-          <ServiceTrains
-            map={map}
-            data={service}
-            clock={cityClock}
-            dimmed={activeMove !== null}
-            glow={trainGlow}
-          />
+          <StationGlow map={map} data={service} clock={cityClock} strength={stationGlow} still={reducedMotion} />
+          {/* ISS-117: a ghost train that cannot move reads as a stuck game, so reduced motion leaves them out */}
+          {!reducedMotion && (
+            <ServiceTrains
+              map={map}
+              data={service}
+              clock={cityClock}
+              dimmed={activeMove !== null}
+              glow={trainGlow}
+            />
+          )}
         </>
       )}
 

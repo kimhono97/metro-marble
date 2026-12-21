@@ -637,6 +637,7 @@ export const KO_MESSAGES = {
   'graphics.cityClock.game': '게임 진행',
   'graphics.cityClock.now': '현지 지금',
   'graphics.cityLifeNote': '열차 점은 공개 시각표가 있는 노선은 시각표를, 나머지 노선은 추정 운행 간격을 따릅니다. 실제 열차 위치가 아닙니다. 역 불빛은 실제 하루 승하차 인원입니다.',
+  'graphics.reducedMotionNote': '기기의 애니메이션 줄이기 설정이 켜져 있어 보드 애니메이션, 이벤트 위치 보여 주기, 열차 점이 꺼져 있습니다. 다시 보려면 기기의 접근성 설정에서 이 옵션을 꺼 주세요.',
   'cityLife.clockGameHint': '도시 시계: 게임 진행에 따라 첫차부터 막차까지 흐릅니다. 열차 점은 실제 위치가 아니라 시각표·추정에 기반한 재현입니다.',
   'cityLife.clockNowHint': '도시 시계: 이 도시의 현재 현지 시각입니다. 열차 점은 실제 위치가 아니라 시각표·추정에 기반한 재현입니다.',
   'graphics.warnNoWebgl': 'WebGL 하드웨어 가속을 사용할 수 없어 3D 화면이 정상 표시되지 않을 수 있습니다.',

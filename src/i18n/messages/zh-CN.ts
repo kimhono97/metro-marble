@@ -635,6 +635,7 @@ export const ZH_CN_MESSAGES: MessageDict = {
   'graphics.cityClock.game': '游戏进程',
   'graphics.cityClock.now': '当地现在',
   'graphics.cityLifeNote': '列车光点在有公开时刻表的线路上按时刻表运行，其余线路按估算的发车间隔运行，并非列车实时位置。车站灯光反映真实的日均客流。',
+  'graphics.reducedMotionNote': '设备已开启“减弱动态效果”，因此棋盘动画、事件位置显示和列车光点已关闭。如需显示，请在设备的辅助功能设置中关闭此选项。',
   'cityLife.clockGameHint': '城市时钟：随游戏进程从首班车走到末班车。列车光点是基于时刻表或估算的再现，并非实时位置。',
   'cityLife.clockNowHint': '城市时钟：该城市当前的当地时间。列车光点是基于时刻表或估算的再现，并非实时位置。',
   'graphics.warnNoWebgl': '未检测到 WebGL 硬件加速，3D 画面可能无法正常显示。',

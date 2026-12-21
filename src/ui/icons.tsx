@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Accessibility,
   ArrowLeft,
   AudioLines,
   ArrowLeftRight,
@@ -184,6 +185,8 @@ export const UI_ICONS = {
   build: Hammer,
   bankrupt: CircleOff,
   redeem: LockOpen,
+  /** OS reduced-motion preference is holding the board still (ISS-117) */
+  reducedMotion: Accessibility,
 } satisfies Record<string, LucideIcon>;
 
 export type UiIconName = keyof typeof UI_ICONS;

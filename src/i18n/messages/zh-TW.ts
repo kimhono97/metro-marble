@@ -635,6 +635,7 @@ export const ZH_TW_MESSAGES: MessageDict = {
   'graphics.cityClock.game': '遊戲進程',
   'graphics.cityClock.now': '當地現在',
   'graphics.cityLifeNote': '列車光點在有公開時刻表的路線上依時刻表運行，其餘路線依估算的班距運行，並非列車即時位置。車站燈光反映真實的每日進出站人次。',
+  'graphics.reducedMotionNote': '裝置已開啟「減少動態效果」，因此棋盤動畫、事件位置顯示和列車光點已關閉。如需顯示，請在裝置的輔助使用設定中關閉此選項。',
   'cityLife.clockGameHint': '城市時鐘：隨遊戲進程從首班車走到末班車。列車光點是依時刻表或估算的重現，並非即時位置。',
   'cityLife.clockNowHint': '城市時鐘：該城市目前的當地時間。列車光點是依時刻表或估算的重現，並非即時位置。',
   'graphics.warnNoWebgl': '未偵測到 WebGL 硬體加速，3D 畫面可能無法正常顯示。',

@@ -8,7 +8,7 @@
  * when their progress reaches 0, so an exit can animate after the state has dropped the thing.
  * Nothing animates on mount: a board loaded mid-game (resume, online join) appears as it is.
  */
-import React, { createContext, useContext, useMemo, useRef } from 'react';
+import React, { createContext, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -16,8 +16,25 @@ import * as THREE from 'three';
 export const BoardMotionContext = createContext(false);
 export const useBoardMotion = (): boolean => useContext(BoardMotionContext);
 
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
 export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return typeof window !== 'undefined' && !!window.matchMedia?.(REDUCED_MOTION_QUERY).matches;
+}
+
+function subscribeReducedMotion(onChange: () => void): () => void {
+  const mq = typeof window !== 'undefined' ? window.matchMedia?.(REDUCED_MOTION_QUERY) : undefined;
+  if (!mq) return () => {};
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
+
+/**
+ * The OS reduced-motion preference, kept live: turning the device setting off brings the
+ * board animations and ghost trains back without a reload (ISS-117).
+ */
+export function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
 }
 
 /** Overshooting ease-out: a building pops slightly past full height and settles */

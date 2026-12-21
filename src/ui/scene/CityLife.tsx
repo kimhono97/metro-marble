@@ -2,6 +2,8 @@
  * P-020 city life on the 3D board: ghost trains running each line at its real (or estimated)
  * headway, and a glow under every station sized by its real daily ridership. Presentation only —
  * nothing here reads or writes game state beyond the clock it is given.
+ * Under the OS reduced-motion preference the scene leaves the ghost trains out (ISS-117) and the
+ * station glow stops breathing.
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -17,10 +19,6 @@ import {
   trainPose,
   type ServiceDayType,
 } from './serviceSim';
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-}
 
 /** Height of a ghost train above its track: just over the line, on the viaduct or the beam */
 function trainHeight(mode: TransitMode): number {
@@ -58,7 +56,6 @@ export const ServiceTrains: React.FC<{
   const materialRef = useRef<THREE.MeshBasicMaterial>(null);
   const colors = useMemo(() => lines.map((l) => new THREE.Color(l.color)), [lines]);
   const heights = useMemo(() => lines.map((l) => trainHeight(l.mode)), [lines]);
-  const frozen = useMemo(prefersReducedMotion, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tint = useMemo(() => new THREE.Color(), []);
   // Day → night brightness eases with the scene lights (ISS-107)
@@ -75,7 +72,7 @@ export const ServiceTrains: React.FC<{
   useFrame((_, delta) => {
     const mesh = meshRef.current;
     if (!mesh) return;
-    if (!frozen) sim.step(Math.min(delta, 0.1) * DEFAULT_TIME_SCALE, clockRef.current.hour, clockRef.current.day);
+    sim.step(Math.min(delta, 0.1) * DEFAULT_TIME_SCALE, clockRef.current.hour, clockRef.current.day);
     liveGlow.current = stepToward(liveGlow.current, glow, FADE_RATE.act, delta);
     let n = 0;
     for (const train of sim.trains) {
@@ -156,7 +153,9 @@ export const StationGlow: React.FC<{
   clock: CityClock;
   /** Overall strength by time of day (night shows the glow most) */
   strength: number;
-}> = ({ map, data, clock, strength }) => {
+  /** OS reduced motion: hold the glow steady instead of breathing */
+  still: boolean;
+}> = ({ map, data, clock, strength, still }) => {
   const spots = useMemo(() => {
     const items = Object.values(map.stations)
       .map((st) => ({ st, latest: latestRidership(data.ridership, st.id) }))
@@ -182,7 +181,6 @@ export const StationGlow: React.FC<{
   clockRef.current = clock;
   const level = useRef(0);
   const liveStrength = useRef(strength);
-  const frozen = useMemo(prefersReducedMotion, []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tint = useMemo(() => new THREE.Color(), []);
 
@@ -208,10 +206,10 @@ export const StationGlow: React.FC<{
     const target = networkIntensity(data, clockRef.current.hour, clockRef.current.day);
     level.current += (target - level.current) * Math.min(1, delta * 1.5);
     liveStrength.current = stepToward(liveStrength.current, strength, FADE_RATE.act, delta);
-    const time = frozen ? 0 : frameClock.elapsedTime;
+    const time = still ? 0 : frameClock.elapsedTime;
     spots.forEach((s, i) => {
       // The busiest stations breathe slowly at rush hour
-      const pulse = 1 + (frozen ? 0 : 0.12 * s.norm * level.current * Math.sin(time * 2.2 + i * 0.7));
+      const pulse = 1 + (still ? 0 : 0.12 * s.norm * level.current * Math.sin(time * 2.2 + i * 0.7));
       const brightness = liveStrength.current * (0.18 + 0.82 * s.norm) * (0.35 + 0.65 * level.current) * pulse;
       mesh.setColorAt(i, tint.copy(GLOW_COLOR).multiplyScalar(brightness));
     });
